@@ -1,7 +1,7 @@
 # Math Refresh
 
->[!INFO]
-> A 100% vibe-coded application designed to help me brush up on my math skills 🤓
+>[!NOTE]
+>A 100% vibe-coded application designed to help me brush up on my math skills 🤓
 
 An interactive, self-paced mathematics course for adults: Foundations, Calculus, Linear Algebra,
 Multivariable Calculus, Differential Equations, Probability & Statistics, Logic & Boolean Algebra,
