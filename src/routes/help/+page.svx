@@ -1,0 +1,132 @@
+---
+title: How to use Math Refresh
+---
+<script>
+	import { Exercise, Hint, Solution, Choice } from '#components';
+</script>
+
+<svelte:head><title>Help · Math Refresh</title></svelte:head>
+
+<div class="help prose">
+
+# How to use Math Refresh
+
+The course is split into modules (Calculus, Statistics, …), and each module into short lessons. A lesson explains one idea, gives you something to play with, and then makes you use it.
+
+## How to get the most out of it
+
+1. **Keep a pen nearby.** Redo the worked examples yourself. Reading maths is not the same as doing it.
+2. **Predict before you drag.** Guess what a slider will do, then move it. Being wrong is where the learning happens.
+3. **Try before you open a hint.** Give it a few honest minutes. Getting stuck for a while is normal.
+4. **Come back to review.** A few minutes on the **Review** page most days beats rereading whole lessons. See [how review works](#how-review-works) below.
+5. **Try the mixed problems.** Each module ends with harder problems that combine several lessons and don't tell you which tool to use. Choosing the method is the skill that real problems need.
+
+## Hints and solutions
+
+Most exercises have one to three hints, opened one at a time. The first is a nudge, the last is close to the method. The solution shows every step. Open it whenever you like, but try first: an exercise you solved alone comes back for review later than one you needed help with.
+
+Some exercises (proofs, explanations, sketches) can't be checked automatically. Work them on paper, open the solution, and say honestly whether you got it.
+
+## Typing answers
+
+Type answers the way you would on a calculator. Below the box you'll see how your answer was read, so you can catch a misplaced bracket before pressing **Check** (or Enter). If the checker can't read what you typed, it says so, and that doesn't count as a wrong answer.
+
+| You want | Type |
+| --- | --- |
+| multiplication | `2*x` or just `2x`, `2xy` |
+| powers | `x^2`, `e^(-x)`, `2^(n+1)` |
+| fractions | `1/3`, `(x+1)/(x-1)` |
+| square / nth root | `sqrt(x)` or `√x`, `nthRoot(x, 3)` or `x^(1/3)` |
+| π, e, ∞ | `pi`, `e`, `inf` |
+| trig | `sin(x)`, `cos(2x)`, `sin^2(x)`, `asin(x)` or `sin^-1(x)` |
+| logarithms | `ln(x)` (natural), `log10(x)`, `log(x, 2)` or `log_2(x)` (base 2) |
+| absolute value | `abs(x)` (vertical bars work too) |
+| percent, powers of ten | `25%`, `1.2e-3` |
+| vectors / lists | `1, 2, 3` or `(1, 2, 3)` |
+| solutions of an equation | `2, -3` in any order, or `x = 2 or x = -3`, or `±2` |
+| matrices | `[1, 2; 3, 4]` (rows separated by `;`) |
+| antiderivatives | `x^3/3 + C` (the `+ C` is optional) |
+| logic | `A and B`, `A or B`, `not A`, `A xor B`, or `AB + A'C` |
+
+Brackets are optional for simple arguments: `sin x`, `ln 2x` and `sqrt 2` are read as `sin(x)`, `ln(2x)` and `sqrt(2)`. When in doubt, add them, and check the preview. Beware `1/2x`: it is read as half of x. For `1/(2x)`, write the brackets.
+
+You can write the left-hand side too (`y = 2x`), and the unit shown after the box (`5 m/s`). A different unit of the same kind is converted, so `18 km/h` counts as `5 m/s`.
+
+**Angles are in radians** unless the question says degrees, as in most of mathematics. `sin(30)` is the sine of 30 radians. For degrees, type the ° sign: `sin(30°)`, or `90°` for an angle.
+
+**Decimals.** A number counts as right if it is within 0.2% of the exact value, or if it is the exact value correctly rounded to at least three significant digits. So for 9/7 = 1.2857…, `1.29` and `1.286` are right, `1.28` and `1.3` are not. An exact form like `9/7` or `sqrt(2)/2` is always fine. Some questions, where the precision is the point, ask for more digits.
+
+## Try it
+
+<Exercise id="help-demo" answer="2x" difficulty="easy">
+
+What is the derivative of $`x^2`$? (Type `2x`.)
+
+<Hint>
+
+The derivative of $`x^n`$ is $`n x^{n-1}`$.
+
+</Hint>
+
+<Solution>
+
+Using the power rule with $`n = 2`$: $`\frac{d}{dx} x^2 = 2x`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="help-choice" difficulty="easy">
+
+Which number is prime?
+
+<Choice>9</Choice>
+<Choice correct>11</Choice>
+<Choice>15</Choice>
+
+</Exercise>
+
+These two examples are for trying things out: they aren't saved and don't join your review deck.
+
+## How review works
+
+Every exercise you solve in a lesson joins your review deck. It comes back on the **Review** page when you are likely to be on the edge of forgetting it, because remembering something just before it slips is what makes it stick. Each time you get it right, the gap grows: a few days, then weeks, then months. The schedule comes from [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), a memory model built from a large set of real flashcard reviews.
+
+You never grade yourself for exercises that are checked automatically. The app goes by how the attempt went:
+
+- **Right first time, no hints:** the gap grows the most.
+- **Right after a hint or a wrong try:** the gap grows a little.
+- **Solution opened before you got it**, or a multiple-choice question answered only after a wrong pick: it comes back in a day or so.
+
+For exercises you check yourself, **Yes** and **Not yet** do the same job. A review session shows up to 20 exercises, mixed across topics so you have to work out which idea each one needs. Skipped exercises stay due. Re-solving an exercise in its lesson before it is due doesn't change its schedule.
+
+## Progress, bookmarks and privacy
+
+Progress, the review schedule and bookmarks live in this browser on this device. Nothing is sent anywhere, and clearing the browser's site data deletes them. Switching computers? **Export** on the [Progress](/progress) page, then **Import** on the other one.
+
+## Explanations from Claude (optional)
+
+After a wrong answer, an **Explain my mistake** button can ask Claude, Anthropic's AI model, what went wrong, without giving the answer away. It needs your own Anthropic API key, which stays in this browser and is sent only to Anthropic. [Set up AI explanations](/settings#ai-explanations).
+
+## Keyboard shortcuts
+
+- <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>: search
+- <kbd>Enter</kbd> in an answer box: check the answer
+
+</div>
+
+<style>
+	.help {
+		max-width: 800px;
+		margin: 0 auto;
+		padding: 2.5rem 1.5rem;
+	}
+	kbd {
+		padding: 0.1rem 0.4rem;
+		font: 0.85em var(--font-mono);
+		border: 1px solid var(--border-strong);
+		border-bottom-width: 2px;
+		border-radius: 5px;
+		background: var(--surface);
+	}
+</style>

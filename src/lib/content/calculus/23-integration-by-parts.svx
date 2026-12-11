@@ -1,0 +1,650 @@
+---
+title: Integration by Parts
+description: The product rule run backwards, for integrals like x·eˣ, x·sin x and ln x.
+keywords: [integration by parts, product rule, LIATE, tabular integration, reduction formula, ∫u dv, antiderivative of ln x]
+minutes: 35
+section: Integration techniques
+prerequisites: [calculus/substitution, calculus/differentiation-rules, calculus/fundamental-theorem]
+warmup: ['calculus/differentiation-rules#product-poly', 'calculus/substitution#sub-linear-cos', 'calculus/fundamental-theorem#ftc-exp']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import IbpRectanglePicture from '#lib/demos/calculus/IbpRectanglePicture.svelte';
+</script>
+
+A current of $`i(t) = t\,e^{-t}`$ amps flows into a capacitor. It rises, peaks and dies away. The charge after two seconds is
+
+```math
+q = \int_0^2 t\,e^{-t}\,dt.
+```
+
+[Substitution](/learn/calculus/substitution) gets nowhere: whatever you pick for $`u`$, a stray $`t`$ is left over. The integrand is a product of two unrelated functions, and we have no rule for that yet. Differentiation does, though.
+
+## The product rule, run backwards
+
+For differentiable $`u(x)`$ and $`v(x)`$,
+
+```math
+\frac{d}{dx}\big[u\,v\big] = u'\,v + u\,v'.
+```
+
+Integrate both sides. The left side is a derivative, so it integrates to $`uv`$:
+
+```math
+u\,v = \int u'\,v\,dx + \int u\,v'\,dx.
+```
+
+Move one integral across:
+
+```math
+\int u\,v'\,dx = u\,v - \int v\,u'\,dx.
+```
+
+Write $`dv = v'\,dx`$ and $`du = u'\,dx`$ and you get the version everyone memorises.
+
+<Callout type="theorem" title="Integration by parts">
+
+```math
+\int u\,dv = u\,v - \int v\,du
+```
+
+For definite integrals, evaluate the $`uv`$ term at the limits:
+
+```math
+\int_a^b u\,dv = \Big[u\,v\Big]_a^b - \int_a^b v\,du.
+```
+
+</Callout>
+
+The formula doesn't finish anything. It swaps one integral for another, and your job is to make the swap a good one: $`u`$ should get simpler when differentiated, and $`dv`$ should be something you can integrate.
+
+<Callout type="key" title="The recipe">
+
+1. Split the integrand into $`u`$ and $`dv`$ (the $`dx`$ goes with $`dv`$).
+2. Find $`du = u'\,dx`$ and $`v = \int dv`$. Any antiderivative will do; skip the $`+C`$.
+3. Write $`uv - \int v\,du`$ and do the new integral.
+4. Differentiate your answer to check.
+
+</Callout>
+
+## A first example
+
+<Callout type="example" title="∫ x eˣ dx">
+
+Differentiating turns $`x`$ into 1, and $`e^x`$ integrates to itself. So
+
+```math
+u = x, \qquad dv = e^x\,dx \qquad\Longrightarrow\qquad du = dx, \qquad v = e^x.
+```
+
+```math
+\int x\,e^x\,dx = x\,e^x - \int e^x\,dx = x\,e^x - e^x + C = (x - 1)\,e^x + C.
+```
+
+Check: $`\frac{d}{dx}\big[(x-1)e^x\big] = e^x + (x-1)e^x = x\,e^x`$. ✓
+
+</Callout>
+
+<FadedExample title="∫ (x + 1) eˣ dx">
+<Line>Take $`u = x + 1`$ and $`dv = e^x\,dx`$, so $`du = dx`$.</Line>
+<Line answer="e^x" prompt="v =">and $`v = e^x`$.</Line>
+<Line answer="x*e^x" type="antiderivative" prompt="(x + 1)eˣ − ∫ eˣ dx =">Then $`\int (x+1)e^x\,dx = (x+1)e^x - e^x + C = x\,e^x + C`$.</Line>
+</FadedExample>
+
+Pick the other way round, $`u = e^x`$ and $`dv = x\,dx`$, and you get $`\frac{x^2}{2}e^x - \int \frac{x^2}{2}e^x\,dx`$. Still true, but the new integral is worse. If that happens, swap and start again.
+
+Now the capacitor. With $`u = t`$ and $`dv = e^{-t}dt`$, we have $`du = dt`$ and $`v = -e^{-t}`$:
+
+```math
+\int_0^2 t\,e^{-t}\,dt = \Big[-t\,e^{-t}\Big]_0^2 + \int_0^2 e^{-t}\,dt = -2e^{-2} + \Big[-e^{-t}\Big]_0^2 = 1 - 3e^{-2} \approx 0.594 \text{ C}.
+```
+
+<Exercise id="ibp-xsinx" type="antiderivative" answer="-x*cos(x) + sin(x)" difficulty="easy"
+	mistakes={[{ answer: '-x*cos(x) - sin(x)', why: 'Check the sign of the last term: you subtract $\\int v\\,du$, and here $v$ is already negative.' }]}>
+
+Find $`\displaystyle\int x\sin x\,dx`$.
+
+<Hint>
+
+Take $`u = x`$ and $`dv = \sin x\,dx`$.
+
+</Hint>
+
+<Hint>
+
+Then $`v = -\cos x`$, so watch the minus signs.
+
+</Hint>
+
+<Solution>
+
+$`du = dx`$, $`v = -\cos x`$:
+
+```math
+\int x\sin x\,dx = -x\cos x - \int(-\cos x)\,dx = -x\cos x + \sin x + C.
+```
+
+Check: $`\frac{d}{dx}(-x\cos x + \sin x) = -\cos x + x\sin x + \cos x = x\sin x`$. ✓
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ibp-xe2x" type="antiderivative" params={{ k: { min: 2, max: 5, value: 2 } }} answer="x*e^(k*x)/k - e^(k*x)/k^2" difficulty="easy"
+	mistakes={[{ answer: 'x*e^(k*x)/k - e^(k*x)/k', why: 'The second integral, $\\int \\frac{1}{{k}}e^{{k}x}\\,dx$, divides by ${k}$ again.' }]}>
+
+Find <M t={String.raw`\displaystyle\int x\,e^{{k}x}\,dx`} />.
+
+<Hint>
+
+<M t={String.raw`u = x`} />, <M t={String.raw`dv = e^{{k}x}dx`} />; what integrates to <M t={String.raw`e^{{k}x}`} />?
+
+</Hint>
+
+<Solution>
+
+$`u = x`$, $`du = dx`$, <M t={String.raw`v = \frac{1}{{k}} e^{{k}x}`} />:
+
+<M t={String.raw`\int x\,e^{{k}x}\,dx = \frac{1}{{k}} x\,e^{{k}x} - \int \frac{1}{{k}} e^{{k}x}\,dx = \frac{1}{{k}} x\,e^{{k}x} - \frac{1}{{k^2}} e^{{k}x} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+## The picture behind the formula
+
+Let $`u`$ and $`v`$ be the coordinates of a point moving along a curve. Then $`\int u\,dv`$ and $`\int v\,du`$ are the areas between the curve and each axis, and together they make a rectangle of area $`uv`$, minus the corner you started from.
+
+Below, the curve is $`y = \ln x`$ from $`(1, 0)`$. The blue area is $`\int_1^b \ln x\,dx`$, the one we want. The red area is $`\int_0^{\ln b} e^y\,dy = b - 1`$, which is easy. Blue plus red is the rectangle $`b \ln b`$, so blue must be $`b\ln b - (b - 1)`$.
+
+<IbpRectanglePicture />
+
+The formula agrees. The trick for $`\ln x`$, which isn't a product at all, is to take $`dv = dx`$:
+
+<Callout type="example" title="∫ ln x dx">
+
+```math
+u = \ln x, \quad dv = dx \qquad\Longrightarrow\qquad du = \frac{1}{x}\,dx, \quad v = x.
+```
+
+```math
+\int \ln x\,dx = x\ln x - \int x\cdot\frac1x\,dx = x\ln x - x + C.
+```
+
+From 1 to $`b`$: $`\big[x\ln x - x\big]_1^b = b\ln b - b + 1`$, the blue area.
+
+</Callout>
+
+Use $`dv = dx`$ whenever a function's derivative is nicer than the function itself: $`\arctan x`$, $`\arcsin x`$, $`\log_2 x`$.
+
+<Exercise id="ibp-ln-definite" answer={1} difficulty="easy"
+	mistakes={[{ answer: 0, why: 'The bottom limit counts too: at $x = 1$, $x\\ln x - x$ is $-1$, not 0.' }]}>
+
+Evaluate $`\displaystyle\int_1^e \ln x\,dx`$.
+
+<Hint>
+
+Use $`x\ln x - x`$, with $`\ln e = 1`$ and $`\ln 1 = 0`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\Big[x\ln x - x\Big]_1^e = (e\cdot 1 - e) - (1\cdot 0 - 1) = 0 + 1 = 1.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ibp-arcsin" type="antiderivative" answer="x*asin(x) + sqrt(1 - x^2)" domain={[-0.9, 0.9]} difficulty="hard"
+	mistakes={[{ answer: 'x*asin(x) - sqrt(1 - x^2)', why: 'Check the sign of the leftover integral: $dw = -2x\\,dx$ brings in a minus.' }]}>
+
+Find $`\displaystyle\int \arcsin x\,dx`$. (Type `asin(x)` or `arcsin(x)`.)
+
+<Hint>
+
+Use $`u = \arcsin x`$, $`dv = dx`$, and $`\frac{d}{dx}\arcsin x = \frac{1}{\sqrt{1-x^2}}`$.
+
+</Hint>
+
+<Hint>
+
+Finish $`\int \frac{x}{\sqrt{1-x^2}}\,dx`$ with the substitution $`w = 1 - x^2`$.
+
+</Hint>
+
+<Steps>
+<Step answer="x/sqrt(1 - x^2)" domain={[-0.9, 0.9]}>With $`u = \arcsin x`$ and $`dv = dx`$, the formula gives $`x\arcsin x - \int g(x)\,dx`$. What is $`g(x)`$?</Step>
+<Step answer="-sqrt(1 - x^2)" type="antiderivative" domain={[-0.9, 0.9]}>Find $`\int \frac{x}{\sqrt{1-x^2}}\,dx`$.</Step>
+</Steps>
+
+<Solution>
+
+$`u = \arcsin x`$, $`du = \frac{dx}{\sqrt{1-x^2}}`$, $`v = x`$:
+
+```math
+\int \arcsin x\,dx = x\arcsin x - \int \frac{x}{\sqrt{1-x^2}}\,dx.
+```
+
+With $`w = 1 - x^2`$, $`dw = -2x\,dx`$: $`\int \frac{x\,dx}{\sqrt{1-x^2}} = -\tfrac12\int w^{-1/2}\,dw = -\sqrt{w} = -\sqrt{1-x^2}`$. So
+
+```math
+\int \arcsin x\,dx = x\arcsin x + \sqrt{1-x^2} + C.
+```
+
+</Solution>
+
+</Exercise>
+
+## Choosing u: LIATE
+
+Most of the skill is picking $`u`$. A good rule of thumb: take as $`u`$ whichever factor comes first in this list.
+
+| Letter | Type | Examples |
+| --- | --- | --- |
+| **L** | Logarithmic | $`\ln x`$, $`\log_2 x`$ |
+| **I** | Inverse trig | $`\arctan x`$, $`\arcsin x`$ |
+| **A** | Algebraic (powers, polynomials) | $`x`$, $`x^3 - 1`$, $`\sqrt{x}`$ |
+| **T** | Trigonometric | $`\sin x`$, $`\cos 3x`$ |
+| **E** | Exponential | $`e^x`$, $`2^x`$ |
+
+The top of the list gets simpler when differentiated; logs and inverse trig turn into algebra. The bottom integrates without getting worse. It's a guideline, not a law, but it's rarely wrong.
+
+<Callout type="example" title="∫ x² ln x dx">
+
+Log beats algebraic: $`u = \ln x`$, $`dv = x^2\,dx`$, so $`du = \frac{dx}{x}`$, $`v = \frac{x^3}{3}`$:
+
+```math
+\int x^2\ln x\,dx = \frac{x^3}{3}\ln x - \int \frac{x^3}{3}\cdot\frac{1}{x}\,dx = \frac{x^3}{3}\ln x - \frac{x^3}{9} + C.
+```
+
+With $`u = x^2`$ you'd need to integrate $`\ln x`$ first, and you'd go round in circles.
+
+</Callout>
+
+<Exercise id="ibp-choose-u" difficulty="easy">
+
+For $`\displaystyle\int x^3 \ln x\,dx`$, which choice of $`u`$ works best?
+
+<Choice correct>$`u = \ln x`$, $`dv = x^3\,dx`$</Choice>
+<Choice why="Then you must integrate $\ln x$ first, and the new integral is no simpler.">$`u = x^3`$, $`dv = \ln x\,dx`$</Choice>
+<Choice why="Differentiating the whole product makes it longer, and the new integral is harder than the old.">$`u = x^3\ln x`$, $`dv = dx`$</Choice>
+<Choice why="It's a product of two unrelated functions, exactly what parts is for.">Integration by parts can't be used here</Choice>
+
+<Hint>
+
+In LIATE, which comes first: log or algebraic?
+
+</Hint>
+
+<Solution>
+
+Log comes first, so $`u = \ln x`$. Its derivative $`1/x`$ knocks a power off $`x^3`$, leaving an easy integral.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ibp-x3lnx" type="antiderivative" params={{ k: { min: 2, max: 6, value: 3 } }} answer="x^(k+1)*log(x)/(k+1) - x^(k+1)/(k+1)^2" difficulty="medium"
+	mistakes={[{ answer: 'x^(k+1)*log(x)/(k+1) - x^(k+1)/(k+1)', why: 'Integrating what is left, $\\frac{x^{{k}}}{{k+1}}$, divides by ${k+1}$ a second time.' }]}>
+
+Find <M t={String.raw`\displaystyle\int x^{k} \ln x\,dx`} />.
+
+<Hint>
+
+$`du = \frac{1}{x}dx`$ and <M t={String.raw`v = \frac{x^{{k+1}}}{{k+1}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int x^{k}\ln x\,dx = \frac{x^{{k+1}}}{{k+1}}\ln x - \int \frac{x^{{k+1}}}{{k+1}}\cdot\frac1x\,dx = \frac{x^{{k+1}}}{{k+1}}\ln x - \frac{x^{{k+1}}}{{(k+1)^2}} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Definite integrals by parts
+
+With limits, evaluate $`uv`$ straight away. Often one end gives zero.
+
+<Callout type="example" title="∫ x cos x dx from 0 to π/2">
+
+$`u = x`$, $`dv = \cos x\,dx`$, so $`du = dx`$, $`v = \sin x`$:
+
+```math
+\int_0^{\pi/2} x\cos x\,dx = \Big[x\sin x\Big]_0^{\pi/2} - \int_0^{\pi/2}\sin x\,dx = \frac{\pi}{2} - \Big[-\cos x\Big]_0^{\pi/2} = \frac{\pi}{2} - 1.
+```
+
+</Callout>
+
+<Exercise id="ibp-def-xsinx" answer="pi" difficulty="medium"
+	mistakes={[{ answer: '-pi', why: 'Check the sign at the top: $\\cos\\pi = -1$, so $-\\pi\\cos\\pi$ is positive.' }]}>
+
+Evaluate $`\displaystyle\int_0^{\pi} x\sin x\,dx`$.
+
+<Hint>
+
+You already have the antiderivative: $`-x\cos x + \sin x`$.
+
+</Hint>
+
+<Hint>
+
+$`\cos\pi = -1`$, $`\sin\pi = 0`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\Big[-x\cos x + \sin x\Big]_0^{\pi} = (-\pi\cdot(-1) + 0) - (0 + 0) = \pi.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ibp-charge" params={{ T: { min: 3, max: 6, value: 3 } }} answer="1 - (T+1)*e^(-T)" unit="C" difficulty="medium"
+	mistakes={[{ answer: '-(T+1)*e^(-T)', why: 'Charge can\'t be negative here: the antiderivative is $-1$ at $t = 0$, and you subtract that.' }]}>
+
+A current of $`i(t) = t\,e^{-t}`$ amps flows into a capacitor. How much charge <M t={String.raw`q = \displaystyle\int_0^{{T}} t\,e^{-t}\,dt`} /> (in coulombs) flows in the first <P e="T" /> seconds? Give an exact form or three significant figures.
+
+<Hint>
+
+$`u = t`$, $`dv = e^{-t}dt`$, so $`v = -e^{-t}`$.
+
+</Hint>
+
+<Hint>
+
+An antiderivative is $`-(t+1)e^{-t}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{{T}} t e^{-t}\,dt = \Big[-(t+1)e^{-t}\Big]_0^{{T}} = -{T+1}e^{-{T}} - (-1) = 1 - {T+1}e^{-{T}} \approx {1 - (T+1)*e^(-T)} \text{ C}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ibp-drug-auc" params={{ a: { min: 4, max: 12, step: 2, value: 8 }, T: { min: 4, max: 10, step: 2, value: 6 } }} answer="a*(4 - (2*T + 4)*e^(-T/2))" unit="mg·h/L" difficulty="medium"
+	mistakes={[{ answer: '-a*(2*T + 4)*e^(-T/2)', why: 'The bottom limit counts: at $t = 0$ the antiderivative is not zero.' }]}>
+
+To measure a river's flow, a hydrologist tips a known mass of dye into the water. At a gauging station downstream, the dye concentration is <M t={String.raw`C(t) = {a}t\,e^{-t/2}`} /> mg/L, $`t`$ hours later: it rises, peaks at 2 hours, then washes past. The flow is the dye mass divided by the area under this curve. Find <M t={String.raw`\int_0^{{T}} C(t)\,dt`} />. Give an exact form or three significant figures.
+
+<Hint>
+
+$`u = t`$, $`dv = e^{-t/2}dt`$, so $`v = -2e^{-t/2}`$.
+
+</Hint>
+
+<Solution>
+
+An antiderivative of $`t\,e^{-t/2}`$ is $`-2t\,e^{-t/2} - 4e^{-t/2} = -(2t + 4)e^{-t/2}`$, so
+
+<M t={String.raw`\int_0^{{T}} {a}t\,e^{-t/2}\,dt = {a}\Big[-(2t+4)e^{-t/2}\Big]_0^{{T}} = {a}\big(4 - {2*T + 4}e^{-{T/2}}\big) \approx {a*(4 - (2*T + 4)*e^(-T/2))} \text{ mg·h/L}.`} digits={1} display />
+
+</Solution>
+
+</Exercise>
+
+## Doing it more than once
+
+In $`\int x^2 e^x\,dx`$, one round only takes $`x^2`$ down to $`2x`$. So go round twice.
+
+<Callout type="example" title="∫ x² eˣ dx">
+
+First round, $`u = x^2`$, $`dv = e^x dx`$:
+
+```math
+\int x^2 e^x\,dx = x^2 e^x - \int 2x\,e^x\,dx.
+```
+
+We already know $`\int x e^x\,dx = (x-1)e^x`$, so
+
+```math
+\int x^2 e^x\,dx = x^2 e^x - 2(x-1)e^x + C = (x^2 - 2x + 2)\,e^x + C.
+```
+
+</Callout>
+
+### Tabular integration
+
+When $`u`$ is a polynomial and $`dv`$ can be integrated again and again, the bookkeeping fits in a table. Differentiate down one column, integrate down the other, and multiply along the diagonals with signs $`+, -, +, -, \ldots`$
+
+| sign | $`D`$: differentiate $`u`$ | $`I`$: integrate $`dv`$ |
+| --- | --- | --- |
+| $`+`$ | $`x^2`$ | $`e^x`$ |
+| $`-`$ | $`2x`$ | $`e^x`$ |
+| $`+`$ | $`2`$ | $`e^x`$ |
+|  | $`0`$ | $`e^x`$ |
+
+Each $`D`$ entry pairs with the $`I`$ entry one row down, taking its own row's sign:
+
+```math
+\int x^2 e^x\,dx = +x^2 e^x - 2x\,e^x + 2\,e^x + C.
+```
+
+Same answer, a third of the writing. It handles $`x^3\cos x`$ or $`x^4 e^{-x}`$ just as easily.
+
+<Exercise id="ibp-x2cos" type="antiderivative" answer="x^2*sin(x) + 2*x*cos(x) - 2*sin(x)" difficulty="medium"
+	mistakes={[{ answer: 'x^2*sin(x) - 2*x*cos(x) - 2*sin(x)', why: 'The diagonal products take alternating signs: $+, -, +$.' }]}>
+
+Find $`\displaystyle\int x^2\cos x\,dx`$.
+
+<Hint>
+
+Table: $`x^2 \to 2x \to 2 \to 0`$ down one side, $`\cos x \to \sin x \to -\cos x \to -\sin x`$ down the other.
+
+</Hint>
+
+<Hint>
+
+The diagonals are $`x^2\sin x`$, $`-2x(-\cos x)`$ and $`+2(-\sin x)`$.
+
+</Hint>
+
+<Solution>
+
+| sign | $`D`$ | $`I`$ |
+| --- | --- | --- |
+| $`+`$ | $`x^2`$ | $`\cos x`$ |
+| $`-`$ | $`2x`$ | $`\sin x`$ |
+| $`+`$ | $`2`$ | $`-\cos x`$ |
+|  | $`0`$ | $`-\sin x`$ |
+
+```math
+\int x^2\cos x\,dx = x^2\sin x + 2x\cos x - 2\sin x + C.
+```
+
+Check: $`2x\sin x + x^2\cos x + 2\cos x - 2x\sin x - 2\cos x = x^2\cos x`$. ✓
+
+</Solution>
+
+</Exercise>
+
+### Reduction formulas
+
+Do the same step with a general power $`n`$ and you get a *reduction formula*, which drops the power by one each time:
+
+```math
+\int x^n e^x\,dx = x^n e^x - n\int x^{n-1}e^x\,dx.
+```
+
+Repeat until the power hits zero. Integral tables and computer algebra systems are full of these.
+
+<Exercise id="ibp-x3ex" answer="6 - 2*e" difficulty="hard"
+	mistakes={[{ answer: '-2*e', why: 'The bottom limit counts: at $x = 0$ the antiderivative is $-6$, not 0.' }]}>
+
+Evaluate $`\displaystyle\int_0^1 x^3 e^x\,dx`$ with the reduction formula or the table. Give an exact answer or three significant figures.
+
+<Hint>
+
+The antiderivative is $`e^x(x^3 - 3x^2 + 6x - 6)`$.
+
+</Hint>
+
+<Hint>
+
+The bracket is $`-2`$ at $`x = 1`$ and $`-6`$ at $`x = 0`$.
+
+</Hint>
+
+<Steps>
+<Step answer="e^x*(x^3 - 3x^2 + 6x - 6)" type="antiderivative">Find $`\int x^3 e^x\,dx`$.</Step>
+<Step answer="-6">What is that antiderivative at $`x = 0`$?</Step>
+</Steps>
+
+<Solution>
+
+$`\int x^3 e^x dx = x^3e^x - 3x^2e^x + 6xe^x - 6e^x = e^x(x^3 - 3x^2 + 6x - 6)`$, so
+
+```math
+\int_0^1 x^3 e^x\,dx = e\,(-2) - e^0\,(-6) = 6 - 2e \approx 0.5634.
+```
+
+</Solution>
+
+</Exercise>
+
+## When the integral comes back
+
+In $`e^x\cos x`$ neither factor ever simplifies. Integrate by parts twice and the original integral turns up again. That looks like a dead end. It's actually the answer: treat the integral as an unknown and solve for it.
+
+<Callout type="example" title="∫ eˣ sin x dx">
+
+Call it $`I`$. With $`u = \sin x`$, $`dv = e^x dx`$:
+
+```math
+I = e^x\sin x - \int e^x\cos x\,dx.
+```
+
+Again, with $`u = \cos x`$, $`dv = e^x dx`$:
+
+```math
+\int e^x\cos x\,dx = e^x\cos x - \int e^x(-\sin x)\,dx = e^x\cos x + I.
+```
+
+Put it back:
+
+```math
+I = e^x\sin x - e^x\cos x - I \quad\Longrightarrow\quad 2I = e^x(\sin x - \cos x) \quad\Longrightarrow\quad I = \tfrac12 e^x(\sin x - \cos x) + C.
+```
+
+Keep the same kind of $`u`$ both times (trig, then trig). Switch halfway and you undo the first step and get $`I = I`$.
+
+</Callout>
+
+<Exercise id="ibp-excos" type="antiderivative" answer="e^x*(sin(x) + cos(x))/2" difficulty="hard"
+	mistakes={[{ answer: 'e^x*(sin(x) - cos(x))/2', why: 'That is $\\int e^x\\sin x\\,dx$. Differentiate your answer to check.' }]}>
+
+Find $`\displaystyle\int e^x\cos x\,dx`$.
+
+<Hint>
+
+Go twice with $`u`$ as the trig factor; the original integral comes back with a minus sign.
+
+</Hint>
+
+<Hint>
+
+You should reach $`I = e^x\cos x + e^x\sin x - I`$.
+
+</Hint>
+
+<Steps>
+<Step answer="e^x*sin(x)">With $`u = \cos x`$, $`dv = e^x\,dx`$: $`I = e^x\cos x + \int g(x)\,dx`$. What is $`g(x)`$?</Step>
+<Step answer="e^x*(sin(x) + cos(x))">Parts again turns that into $`e^x\sin x - I`$. So what is $`2I`$ (without the constant)?</Step>
+</Steps>
+
+<Solution>
+
+With $`u = \cos x`$: $`I = e^x\cos x + \int e^x\sin x\,dx`$. With $`u = \sin x`$: $`\int e^x\sin x\,dx = e^x\sin x - I`$. So
+
+```math
+I = e^x\cos x + e^x\sin x - I \;\Longrightarrow\; I = \tfrac12 e^x(\sin x + \cos x) + C.
+```
+
+</Solution>
+
+</Exercise>
+
+In the plot, the dashed $`F`$ climbs wherever $`f`$ is positive and has a flat spot wherever $`f`$ crosses zero.
+
+<FunctionPlot
+	fns={[{ fn: 'e^x*cos(x)', label: 'f(x) = eˣ cos x' }, { fn: 'e^x*(sin(x)+cos(x))/2', label: 'F(x) = ½eˣ(sin x + cos x)', dash: true }]}
+	bbox={[-4, 6, 3.5, -6]}
+	caption="f (solid) and its antiderivative F (dashed). F rises exactly where f > 0."
+/>
+
+## Where it shows up
+
+<Callout type="engineering">
+
+A signal splits into sines and cosines with coefficients like $`b_n = \frac1\pi\int_{-\pi}^{\pi} f(x)\sin(nx)\,dx`$. For a sawtooth wave, $`f(x) = x`$, one integration by parts gives $`b_n = \frac{2(-1)^{n+1}}{n}`$. That's how an audio engineer knows which harmonics a waveform contains. The same move proves the Laplace-transform rules circuit designers use, and you'll see it again in [improper integrals](/learn/calculus/improper-integrals).
+
+</Callout>
+
+<Exercise id="ibp-fourier" difficulty="hard">
+
+For the sawtooth wave $`f(x) = x`$ on $`[-\pi, \pi]`$, show that $`b_n = \dfrac{1}{\pi}\displaystyle\int_{-\pi}^{\pi} x\sin(nx)\,dx = \dfrac{2(-1)^{n+1}}{n}`$ for every positive integer $`n`$.
+
+<Hint>
+
+$`u = x`$, $`dv = \sin(nx)\,dx`$, so $`v = -\frac1n\cos(nx)`$.
+
+</Hint>
+
+<Hint>
+
+$`\cos(n\pi) = \cos(-n\pi) = (-1)^n`$ and $`\sin(\pm n\pi) = 0`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_{-\pi}^{\pi} x\sin(nx)\,dx = \Big[-\frac{x}{n}\cos(nx)\Big]_{-\pi}^{\pi} + \frac1n\int_{-\pi}^{\pi}\cos(nx)\,dx.
+```
+
+The last integral is $`\frac{1}{n^2}\big[\sin(nx)\big]_{-\pi}^{\pi} = 0`$. The boundary term is
+
+```math
+-\frac{\pi}{n}(-1)^n - \frac{\pi}{n}(-1)^n = -\frac{2\pi}{n}(-1)^n = \frac{2\pi}{n}(-1)^{n+1}.
+```
+
+Divide by $`\pi`$: $`b_n = \frac{2(-1)^{n+1}}{n}`$, so $`b_1 = 2`$, $`b_2 = -1`$, $`b_3 = \tfrac23`$, … The harmonics fade only like $`1/n`$, which is why a sawtooth sounds buzzy.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ibp-explain-choice" difficulty="medium">
+
+A friend tries $`\int x\,e^x\,dx`$ with $`u = e^x`$ and $`dv = x\,dx`$ and says integration by parts "doesn't work". What went wrong, and how can you tell you've made a bad choice?
+
+<Hint>
+
+Work out $`\int v\,du`$ for their choice: is it easier or harder than what they started with?
+
+</Hint>
+
+<Solution>
+
+They get $`v = x^2/2`$ and the new integral $`\int \frac{x^2}{2}e^x\,dx`$, with a higher power of $`x`$. The method is fine; the choice makes each step worse. The warning sign is a $`\int v\,du`$ that looks harder than $`\int u\,dv`$. Take $`u = x`$ instead, which differentiates to 1 and leaves $`\int e^x\,dx`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\int u\,dv = uv - \int v\,du`$. Pick $`u`$ to simplify when differentiated (LIATE), and take $`dv = dx`$ for lone logs and inverse trig. Polynomial times exp or trig: use the table. If the integral comes back, solve for it.
+
+Next, [trigonometric integrals](/learn/calculus/trigonometric-integrals): powers of sine and cosine, and square roots like $`\sqrt{a^2 - x^2}`$.

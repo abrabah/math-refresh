@@ -1,0 +1,513 @@
+---
+title: Extreme Values and the Mean Value Theorem
+description: Finding the highest and lowest points, and what the slope says about a whole interval.
+keywords: [maximum, minimum, extrema, absolute extremum, local extremum, critical point, critical number, Extreme Value Theorem, Fermat's theorem, closed interval method, Rolle's theorem, Mean Value Theorem, MVT]
+minutes: 40
+section: Applications of derivatives
+prerequisites: [calculus/differentiation-rules, calculus/continuity, calculus/derivatives-of-trig-exp-log]
+warmup: ['calculus/differentiation-rules#poly-1', 'foundations/quadratic-equations#factor-solve', 'calculus/continuity#ivt-interval']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import ExtremeValuesMVT from '#lib/demos/calculus/ExtremeValuesMVT.svelte';
+	import PowerTransferCircuit from '#lib/demos/calculus/PowerTransferCircuit.svelte';
+</script>
+
+At the top of a smooth hill the ground is flat for an instant. Same at the bottom of a valley. So if you want the biggest or smallest value of a function, look where the derivative is zero.
+
+That's most of this lesson. The rest is the fine print, plus the Mean Value Theorem, which quietly holds up half of calculus.
+
+## Absolute and local extrema
+
+<Callout type="definition" title="Absolute and local extrema">
+
+Let $`c`$ be a point in the domain $`D`$ of $`f`$.
+
+- $`f(c)`$ is the *absolute maximum* of $`f`$ on $`D`$ if $`f(c) \ge f(x)`$ for every $`x`$ in $`D`$. The *absolute minimum* is defined in the same way with $`\le`$.
+- $`f(c)`$ is a *local maximum* if $`f(c) \ge f(x)`$ for all $`x`$ in some open interval around $`c`$. Similarly for a *local minimum*.
+
+Maxima and minima together are called *extrema* (singular: extremum). Absolute extrema are also called *global* extrema.
+
+</Callout>
+
+In the Alps, every summit is a local maximum. Only Mont Blanc is the absolute one.
+
+## The Extreme Value Theorem
+
+Does a function always have a largest value? Three ways it can fail:
+
+- $`f(x) = x`$ on the whole real line just keeps climbing.
+- $`f(x) = x`$ on the open interval $`(0, 1)`$ creeps towards 1 and never gets there.
+- $`f(x) = 1/x`$ on $`[-1, 1]`$ (with, say, $`f(0) = 0`$) blows up at the break.
+
+Rule out all three and you're safe.
+
+<Callout type="theorem" title="Extreme Value Theorem (EVT)">
+
+If $`f`$ is *continuous* on a *closed, bounded interval* $`[a, b]`$, then $`f`$ attains an absolute maximum value $`f(c)`$ and an absolute minimum value $`f(d)`$ at some numbers $`c`$ and $`d`$ in $`[a, b]`$.
+
+</Callout>
+
+Like the Intermediate Value Theorem from [continuity](/learn/calculus/continuity), it says the maximum exists but not where. Derivatives handle the where.
+
+<Exercise id="ev-evt" difficulty="easy">
+
+For which of these does the Extreme Value Theorem guarantee an absolute maximum?
+
+<Choice why="The interval isn't closed, and $1/x$ grows without bound near 0.">$`f(x) = \dfrac{1}{x}`$ on $`(0, 1]`$</Choice>
+<Choice why="On an open interval the values creep towards 4 without reaching it.">$`f(x) = x^2`$ on $`(-1, 2)`$</Choice>
+<Choice correct>$`f(x) = x^2`$ on $`[-1, 2]`$</Choice>
+<Choice why="The interval is closed, but $\tan x$ isn't continuous on it: it has an asymptote at $\pi/2$.">$`f(x) = \tan x`$ on $`[0, 2]`$</Choice>
+
+<Hint>
+
+You need a closed interval and continuity on all of it.
+
+</Hint>
+
+<Solution>
+
+Only $`x^2`$ on $`[-1, 2]`$ qualifies (maximum $`f(2) = 4`$). $`1/x`$ blows up near 0, the open interval never reaches 4, and $`\tan x`$ has an asymptote at $`\frac{\pi}{2} \approx 1.57`$.
+
+</Solution>
+
+</Exercise>
+
+## Critical points
+
+<Callout type="theorem" title="Fermat's theorem">
+
+If $`f`$ has a local maximum or minimum at $`c`$, and $`f'(c)`$ exists, then $`f'(c) = 0`$.
+
+</Callout>
+
+Here's why. At a local maximum, $`f(c + h) - f(c) \le 0`$ for small $`h`$. Divide by a positive $`h`$ and the quotient is $`\le 0`$. Divide by a negative $`h`$ and it's $`\ge 0`$. The limit has to be both, so it's 0.
+
+Fermat says nothing about corners, and $`|x|`$ has its minimum at one. So we collect both kinds of suspect.
+
+<Callout type="definition" title="Critical number">
+
+A *critical number* (or *critical point*) of $`f`$ is a number $`c`$ in the domain of $`f`$ where either $`f'(c) = 0`$ or $`f'(c)`$ does not exist.
+
+</Callout>
+
+Every local extremum is at a critical number. Not every critical number is an extremum, though. They're candidates, nothing more.
+
+<FunctionPlot
+	fns={[{ fn: 'x^3', label: 'x³: f′(0) = 0 but no extremum' }, { fn: 'nthRoot(x^2, 3)', label: 'x^(2/3): f′(0) undefined, a minimum' }]}
+	bbox={[-2.5, 3, 2.5, -2.5]}
+	caption="Both have a critical number at 0. Only one has an extremum there."
+/>
+
+<Exercise id="ev-crit-cubic" type="set" params={{ k: { min: 1, max: 4, value: 1 } }} answer={['-k', 'k']} difficulty="easy"
+	mistakes={[{ answer: ['k'], why: 'A square equal to a positive number has two square roots.' }]}>
+
+Find all critical numbers of <M t={'f(x) = x^3 - {3*k^2}x'} />. Enter them as a list, e.g. `[a, b]`.
+
+<Hint>
+
+Where is <M t={"f'(x) = 3x^2 - {3*k^2}"} /> zero?
+
+</Hint>
+
+<Solution>
+
+<M t={"f'(x) = 3(x - {k})(x + {k}) = 0"} /> at <M t={String.raw`x = \pm {k}`} />. A polynomial's derivative exists everywhere, so that's all.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-crit-frac" type="set" answer={[0, 2]} difficulty="medium"
+	mistakes={[{ answer: [2], why: "Also look where $f'$ is undefined but $f$ exists: that is a critical number too." }]}>
+
+Find all critical numbers of $`f(x) = x^{2/3}(x - 5)`$. Enter them as a list.
+
+<Hint>
+
+Expand to $`f(x) = x^{5/3} - 5x^{2/3}`$ before differentiating.
+
+</Hint>
+
+<Hint>
+
+Factor $`\frac{5}{3}x^{-1/3}`$ out of $`f'`$, then look for zeros and for where it's undefined.
+
+</Hint>
+
+<Solution>
+
+```math
+f'(x) = \frac{5}{3}x^{2/3} - \frac{10}{3}x^{-1/3} = \frac{5}{3}x^{-1/3}(x - 2) = \frac{5(x - 2)}{3\sqrt[3]{x}}.
+```
+
+Zero at $`x = 2`$, undefined at $`x = 0`$ (where $`f`$ itself exists). Critical numbers: 0 and 2.
+
+</Solution>
+
+</Exercise>
+
+## The closed interval method
+
+On $`[a, b]`$ the maximum exists (EVT). It's either at an endpoint or inside, and if it's inside it sits at a critical number (Fermat). So the list of suspects is short.
+
+<Callout type="key" title="Closed interval method">
+
+To find the absolute maximum and minimum of a continuous $`f`$ on $`[a, b]`$:
+
+1. Find the critical numbers in $`(a, b)`$.
+2. Evaluate $`f`$ there and at $`a`$ and $`b`$.
+3. Biggest value wins the maximum, smallest the minimum.
+
+</Callout>
+
+<Callout type="example" title="A cubic on an interval">
+
+Find the absolute extrema of $`f(x) = x^3 - 3x^2 + 1`$ on $`[-\frac12, 4]`$.
+
+$`f'(x) = 3x(x - 2)`$, so the critical numbers are 0 and 2.
+
+| $`x`$ | $`-\frac12`$ | $`0`$ | $`2`$ | $`4`$ |
+| --- | --- | --- | --- | --- |
+| $`f(x)`$ | $`\frac18`$ | $`1`$ | $`-3`$ | $`17`$ |
+
+Maximum $`f(4) = 17`$, at an endpoint. Minimum $`f(2) = -3`$. The local maximum at 0 loses. Always check the endpoints.
+
+</Callout>
+
+<FadedExample title="Extrema of x² − 4x + 1 on [0, 5]">
+<Line answer={2} prompt="Critical number (where f'(x) = 2x − 4 = 0): x =">$`f'(x) = 2x - 4 = 0`$ at $`x = 2`$.</Line>
+<Line>Candidates: $`f(0) = 1`$, $`f(2) = -3`$, $`f(5) = 6`$.</Line>
+<Line answer={6} prompt="Absolute maximum value:">Maximum $`f(5) = 6`$, at an endpoint; minimum $`f(2) = -3`$.</Line>
+</FadedExample>
+
+The demo uses $`f(x) = 0.2x^3 - 0.3x^2 - 1.2x + 1`$, with critical numbers $`-1`$ and $`2`$. Move $`a`$ and $`b`$ and watch the green maximum and red minimum jump between critical points and endpoints. Ignore the purple lines for now.
+
+<ExtremeValuesMVT />
+
+<Exercise id="ev-closed-max" answer={8} difficulty="medium"
+	mistakes={[{ answer: -1, why: 'That is where the maximum is; the question asks for the value of $f$ there.' }]}>
+
+Find the absolute maximum value of $`f(x) = 2x^3 - 3x^2 - 12x + 1`$ on $`[-2, 3]`$.
+
+<Hint>
+
+$`f'(x) = 6(x - 2)(x + 1)`$.
+
+</Hint>
+
+<Hint>
+
+Evaluate $`f`$ at $`-2, -1, 2, 3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+f(-2) = -3,\quad f(-1) = 8,\quad f(2) = -19,\quad f(3) = -8.
+```
+
+The absolute maximum is $`f(-1) = 8`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-closed-min" answer={-19} difficulty="easy"
+	mistakes={[{ answer: 2, why: 'That is where the minimum is; the question asks for the value of $f$ there.' }]}>
+
+Find the absolute minimum value of $`f(x) = 2x^3 - 3x^2 - 12x + 1`$ on $`[-2, 3]`$.
+
+<Hint>
+
+$`f'(x) = 6(x - 2)(x + 1)`$. Check the endpoints too.
+
+</Hint>
+
+<Solution>
+
+The smallest of $`-3, 8, -19, -8`$ is $`f(2) = -19`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-xexp" answer="1/e" difficulty="medium"
+	mistakes={[{ answer: 1, why: 'That is when the peak happens; the question asks for the rate $C$ at that time.' }]}>
+
+Comments pour in on an online news article at a rate of $`C(t) = t e^{-t}`$ hundred per hour, $`t`$ hours after it's posted, for $`0 \le t \le 3`$. What is the peak rate, in hundreds per hour? (You may type `1/e`.)
+
+<Hint>
+
+Product rule gives $`C'(t) = (1 - t)e^{-t}`$.
+
+</Hint>
+
+<Solution>
+
+$`C'(t) = 0`$ only at $`t = 1`$. Candidates:
+
+```math
+C(0) = 0,\qquad C(1) = e^{-1} \approx 0.368,\qquad C(3) = 3e^{-3} \approx 0.149.
+```
+
+Peak $`\frac{1}{e} \approx 0.368`$, about 37 comments an hour, one hour after posting.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-cough" answer="2/3" unit="cm" difficulty="medium"
+	mistakes={[{ answer: 0.5, why: 'Squeezing hardest is not fastest: compare $v$ at the endpoints and at the critical number.' }]}>
+
+When you cough, your windpipe contracts. In a simple model, the air speed is $`v(r) = k(1 - r)r^2`$ for a windpipe of radius $`r`$ cm (relaxed radius 1 cm, $`k \gt 0`$ a constant), and it can contract to $`r = 0.5`$ cm. At which radius in $`[0.5, 1]`$ is the air fastest?
+
+<Hint>
+
+$`v'(r) = k(2r - 3r^2) = kr(2 - 3r)`$.
+
+</Hint>
+
+<Solution>
+
+The only critical number inside is $`r = \frac23`$. Compare: $`v(0.5) = 0.125k`$, $`v\left(\frac23\right) = \frac{4}{27}k \approx 0.148k`$, $`v(1) = 0`$. Fastest at $`\frac23`$ cm: squeezing harder narrows the pipe so much that less air gets through.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-trig" answer="pi/6 + sqrt(3)" difficulty="hard">
+
+Find the absolute maximum value of $`f(x) = x + 2\cos x`$ on $`[0, \pi]`$. Give an exact answer.
+
+<Hint>
+
+$`f'(x) = 1 - 2\sin x = 0`$ means $`\sin x = \frac12`$.
+
+</Hint>
+
+<Hint>
+
+Evaluate $`f`$ at $`0`$, $`\frac{\pi}{6}`$, $`\frac{5\pi}{6}`$ and $`\pi`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+f(0) &= 2, & f\left(\tfrac{\pi}{6}\right) &= \tfrac{\pi}{6} + \sqrt3 \approx 2.256,\\
+f\left(\tfrac{5\pi}{6}\right) &= \tfrac{5\pi}{6} - \sqrt3 \approx 0.886, & f(\pi) &= \pi - 2 \approx 1.142.
+\end{aligned}
+```
+
+The absolute maximum is $`\frac{\pi}{6} + \sqrt{3} \approx 2.256`$.
+
+</Solution>
+
+<Steps>
+<Step type="set" answer={['pi/6', '5*pi/6']}>Where in $`(0, \pi)`$ is $`f'(x) = 0`$? Enter both as a list.</Step>
+<Step answer="pi/6">Comparing $`f`$ there and at the endpoints, at which $`x`$ is the maximum?</Step>
+</Steps>
+
+</Exercise>
+
+<Callout type="engineering" title="Maximum power transfer">
+
+A source with internal resistance $`r`$ delivers $`P(R) = \frac{V^2 R}{(R + r)^2}`$ to a load $`R`$. Set $`P'(R) = 0`$ and you get $`R = r`$. That's why a radio transmitter is matched to its antenna.
+
+<PowerTransferCircuit />
+
+</Callout>
+
+## Rolle's theorem and the Mean Value Theorem
+
+New question: what does the derivative tell you about a whole interval? Start with the flat case.
+
+<Callout type="theorem" title="Rolle's theorem">
+
+Suppose $`f`$ is continuous on $`[a, b]`$, differentiable on $`(a, b)`$, and $`f(a) = f(b)`$. Then there is at least one number $`c`$ in $`(a, b)`$ with $`f'(c) = 0`$.
+
+</Callout>
+
+By the EVT, $`f`$ has a maximum and minimum on $`[a, b]`$. If both are at the ends, $`f`$ is constant. Otherwise one is inside, and Fermat makes $`f' = 0`$ there. A lift leaves the third floor and later comes back to it: at some instant it was going neither up nor down.
+
+Now tilt the picture so $`f(a) \ne f(b)`$.
+
+<Callout type="theorem" title="Mean Value Theorem (MVT)">
+
+If $`f`$ is continuous on $`[a, b]`$ and differentiable on $`(a, b)`$, then there is at least one number $`c`$ in $`(a, b)`$ with
+
+```math
+f'(c) = \frac{f(b) - f(a)}{b - a}.
+```
+
+</Callout>
+
+Somewhere, the instantaneous rate equals the average rate: some tangent is parallel to the secant. In the demo, the solid purple line is the secant and the dashed ones are those tangents. There's always at least one.
+
+The proof is a tilt. Subtract the secant, $`g(x) = f(x) - \left[f(a) + m(x - a)\right]`$ with $`m`$ its slope. Then $`g(a) = g(b) = 0`$, and Rolle gives $`g'(c) = f'(c) - m = 0`$.
+
+<Callout type="example" title="The average speed camera">
+
+Section-control cameras log your plate at two points 10 km apart. Pass them 5 minutes apart and your average was $`\frac{10 \text{ km}}{1/12 \text{ h}} = 120`$ km/h. By the MVT, your speedometer read exactly 120 at some instant. The theorem is enforced by law.
+
+</Callout>
+
+<Exercise id="ev-mvt-square" params={{ a: { min: 0, max: 3, value: 1 }, b: { min: 3, max: 7, value: 4 } }} where="b > a + 1" answer="(a + b)/2" difficulty="easy"
+	mistakes={[{ answer: 'a + b', why: "That is the secant slope; $c$ is the point where $f'(c)$ equals it." }]}>
+
+Find the number $`c`$ promised by the Mean Value Theorem for $`f(x) = x^2`$ on <M t={'[{a}, {b}]'} />.
+
+<Hint>
+
+Set $`f'(c) = 2c`$ equal to the secant slope.
+
+</Hint>
+
+<Solution>
+
+Secant slope <M t={String.raw`\frac{{b^2} - {a^2}}{{b - a}} = {a + b}`} />, so <M t={'2c = {a + b}'} /> and <M t={'c = {(a + b)/2}'} />. For a parabola it's always the midpoint.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-rolle" answer="1/sqrt(3)" difficulty="medium"
+	mistakes={[{ answer: '-1/sqrt(3)', why: 'That solves $3c^2 = 1$, but it is outside the interval $(0, 1)$.' }]}>
+
+Check that $`f(x) = x^3 - x`$ satisfies Rolle's theorem on $`[0, 1]`$, and find the $`c`$ it promises.
+
+<Hint>
+
+Solve $`3c^2 - 1 = 0`$ for $`c`$ in $`(0, 1)`$.
+
+</Hint>
+
+<Solution>
+
+A polynomial is continuous and differentiable, and $`f(0) = 0 = f(1)`$. $`3c^2 = 1`$ gives $`c = \pm\frac{1}{\sqrt3}`$, and only $`c = \frac{1}{\sqrt3} \approx 0.577`$ is in $`(0, 1)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-rolle-abs" difficulty="medium">
+
+$`f(x) = \lvert x \rvert`$ has $`f(-1) = f(1) = 1`$, yet no $`c`$ in $`(-1, 1)`$ has $`f'(c) = 0`$. Why isn't that a contradiction?
+
+<Choice why="$|x|$ has no breaks: you can draw it without lifting the pen.">Because $`f`$ is not continuous on $`[-1, 1]`$</Choice>
+<Choice correct>Because $`f`$ is not differentiable at $`x = 0`$</Choice>
+<Choice why="Rolle only needs the two end values to be equal, whatever their sign.">Because $`f(-1)`$ and $`f(1)`$ are positive</Choice>
+<Choice why="A theorem can't be contradicted; one of its hypotheses must fail here.">It does contradict Rolle's theorem</Choice>
+
+<Hint>
+
+Which hypothesis fails?
+
+</Hint>
+
+<Solution>
+
+The corner at 0 means $`|x|`$ isn't differentiable on all of $`(-1, 1)`$, so the theorem promises nothing. The slope jumps from $`-1`$ to $`+1`$ without passing 0.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-speed-trap" params={{ D: { list: [12, 8, 10, 15, 20], value: 12 }, m: { min: 5, max: 10, value: 6 } }} where="60*D/m >= 80 and 60*D/m <= 160" answer="60*D/m" unit="km/h" difficulty="easy"
+	mistakes={[{ answer: 'D/m', why: 'That is in km per minute; the question wants km/h.' }]}>
+
+A car passes two section-control cameras <P e="D" /> km apart, <P e="m" /> minutes apart. What speed does the Mean Value Theorem guarantee it had at some instant?
+
+<Hint>
+
+<P e="m" /> minutes is <M t={String.raw`\frac{{m}}{60}`} /> of an hour.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{D}}{{m}/60} = {60*D/m}`} digits={1} /> km/h.
+
+</Solution>
+
+</Exercise>
+
+## What the MVT buys you
+
+You'll rarely hunt for the actual $`c`$. The point is what it proves. For any $`x_1 < x_2`$, $`f(x_2) - f(x_1) = f'(c)(x_2 - x_1)`$ for some $`c`$ in between.
+
+<Callout type="theorem" title="Consequences of the MVT">
+
+On an interval:
+
+1. If $`f'(x) = 0`$ everywhere, then $`f`$ is constant. (Because $`f(x_2) - f(x_1) = 0 \cdot (x_2 - x_1) = 0`$.)
+2. If $`f'(x) = g'(x)`$ everywhere, then $`f(x) = g(x) + C`$ for some constant $`C`$. (Apply 1 to $`f - g`$.)
+3. If $`f'(x) > 0`$ everywhere, then $`f`$ is increasing; if $`f'(x) < 0`$, it is decreasing.
+4. If $`\lvert f'(x) \rvert \le M`$ everywhere, then $`\lvert f(x_2) - f(x_1) \rvert \le M\,\lvert x_2 - x_1 \rvert`$.
+
+</Callout>
+
+They look modest. Fact 3 drives [curve sketching](/learn/calculus/curve-sketching). Fact 2 is the reason every answer in [antiderivatives](/learn/calculus/antiderivatives) ends in "+ C". Fact 4 says a sensor that changes at most 2 units per second can't move more than 0.2 units in 0.1 s.
+
+<Exercise id="ev-fridge" params={{ q: { list: [0.4, 0.3, 0.5], value: 0.4 }, s: { list: [45, 30, 60, 90], value: 45 } }} answer="4 + q*s/60" unit="°C" difficulty="medium"
+	mistakes={[{ answer: '4 + q*s', why: 'The rate is per minute, so the time must be in minutes too.' }]}>
+
+With the door open, a fridge's temperature rises by at most <P e="q" /> °C per minute. It's at 4 °C when you open the door and you close it <P e="s" /> s later. What is the highest temperature the MVT allows it to have reached?
+
+<Hint>
+
+Fact 4: $`|T(t_2) - T(t_1)| \le M\,|t_2 - t_1|`$, with time in minutes.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T({s/60}) - T(0) = T'(c) \cdot {s/60} \le {q} \cdot {s/60} = {q*s/60}`} />, so at most <P e="4 + q*s/60" /> °C. The milk is fine.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-one-root" difficulty="hard">
+
+Show that $`x^3 + x - 1 = 0`$ has exactly one real solution. Use the Intermediate Value Theorem for "at least one" and Rolle's theorem for "at most one".
+
+<Hint>
+
+Let $`f(x) = x^3 + x - 1`$ and compute $`f(0)`$ and $`f(1)`$.
+
+</Hint>
+
+<Hint>
+
+Two roots $`a < b`$ would let Rolle find a zero of $`f'(x) = 3x^2 + 1`$.
+
+</Hint>
+
+<Solution>
+
+At least one: $`f`$ is continuous with $`f(0) = -1`$ and $`f(1) = 1`$, so the IVT gives a root in $`(0, 1)`$.
+
+At most one: two roots $`a < b`$ would give, by Rolle, a point where $`f' = 0`$. But $`f'(x) = 3x^2 + 1 \ge 1`$. So there's exactly one, about 0.682.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history">
+
+Michel Rolle published his theorem in 1691, for polynomials only, and was for a time a loud critic of calculus. Lagrange stated the general Mean Value Theorem around 1797, and Cauchy built rigorous calculus on it in the 1820s.
+
+</Callout>
+
+## What to remember
+
+Continuous on a closed interval means a maximum and minimum exist. Find them by comparing $`f`$ at the critical numbers and the endpoints.
+
+The MVT says the average slope is hit somewhere. Its consequences: zero derivative means constant, equal derivatives differ by a constant, and the sign of $`f'`$ says up or down.
+
+Next, [curve sketching](/learn/calculus/curve-sketching) uses $`f'`$ and $`f''`$ to sort maxima from minima and draw the whole graph.

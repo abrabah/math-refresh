@@ -1,0 +1,531 @@
+---
+title: t-Tests and Comparing Groups
+description: Compare a mean with a target, compare two groups, and get more from before-and-after data.
+keywords: [t-test, t distribution, Student, degrees of freedom, one-sample, two-sample, Welch, paired, independent samples, two-proportion z-test, A/B test, robustness]
+minutes: 45
+section: Inference
+prerequisites: [probability-statistics/hypothesis-testing, probability-statistics/confidence-intervals, probability-statistics/sampling-and-estimation]
+warmup: ['probability-statistics/hypothesis-testing#z-stat', 'probability-statistics/confidence-intervals#t-interval', 'probability-statistics/sampling-and-estimation#se-mean']
+---
+
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, Plotly, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import TVersusNormal from '#lib/demos/probability-statistics/TVersusNormal.svelte';
+	import TTestRejectionRegion from '#lib/demos/probability-statistics/TTestRejectionRegion.svelte';
+	import PairedVsIndependentDesign from '#lib/demos/probability-statistics/PairedVsIndependentDesign.svelte';
+
+	// blood pressure of 8 patients before and after treatment (paired data)
+	const before = [150, 142, 160, 138, 155, 147, 165, 151];
+	const after = [144, 140, 152, 139, 147, 141, 158, 148];
+	const pairedData = [
+		...before.map((b, i) => ({
+			type: 'scatter',
+			mode: 'lines+markers',
+			x: ['before', 'after'],
+			y: [b, after[i]],
+			line: { color: b > after[i] ? '#3d7dd8' : '#e05d5d', width: 2 },
+			marker: { size: 8 },
+			showlegend: false,
+			hovertemplate: `patient ${i + 1}: %{y} mmHg<extra></extra>`
+		}))
+	];
+	const pairedLayout = {
+		xaxis: { title: { text: '' } },
+		yaxis: { title: { text: 'systolic blood pressure (mmHg)' } },
+		margin: { l: 60, r: 20, t: 10, b: 40 }
+	};
+</script>
+
+In 1908 William Sealy Gosset, a brewer at Guinness in Dublin, had a problem. His barley experiments were expensive, so he often had four or five measurements, and the statistics of the day assumed $`s`$ was as good as $`\sigma`$. With five measurements it isn't, and the normal-based answers looked more certain than they were.
+
+He worked out the right distribution and published it as "Student". *Student's t-test* now runs millions of times a day.
+
+## The t distribution
+
+In [hypothesis testing](/learn/probability-statistics/hypothesis-testing), $`z = (\bar x - \mu_0)/(\sigma/\sqrt n)`$ needed the true $`\sigma`$. Swap in $`s`$ and you get the *t statistic*:
+
+```math
+t = \frac{\bar x - \mu_0}{s/\sqrt n}.
+```
+
+$`s`$ wobbles from sample to sample, so $`t`$ spreads wider than $`z`$. For normal data it follows a *t distribution with $`n - 1`$ degrees of freedom (df)*.
+
+<TVersusNormal />
+
+At 1 to 5 df the tails are much heavier, so the critical value $`t^*`$ must be bigger. By 30 df, $`t^* = 2.04`$ is close to 1.96.
+
+<Callout type="key" title="Why n − 1 degrees of freedom?">
+
+The df count the independent pieces of information behind $`s`$. As in [sampling and estimation](/learn/probability-statistics/sampling-and-estimation), estimating the mean uses one up. Fewer df, shakier $`s`$, heavier tails.
+
+</Callout>
+
+<Exercise id="t-beyond-196" answer={0.107} tol={0.03} difficulty="easy">
+
+With 5 degrees of freedom, what is the probability that a t-distributed value is beyond $`\pm 1.96`$? Read it to 3 decimal places from the t-versus-normal demo in this lesson, or from software.
+
+<Hint>
+
+Set the slider to 5 and read $`P(|T| \ge 1.96)`$ under the plot.
+
+</Hint>
+
+<Solution>
+
+About 0.107. Using $`z^* = 1.96`$ with a sample of 6 gives false alarms over 10% of the time, not 5%. That's the error Gosset fixed.
+
+</Solution>
+
+</Exercise>
+
+## The one-sample t-test
+
+Compare one group's mean with a fixed value: a label claim, a legal limit, a design target.
+
+<Callout type="definition" title="One-sample t-test">
+
+To test $`H_0: \mu = \mu_0`$, compute
+
+```math
+t = \frac{\bar x - \mu_0}{s / \sqrt n}, \qquad \text{df} = n - 1,
+```
+
+and get the p-value from the t distribution with $`n - 1`$ df. The matching confidence interval is $`\bar x \pm t^*\,s/\sqrt n`$.
+
+</Callout>
+
+<Callout type="example" title="Do the batteries last 20 hours?">
+
+A maker claims 20 hours. A consumer group tests 10 batteries:
+
+18.6, 19.8, 20.4, 17.9, 19.1, 18.4, 20.9, 19.0, 18.2, 19.7 hours.
+
+They suspect a shortfall: $`H_0: \mu = 20`$, $`H_1: \mu < 20`$, $`\alpha = 0.05`$.
+
+1. **Summaries:** $`\bar x = 19.2`$ hours, $`s = 0.982`$ hours, so $`\operatorname{SE} = 0.982/\sqrt{10} = 0.311`$.
+2. **Test statistic:** $`t = (19.2 - 20)/0.311 = -2.58`$, with 9 df.
+3. **p-value:** $`P(T_9 \le -2.58) \approx 0.015`$. By hand: the one-sided 5% critical value for 9 df is $`-1.833`$, and we're past it.
+4. **Conclusion:** good evidence the batteries fall short, by about 0.8 hours.
+
+<TTestRejectionRegion />
+
+</Callout>
+
+<FadedExample title="Are the cereal boxes short?">
+<Line>Boxes claim 500 g. 16 boxes give $`\bar x = 497`$ g and $`s = 8`$ g. Test $`H_0: \mu = 500`$ against $`H_1: \mu < 500`$ at 5%.</Line>
+<Line answer="2" prompt="Standard error s/√n =">Standard error: $`8/\sqrt{16} = 2`$ g.</Line>
+<Line answer="-1.5" prompt="t =">Test statistic: $`t = (497 - 500)/2 = -1.5`$, with 15 df.</Line>
+<Line>The one-sided 5% critical value for 15 df is $`-1.753`$. We're not past it, so don't reject: a 3 g shortfall could be chance.</Line>
+</FadedExample>
+
+<Exercise id="df-tstar" params={{ n: { min: 8, max: 40, value: 20 } }} answer="n - 1" difficulty="easy"
+	mistakes={[{ answer: 'n', why: 'Estimating the mean uses up one piece of information.' }]}>
+
+A one-sample t-test is run on <P e="n" /> measurements. How many degrees of freedom?
+
+<Hint>
+
+One less than the number of observations.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\text{df} = n - 1 = {n - 1}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="one-sample-t" params={{ xb: { min: 101, max: 108, value: 103 }, sd: { list: [8, 10, 12, 15], value: 10 }, r: { list: [4, 5, 6, 8], value: 5 } }} where="(xb - 100)*r/sd >= 0.5 and (xb - 100)*r/sd <= 5" answer="(xb - 100)/(sd/r)" difficulty="easy"
+	mistakes={[
+		{ answer: '(xb - 100)/sd', why: 'You divided by the standard deviation. The t statistic divides by the standard error, $s/\\sqrt n$.' },
+		{ answer: '(xb - 100)/(sd/r^2)', why: 'You divided $s$ by $n$. The standard error divides by $\\sqrt n$.' }
+	]}>
+
+A national reading test is scaled so the average child scores 100. <P e="r^2" /> pupils from a school's new phonics programme have mean <P e="xb" /> and standard deviation <P e="sd" />. Compute $`t`$ for $`H_0: \mu = 100`$.
+
+<Hint>
+
+<M t={String.raw`\operatorname{SE} = s/\sqrt n = {sd}/{r}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`t = ({xb} - 100)/({sd}/\sqrt{{r^2}}) = {xb - 100}/{sd/r} = {(xb - 100)*r/sd}`} digits={3} />, with <P e="r^2 - 1" /> df.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="one-sample-decide" difficulty="medium">
+
+On a reading test scaled to a national average of 100, 25 pupils from a new phonics programme have mean 103 and standard deviation 10, so $`t = 1.5`$ for $`H_0: \mu = 100`$. The test is two-sided at $`\alpha = 0.05`$, and $`t^* = 2.064`$ for 24 df. What do you conclude?
+
+<Choice why="Rejecting needs $|t|$ beyond the critical value, and 1.5 is short of 2.064.">Reject $`H_0`$: the phonics programme raises scores</Choice>
+<Choice correct>Do not reject $`H_0`$: a difference of 3 points could plausibly be chance with this sample</Choice>
+<Choice why="Not rejecting never proves no effect. The data just can't tell.">Accept $`H_0`$: the programme has no effect</Choice>
+<Choice why="Any sample mean differs from 100 a little. The question is whether by more than chance would explain.">Reject $`H_0`$, because 103 is greater than 100</Choice>
+
+<Hint>
+
+Compare $`|t| = 1.5`$ with $`t^* = 2.064`$.
+
+</Hint>
+
+<Solution>
+
+$`|t| = 1.5 < 2.064`$, so $`p > 0.05`$ (about 0.15). The 95% CI is $`103 \pm 2.064 \times 2 = [98.9, 107.1]`$: anything from no change to a 7-point gain. The school shouldn't scrap the programme, or boast about it, yet.
+
+</Solution>
+
+</Exercise>
+
+### When is the t-test trustworthy?
+
+It assumes independent observations from a roughly normal population. With 30 or more, the CLT makes it robust to skew. With small samples, plot the data first: mild skew is fine, outliers are not, since one extreme value can run both $`\bar x`$ and $`s`$.
+
+Independence matters most. Ten measurements of one battery are not ten batteries. When assumptions fail, rank-based tests such as Wilcoxon signed-rank (one sample or paired) and Mann–Whitney (two groups) are the usual fallback, or the bootstrap.
+
+<Exercise id="t-conditions" difficulty="medium">
+
+In which situation is a one-sample t-test least appropriate?
+
+<Choice why="A fair-sized, symmetric sample is exactly where the t-test works well.">50 measured bolt lengths, with a roughly symmetric histogram</Choice>
+<Choice why="Small, but independent and roughly normal: the t-test was made for this.">12 tensile strength measurements from 12 different steel bars, with a roughly bell-shaped dot plot</Choice>
+<Choice correct>8 household incomes, one of which is 20 times larger than the others</Choice>
+<Choice why="With 200 values the central limit theorem takes care of mild skew.">200 customer satisfaction scores, mildly skewed</Choice>
+
+<Hint>
+
+Look for a small sample with a severe departure from normality.
+
+</Hint>
+
+<Solution>
+
+Eight values and one huge outlier: the mean and SD are both run by one household, and the CLT has no room to help. Use a median- or rank-based method, or log the data.
+
+</Solution>
+
+</Exercise>
+
+## Comparing two independent groups
+
+Two separate groups get different treatments: drug versus placebo, design A versus B. Do $`\mu_1`$ and $`\mu_2`$ differ? Estimate $`\mu_1 - \mu_2`$ by $`\bar x_1 - \bar x_2`$. The groups are independent, so variances add:
+
+```math
+\operatorname{SE} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}.
+```
+
+<Callout type="definition" title="Two-sample t-test (Welch)">
+
+To test $`H_0: \mu_1 = \mu_2`$, compute
+
+```math
+t = \frac{\bar x_1 - \bar x_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}.
+```
+
+The degrees of freedom come from the *Welch–Satterthwaite* formula, which software handles:
+
+```math
+\text{df} = \frac{\left(\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}\right)^2}{\frac{(s_1^2/n_1)^2}{n_1 - 1} + \frac{(s_2^2/n_2)^2}{n_2 - 1}}.
+```
+
+By hand, the safe shortcut is $`\text{df} = \min(n_1, n_2) - 1`$. The interval for $`\mu_1 - \mu_2`$ is $`(\bar x_1 - \bar x_2) \pm t^*\,\operatorname{SE}`$.
+
+</Callout>
+
+The older *pooled* t-test assumes equal standard deviations and uses $`\text{df} = n_1 + n_2 - 2`$. Welch's version drops that assumption and loses almost nothing, which is why it's the default in most software.
+
+<Callout type="example" title="Does the fertiliser work?">
+
+27 tomato pots, 12 randomly assigned a new fertiliser and 15 the standard. Yields (kg per plant):
+
+| group | $`n`$ | mean | SD |
+| --- | --- | --- | --- |
+| new fertiliser | 12 | 24.8 | 3.1 |
+| standard | 15 | 21.6 | 3.6 |
+
+1. **Difference:** $`24.8 - 21.6 = 3.2`$ kg.
+2. **Standard error:** $`\sqrt{3.1^2/12 + 3.6^2/15} = \sqrt{0.801 + 0.864} = \sqrt{1.665} = 1.290`$.
+3. **Test statistic:** $`t = 3.2/1.290 = 2.48`$.
+4. **df:** Welch gives 24.8 and a two-sided $`p \approx 0.020`$. With the conservative $`\text{df} = 11`$, $`t^* = 2.201`$, and $`2.48 > 2.201`$: reject at 5% either way.
+5. **Interval:** $`3.2 \pm 2.201 \times 1.290 = 3.2 \pm 2.84`$, about 0.4 to 6.0 kg extra per plant.
+
+The pots were assigned at random, so the fertiliser caused the gain.
+
+</Callout>
+
+<Exercise id="welch-t" params={{ a: { min: 60, max: 75, value: 68 }, b: { min: 55, max: 70, value: 62 } }} where="a - b >= 3 and a - b <= 10" answer="(a - b)/sqrt(144/40 + 225/50)" tol={0.005} difficulty="medium"
+	mistakes={[
+		{ answer: '(a - b)/(sqrt(144/40) + sqrt(225/50))', why: 'You added the two standard errors. For independent groups the variances add, then take the square root.' },
+		{ answer: '(a - b)/sqrt(144 + 225)', why: 'Each variance must be divided by its group size first.' }
+	]}>
+
+Task times in two app designs. A: 40 users, mean <P e="a" /> s, SD 12 s. B: 50 users, mean <P e="b" /> s, SD 15 s. Compute the two-sample t statistic for $`\bar x_A - \bar x_B`$.
+
+<Hint>
+
+$`\operatorname{SE} = \sqrt{12^2/40 + 15^2/50}`$.
+
+</Hint>
+
+<Hint>
+
+$`\operatorname{SE} = \sqrt{3.6 + 4.5} = \sqrt{8.1}`$.
+
+</Hint>
+
+<Solution>
+
+$`\operatorname{SE} = \sqrt{3.6 + 4.5} = \sqrt{8.1} \approx 2.846`$, so <M t={String.raw`t = ({a} - {b})/2.846 \approx {(a - b)/sqrt(8.1)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="welch-ci" params={{ a: { min: 60, max: 75, value: 68 }, b: { min: 55, max: 70, value: 62 } }} where="a - b >= 6 and a - b <= 10" answer="(a - b) - 2.023*sqrt(144/40 + 225/50)" tol={0.02} difficulty="medium"
+	mistakes={[{ answer: '(a - b) - 1.96*sqrt(144/40 + 225/50)', why: 'You used $z^* = 1.96$. With standard deviations estimated from the data, use $t^* = 2.023$.' }]}>
+
+Task times in two app designs. A: 40 users, mean <P e="a" /> s, SD 12 s. B: 50 users, mean <P e="b" /> s, SD 15 s. Find the lower endpoint of a 95% confidence interval for $`\mu_A - \mu_B`$, using the conservative df $`= 40 - 1 = 39`$, for which $`t^* = 2.023`$.
+
+<Hint>
+
+Interval: <M t={String.raw`{a - b} \pm 2.023 \times 2.846`} />.
+
+</Hint>
+
+<Solution>
+
+$`2.023 \times 2.846 \approx 5.757`$, so <M t={String.raw`{a - b} \pm 5.76`} />: from about <P e="a - b - 5.757" digits={2} /> s to <P e="a - b + 5.757" digits={2} /> s. It excludes 0, matching <M t={String.raw`|t| = {(a - b)/sqrt(8.1)} > 2.023`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Paired data: before and after
+
+Eight patients have their blood pressure measured, take a drug for a month, and are measured again. Each patient gives a pair of numbers.
+
+<Plotly data={pairedData} layout={pairedLayout} height={320} caption="One line per patient. Blue goes down, red goes up." />
+
+The patients range from 138 to 165 mmHg, but nearly every line slopes down. The *paired t-test* works with each patient's difference, which cancels out who they are:
+
+| patient | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before | 150 | 142 | 160 | 138 | 155 | 147 | 165 | 151 |
+| after | 144 | 140 | 152 | 139 | 147 | 141 | 158 | 148 |
+| difference $`d`$ | 6 | 2 | 8 | −1 | 8 | 6 | 7 | 3 |
+
+<Callout type="definition" title="Paired t-test">
+
+Compute the difference $`d_i`$ for each pair, then run a one-sample t-test on the differences with $`H_0: \mu_d = 0`$:
+
+```math
+t = \frac{\bar d}{s_d / \sqrt n}, \qquad \text{df} = n - 1,
+```
+
+where $`n`$ is the number of pairs.
+
+</Callout>
+
+<Callout type="example" title="Blood pressure, paired analysis">
+
+$`\bar d = 39/8 = 4.875`$ mmHg and $`s_d = 3.23`$ mmHg, so $`\operatorname{SE} = 3.23/\sqrt 8 = 1.14`$ and
+
+```math
+t = \frac{4.875}{1.14} = 4.27, \qquad \text{df} = 7.
+```
+
+Well past the 5% critical value of 2.365 ($`p \approx 0.004`$). A drop of about $`4.9 \pm 2.365 \times 1.14 = 4.9 \pm 2.7`$ mmHg.
+
+</Callout>
+
+<Callout type="warning" title="Analysing paired data as independent groups">
+
+Ignore the pairing and run a two-sample test on the two columns. The mean difference is still 4.875, but each column's SD (about 8.9 and 6.5) now includes all the differences between patients. The SE becomes $`\sqrt{8.9^2/8 + 6.5^2/8} \approx 3.9`$, so $`t \approx 1.24`$ and $`p \approx 0.24`$.
+
+Same data, opposite verdict. The paired analysis is right, and it's why good experiments pair whenever they can.
+
+</Callout>
+
+<Exercise id="paired-or-not" difficulty="easy">
+
+Which study calls for a paired t-test?
+
+<Choice why="Equal group sizes don't make pairs. Each nurse has no particular teacher to be compared with.">Comparing the salaries of 50 randomly chosen nurses and 50 randomly chosen teachers</Choice>
+<Choice correct>Measuring the reaction time of 20 drivers both before and after drinking two beers</Choice>
+<Choice why="Different phones in each group: two independent samples.">Comparing the battery life of 30 phones of brand A with 30 phones of brand B</Choice>
+<Choice why="Different students in each school, so the groups are independent.">Comparing exam results of students from two different schools</Choice>
+
+<Hint>
+
+Where are the same subjects measured twice?
+
+</Hint>
+
+<Solution>
+
+Only the drivers are measured twice. The rest compare separate groups, so they need Welch.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="paired-t" answer={5.14} tol={0.005} difficulty="medium"
+	mistakes={[
+		{ answer: 2.098, why: 'You divided by $s_d$ itself. Divide by the standard error, $s_d/\\sqrt n$.' },
+		{ answer: 5.63, why: 'Your $s_d$ divides by $n$. A sample standard deviation divides by $n - 1$.' }
+	]}>
+
+Six vans drive the same route with standard fuel and with an additive. Improvements in fuel economy (km per litre, additive minus standard):
+
+1.2, 0.8, 1.5, 0.3, 1.0, 0.6.
+
+Compute the paired t statistic.
+
+<Hint>
+
+$`\bar d = 5.4/6 = 0.9`$; the deviations are $`0.3, -0.1, 0.6, -0.6, 0.1, -0.3`$.
+
+</Hint>
+
+<Hint>
+
+The squared deviations sum to $`0.92`$, so $`s_d = \sqrt{0.92/5}`$.
+
+</Hint>
+
+<Solution>
+
+$`\bar d = 0.9`$. Squared deviations: $`0.09 + 0.01 + 0.36 + 0.36 + 0.01 + 0.09 = 0.92`$, so $`s_d = \sqrt{0.92/5} = \sqrt{0.184} \approx 0.429`$. Then
+
+```math
+t = \frac{0.9}{0.429/\sqrt 6} = \frac{0.9}{0.175} \approx 5.14, \qquad \text{df} = 5.
+```
+
+Far past 2.571: the additive helps, by about $`0.9 \pm 0.45`$ km/l.
+
+</Solution>
+
+</Exercise>
+
+## Comparing two proportions
+
+For yes/no outcomes, compare proportions. With large samples the CLT gives a z-test. Under $`H_0: p_1 = p_2`$ both groups share one proportion, estimated by pooling:
+
+<Callout type="definition" title="Two-proportion z-test">
+
+```math
+\hat p = \frac{x_1 + x_2}{n_1 + n_2}, \qquad
+z = \frac{\hat p_1 - \hat p_2}{\sqrt{\hat p(1 - \hat p)\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}}.
+```
+
+Use it with at least about 10 successes and 10 failures per group. For the interval, use the unpooled SE from [confidence intervals](/learn/probability-statistics/confidence-intervals).
+
+</Callout>
+
+<Callout type="example" title="The checkout A/B test">
+
+Old page: 200 of 2,000 bought ($`\hat p_A = 0.10`$). New page: 260 of 2,000 ($`\hat p_B = 0.13`$). Pooled: $`\hat p = 460/4000 = 0.115`$.
+
+```math
+z = \frac{0.13 - 0.10}{\sqrt{0.115 \times 0.885 \times \left(\tfrac{1}{2000} + \tfrac{1}{2000}\right)}} = \frac{0.03}{0.01009} = 2.97.
+```
+
+Two-sided $`p \approx 0.003`$, in line with the 1-to-5-point interval for this test in [confidence intervals](/learn/probability-statistics/confidence-intervals).
+
+</Callout>
+
+<Exercise id="two-prop-z" params={{ xa: { min: 75, max: 105, value: 90 }, xb: { min: 100, max: 140, value: 120 } }} where="xb - xa >= 15" answer="(xb - xa)/1500/sqrt((xa + xb)/3000*(1 - (xa + xb)/3000)*2/1500)" tol={0.005} difficulty="hard">
+
+A charity emails two versions of an appeal to 1,500 supporters each. A gets <P e="xa" /> donations, B gets <P e="xb" />. Compute the two-proportion z statistic for B versus A.
+
+<Steps>
+<Step answer="(xa + xb)/3000">What is the pooled proportion $`\hat p`$?</Step>
+<Step answer="sqrt((xa + xb)/3000*(1 - (xa + xb)/3000)*2/1500)" tol={0.005}>What is the standard error under $`H_0`$?</Step>
+</Steps>
+
+<Hint>
+
+<M t={String.raw`\hat p_A = {xa/1500}`} digits={4} />, <M t={String.raw`\hat p_B = {xb/1500}`} digits={4} />, pooled <M t={String.raw`\hat p = {xa + xb}/3000 = {(xa + xb)/3000}`} digits={4} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\operatorname{SE} = \sqrt{{(xa + xb)/3000} \times {1 - (xa + xb)/3000} \times (2/1500)}`} digits={4} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{SE} = \sqrt{{(xa + xb)/3000*(1 - (xa + xb)/3000)} \times 0.001333} \approx {sqrt((xa + xb)/3000*(1 - (xa + xb)/3000)*2/1500)}`} digits={5} display />
+
+<M t={String.raw`z = \frac{{xb/1500} - {xa/1500}}{{sqrt((xa + xb)/3000*(1 - (xa + xb)/3000)*2/1500)}}`} digits={5} display />
+
+So <M t={String.raw`z \approx {(xb - xa)/1500/sqrt((xa + xb)/3000*(1 - (xa + xb)/3000)*2/1500)}`} digits={3} />, and two-sided <M t={String.raw`p \approx {2*(1 - 0.5*(1 + erf((xb - xa)/1500/sqrt((xa + xb)/3000*(1 - (xa + xb)/3000)*2/1500)/sqrt(2))))}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Choosing the right test
+
+| Situation | Test | df |
+| --- | --- | --- |
+| one group's mean vs a fixed value | one-sample t | $`n - 1`$ |
+| two separate groups, compare means | two-sample (Welch) t | Welch formula, or $`\min(n_1, n_2) - 1`$ |
+| same subjects measured twice, or matched pairs | paired t (on the differences) | pairs $`- 1`$ |
+| two groups, yes/no outcome | two-proportion z | (normal) |
+| more than two groups | analysis of variance (ANOVA) | beyond this course |
+| categorical outcomes in a table | [chi-square test](/learn/probability-statistics/chi-square-tests) | (rows − 1)(cols − 1) |
+
+<Callout type="engineering" title="Crossover trials">
+
+In a crossover trial each patient gets both treatments, one after the other, in random order. The analysis is paired, so it often needs far fewer patients than with two separate groups.
+
+</Callout>
+
+<Exercise id="why-pairing" difficulty="hard">
+
+Do new shoes make runners faster? Design A: 20 athletes run 5 km in old shoes, a different 20 in new ones. Design B: the same 20 run in both, on different days, in random order.
+
+<PairedVsIndependentDesign />
+
+Explain why B detects a real effect with fewer athletes, using what each test's standard error contains. Why randomise the order?
+
+<Hint>
+
+Compare $`\sqrt{s_1^2/n_1 + s_2^2/n_2}`$ with $`s_d/\sqrt n`$: what variation does each $`s`$ measure?
+
+</Hint>
+
+<Hint>
+
+What else could change between a first and second run?
+
+</Hint>
+
+<Solution>
+
+In A, $`s_1`$ and $`s_2`$ measure how 5 km times vary between athletes, which can be minutes, while the shoes might be worth seconds. The signal drowns.
+
+In B, each athlete is their own control. $`s_d`$ measures only how the shoe effect varies between athletes, plus day-to-day noise. Ability cancels, so the test is far more powerful.
+
+Randomise the order because athletes may improve with practice or tire between runs. If everyone wore old shoes first, that would masquerade as a shoe effect.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+With $`s`$ in place of $`\sigma`$, use the t distribution with $`n - 1`$ df. One group against a target: one-sample t. Two separate groups: Welch. Before and after: a one-sample t on the differences, and never treat paired data as independent.
+
+For yes/no outcomes, the two-proportion z-test. With small samples, plot first.
+
+Next: counts in categories, and the chi-square test.

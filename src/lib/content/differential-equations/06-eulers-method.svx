@@ -1,0 +1,412 @@
+---
+title: Euler's Method
+description: No formula? Follow the slope field in small steps, and pick the steps with care.
+keywords: [Euler's method, numerical solution, step size, local error, global error, order of accuracy, improved Euler, Heun's method, Runge-Kutta, RK4, stiff equation, numerical stability, backward Euler]
+minutes: 40
+section: First-order equations
+prerequisites: [differential-equations/what-is-a-differential-equation, calculus/linear-approximation]
+warmup: ['differential-equations/what-is-a-differential-equation#slope-at-point', 'calculus/linear-approximation#la-linearise-sqrt']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import EulerMethod from '#lib/demos/differential-equations/EulerMethod.svelte';
+</script>
+
+$`y' = y^2 - t`$ isn't separable, isn't linear, and its solutions can't be written with elementary functions at all. A video game's physics engine solves equations like it sixty times a second anyway.
+
+It does what you did by eye on the slope field: follow the slope a short way, look again, repeat. Euler wrote that down as an algorithm in 1768, and every numerical ODE solver descends from it.
+
+## Follow the tangent
+
+To solve $`y' = f(t, y)`$, $`y(t_0) = y_0`$: at the start you know the slope exactly, $`f(t_0, y_0)`$. Over a short step $`h`$ the solution hugs its tangent line, so
+
+```math
+y(t_0 + h) \approx y_0 + h\,f(t_0, y_0).
+```
+
+Call that $`y_1`$, read the slope at the new point, and step again.
+
+<Callout type="definition" title="Euler's method">
+
+Choose a *step size* $`h`$. Starting from $`(t_0, y_0)`$, compute
+
+```math
+t_{n+1} = t_n + h, \qquad y_{n+1} = y_n + h\,f(t_n, y_n), \qquad n = 0, 1, 2, \dots
+```
+
+Then $`y_n \approx y(t_n)`$.
+
+</Callout>
+
+In Taylor terms, Euler keeps $`y + hy'`$ and throws away $`\tfrac12 h^2 y''`$. In integral terms, it replaces $`\int_t^{t+h} f\,ds`$ with a left-endpoint rectangle. Both views come back later.
+
+<Callout type="example" title="Euler by hand">
+
+Approximate $`y(1)`$ for $`y' = y`$, $`y(0) = 1`$ (exact: $`e \approx 2.71828`$) with $`h = 0.25`$.
+
+| $`n`$ | $`t_n`$ | $`y_n`$ | slope $`f = y_n`$ | $`y_{n+1} = y_n + 0.25\,f`$ | exact $`e^{t_{n+1}}`$ |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 1 | 1 | 1.25 | 1.2840 |
+| 1 | 0.25 | 1.25 | 1.25 | 1.5625 | 1.6487 |
+| 2 | 0.5 | 1.5625 | 1.5625 | 1.9531 | 2.1170 |
+| 3 | 0.75 | 1.9531 | 1.9531 | 2.4414 | 2.7183 |
+
+Euler says 2.4414, off by 0.28. Each step just multiplies by 1.25.
+
+</Callout>
+
+<FadedExample title="Two Euler steps for y' = y − t, y(0) = 2, h = 0.5">
+<Line>Slope at the start: $`f(0, 2) = 2 - 0 = 2`$.</Line>
+<Line answer={3} prompt="y1 =">$`y_1 = 2 + 0.5 \cdot 2 = 3`$.</Line>
+<Line answer={2.5} prompt="slope f(0.5, y1) =">$`f(0.5, 3) = 3 - 0.5 = 2.5`$.</Line>
+<Line answer={4.25} prompt="y2 =">$`y_2 = 3 + 0.5 \cdot 2.5 = 4.25 \approx y(1)`$.</Line>
+</FadedExample>
+
+<Exercise id="euler-one-step" params={{ a: [1, 4], h: { list: [0.1, 0.2, 0.5], value: 0.1 } }} answer="a + h*a" difficulty="easy"
+	mistakes={[{ answer: 'h*a', why: 'That is only the change $h\\,f$. Add it to the starting value.' }]}>
+
+For $`y' = t + y`$ with <M t={String.raw`y(0) = {a}`} />, take one Euler step with <M t={String.raw`h = {h}`} />. What is $`y_1`$?
+
+<Hint>
+
+$`y_1 = y_0 + h\,f(t_0, y_0)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f(0, {a}) = {a}`} />, so <M t={String.raw`y_1 = {a} + {h} \cdot {a} = {a + h*a}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="euler-two-steps" params={{ a: [1, 4], h: { list: [0.1, 0.2, 0.5], value: 0.1 } }} answer="a*(1 + h) + h*(h + a*(1 + h))" difficulty="easy"
+	mistakes={[{ answer: 'a*(1 + h)^2', why: 'The second slope is $f(t_1, y_1) = t_1 + y_1$. Did you leave out $t_1$?' }]}>
+
+For $`y' = t + y`$ with <M t={String.raw`y(0) = {a}`} />, use two Euler steps with <M t={String.raw`h = {h}`} /> to approximate <M t={String.raw`y({2*h})`} />.
+
+<Hint>
+
+The first step gives <M t={String.raw`y_1 = {a*(1 + h)}`} />; the new slope is <M t={String.raw`f({h}, {a*(1 + h)})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y_1 = {a} + {h}\cdot {a} = {a*(1 + h)}`} />, then <M t={String.raw`f({h}, {a*(1 + h)}) = {h + a*(1 + h)}`} />, so <M t={String.raw`y_2 = {a*(1 + h)} + {h*(h + a*(1 + h))} = {a*(1 + h) + h*(h + a*(1 + h))}`} />. The exact value is about <P e="(a + 1)*e^(2*h) - 2*h - 1" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="euler-compound" answer="(1 + 1/n)^n" vars={['n']} domain={[1, 20]} difficulty="medium">
+
+Apply Euler to $`y' = y`$, $`y(0) = 1`$, with $`n`$ equal steps of $`h = 1/n`$ up to $`t = 1`$. Give $`y_n`$ as a formula in $`n`$.
+
+<Hint>
+
+Each step is $`y_{k+1} = (1 + h)\,y_k`$.
+
+</Hint>
+
+<Solution>
+
+$`y_n = \left(1 + \tfrac1n\right)^n`$, which tends to $`e`$. Euler on $`y' = y`$ is compound interest.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="euler-viral" params={{ r: { list: [0.3, 0.4, 0.5, 0.6], value: 0.5 }, a: { list: [500, 1000, 1500, 2000], value: 1000 } }} answer="a + r*a*(1 - a/10000) + r*(a + r*a*(1 - a/10000))*(1 - (a + r*a*(1 - a/10000))/10000)" difficulty="easy"
+	mistakes={[{ answer: 'a + 2*r*a*(1 - a/10000)', why: 'That is one step of 2 hours. Take two 1-hour steps, with a new slope at the second.' }]}>
+
+A video's share count follows <M t={String.raw`N' = {r}\,N\left(1 - \dfrac{N}{10\,000}\right)`} /> ($`t`$ in hours) and stands at <P e="a" />. Use two Euler steps of 1 hour to estimate the count 2 hours later.
+
+<Hint>
+
+First slope: <M t={String.raw`{r} \cdot {a} \cdot {1 - a/10000} = {r*a*(1 - a/10000)}`} />.
+
+</Hint>
+
+<Solution>
+
+- <M t={String.raw`N_1 = {a} + {r*a*(1 - a/10000)} = {a + r*a*(1 - a/10000)}`} />.
+- Slope <M t={String.raw`{r} \cdot {a + r*a*(1 - a/10000)} \cdot {1 - (a + r*a*(1 - a/10000))/10000}`} digits={6} />, so <M t={String.raw`N_2 \approx {a + r*a*(1 - a/10000) + r*(a + r*a*(1 - a/10000))*(1 - (a + r*a*(1 - a/10000))/10000)}`} digits={3} /> shares.
+
+</Solution>
+
+</Exercise>
+
+## Watching the error
+
+Start the demo on $`y' = y`$ with a big step. The red polygon sags below the curve, because tangent lines undershoot a curve that bends upwards. Now shrink $`h`$ and watch the error readout.
+
+<EulerMethod />
+
+Halving $`h`$ roughly halves the error:
+
+| $`h`$ | Euler $`y(1)`$ | error | error / $`h`$ |
+| --- | --- | --- | --- |
+| 0.25 | 2.4414 | 0.2769 | 1.11 |
+| 0.125 | 2.5658 | 0.1525 | 1.22 |
+| 0.0625 | 2.6379 | 0.0804 | 1.29 |
+| 0.03125 | 2.6770 | 0.0413 | 1.32 |
+| 0.015625 | 2.6973 | 0.0209 | 1.34 |
+
+The last column settles towards $`e/2 \approx 1.36`$, so the error is proportional to $`h`$.
+
+<Callout type="theorem" title="Error of Euler's method">
+
+- *Local error* (one step): $`O(h^2)`$, the dropped $`\tfrac12 h^2y''`$.
+- *Global error* (at a fixed final time $`T`$): $`(T - t_0)/h`$ steps of $`O(h^2)`$ each, so $`O(h)`$.
+
+Euler's method is a *first-order method*: the global error is roughly $`Ch`$ for small $`h`$.
+
+</Callout>
+
+That's bad news. Each extra correct digit costs ten times the steps, and six digits here would take hundreds of thousands.
+
+<Exercise id="euler-error-scaling" params={{ e0: { list: [0.06, 0.08, 0.12, 0.2], value: 0.08 }, m: { list: [2, 4, 5], value: 4 } }} answer="e0/m" difficulty="easy"
+	mistakes={[{ answer: 'e0/m^2', why: 'That is how a second-order method behaves. Euler is first order.' }]}>
+
+Euler with $`h = 0.1`$ gives an error of about <M t={String.raw`{e0}`} /> at $`t = 2`$. Estimate the error with <M t={String.raw`h = {0.1/m}`} />.
+
+<Hint>
+
+First order means error proportional to $`h`$.
+
+</Hint>
+
+<Solution>
+
+$`h`$ is divided by <P e="m" />, so the error is about <M t={String.raw`{e0}/{m} = {e0/m}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="euler-undershoot" difficulty="medium">
+
+For $`y' = y`$, $`y(0) = 1`$, Euler always underestimates the solution, whatever the step. Explain why from the shape of the curve.
+
+<Hint>
+
+What is the sign of $`y''`$, and where do tangent lines sit on a concave-up curve?
+
+</Hint>
+
+<Solution>
+
+$`e^{t}`$ is concave up, so it lies above its tangent lines and each step lands below it. From there the next slope, $`y_n`$, is too small as well, so the gap only grows.
+
+</Solution>
+
+</Exercise>
+
+## Better methods
+
+Euler only looks at the slope at the start of a step. Sample it in more places and average.
+
+<Callout type="definition" title="Improved Euler (Heun's method)">
+
+```math
+\begin{aligned}
+k_1 &= f(t_n, y_n) &&\text{slope at the start} \\
+k_2 &= f(t_n + h,\; y_n + h\,k_1) &&\text{slope at the Euler prediction of the end} \\
+y_{n+1} &= y_n + \frac{h}{2}\,(k_1 + k_2) &&\text{step with the average slope}
+\end{aligned}
+```
+
+Euler predicts, the average corrects: a *predictor–corrector* method. It's the trapezoidal rule, with global error $`O(h^2)`$, so it is *second order*.
+
+</Callout>
+
+Halve $`h`$ and the error drops fourfold. For $`y' = y`$, Heun with $`h = 0.25`$ is off by 0.023, as good as Euler with sixteen times the steps.
+
+The classic workhorse is fourth-order *Runge–Kutta*, *RK4*, with four slopes per step:
+
+```math
+\begin{aligned}
+k_1 &= f(t_n, y_n), & k_2 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_1\right), \\
+k_3 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_2\right), & k_4 &= f(t_n + h,\; y_n + h\,k_3), \\
+y_{n+1} &= y_n + \tfrac h6\,(k_1 + 2k_2 + 2k_3 + k_4).
+\end{aligned}
+```
+
+Global error $`O(h^4)`$: halve the step, cut the error 16-fold. Switch on RK4 in the demo; even at $`h = 0.5`$ you'll struggle to see it leave the exact curve. Every interactive figure in this module runs on RK4. Library solvers such as SciPy's `solve_ivp` go further and adapt $`h`$ as they go; see the [ODE solvers lesson](/learn/numerical-methods/ode-solvers).
+
+<Exercise id="heun-one-step" params={{ h: { list: [0.2, 0.4, 0.5, 0.6], value: 0.5 } }} answer="1 + h/2*(1 + (1 + h))" difficulty="medium"
+	mistakes={[{ answer: '1 + h', why: 'That is a plain Euler step. Average the start slope with the slope at the predicted end.' }, { answer: '1 + h*(1 + h)', why: 'You used only the end slope $k_2$. Heun steps with the average of $k_1$ and $k_2$.' }]}>
+
+Take one improved Euler step for $`y' = y`$, $`y(0) = 1`$, with <M t={String.raw`h = {h}`} />. (Exact: <M t={String.raw`e^{{h}} \approx {e^h}`} digits={4} />.)
+
+<Hint>
+
+$`k_1 = f(0, 1)`$; $`k_2`$ is the slope at the predictor <M t={String.raw`1 + {h}k_1`} />.
+
+</Hint>
+
+<Solution>
+
+$`k_1 = 1`$, <M t={String.raw`k_2 = {1 + h}`} />, so
+
+<M t={String.raw`y_1 = 1 + \frac{{h}}{2}(1 + {1 + h}) = {1 + h/2*(2 + h)}.`} display />
+
+Error <P e="e^h - (1 + h + h^2/2)" digits={3} />, against <P e="e^h - 1 - h" digits={3} /> for one Euler step.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="order-choice" difficulty="medium">
+
+A method has global error $`0.0032`$ at $`h = 0.1`$ and $`0.0002`$ at $`h = 0.05`$. What is its order?
+
+<Choice why="Order 1 would cut the error by 2 when $h$ halves, not by 16.">1</Choice>
+<Choice why="Order 2 would cut it by $2^2 = 4$. Compute the actual ratio of the errors.">2</Choice>
+<Choice why="Order 3 means a factor $2^3 = 8$; the ratio here is larger.">3</Choice>
+<Choice correct>4</Choice>
+
+<Hint>
+
+Write the shrink factor as a power of 2.
+
+</Hint>
+
+<Solution>
+
+$`0.0032/0.0002 = 16 = 2^4`$, so order 4.
+
+</Solution>
+
+</Exercise>
+
+## When small steps aren't optional
+
+Pick the stiff preset, $`y' = -15y`$. The exact solution $`e^{-15t}`$ vanishes almost at once. Euler with $`h = 0.1`$ zig-zags, and at $`h = 0.2`$ it explodes.
+
+Here's why. On $`y' = -\lambda y`$ with $`\lambda > 0`$, Euler gives
+
+```math
+y_{n+1} = y_n - h\lambda y_n = (1 - h\lambda)\,y_n \quad\Longrightarrow\quad y_n = (1 - h\lambda)^n y_0.
+```
+
+That only decays if $`\lvert 1 - h\lambda\rvert < 1`$, so $`h < 2/\lambda`$. Past that, the factor is below $`-1`$ and the numbers flip sign and grow.
+
+<Callout type="warning" title="Stiffness">
+
+An equation is *stiff* when a very fast decaying part sits alongside the slow behaviour you care about, like a circuit with time constants of a nanosecond and a second. Explicit methods such as Euler and RK4 must step shorter than the fastest time scale just to stay stable, long after that part has died. *Implicit* methods such as backward Euler, $`y_{n+1} = y_n + h\,f(t_{n+1}, y_{n+1})`$, stay stable on decaying problems at any step size. That's why circuit simulators like SPICE use them.
+
+</Callout>
+
+<Exercise id="euler-stability-limit" params={{ L: { list: [20, 25, 40, 50, 100, 200], value: 50 } }} answer="2/L" difficulty="medium"
+	mistakes={[{ answer: '1/L', why: 'That is the time constant. Euler stays bounded while $|1 - h\\lambda| \\le 1$, which allows a bit more.' }]}>
+
+In a circuit simulator, the voltage on one RC node decays as <M t={String.raw`y' = -{L}y`} /> ($`t`$ in seconds), and the simulator uses forward Euler. What is the largest step $`h`$, in seconds, for which the simulation doesn't grow without bound? (At the boundary it just oscillates at constant size.)
+
+<Hint>
+
+You need <M t={String.raw`\lvert 1 - {L}h\rvert \leq 1`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h \le 2/{L} = {2/L}`} /> s. The node's time constant is <M t={String.raw`RC = {1/L}`} /> s, so the step can't be more than twice it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="backward-euler" params={{ L: { list: [20, 30, 50, 100], value: 50 }, h: { list: [0.1, 0.2], value: 0.1 } }} answer="1/(1 + L*h)" difficulty="hard"
+	mistakes={[{ answer: '1 - L*h', why: 'That is forward Euler, using the slope at the start. Here the slope uses $y_1$ itself.' }]}>
+
+*Backward Euler* uses the slope at the end of the step: $`y_{n+1} = y_n + h\,f(t_{n+1}, y_{n+1})`$. Take one step on <M t={String.raw`y' = -{L}y`} />, $`y(0) = 1`$, with <M t={String.raw`h = {h}`} />. What is $`y_1`$?
+
+<Hint>
+
+$`y_1`$ appears on both sides of <M t={String.raw`y_1 = 1 + {h}\cdot(-{L}\,y_1)`} />; solve for it.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{1 + L*h}\,y_1 = 1`} />, so <M t={String.raw`y_1 = \tfrac{1}{{1 + L*h}}`} />. Forward Euler gives <M t={String.raw`1 - {L*h} = {1 - L*h}`} />. The cost: each implicit step means solving an equation, often by Newton's method.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Choosing a solver">
+
+Try a general adaptive Runge–Kutta solver first. If it starts taking absurdly tiny steps, your problem is probably stiff: switch to an implicit solver.
+
+</Callout>
+
+<Exercise id="euler-game-fall" params={{ n: { list: [24, 30, 50, 60, 120], value: 60 } }} answer="9.8*(n - 1)/(2*n)" tol={0.001} unit="m" difficulty="medium"
+	mistakes={[{ answer: 4.9, why: 'That is the exact fall. Euler moves the ball with the velocity from the start of each frame.' }, { answer: '9.8*(n + 1)/(2*n)', why: 'That updates the velocity before moving the ball. Here the position moves first, with the old velocity.' }]}>
+
+A game engine runs at <P e="n" /> frames per second and moves a dropped ball with Euler: each frame, position += $`h`$ × velocity, then velocity += $`h \times 9.8`$, with <M t={String.raw`h = 1/{n}`} /> s. The ball starts at rest. How far has it fallen after <P e="n" /> frames? (The exact answer is 4.9 m.)
+
+<Hint>
+
+In frame $`k`$ (counting from 0) the velocity used is $`9.8\,kh`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`0 + 1 + \dots + {n - 1} = {n*(n - 1)/2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\text{fall} = h \sum_{k=0}^{{n - 1}} 9.8\,kh = 9.8\,h^2 \cdot {n*(n - 1)/2} = \frac{9.8 \cdot {n*(n - 1)/2}}{{n^2}} \approx {9.8*(n - 1)/(2*n)} \text{ m}.`} digits={3} display />
+
+<P e="100*(4.9 - 9.8*(n - 1)/(2*n))" digits={0} /> cm short after one second. Each frame uses the velocity from the start of the frame, which is always too small.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="euler-nonlinear" answer={0.5703125} tol={0.001} difficulty="hard"
+	mistakes={[{ answer: 0.8203125, why: 'The slope is $y^2 - t$, and at the second step $t = 0.5$, not 0.' }]}>
+
+Back to the opening equation: use Euler with $`h = 0.5`$ on $`y' = y^2 - t`$, $`y(0) = 0.5`$ to approximate $`y(1)`$.
+
+<Steps>
+<Step answer={0.625}>What is $`y_1 \approx y(0.5)`$?</Step>
+<Step answer={-0.109375}>What is the slope $`f(0.5, y_1)`$ for the second step?</Step>
+</Steps>
+
+<Hint>
+
+First step: $`f(0, 0.5) = 0.25`$.
+
+</Hint>
+
+<Hint>
+
+$`y_1 = 0.625`$; the next slope is $`0.625^2 - 0.5`$.
+
+</Hint>
+
+<Solution>
+
+- $`y_1 = 0.5 + 0.5 \cdot 0.25 = 0.625`$.
+- $`f(0.5, 0.625) = -0.109375`$, so $`y_2 = 0.5703125`$.
+
+RK4 with a tiny step gives about 0.2219. Two big Euler steps are a sketch, not an answer.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Euler steps along tangents, $`y_{n+1} = y_n + h\,f(t_n, y_n)`$, with error proportional to $`h`$. Heun is second order and RK4 fourth, so they're far more accurate for the same effort. On decaying problems Euler needs $`h < 2/\lambda`$; stiff problems want implicit methods.
+
+That's first order done. Next: second-order equations, the language of springs and vibrations.

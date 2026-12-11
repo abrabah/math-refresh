@@ -1,0 +1,569 @@
+---
+title: Computing Limits
+description: "Exact limits in a few lines: substitution, tricks for 0/0, the squeeze, and sin(x)/x."
+keywords: [limit laws, direct substitution, indeterminate form, 0/0, factoring, conjugate, rationalising, squeeze theorem, sandwich theorem, sin x over x, small angle approximation]
+minutes: 40
+section: Limits & continuity
+prerequisites: [calculus/limits-intuitively, foundations/algebraic-expressions, foundations/unit-circle-and-trig-functions]
+warmup: ['calculus/limits-intuitively#table-limit', 'foundations/algebraic-expressions#factor-trinomial', 'foundations/exponents-and-roots#rationalise']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import SqueezeZoom from '#lib/demos/calculus/SqueezeZoom.svelte';
+	import SinOverXCircle from '#lib/demos/calculus/SinOverXCircle.svelte';
+</script>
+
+Tables are slow, and as $`\sin\frac{\pi}{x}`$ showed in [the last lesson](/learn/calculus/limits-intuitively), they can be fooled. You want limits you can trust, in a few lines.
+
+Almost every limit you'll meet falls to a small toolkit: a few laws, four tricks for $`\frac00`$, and one squeeze. By the end you'll have proved $`\frac{\sin x}{x} \to 1`$, which every trig derivative depends on.
+
+## The limit laws
+
+Two limits are obvious: a constant stays put, and $`x`$ goes where it's sent.
+
+```math
+\lim_{x\to a} c = c, \qquad \lim_{x\to a} x = a.
+```
+
+<Callout type="theorem" title="Limit laws">
+
+Suppose $`\lim_{x\to a} f(x) = L`$ and $`\lim_{x\to a} g(x) = M`$ both exist, and $`c`$ is a constant. Then
+
+| Law | Formula |
+| --- | --- |
+| Sum and difference | $`\lim (f \pm g) = L \pm M`$ |
+| Constant multiple | $`\lim c\,f = c\,L`$ |
+| Product | $`\lim f g = L M`$ |
+| Quotient | $`\lim \dfrac{f}{g} = \dfrac{L}{M}`$, **provided** $`M \ne 0`$ |
+| Power | $`\lim f^n = L^n`$ for any positive integer $`n`$ |
+| Root | $`\lim \sqrt[n]{f} = \sqrt[n]{L}`$ (for even $`n`$, assuming $`L \gt 0`$) |
+
+</Callout>
+
+The limit of a combination is the combination of the limits, as long as each piece has one and you never divide by zero. They hold for one-sided limits too.
+
+<Callout type="example" title="Using the laws">
+
+Find $`\displaystyle\lim_{x\to 2} \frac{x^3 + 2x - 1}{5 - x}`$.
+
+The denominator's limit is $`5 - 2 = 3 \ne 0`$, so the quotient law applies:
+
+```math
+\begin{aligned}
+\lim_{x\to2} \frac{x^3 + 2x - 1}{5 - x}
+&= \frac{\lim x^3 + 2\lim x - \lim 1}{\lim 5 - \lim x} && \text{(quotient, sum, constant multiple)} \\
+&= \frac{2^3 + 2\cdot 2 - 1}{5 - 2} && \text{(power law, basic limits)} \\
+&= \frac{11}{3}.
+\end{aligned}
+```
+
+</Callout>
+
+The answer is just the function's value at 2. No accident.
+
+<Callout type="key" title="Direct substitution">
+
+If $`f`$ is a polynomial, or a rational function with nonzero denominator at $`a`$, then
+
+```math
+\lim_{x\to a} f(x) = f(a).
+```
+
+Roots, $`\sin`$, $`\cos`$, $`e^x`$, $`\ln x`$ and their combinations behave the same way on their domains. Such functions are *continuous*, the subject of [continuity](/learn/calculus/continuity). Always substitute first.
+
+</Callout>
+
+<Exercise id="direct-poly" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 2, max: 7, value: 5 }, c: { min: 1, max: 4, value: 2 } }} where="a*c^2 - b*c + 1 != 0" answer="a*c^2 - b*c + 1" difficulty="easy">
+
+Find <M t={String.raw`\displaystyle\lim_{x\to {c}} ({a}x^2 - {b}x + 1)`} />.
+
+<Hint>
+
+It's a polynomial. Substitute.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a}({c})^2 - {b}({c}) + 1 = {a*c^2} - {b*c} + 1 = {a*c^2 - b*c + 1}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="direct-rational" params={{ k: { list: [2, 3, 4], value: 2 }, c: { list: [-1, 1, 2, -2, 3], value: -1 } }} answer="(c^3 + k*c)/(c^2 + 1)" difficulty="easy">
+
+Find <M t={String.raw`\displaystyle\lim_{x\to {c}} \frac{x^3 + {k}x}{x^2 + 1}`} />.
+
+<Hint>
+
+If the denominator isn't zero at <P e="c" />, substitute.
+
+</Hint>
+
+<Solution>
+
+The denominator is <M t={String.raw`({c})^2 + 1 = {c^2 + 1} \ne 0`} />, so
+
+<M t={String.raw`\frac{({c})^3 + {k}({c})}{{c^2 + 1}} = \frac{{c^3 + k*c}}{{c^2 + 1}} = {(c^3 + k*c)/(c^2 + 1)}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="laws-abstract" params={{ L: { min: 3, max: 6, value: 4 }, G: { list: [-2, -3, -1], value: -2 } }} where="L + G != 0 and 2*L != G^2" answer="(2*L - G^2)/(L + G)" difficulty="medium"
+	mistakes={[{ answer: '(2*L + G^2)/(L + G)', why: 'Squaring a negative number gives a positive one: $({G})^2 = {G^2}$.' }]}>
+
+Suppose <M t={String.raw`\lim_{x\to a} f(x) = {L}`} /> and <M t={String.raw`\lim_{x\to a} g(x) = {G}`} />. Find $`\displaystyle\lim_{x\to a} \frac{2f(x) - g(x)^2}{f(x) + g(x)}`$.
+
+<Hint>
+
+Check the denominator's limit isn't zero, then plug in <P e="L" /> and <P e="G" />.
+
+</Hint>
+
+<Solution>
+
+The denominator's limit is <M t={String.raw`{L + G} \ne 0`} />, so
+
+<M t={String.raw`\frac{2 \cdot {L} - ({G})^2}{{L + G}} = \frac{{2*L} - {G^2}}{{L + G}} = {(2*L - G^2)/(L + G)}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+## When substitution gives 0/0
+
+$`\dfrac{x^2 - x - 6}{x - 3}`$ at $`x = 3`$ gives $`\frac{0}{0}`$, an *indeterminate form*. It tells you nothing: $`\frac{2x}{x} \to 2`$, $`\frac{x^2}{x} \to 0`$ and $`\frac{x}{x^3}`$ blows up, yet all are $`\frac00`$ at 0. So simplify, then substitute.
+
+Cancelling is legal because the limit only looks at $`x \ne a`$, where $`x - a`$ isn't zero.
+
+### Trick 1: factor and cancel
+
+<Callout type="example" title="Factoring">
+
+```math
+\lim_{x\to3} \frac{x^2 - x - 6}{x - 3} = \lim_{x\to3} \frac{(x - 3)(x + 2)}{x - 3} = \lim_{x\to 3}(x + 2) = 5.
+```
+
+A polynomial that is 0 at $`a`$ has a factor $`x - a`$. So $`\frac00`$ from polynomials always means something cancels.
+
+</Callout>
+
+<FadedExample title="Find the limit of (x² − 2x − 8)/(x − 4) as x → 4">
+<Line>At $`x = 4`$ it is $`\frac00`$, so $`x - 4`$ is a factor of the top.</Line>
+<Line answer="x + 2" vars={['x']} prompt="x² − 2x − 8 = (x − 4) ×">$`x^2 - 2x - 8 = (x - 4)(x + 2)`$.</Line>
+<Line>Cancel: for $`x \ne 4`$ the fraction is $`x + 2`$.</Line>
+<Line answer={6} prompt="Substitute x = 4: the limit is">The limit is $`4 + 2 = 6`$.</Line>
+</FadedExample>
+
+### Trick 2: multiply by the conjugate
+
+<Callout type="example" title="Rationalising">
+
+Last lesson's table guessed $`\displaystyle\lim_{x\to 0}\frac{\sqrt{x + 4} - 2}{x} = \frac14`$. To prove it, multiply by the *conjugate* $`\sqrt{x+4} + 2`$ and use $`(A - B)(A + B) = A^2 - B^2`$:
+
+```math
+\begin{aligned}
+\frac{\sqrt{x + 4} - 2}{x}\cdot\frac{\sqrt{x+4} + 2}{\sqrt{x+4} + 2}
+&= \frac{(x + 4) - 4}{x\,(\sqrt{x + 4} + 2)} = \frac{x}{x\,(\sqrt{x + 4} + 2)} \\
+&= \frac{1}{\sqrt{x + 4} + 2} \xrightarrow{x\to0} \frac{1}{2 + 2} = \frac14.
+\end{aligned}
+```
+
+</Callout>
+
+### Trick 3: combine fractions
+
+<Callout type="example" title="A compound fraction">
+
+```math
+\begin{aligned}
+\lim_{x\to3} \frac{\frac1x - \frac13}{x - 3}
+&= \lim_{x\to3} \frac{\frac{3 - x}{3x}}{x - 3} = \lim_{x\to 3} \frac{-(x - 3)}{3x\,(x - 3)} \\
+&= \lim_{x\to3} \frac{-1}{3x} = -\frac19.
+\end{aligned}
+```
+
+</Callout>
+
+### Trick 4: expand
+
+<Callout type="example" title="Expanding a power">
+
+```math
+\lim_{h\to 0}\frac{(2 + h)^2 - 4}{h} = \lim_{h\to0}\frac{4 + 4h + h^2 - 4}{h} = \lim_{h\to 0}\frac{h(4 + h)}{h} = \lim_{h\to0}(4 + h) = 4.
+```
+
+You'll meet this one again in [the derivative](/learn/calculus/the-derivative): it's the slope of $`x^2`$ at 2.
+
+</Callout>
+
+<Exercise id="factor-1" params={{ a: { min: 1, max: 5, value: 2 }, b: { min: 1, max: 6, value: 3 } }} where="a != b" answer="a - b" difficulty="easy"
+	mistakes={[{ answer: '0', why: 'Substituting gives $0/0$, which is not 0: it means a factor cancels. Factor first.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to {a}} \frac{x^2 - {a + b}x + {a*b}}{x - {a}}`} />.
+
+<Hint>
+
+<M t={'x - {a}'} /> must be a factor of the top.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{x^2 - {a + b}x + {a*b}}{x - {a}} = \frac{(x-{a})(x-{b})}{x - {a}} = x - {b} \xrightarrow{x \to {a}} {a - b}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="factor-2" answer="5/6" difficulty="medium">
+
+Find $`\displaystyle\lim_{x\to -3} \frac{x^2 + x - 6}{x^2 - 9}`$.
+
+<Hint>
+
+Both top and bottom have a factor $`x + 3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{x^2 + x - 6}{x^2 - 9} = \frac{(x + 3)(x - 2)}{(x + 3)(x - 3)} = \frac{x - 2}{x - 3} \xrightarrow{x\to -3} \frac{-5}{-6} = \frac56.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conjugate-1" params={{ a: { list: [3, 2, 4, 5], value: 3 } }} answer="1/(2*a)" difficulty="medium">
+
+Find <M t={String.raw`\displaystyle\lim_{x\to {a^2}} \frac{\sqrt{x} - {a}}{x - {a^2}}`} />.
+
+<Hint>
+
+Notice <M t={String.raw`x - {a^2} = (\sqrt x - {a})(\sqrt x + {a})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{\sqrt x - {a}}{x - {a^2}} = \frac{\sqrt x - {a}}{(\sqrt x - {a})(\sqrt x + {a})} = \frac{1}{\sqrt x + {a}} \xrightarrow{x\to{a^2}} \frac{1}{{a} + {a}} = \frac{1}{{2*a}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="compound-1" params={{ a: { list: [2, 3, 4, 5], value: 2 } }} answer="-1/a^2" difficulty="medium"
+	mistakes={[{ answer: '1/a^2', why: 'Check the sign: for $x > 0$, $\\frac{1}{x + {a}}$ is smaller than $\\frac{1}{{a}}$, so the top is negative.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to 0} \frac{\frac{1}{x + {a}} - \frac{1}{{a}}}{x}`} />.
+
+<Hint>
+
+Put the top over <M t={'{a}(x + {a})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{1}{x+{a}} - \frac{1}{{a}} = \frac{{a} - (x + {a})}{{a}(x+{a})} = \frac{-x}{{a}(x+{a})},`} display />
+
+so the whole expression is <M t={String.raw`\dfrac{-x}{{a}x(x + {a})} = \dfrac{-1}{{a}(x+{a})} \to \dfrac{-1}{{a^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="expand-cube" params={{ a: { min: 1, max: 4, value: 1 } }} answer="3*a^2" difficulty="medium">
+
+Find <M t={String.raw`\displaystyle\lim_{h\to 0} \frac{({a} + h)^3 - {a^3}}{h}`} />.
+
+<Hint>
+
+<M t={String.raw`({a} + h)^3 = {a^3} + {3*a^2}h + {3*a}h^2 + h^3`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{a^3} + {3*a^2}h + {3*a}h^2 + h^3 - {a^3}}{h} = {3*a^2} + {3*a}h + h^2 \xrightarrow{h\to0} {3*a^2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="falling-phone" params={{ T: { list: [2, 1.5, 2.5, 3], value: 2 } }} answer="9.8*T" unit="m/s" difficulty="medium"
+	mistakes={[{ answer: '4.9*T', why: 'That is the average speed since the jump. The diver is speeding up, so the speed at the end is more.' }]}>
+
+A cliff diver drops $`s(t) = 4.9t^2`$ metres in $`t`$ seconds (ignoring air resistance). Find <M t={String.raw`\displaystyle\lim_{h\to 0}\frac{s({T} + h) - s({T})}{h}`} />, its speed at <M t={'t = {T}'} /> s.
+
+<Hint>
+
+Expand <M t={'4.9({T} + h)^2'} /> and cancel the $`h`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{4.9({T^2} + {2*T}h + h^2) - {4.9*T^2}}{h} = \frac{{9.8*T}h + 4.9h^2}{h} = {9.8*T} + 4.9h \xrightarrow{h\to0} {9.8*T} \text{ m/s},`} display />
+
+about <P e="9.8*T*3.6" digits={0} /> km/h, <P e="T" /> seconds after leaving the rock.
+
+</Solution>
+
+</Exercise>
+
+## Nonzero over zero
+
+$`\frac{c}{0}`$ with $`c \ne 0`$ is different. Nothing cancels, the top stays near $`c`$, the bottom shrinks, and the quotient blows up. Check the sign of the bottom on each side.
+
+A magnifying glass of focal length $`f`$ forms an image at distance $`v = \frac{uf}{u - f}`$ from an object at distance $`u`$. Slide the object towards the focal point and the image runs off to infinity, which is why a lighthouse lamp sits exactly there.
+
+<Callout type="example" title="Checking the signs">
+
+$`\displaystyle\lim_{x\to1} \frac{x + 1}{x - 1}`$: the top heads to 2. Just right of 1 the bottom is tiny and positive, so the quotient $`\to +\infty`$. Just left it's tiny and negative, so $`\to -\infty`$. No two-sided limit.
+
+</Callout>
+
+<Exercise id="nonzero-over-zero" difficulty="medium">
+
+What is $`\displaystyle\lim_{x\to 2^-} \frac{3}{x - 2}`$?
+
+<Choice why="A fixed number over something tiny is huge, not small.">0</Choice>
+<Choice why="The top stays 3, but dividing by a number near 0 blows it up.">3</Choice>
+<Choice correct>$`-\infty`$</Choice>
+<Choice why="Check the sign of $x - 2$ when $x$ is just below 2.">$`+\infty`$</Choice>
+
+<Hint>
+
+Just below 2, what sign is $`x - 2`$?
+
+</Hint>
+
+<Solution>
+
+Just below 2, $`x - 2`$ is small and negative, so $`\frac{3}{x-2} \to -\infty`$.
+
+</Solution>
+
+</Exercise>
+
+## The squeeze theorem
+
+What is $`\displaystyle\lim_{x\to 0} x^2\sin\frac1x`$? $`\sin\frac1x`$ has no limit at 0, so the product law is no use. But sine never leaves $`[-1, 1]`$, so
+
+```math
+-x^2 \;\le\; x^2 \sin\tfrac1x \;\le\; x^2.
+```
+
+Both outer functions go to 0, and ours is trapped between them, so it goes to 0 too. Zoom in: the blue curve wiggles forever but never leaves the funnel.
+
+<SqueezeZoom />
+
+<Callout type="theorem" title="Squeeze theorem (sandwich theorem)">
+
+If $`g(x) \le f(x) \le h(x)`$ for all $`x`$ near $`a`$ (except possibly at $`a`$), and
+
+```math
+\lim_{x\to a} g(x) = \lim_{x\to a} h(x) = L,
+```
+
+then $`\lim_{x\to a} f(x) = L`$ as well.
+
+</Callout>
+
+The art is finding the bounds. Nine times out of ten they come from $`-1 \le \sin(\text{anything}) \le 1`$, or the same for cosine.
+
+<Exercise id="squeeze-x-sin" answer={0} difficulty="medium">
+
+Find $`\displaystyle\lim_{x\to 0} x \cos\frac{1}{x}`$.
+
+<Hint>
+
+$`|x\cos\frac1x|`$ is at most $`|x|`$.
+
+</Hint>
+
+<Solution>
+
+$`-|x| \le x \cos\frac1x \le |x|`$, and both bounds go to 0. Squeeze: the limit is 0.
+
+</Solution>
+
+</Exercise>
+
+## The special limit sin(x)/x
+
+This is the limit worth the whole lesson:
+
+```math
+\lim_{x\to0}\frac{\sin x}{x} = 1 \qquad (x \text{ in radians}).
+```
+
+The proof is a squeeze and a picture. On a unit circle take $`\theta`$ between 0 and $`\frac\pi2`$, and compare three nested shapes:
+
+- the red triangle $`OAP`$, with base 1 and height $`\sin\theta`$: area $`\frac12\sin\theta`$;
+- the blue sector $`OAP`$, a slice of a circle with radius 1 and angle $`\theta`$: area $`\frac12\theta`$;
+- the purple triangle $`OAT`$, with base 1 and height $`\tan\theta`$: area $`\frac12\tan\theta`$.
+
+<SinOverXCircle />
+
+Each shape contains the previous one, so
+
+```math
+\tfrac12\sin\theta \;\le\; \tfrac12\theta \;\le\; \tfrac12\tan\theta.
+```
+
+Divide everything by $`\frac12\sin\theta`$ (positive), then take reciprocals (which flips the inequalities):
+
+```math
+1 \le \frac{\theta}{\sin\theta} \le \frac{1}{\cos\theta}
+\quad\Longrightarrow\quad
+\cos\theta \le \frac{\sin\theta}{\theta} \le 1.
+```
+
+As $`\theta\to0^+`$, $`\cos\theta \to 1`$, and the squeeze gives $`\frac{\sin\theta}{\theta} \to 1`$. The function is even, so the left side matches. ∎
+
+<Callout type="warning" title="Radians only">
+
+The sector area $`\frac12\theta`$ is only right in radians. In degrees, $`\frac{\sin x°}{x} \to \frac{\pi}{180}`$, which is why calculus lives in radians.
+
+</Callout>
+
+Two relatives come free. For $`k \ne 0`$, put $`u = kx`$:
+
+```math
+\lim_{x\to0}\frac{\sin kx}{x} = \lim_{x\to 0} k\cdot\frac{\sin kx}{kx} = k\cdot 1 = k.
+```
+
+And $`\dfrac{\tan x}{x} = \dfrac{\sin x}{x}\cdot\dfrac{1}{\cos x} \to 1 \cdot 1 = 1`$.
+
+<Callout type="engineering" title="The small-angle approximation">
+
+For small angles in radians, $`\sin\theta \approx \theta`$. At 0.1 rad (about 5.7°) the error is under 0.2%. That's how an astronomer turns an angle into a size: the Moon looks about half a degree wide (0.0087 rad) from 384,000 km away, so its diameter is about 0.0087 × 384,000 ≈ 3,300 km. The true figure is 3,474 km; the Moon is a shade over half a degree.
+
+</Callout>
+
+<Exercise id="sin-kx" params={{ k: { min: 2, max: 9, value: 5 } }} answer="k" difficulty="easy"
+	mistakes={[
+		{ answer: '1', why: 'The special limit needs the same thing inside the sine and underneath: here it is ${k}x$ on top but $x$ below.' },
+		{ answer: '1/k', why: 'Compensating for the missing ${k}$ below means multiplying by it, not dividing.' }
+	]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to 0}\frac{\sin {k}x}{x}`} />.
+
+<Hint>
+
+Multiply and divide by <P e="k" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{\sin {k}x}{x} = {k}\cdot\frac{\sin {k}x}{{k}x} \to {k} \cdot 1 = {k}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sin-ratio" params={{ a: { min: 2, max: 7, value: 3 }, b: { min: 2, max: 7, value: 2 } }} where="a != b" answer="a/b" difficulty="medium"
+	mistakes={[{ answer: 'b/a', why: 'Upside down: the factor from inside the sine goes on top.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to 0}\frac{\sin {a}x}{{b}x}`} />.
+
+<Hint>
+
+Write it as <M t={String.raw`\frac{{a}}{{b}} \cdot \frac{\sin {a}x}{{a}x}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{\sin {a}x}{{b}x} = \frac{{a}}{{b}}\cdot\frac{\sin {a}x}{{a}x} \to \frac{{a}}{{b}} \cdot 1 = \frac{{a}}{{b}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="degree-mode" answer="pi/180" difficulty="medium">
+
+Your calculator is stuck in degree mode. You type $`\sin(x)/x`$ for $`x = 1, 0.1, 0.01, \ldots`$. What value do the results approach? (Exact, or to 3 significant figures.)
+
+<Hint>
+
+$`x`$ degrees is $`\frac{\pi x}{180}`$ radians. Use $`\frac{\sin kx}{x} \to k`$.
+
+</Hint>
+
+<Solution>
+
+The calculator computes $`\sin\!\left(\frac{\pi}{180}x\right)`$ in radians, so
+
+```math
+\frac{\sin\left(\frac{\pi}{180}x\right)}{x} \to \frac{\pi}{180} \approx 0.0175.
+```
+
+If you ever get 0.0175 where you expected 1, check the mode.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="one-minus-cos" answer="1/2" difficulty="hard">
+
+Find $`\displaystyle\lim_{x\to 0}\frac{1 - \cos x}{x^2}`$.
+
+<Steps>
+<Step answer="sin(x)^2" vars={['x']}>Multiply top and bottom by $`1 + \cos x`$. What does the top, $`1 - \cos^2 x`$, simplify to?</Step>
+<Step answer={1}>What is $`\displaystyle\lim_{x\to 0}\left(\frac{\sin x}{x}\right)^2`$?</Step>
+</Steps>
+
+<Hint>
+
+Multiply top and bottom by $`1 + \cos x`$ and use $`1 - \cos^2 x = \sin^2 x`$.
+
+</Hint>
+
+<Hint>
+
+You should reach $`\left(\dfrac{\sin x}{x}\right)^2\cdot\dfrac{1}{1 + \cos x}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{1 - \cos x}{x^2}\cdot\frac{1 + \cos x}{1 + \cos x} = \frac{1 - \cos^2 x}{x^2(1 + \cos x)} = \left(\frac{\sin x}{x}\right)^2 \cdot \frac{1}{1 + \cos x}.
+```
+
+This approaches $`1^2 \cdot \frac12 = \frac12`$. Bonus: $`\cos x \approx 1 - \frac{x^2}{2}`$ for small $`x`$.
+
+</Solution>
+
+</Exercise>
+
+<FunctionPlot fns={[{ fn: 'cos(x)', label: 'cos x' }, { fn: '1 - x^2/2', label: '1 − x²/2', dash: true }]} bbox={[-3.5, 1.5, 3.5, -1.5]} caption="Near 0, cos x hugs the parabola 1 − x²/2." />
+
+## A strategy for any limit
+
+<Callout type="tip" title="Limit checklist">
+
+1. Substitute. A number? Done.
+2. $`\frac{c}{0}`$ with $`c \ne 0`$? It blows up. Check the signs on each side.
+3. $`\frac00`$? Factor, conjugate, combine fractions or expand, then substitute again.
+4. Trig? Aim for $`\frac{\sin(\text{stuff})}{\text{stuff}}`$ with stuff $`\to 0`$.
+5. A bounded wiggle times something going to 0? Squeeze.
+
+</Callout>
+
+## What to remember
+
+- Substitute first. $`\frac00`$ means simplify, $`\frac{c}{0}`$ means it blows up.
+- When algebra fails, squeeze between two functions with the same limit.
+- $`\displaystyle\lim_{x\to0}\frac{\sin x}{x} = 1`$, in radians only.
+
+Next, [limits at infinity](/learn/calculus/limits-at-infinity): what happens when $`x`$ runs off to $`\pm\infty`$.

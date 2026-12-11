@@ -1,0 +1,599 @@
+---
+title: ODE Solvers
+description: Stepping a differential equation forward in time, from Euler to RK4, and what to do when the problem is stiff.
+keywords: [ordinary differential equations, initial value problem, Euler's method, Heun's method, improved Euler, Runge-Kutta, RK4, order of accuracy, local truncation error, global error, stability, stiff equations, implicit Euler, adaptive step size]
+minutes: 45
+section: Linear algebra & ODEs
+prerequisites: [differential-equations/eulers-method, differential-equations/systems-of-linear-odes, numerical-methods/numerical-integration]
+warmup: ['differential-equations/eulers-method#euler-one-step', 'differential-equations/eulers-method#euler-two-steps', 'differential-equations/systems-of-linear-odes#to-system']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import OrbitSolvers from '#lib/demos/numerical-methods/OrbitSolvers.svelte';
+	import StiffnessDemo from '#lib/demos/numerical-methods/StiffnessDemo.svelte';
+	import OneStepMethod from '#lib/demos/numerical-methods/OneStepMethod.svelte';
+	import EulerStabilityRegion from '#lib/demos/numerical-methods/EulerStabilityRegion.svelte';
+</script>
+
+To get a spacecraft to Mars, you need to know where it will be months from now. Newton's laws give its acceleration at every instant, from the pull of the Sun, the planets and its own engines. Nobody can solve that with a formula.
+
+So the computer does what you'd do by hand. From the current position and velocity, work out where the craft will be a short time $`h`$ later. Repeat a few million times. Everything depends on how well you do that one step: a crude step forces a tiny $`h`$, a clever one lets you stride.
+
+## The initial value problem
+
+We want to solve
+
+```math
+y'(t) = f\bigl(t, y(t)\bigr), \qquad y(t_0) = y_0,
+```
+
+for any $`f`$ we can evaluate. Pick a *step size* $`h`$, grid points $`t_n = t_0 + nh`$, and compute $`y_n \approx y(t_n)`$ one after another.
+
+It all works for vectors too, which matters, because any higher-order equation becomes a first-order system. For a spring, $`x'' = -\omega^2 x`$, add the velocity $`v = x'`$:
+
+```math
+\begin{pmatrix} x \\ v \end{pmatrix}' = \begin{pmatrix} v \\ -\omega^2 x \end{pmatrix}.
+```
+
+<Exercise id="first-order-system" difficulty="easy">
+
+Which first-order system is equivalent to $`x'' + 0.5x' + 4x = \sin t`$?
+
+<Choice why="All the signs are flipped: move 0.5x′ and 4x to the right-hand side and they become negative.">$`x' = v,\ v' = 0.5v + 4x - \sin t`$</Choice>
+<Choice correct>$`x' = v,\ v' = \sin t - 0.5v - 4x`$</Choice>
+<Choice why="The coefficients are attached to the wrong variables: 0.5 goes with x′ = v, and 4 with x.">$`x' = v,\ v' = \sin t - 0.5x - 4v`$</Choice>
+<Choice why="With v = x′, the first equation must be x′ = v; this mixes the roles up.">$`x' = -0.5x - 4v,\ v' = \sin t`$</Choice>
+
+<Hint>
+
+Set $`v = x'`$ and solve the equation for $`x'' = v'`$.
+
+</Hint>
+
+<Solution>
+
+$`v' = \sin t - 0.5x' - 4x = \sin t - 0.5v - 4x`$.
+
+</Solution>
+
+</Exercise>
+
+## Euler's method
+
+The slope here is $`f(t_n, y_n)`$. Follow it for time $`h`$.
+
+<Callout type="definition" title="Euler's method">
+
+```math
+y_{n+1} = y_n + h\,f(t_n, y_n).
+```
+
+</Callout>
+
+<OneStepMethod method="euler" />
+
+You may know it from [Euler's method for differential equations](/learn/differential-equations/eulers-method). On $`y' = y`$, $`y(0) = 1`$ (exact $`e^t`$) with $`h = 0.1`$:
+
+| $`t_n`$ | Euler $`y_n`$ | exact $`e^{t_n}`$ | error |
+| --- | --- | --- | --- |
+| 0.0 | 1.000000 | 1.000000 | 0 |
+| 0.1 | 1.100000 | 1.105171 | 0.0052 |
+| 0.2 | 1.210000 | 1.221403 | 0.0114 |
+| 0.3 | 1.331000 | 1.349859 | 0.0189 |
+| 0.4 | 1.464100 | 1.491825 | 0.0277 |
+| 0.5 | 1.610510 | 1.648721 | 0.0382 |
+
+Euler gives $`1.1^n`$; the truth is $`1.10517^n`$. The gap grows every step.
+
+<FadedExample title="Euler on y′ = −y, y(0) = 1, h = 0.2">
+<Line>$`f(t, y) = -y`$, so each step is $`y_{n+1} = y_n - 0.2\,y_n`$.</Line>
+<Line>$`y_1 = 1 + 0.2(-1) = 0.8`$.</Line>
+<Line answer="0.64" prompt="y2 =">$`y_2 = 0.8 + 0.2(-0.8) = 0.64`$.</Line>
+<Line answer="0.512" prompt="y3 =">$`y_3 = 0.64 + 0.2(-0.64) = 0.512`$, against the exact $`e^{-0.6} \approx 0.549`$.</Line>
+</FadedExample>
+
+```python
+def euler(f, t0, y0, h, n):
+    t, y = t0, y0
+    for _ in range(n):
+        y = y + h * f(t, y)
+        t = t + h
+    return y
+```
+
+<Exercise id="euler-two-steps" params={{ c: { list: [2, 1, 3, 4], value: 2 }, h: { list: [0.1, 0.2], value: 0.1 } }} answer="1 - c*h^2" difficulty="easy"
+	mistakes={[{ answer: '1', why: 'That is only the first step, where the slope happens to be zero. Take the second step.' }]}>
+
+Use Euler's method with <M t={String.raw`h = {h}`} /> to approximate <M t={String.raw`y({2*h})`} /> for <M t={String.raw`y' = -{c}ty`} />, $`y(0) = 1`$.
+
+<Hint>
+
+$`f(0, 1) = 0`$, so $`y_1 = 1`$.
+
+</Hint>
+
+<Hint>
+
+Then <M t={String.raw`f({h}, 1) = {-c*h}`} />.
+
+</Hint>
+
+<Solution>
+
+$`y_1 = 1`$, <M t={String.raw`y_2 = 1 + {h}({-c*h}) = {1 - c*h^2}`} />. The truth is <M t={String.raw`e^{-{c*h^2*2}} \approx {exp(-2*c*h^2)}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="coffee-cooling" params={{ T0: { min: 80, max: 95, value: 90 }, Ta: { min: 15, max: 25, value: 20 }, k: { list: [0.1, 0.2, 0.15], value: 0.1 } }} answer="Ta + (T0 - Ta)*(1 - k)^2" unit="°C" difficulty="easy"
+	mistakes={[{ answer: 'Ta + (T0 - Ta)*(1 - k)', why: 'That is after one minute. Take a second step from the new temperature.' }, { answer: 'T0 - 2*k*(T0 - Ta)', why: 'You reused the first slope. Recompute it from the temperature after one minute.' }]}>
+
+A hard-boiled egg at <P e="T0" /> °C is dropped into a <P e="Ta" /> °C water bath and cools by Newton's law of cooling, <M t={String.raw`T' = -{k}\,(T - {Ta})`} />, with $`t`$ in minutes. Take two Euler steps of 1 minute to estimate its temperature at $`t = 2`$.
+
+<Hint>
+
+The first slope is <M t={String.raw`-{k} \times {T0 - Ta} = {-k*(T0 - Ta)}`} /> °C per minute.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T_1 = {T0} - {k*(T0 - Ta)} = {T0 - k*(T0 - Ta)}`} />, then <M t={String.raw`T_2 = {T0 - k*(T0 - Ta)} - {k} \times {(T0 - k*(T0 - Ta)) - Ta} = {Ta + (T0 - Ta)*(1 - k)^2}`} /> °C. The exact <M t={String.raw`{Ta} + {T0 - Ta}e^{-{2*k}} \approx {Ta + (T0 - Ta)*exp(-2*k)}`} digits={1} /> °C: Euler cools too fast, because it keeps using the steeper slope from the start of each minute.
+
+</Solution>
+
+</Exercise>
+
+## Local error, global error and order
+
+Over one step, Taylor says the true solution does
+
+```math
+y(t_{n+1}) = y(t_n) + h\,y'(t_n) + \frac{h^2}{2}y''(\xi) = y(t_n) + h\,f\bigl(t_n, y(t_n)\bigr) + \frac{h^2}{2}y''(\xi).
+```
+
+Euler drops the last term, so each step makes a *local truncation error* of order $`h^2`$. Crossing $`[t_0, T]`$ takes $`(T - t_0)/h`$ steps, and the errors add up:
+
+```math
+\frac{T - t_0}{h} \times O(h^2) = O(h).
+```
+
+<Callout type="definition" title="Order of a method">
+
+A method has *order* $`p`$ if its *global error* at a fixed time $`T`$ satisfies $`\lvert y_N - y(T)\rvert \le C h^{p}`$ for small $`h`$. Typically the local error per step is $`O(h^{p+1})`$, and the global error is one power of $`h`$ lower. **Euler's method has order 1.**
+
+</Callout>
+
+Order 1 is expensive. Six correct digits would take about a million steps.
+
+<Exercise id="euler-predict" params={{ err: { list: [0.12, 0.08, 0.2, 0.05], value: 0.12 }, k: { list: [4, 2, 5, 10], value: 4 } }} answer="err/k" tol={0.01} difficulty="easy"
+	mistakes={[{ answer: 'err/k^2', why: 'That would be a second-order method. Euler is first order.' }]}>
+
+Euler's method has error <P e="err" /> at $`T = 1`$ with $`h = 0.1`$. Estimate the error with <M t={String.raw`h = {0.1/k}`} />.
+
+<Hint>
+
+Order 1: the error is proportional to $`h`$.
+
+</Hint>
+
+<Solution>
+
+$`h`$ is divided by <P e="k" />, so <M t={String.raw`{err}/{k} = {err/k}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Improved Euler (Heun's method)
+
+The slope changes during the step, and Euler only looks at the start. So take a trial Euler step, measure the slope where you land, and use the average.
+
+<Callout type="definition" title="Heun's method (improved Euler)">
+
+```math
+\begin{aligned}
+k_1 &= f(t_n, y_n) &&\text{slope at the start}\\
+k_2 &= f(t_n + h,\ y_n + h k_1) &&\text{slope at the predicted end}\\
+y_{n+1} &= y_n + \frac{h}{2}(k_1 + k_2).
+\end{aligned}
+```
+
+</Callout>
+
+<OneStepMethod method="heun" />
+
+Euler predicts, the trapezoid rule corrects. Two evaluations of $`f`$ per step, and order 2. On $`y' = y`$ with $`h = 0.1`$ it gives $`1.105`$, cutting Euler's first-step error from $`0.0052`$ to $`0.00017`$.
+
+<Exercise id="euler-one-step" params={{ h: { list: [0.5, 0.2, 0.25, 0.4], value: 0.5 } }} answer="1 - h" difficulty="easy"
+	mistakes={[{ answer: '1 + h', why: 'Sign slip: $f(0, 1) = 0 - 1 = -1$.' }]}>
+
+For $`y' = t - y`$, $`y(0) = 1`$, take one Euler step with <M t={String.raw`h = {h}`} />.
+
+<Hint>
+
+$`f(0, 1) = -1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y_1 = 1 - {h} = {1 - h}`} />. The truth, from $`y = t - 1 + 2e^{-t}`$, is <P e="h - 1 + 2*exp(-h)" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="heun-one-step" params={{ h: { list: [0.5, 0.2, 0.25, 0.4], value: 0.5 } }} answer="1 - h + h^2" difficulty="medium"
+	mistakes={[{ answer: '1 - h', why: 'That is only the Euler predictor. Heun averages it with the slope at the predicted end point.' }]}>
+
+For $`y' = t - y`$, $`y(0) = 1`$ and <M t={String.raw`h = {h}`} />, take one Heun step.
+
+<Hint>
+
+The predicted end point is <M t={String.raw`({h}, {1 - h})`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`k_2 = f({h}, {1 - h}) = {2*h - 1}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y_1 = 1 + \frac{{h}}{2}(-1 + {2*h - 1}) = {1 - h + h^2}.`} display />
+
+Error <P e="abs(h - 1 + 2*exp(-h) - (1 - h + h^2))" digits={4} />, against Euler's <P e="abs(h - 1 + 2*exp(-h) - (1 - h))" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+## The classical Runge–Kutta method (RK4)
+
+Sample the slope at more points, weight them right, and more Taylor terms cancel. Runge and Kutta's classic recipe, from around 1900, samples four slopes: start, midpoint twice, end.
+
+<Callout type="definition" title="Classical fourth-order Runge–Kutta (RK4)">
+
+```math
+\begin{aligned}
+k_1 &= f(t_n,\ y_n)\\
+k_2 &= f\bigl(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_1\bigr)\\
+k_3 &= f\bigl(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_2\bigr)\\
+k_4 &= f(t_n + h,\ y_n + h k_3)\\
+y_{n+1} &= y_n + \frac{h}{6}\bigl(k_1 + 2k_2 + 2k_3 + k_4\bigr).
+\end{aligned}
+```
+
+</Callout>
+
+Weights $`1, 2, 2, 1`$ over 6: Simpson's rule, applied to the slope. Order 4, so halving $`h`$ divides the error by 16.
+
+```python
+def rk4_step(f, t, y, h):
+    k1 = f(t, y)
+    k2 = f(t + h/2, y + h/2 * k1)
+    k3 = f(t + h/2, y + h/2 * k2)
+    k4 = f(t + h, y + h * k3)
+    return y + h/6 * (k1 + 2*k2 + 2*k3 + k4)
+```
+
+With NumPy arrays for `y`, it works unchanged on systems.
+
+<Callout type="example" title="One RK4 step for y' = y">
+
+With $`y_0 = 1`$, $`h = 0.1`$:
+
+```math
+\begin{aligned}
+k_1 &= 1, \quad k_2 = 1 + 0.05(1) = 1.05, \quad k_3 = 1 + 0.05(1.05) = 1.0525,\\
+k_4 &= 1 + 0.1(1.0525) = 1.10525,\\
+y_1 &= 1 + \frac{0.1}{6}(1 + 2.1 + 2.105 + 1.10525) = 1.1051708\overline{3}.
+\end{aligned}
+```
+
+Off from $`e^{0.1}`$ by $`8.5 \times 10^{-8}`$.
+
+</Callout>
+
+Error at $`T = 1`$ for $`y' = y`$:
+
+| $`h`$ | Euler | Heun | RK4 |
+| --- | --- | --- | --- |
+| 0.1 | $`1.2 \times 10^{-1}`$ | $`4.2 \times 10^{-3}`$ | $`2.1 \times 10^{-6}`$ |
+| 0.05 | $`6.5 \times 10^{-2}`$ | $`1.1 \times 10^{-3}`$ | $`1.4 \times 10^{-7}`$ |
+| 0.025 | $`3.3 \times 10^{-2}`$ | $`2.8 \times 10^{-4}`$ | $`8.7 \times 10^{-9}`$ |
+| 0.0125 | $`1.7 \times 10^{-2}`$ | $`7.0 \times 10^{-5}`$ | $`5.5 \times 10^{-10}`$ |
+| ratio per halving | ≈ 2 | ≈ 4 | ≈ 16 |
+
+<Callout type="key">
+
+Higher order beats smaller steps. RK4 at $`h = 0.1`$ and Euler at $`h = 0.025`$ cost the same number of evaluations. RK4's error is $`2 \times 10^{-6}`$, Euler's $`3 \times 10^{-2}`$.
+
+</Callout>
+
+<Exercise id="rk4-one-step" params={{ h: { list: [0.5, 0.2, 0.4, 0.3], value: 0.5 } }} answer="1 - h + h^2 - h^3/3 + h^4/12" tol={0.0001} difficulty="medium"
+	mistakes={[{ answer: '1 - h + h^2', why: 'That is Heun. RK4 takes four slopes, weighted 1, 2, 2, 1.' }]}>
+
+For $`y' = t - y`$, $`y(0) = 1`$, take one RK4 step with <M t={String.raw`h = {h}`} />. Give at least 5 decimal places.
+
+<Hint>
+
+$`k_1 = -1`$ and <M t={String.raw`k_2 = f({h/2}, {1 - h/2})`} />.
+
+</Hint>
+
+<Hint>
+
+You should get <M t={String.raw`k_2 = {h - 1}`} />, <M t={String.raw`k_3 = {h - 1 - h^2/2}`} />, <M t={String.raw`k_4 = {h - 1 - h*(h - 1 - h^2/2)}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k_1 = -1, \quad k_2 = {h - 1}, \quad k_3 = {h - 1 - h^2/2}, \quad k_4 = {h - 1 - h*(h - 1 - h^2/2)},`} display />
+
+<M t={String.raw`y_1 = 1 + \frac{{h}}{6}\bigl(k_1 + 2k_2 + 2k_3 + k_4\bigr) \approx {1 - h + h^2 - h^3/3 + h^4/12}.`} digits={6} display />
+
+Error about <P e="abs(h - 1 + 2*exp(-h) - (1 - h + h^2 - h^3/3 + h^4/12))" digits={6} /> from one big step.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rk4-halving" params={{ k: { list: [2, 3, 10], value: 2 } }} answer="k^4" difficulty="easy"
+	mistakes={[{ answer: 'k^5', why: '$h^5$ is the local error of one step. Over a fixed time you take more steps, so the global error goes like $h^4$.' }]}>
+
+If you divide RK4's step size by <P e="k" />, by roughly what factor does the global error shrink?
+
+<Hint>
+
+Global error $`\approx Ch^4`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}^4 = {k^4}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Simulating an orbit
+
+A planet circles a star with $`GM = 1`$, starting at distance 1 at circular-orbit speed. Energy should stay put. Watch it with each method at the same step size.
+
+<OrbitSolvers />
+
+At $`h = 0.1`$, five orbits in, Euler's energy has climbed from $`-0.5`$ to about $`-0.17`$ and the planet has spiralled out past twice its distance. Heun drifts by about $`7 \times 10^{-3}`$, RK4 by $`4 \times 10^{-6}`$. Euler follows the tangent, so it always cuts outside the curve and keeps adding energy.
+
+<Callout type="note" title="Structure-preserving integrators">
+
+Even RK4 drifts over very long runs. Astronomers and molecular simulators use *symplectic* methods like leapfrog (velocity Verlet), whose energy error stays bounded forever.
+
+</Callout>
+
+## Choosing the step size automatically
+
+On an elliptical orbit the planet whips past the star and crawls far away, so a fixed $`h`$ wastes effort. *Adaptive* solvers use an *embedded pair*: two Runge–Kutta formulas of orders 4 and 5 that share their $`k_i`$. Their difference estimates the local error almost for free. Too big, reject the step and shrink $`h`$; much smaller, grow it. That's `solve_ivp`'s default `RK45` and MATLAB's `ode45`.
+
+```python
+from scipy.integrate import solve_ivp
+sol = solve_ivp(lambda t, y: [y[1], -y[0]], (0, 10), [1, 0], rtol=1e-8)
+print(len(sol.t), sol.y[0, -1])   # number of accepted steps, x(10) ≈ cos(10)
+```
+
+## Stability and stiffness
+
+Accuracy isn't the only limit on $`h`$. Try Euler on the *test equation*
+
+```math
+y' = \lambda y, \qquad \lambda < 0,
+```
+
+whose solution decays. Each step multiplies by $`1 + h\lambda`$:
+
+```math
+y_n = (1 + h\lambda)^n\, y_0.
+```
+
+That decays only if $`\lvert 1 + h\lambda\rvert < 1`$, so $`h < 2/\lvert\lambda\rvert`$. With $`\lambda = -15`$:
+
+| $`h`$ | factor $`1 + h\lambda`$ | behaviour |
+| --- | --- | --- |
+| 0.05 | 0.25 | smooth decay |
+| 0.1 | $`-0.5`$ | decays, but oscillates in sign |
+| 0.125 | $`-0.875`$ | slowly decaying oscillation |
+| 0.2 | $`-2`$ | explodes: $`1, -2, 4, -8, 16, \ldots`$ |
+
+<Callout type="definition" title="Stability region">
+
+On $`y' = \lambda y`$, each step of a one-step method multiplies by an *amplification factor* $`R(z)`$, with $`z = h\lambda`$. The method is stable when $`\lvert R(z)\rvert \le 1`$, and the set of such $`z`$ is its *stability region*. For Euler, $`R(z) = 1 + z`$: the disc of radius 1 centred at $`-1`$. RK4's region reaches to about $`z = -2.79`$ on the real axis, but is still bounded.
+
+</Callout>
+
+<EulerStabilityRegion />
+
+Now take a system with one component that dies in milliseconds ($`\lambda = -1000`$) and one you care about over hours ($`\lambda = -0.01`$). Accuracy would allow steps of minutes. Stability demands $`h < 0.002`$ for the whole run, long after the fast part has vanished. That's a *stiff* problem, and chemical kinetics is full of them.
+
+The fix is an *implicit* method. *Backward Euler* uses the slope at the end of the step:
+
+```math
+y_{n+1} = y_n + h\,f(t_{n+1}, y_{n+1}).
+```
+
+Now $`y_{n+1}`$ is on both sides, so each step means solving an equation (Newton for nonlinear $`f`$, an [LU solve](/learn/numerical-methods/solving-linear-systems-numerically) for linear). More work per step, but on the test equation
+
+```math
+y_{n+1} = y_n + h\lambda\,y_{n+1} \quad\Longrightarrow\quad y_{n+1} = \frac{1}{1 - h\lambda}\,y_n,
+```
+
+and that factor is below 1 for every $`h > 0`$. Only accuracy limits the step. Push $`h`$ past $`2/\lvert\lambda\rvert`$ below and compare.
+
+<StiffnessDemo />
+
+<Exercise id="euler-stability-limit" params={{ L: { list: [50, 20, 100, 40, 200], value: 50 } }} answer="2/L" difficulty="medium"
+	mistakes={[{ answer: '1/L', why: 'At that step the solution drops to zero in one go, which is still stable. $\\lvert 1 - h\\lambda \\rvert \\le 1$ allows more.' }]}>
+
+A chemistry simulation tracks a short-lived reactive intermediate whose concentration decays like <M t={String.raw`y' = -{L}y`} /> ($`t`$ in seconds). What is the largest time step, in seconds, for which forward Euler doesn't blow up?
+
+<Hint>
+
+You need <M t={String.raw`\lvert 1 - {L}h\rvert \le 1`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h \le 2/{L} = {2/L}`} /> s. At exactly that step the factor is $`-1`$ and the concentration flips sign every step, forever. Slightly below it decays but oscillates through impossible negative values; above it blows up.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="backward-euler-step" params={{ L: { list: [15, 10, 20, 30], value: 15 }, h: { list: [0.2, 0.1, 0.5], value: 0.2 } }} where="h*L > 2" answer="1/(1 + h*L)" difficulty="medium"
+	mistakes={[{ answer: '1 - h*L', why: 'That is forward Euler. Backward Euler uses the slope at the new point.' }]}>
+
+Take one backward Euler step with <M t={String.raw`h = {h}`} /> on <M t={String.raw`y' = -{L}y`} />, $`y(0) = 1`$. (Forward Euler gives <P e="1 - h*L" />.)
+
+<Hint>
+
+Solve $`y_1 = y_0 + h\lambda\,y_1`$ for $`y_1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y_1 = \dfrac{1}{1 + {h*L}} \approx {1/(1 + h*L)}`} digits={4} />. Not <M t={String.raw`e^{-{h*L}} \approx {exp(-h*L)}`} digits={4} />, but at least it decays.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="heun-amplification" answer="1 + z + z^2/2" vars={['z']} difficulty="hard">
+
+Apply Heun's method to $`y' = \lambda y`$ and find its amplification factor $`R(z)`$, where $`z = h\lambda`$ and $`y_{n+1} = R(z)\,y_n`$.
+
+<Steps>
+<Step answer="1 + z" vars={['z']}>The Euler predictor is $`y^* = y_n + h\lambda y_n`$. What is $`y^*/y_n`$ in terms of $`z`$?</Step>
+<Step answer="z(1 + z)" vars={['z']}>Then $`k_2 = \lambda y^*`$. What is $`h k_2 / y_n`$?</Step>
+</Steps>
+
+<Hint>
+
+$`k_1 = \lambda y_n`$ and $`k_2 = \lambda(1 + z)\,y_n`$.
+
+</Hint>
+
+<Hint>
+
+Substitute into $`y_{n+1} = y_n + \tfrac{h}{2}(k_1 + k_2)`$ and factor out $`y_n`$.
+
+</Hint>
+
+<Solution>
+
+```math
+y_{n+1} = y_n + \frac{h}{2}\bigl(\lambda y_n + \lambda(1 + z)y_n\bigr) = \Bigl(1 + \frac{z}{2} + \frac{z(1+z)}{2}\Bigr)y_n = \Bigl(1 + z + \frac{z^2}{2}\Bigr)y_n.
+```
+
+That matches $`e^{z}`$ up to $`z^2`$: order 2.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="stiff-choice" difficulty="medium">
+
+A reaction model has rate constants from $`10^{-2}`$ to $`10^{6}`$ per second, and you need concentrations over an hour. What's most sensible?
+
+<Choice why="It works, but needs steps near 1e-6 s for an hour: billions of steps.">RK4 with a fixed step small enough for the fastest reaction</Choice>
+<Choice why="The fast modes may be finished physically, but an explicit method's step is still bounded by them: it blows up.">Euler's method with a large step, since the fast reactions finish quickly</Choice>
+<Choice correct>An implicit stiff solver such as BDF or Radau (e.g. `solve_ivp(..., method='BDF')` or MATLAB `ode15s`)</Choice>
+<Choice why="The adaptivity keeps it stable by forcing tiny steps all the way: stiffness limits every explicit method.">An adaptive explicit method like RK45, which will pick the right step automatically</Choice>
+
+<Hint>
+
+What limits an explicit method's step here?
+
+</Hint>
+
+<Solution>
+
+It's stiff. Any explicit method, adaptive or not, is held to steps near $`10^{-6}`$ s: billions of them. An implicit solver can stride once the fast reactions settle.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Why simulated molecules don't overheat">
+
+*Semi-implicit Euler* updates the velocity first, then moves using the new velocity. It's as cheap as plain Euler but symplectic, so energy doesn't creep upward. Molecular-dynamics codes, which follow every atom of a protein, use close relatives of it (leapfrog, velocity Verlet), and the energy stays bounded over billions of steps instead of drifting.
+
+</Callout>
+
+<Exercise id="implement-rk4-orbit" difficulty="hard">
+
+Implement Euler and RK4 for the orbit $`\mathbf{r}'' = -\mathbf{r}/\lvert\mathbf{r}\rvert^3`$, $`\mathbf{r}(0) = (1, 0)`$, $`\mathbf{r}'(0) = (0, 1)`$, as a first-order system in $`(x, y, v_x, v_y)`$. Integrate one orbit, $`T = 2\pi`$, with $`h = 2\pi/N`$ for $`N = 50, 100, 200, 400`$, and record the distance from the final position to $`(1, 0)`$. Estimate each method's order.
+
+<Hint>
+
+The derivative is $`(v_x, v_y, -x/r^3, -y/r^3)`$.
+
+</Hint>
+
+<Hint>
+
+Order $`\approx \log_2(\text{error}_N / \text{error}_{2N})`$.
+
+</Hint>
+
+<Solution>
+
+```python
+import numpy as np
+
+def F(s):
+    x, y, vx, vy = s
+    r3 = (x*x + y*y) ** 1.5
+    return np.array([vx, vy, -x / r3, -y / r3])
+
+def euler_step(s, h):
+    return s + h * F(s)
+
+def rk4_step(s, h):
+    k1 = F(s); k2 = F(s + h/2*k1); k3 = F(s + h/2*k2); k4 = F(s + h*k3)
+    return s + h/6 * (k1 + 2*k2 + 2*k3 + k4)
+
+for N in [50, 100, 200, 400]:
+    h = 2*np.pi / N
+    for step in (euler_step, rk4_step):
+        s = np.array([1.0, 0, 0, 1.0])
+        for _ in range(N):
+            s = step(s, h)
+        print(N, step.__name__, np.hypot(s[0] - 1, s[1]))
+```
+
+| $`N`$ | Euler | RK4 |
+| --- | --- | --- |
+| 50 | 3.2 | $`6.2 \times 10^{-5}`$ |
+| 100 | 2.3 | $`3.0 \times 10^{-6}`$ |
+| 200 | 1.4 | $`1.7 \times 10^{-7}`$ |
+| 400 | 0.82 | $`9.6 \times 10^{-9}`$ |
+
+Euler is hopeless here and only shows order 1 for $`N`$ in the thousands. RK4's error falls by 17–20 per doubling, approaching 16: order 4.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Turn higher-order equations into first-order systems and step. Euler is order 1, Heun order 2, RK4 order 4 and usually the best value for smooth problems. Adaptive solvers pick $`h`$ for you. Explicit methods have a stability limit like $`h < 2/\lvert\lambda\rvert`$; when time scales are far apart the problem is stiff, and you want an implicit method.
+
+Next, from following a path to finding the bottom of a valley: [optimisation algorithms](/learn/numerical-methods/optimization-algorithms).

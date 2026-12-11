@@ -1,0 +1,538 @@
+---
+title: The Normal Distribution
+description: The bell curve, z-scores, and how to turn any normal question into a table lookup.
+keywords: [normal distribution, Gaussian, bell curve, standard normal, z-score, standardise, Phi, normal table, 68-95-99.7 rule, empirical rule, percentile, quantile, six sigma, sums of normals]
+minutes: 45
+section: Describing data & probability
+prerequisites: [probability-statistics/continuous-distributions, probability-statistics/spread-and-shape]
+warmup: ['probability-statistics/spread-and-shape#sds-below', 'probability-statistics/continuous-distributions#bus-over-8']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import NormalExplorer from '#lib/demos/probability-statistics/NormalExplorer.svelte';
+	import ShadedDensity from '#lib/demos/probability-statistics/ShadedDensity.svelte';
+	import ShaftSleeveStack from '#lib/demos/probability-statistics/ShaftSleeveStack.svelte';
+
+	const bell = (/** @type {number} */ z) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+	const fills = (/** @type {number} */ x) => bell((x - 504.65) / 2) / 2;
+</script>
+
+Weigh the same object a thousand times on a lab balance and draw a histogram of the readings. Then do the same for the heights of a thousand men. You get the same shape each time: a symmetric hump with thin tails. The **bell curve**, or **normal distribution**.
+
+The reason comes in [The Law of Large Numbers and the CLT](/learn/probability-statistics/law-of-large-numbers-and-clt): add up many small, independent effects and the total is roughly normal, whatever the effects look like. A measurement error is a pile of tiny disturbances. So is a height.
+
+## The bell curve
+
+<Callout type="definition" title="Normal distribution">
+
+A random variable $`X`$ has the **normal distribution** with mean $`\mu`$ and standard deviation $`\sigma > 0`$, written $`X \sim N(\mu, \sigma^2)`$, if its pdf is
+
+```math
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x - \mu)^2}{2\sigma^2}}, \qquad -\infty < x < \infty.
+```
+
+Then $`E[X] = \mu`$ and $`\operatorname{Var}(X) = \sigma^2`$.
+
+</Callout>
+
+<Callout type="warning" title="Notation">
+
+$`N(\mu, \sigma^2)`$ lists the variance, not the SD: $`N(100, 225)`$ has $`\sigma = 15`$. Some books and software write $`N(\mu, \sigma)`$, so check.
+
+</Callout>
+
+Don't memorise the formula, but do read it. The exponent is $`-\frac12 z^2`$, where $`z = (x - \mu)/\sigma`$ counts standard deviations from the mean. So the height depends only on how many SDs out you are, and it collapses fast. The front factor just makes the area 1.
+
+What to notice:
+
+- **Symmetric** about $`\mu`$, so mean, median and mode are all $`\mu`$.
+- $`\mu`$ slides the curve; $`\sigma`$ stretches it. Wider means lower, since the area stays 1.
+- The **inflection points**, where the bend changes direction, sit exactly at $`\mu \pm \sigma`$. You can see $`\sigma`$ on the graph.
+- The tails never reach zero, but they get negligible quickly.
+
+Heights here have mean 175 cm and SD 7 cm. Move $`\mu`$ and $`\sigma`$, drag the bounds and read off the probability. Then switch on the 68–95–99.7 bands.
+
+<NormalExplorer mu={175} sigma={7} muRange={[150, 200]} sigmaRange={[3, 15]} xRange={[135, 215]} lo={168} hi={182} step={0.5} unit=" cm" />
+
+## The 68–95–99.7 rule
+
+For every normal distribution, whatever $`\mu`$ and $`\sigma`$:
+
+<Callout type="key" title="The empirical rule">
+
+- about **68%** of values lie within $`1\sigma`$ of the mean;
+- about **95%** within $`2\sigma`$;
+- about **99.7%** within $`3\sigma`$.
+
+</Callout>
+
+So each tail beyond $`2\sigma`$ holds about 2.5%, and beyond $`3\sigma`$ about 0.15%. For the heights: 68% of men between 168 and 182 cm, 95% between 161 and 189 cm, and only about 0.15% over 196 cm.
+
+This is the quickest sanity check in statistics. More than 3 SDs out is rare for normal data, so it usually means something odd is going on.
+
+<Exercise id="empirical-rule" answer={68} tol={0.015} unit="%" difficulty="easy"
+	mistakes={[{ answer: 95, why: 'That is the share within 2 SDs. How many SDs from the mean are 85 and 115?' }]}>
+
+IQ scores are designed to be normal with mean 100 and SD 15. Approximately what percentage of people have an IQ between 85 and 115?
+
+<Hint>
+
+How many SDs from the mean are 85 and 115?
+
+</Hint>
+
+<Solution>
+
+Exactly $`1\sigma`$ either side, so about 68% (68.27% precisely).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="empirical-tail" params={{ m: { min: 60, max: 180, step: 10, value: 100 }, s: { min: 10, max: 30, step: 5, value: 15 }, k: { list: [1, 2, 3], value: 2 } }}
+	answer="k == 1 ? 16 : (k == 2 ? 2.5 : 0.15)" tol={0.02} unit="%" difficulty="medium"
+	mistakes={[{ answer: 'k == 1 ? 32 : (k == 2 ? 5 : 0.3)', why: 'That is both tails together. You only want the slow end.' }]}>
+
+Times to solve a newspaper puzzle are roughly normal with mean <P e="m" /> s and SD <P e="s" /> s. Using the 68–95–99.7 rule, approximately what percentage of solvers take longer than <P e="m + k*s" /> s?
+
+<Hint>
+
+How many SDs above the mean is <P e="m + k*s" /> s? Then split what's left outside the band between the two tails.
+
+</Hint>
+
+<Solution>
+
+<P e="m + k*s" /> s is <M t={String.raw`{k}\sigma`} /> up. About <P e="k == 1 ? 32 : (k == 2 ? 5 : 0.3)" />% lies outside <M t={String.raw`\mu \pm {k}\sigma`} />, half in each tail: about <P e="k == 1 ? 16 : (k == 2 ? 2.5 : 0.15)" />%.
+
+</Solution>
+
+</Exercise>
+
+## The standard normal and z-scores
+
+Every normal curve is the same shape, shifted and stretched. So one table, or one software function, covers them all.
+
+<Callout type="definition" title="Standard normal distribution">
+
+The **standard normal** distribution is $`Z \sim N(0, 1)`$. Its cdf has its own symbol:
+
+```math
+\Phi(z) = P(Z \le z) = \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}}e^{-t^2/2}\,dt.
+```
+
+</Callout>
+
+$`\Phi`$ is capital "phi". The integral has no formula in elementary functions, so you look it up: `NORM.S.DIST(z, TRUE)` in Excel, `scipy.stats.norm.cdf(z)` in Python, `pnorm(z)` in R.
+
+<Callout type="theorem" title="Standardisation">
+
+If $`X \sim N(\mu, \sigma^2)`$, then its **z-score**
+
+```math
+Z = \frac{X - \mu}{\sigma} \sim N(0, 1).
+```
+
+So
+
+```math
+P(X \le x) = \Phi\!\left(\frac{x - \mu}{\sigma}\right).
+```
+
+</Callout>
+
+Subtracting $`\mu`$ centres it, dividing by $`\sigma`$ makes the SD 1, and a linear function of a normal variable stays normal.
+
+A z-score also says how unusual a value is, on a scale that works across different tests.
+
+<Callout type="example" title="Comparing across scales">
+
+Ana scores 82 in chemistry (class mean 70, SD 8). Ben scores 74 in history (mean 60, SD 6). Who did better relative to their class?
+
+```math
+z_{\text{Ana}} = \frac{82 - 70}{8} = 1.5, \qquad z_{\text{Ben}} = \frac{74 - 60}{6} \approx 2.33.
+```
+
+Ben, despite the lower raw score.
+
+</Callout>
+
+<Exercise id="z-score" params={{ m: { min: 90, max: 120, step: 10, value: 100 }, s: { min: 5, max: 15, step: 5, value: 15 }, z: { list: [-2, -1.5, -1, 1, 1.5, 2, 2.5], value: 2 } }}
+	answer="z" difficulty="easy"
+	mistakes={[{ answer: '-z', why: 'Subtract the mean from the speed, not the other way round: a car above the mean has a positive z-score.' }]}>
+
+Car speeds on a stretch of motorway have mean <P e="m" /> km/h and SD <P e="s" /> km/h. What is the z-score of a car doing <P e="m + z*s" /> km/h?
+
+<Hint>
+
+Subtract the mean, divide by the SD.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`z = ({m + z*s} - {m})/{s} = {z}`} />
+
+</Solution>
+
+</Exercise>
+
+## Computing normal probabilities
+
+A short table of $`\Phi(z)`$; software does the rest.
+
+| $`z`$ | 0 | 0.5 | 1 | 1.28 | 1.5 | 1.645 | 1.96 | 2 | 2.326 | 2.5 | 2.576 | 3 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $`\Phi(z)`$ | 0.5 | 0.6915 | 0.8413 | 0.8997 | 0.9332 | 0.9500 | 0.9750 | 0.9772 | 0.9900 | 0.9938 | 0.9950 | 0.9987 |
+
+Negative $`z`$? The area left of $`-z`$ equals the area right of $`z`$:
+
+```math
+\Phi(-z) = 1 - \Phi(z).
+```
+
+<ShadedDensity
+	f={bell}
+	x={[-3.6, 3.6]}
+	shade={[
+		{ from: -3.6, to: -1.2, class: 'fill-red', label: 'Φ(−*z*)', labelClass: 'red', at: [-2.4, 0.09] },
+		{ from: 1.2, to: 3.6, class: 'fill-red', label: '1 − Φ(*z*)', labelClass: 'red', at: [2.5, 0.09] }
+	]}
+	ticks={[{ x: -1.2, label: '−*z*' }, { x: 0, label: '0' }, { x: 1.2, label: '*z*' }]}
+	alt="The standard normal bell curve centred at 0. The tail to the left of minus z and the tail to the right of z are both shaded red; they are mirror images. The left one is labelled Phi of minus z, the right one 1 minus Phi of z."
+	caption="The two tails are mirror images, so they have the same area."
+/>
+
+<Callout type="tip" title="The recipe">
+
+1. **Sketch** the bell and shade the area you want. It prevents most sign errors.
+2. **Standardise** each bound: $`z = (x - \mu)/\sigma`$.
+3. **Use $`\Phi`$:**
+   - $`P(X \le x) = \Phi(z)`$;
+   - $`P(X \ge x) = 1 - \Phi(z)`$;
+   - $`P(a \le X \le b) = \Phi(z_b) - \Phi(z_a)`$.
+
+</Callout>
+
+<Callout type="example" title="Steel cables">
+
+Cables rated at 500 kN have breaking strength $`X \sim N(502, 2^2)`$ kN. What fraction breaks below its rating?
+
+```math
+P(X < 500) = \Phi\!\left(\frac{500 - 502}{2}\right) = \Phi(-1) = 1 - 0.8413 = 0.1587.
+```
+
+About 16%. Far too many; we'll fix it shortly.
+
+</Callout>
+
+<FadedExample title="Underweight flour bags">
+<Line>Bags of flour labelled 1 kg weigh $`X \sim N(1010, 5^2)`$ g. What fraction weigh under 1000 g?</Line>
+<Line answer={-2} prompt="z =">Standardise: $`z = (1000 - 1010)/5 = -2`$.</Line>
+<Line answer={0.0228} tol={0.01} prompt="P(X < 1000) =">$`\Phi(-2) = 1 - \Phi(2) = 1 - 0.9772 = 0.0228`$, about 2%.</Line>
+</FadedExample>
+
+<Callout type="example" title="Tall men">
+
+With heights $`N(175, 7^2)`$ cm, what fraction of men are between 170 and 185 cm?
+
+```math
+z_1 = \frac{170 - 175}{7} \approx -0.714, \qquad z_2 = \frac{185 - 175}{7} \approx 1.429,
+```
+
+```math
+P = \Phi(1.429) - \Phi(-0.714) \approx 0.9235 - 0.2377 = 0.686.
+```
+
+Set the demo's bounds to 170 and 185 to check.
+
+</Callout>
+
+<Exercise id="phi-1-5" params={{ z: { list: [0.5, 1, 1.28, 1.5, 1.645, 1.96, 2, 2.5], value: 1.5 } }}
+	answer="(1 + erf(z/sqrt(2)))/2" tol={0.002} difficulty="easy"
+	mistakes={[{ answer: '1 - (1 + erf(z/sqrt(2)))/2', why: 'That is the area to the right. $\\Phi(z)$ is the area to the left of $z$.' }]}>
+
+For <M t={'Z \\sim N(0, 1)'} />, find <M t={'P(Z < {z})'} />.
+
+<Hint>
+
+It's in the table.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\Phi({z}) \\approx {(1 + erf(z/sqrt(2)))/2}'} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="phi-between" params={{ a: { list: [0.5, 1, 1.5, 2], value: 1 }, b: { list: [1, 1.5, 2, 2.5], value: 2 } }}
+	answer="(1 + erf(b/sqrt(2)))/2 - (1 - erf(a/sqrt(2)))/2" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: 'erf(b/sqrt(2))/2 - erf(a/sqrt(2))/2', why: 'You subtracted $\\Phi({a})$, but the lower bound is $-{a}$. Use $\\Phi(-z) = 1 - \\Phi(z)$.' }]}>
+
+For <M t={'Z \\sim N(0, 1)'} />, find <M t={'P(-{a} < Z < {b})'} />.
+
+<Hint>
+
+<M t={'\\Phi({b}) - \\Phi(-{a})'} />, with <M t={'\\Phi(-{a}) = 1 - \\Phi({a})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\Phi({b}) - \\Phi(-{a}) = {(1 + erf(b/sqrt(2)))/2} - (1 - {(1 + erf(a/sqrt(2)))/2}) = {(1 + erf(b/sqrt(2)))/2 - (1 - erf(a/sqrt(2)))/2}.'} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tall" params={{ m: { min: 160, max: 170, value: 165 }, s: { min: 5, max: 8, value: 7 }, c: { min: 170, max: 185, value: 175 } }}
+	where="c - m >= 4 and c - m <= 2.2*s"
+	answer="1 - (1 + erf((c - m)/s/sqrt(2)))/2" tol={0.02} difficulty="medium"
+	mistakes={[{ answer: '(1 + erf((c - m)/s/sqrt(2)))/2', why: 'That is the proportion shorter than $ {c} $ cm. Taller means the area to the right.' }]}>
+
+Adult women's heights in a country are normal with mean <P e="m" /> cm and SD <P e="s" /> cm. What proportion are taller than <P e="c" /> cm?
+
+<Hint>
+
+<M t={'z = ({c} - {m})/{s} \\approx {(c - m)/s}'} digits={2} />, and you want the area to the right.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X > {c}) = 1 - \\Phi\\!\\left(\\frac{c - m}{s}\\right) \\approx 1 - \\Phi({(c - m)/s}) \\approx {1 - (1 + erf((c - m)/s/sqrt(2)))/2}.'} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="birth-weight" params={{ m: { min: 3.2, max: 3.6, step: 0.1, value: 3.4 }, s: { min: 0.4, max: 0.6, step: 0.1, value: 0.5 } }}
+	where="(m - 2.5)/s >= 1 and (m - 2.5)/s <= 2.2"
+	answer="(1 + erf((2.5 - m)/s/sqrt(2)))/2" tol={0.02} difficulty="medium"
+	mistakes={[{ answer: '1 - (1 + erf((2.5 - m)/s/sqrt(2)))/2', why: 'That is the proportion above 2.5 kg. Flagged babies are in the left tail.' }]}>
+
+Suppose full-term birth weights in a hospital are normal with mean <P e="m" /> kg and SD <P e="s" /> kg. Doctors flag babies under 2.5 kg as low birth weight. What proportion of babies are flagged?
+
+<Hint>
+
+<M t={'z = (2.5 - {m})/{s}'} />, and you want the area to the left. Software or <M t={'\\Phi({(m - 2.5)/s}) \\approx {(1 + erf((m - 2.5)/s/sqrt(2)))/2}'} digits={4} /> will help.
+
+</Hint>
+
+<Solution>
+
+<M t={'z = {2.5 - m}/{s} = {(2.5 - m)/s}'} digits={2} />, so <M t={'P(X < 2.5) = \\Phi({(2.5 - m)/s}) = 1 - {(1 + erf((m - 2.5)/s/sqrt(2)))/2} \\approx {(1 + erf((2.5 - m)/s/sqrt(2)))/2}'} digits={4} />. About <P e="1000*(1 + erf((2.5 - m)/s/sqrt(2)))/2" digits={0} /> babies in a thousand.
+
+</Solution>
+
+</Exercise>
+
+## Working backwards: percentiles
+
+Often you want the value that cuts off a given proportion. Find the $`z`$ with that area, reading the table backwards, then undo the standardising:
+
+```math
+x = \mu + z\,\sigma.
+```
+
+A handful of these come up constantly, so learn them:
+
+| central area | 80% | 90% | 95% | 98% | 99% |
+| --- | --- | --- | --- | --- | --- |
+| $`\pm z`$ | 1.282 | 1.645 | 1.960 | 2.326 | 2.576 |
+
+1.645 is the 95th percentile of $`Z`$, and $`\pm 1.96`$ holds the central 95%. You'll meet 1.96 again in [confidence intervals](/learn/probability-statistics/confidence-intervals).
+
+<Callout type="example" title="Fixing the cables">
+
+The standard allows at most 1% of cables to break below 500 kN. The SD is stuck at 2 kN, but the mean $`\mu`$ can be raised with more steel. The bottom 1% of $`Z`$ lies below $`-2.326`$, so 500 kN must sit 2.326 SDs below the mean:
+
+```math
+\mu = 500 + 2.326 \times 2 \approx 504.65 \text{ kN}.
+```
+
+<ShadedDensity
+	f={fills}
+	x={[497, 512]}
+	shade={[{ from: 497, to: 500, class: 'fill-red', label: '1%', labelClass: 'red', at: [498.4, 0.04], pointer: [499.3, 0.002] }]}
+	markers={[{ x: 500, class: 'red' }, { x: 504.65, class: 'muted' }]}
+	ticks={[{ x: 500, label: '500' }, { x: 504.65, label: '504.65' }]}
+	zTicks={[{ x: 500, label: '−2.326' }, { x: 504.65, label: '0' }]}
+	xLabel="kN"
+	zLabel="*z*"
+	alt="A normal curve of cable breaking strengths centred at 504.65 kN with standard deviation 2 kN. The thin tail below 500 kN is shaded red and labelled 1%. Under the axis, 500 kN is marked as z = −2.326 and 504.65 kN as z = 0."
+	caption="Move the mean up until 500 kN sits 2.326 SDs below it: then only 1% of cables fall short."
+/>
+
+That's 4.65 kN of extra strength in every cable, paid for in steel. A more consistent process would let them lower $`\mu`$, which is the business case for reducing variation.
+
+</Callout>
+
+<Exercise id="iq-90th" params={{ m: { min: 80, max: 150, step: 5, value: 100 }, s: { min: 10, max: 25, value: 15 } }}
+	answer="m + 1.28155*s" tol={0.002} difficulty="medium"
+	mistakes={[{ answer: 'm - 1.28155*s', why: 'That is the 10th percentile. Enough on 90% of days means a value above the mean.' }]}>
+
+A station kiosk's daily sandwich demand is roughly normal with mean <P e="m" /> and SD <P e="s" />. To have enough on 90% of days, it stocks the 90th percentile of demand. What is that, to one decimal place?
+
+<Hint>
+
+The 90th percentile of $`Z`$ is about 1.2816.
+
+</Hint>
+
+<Solution>
+
+<M t={'x = {m} + 1.2816 \\times {s} \\approx {m + 1.28155*s}'} digits={1} />, so in practice about <P e="ceil(m + 1.28155*s)" /> sandwiches.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="set-mean" answer={1004.65} tol={0.0005} unit="g" difficulty="hard">
+
+A mint casts 1 kg silver bars whose weights have SD 2 g. What mean weight should it aim for so that only 1% of bars weigh less than 1000 g?
+
+<Hint>
+
+$`\Phi(z) = 0.01`$ at $`z = -2.326`$.
+
+</Hint>
+
+<Solution>
+
+$`\frac{1000 - \mu}{2} = -2.326`$, so $`\mu = 1000 + 2.326 \cdot 2 \approx 1004.65`$ g.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="find-sigma" answer="10/1.96" tol={0.003} unit="ml" difficulty="hard">
+
+A pottery makes 1-litre jugs. Shrinkage in the kiln makes the capacity vary, with mean 1000 ml, and 95% of jugs must hold within ±10 ml of that. What is the largest standard deviation the capacity can have?
+
+<Hint>
+
+The central 95% is $`\mu \pm 1.96\sigma`$.
+
+</Hint>
+
+<Solution>
+
+$`1.96\,\sigma \le 10`$, so $`\sigma \le 10/1.96 \approx 5.10`$ ml.
+
+</Solution>
+
+</Exercise>
+
+## Sums and transformations of normal variables
+
+Normal variables survive the operations you use most:
+
+- **Linear transformation:** if $`X \sim N(\mu, \sigma^2)`$, then $`aX + b \sim N(a\mu + b,\ a^2\sigma^2)`$.
+- **Sums:** if $`X \sim N(\mu_1, \sigma_1^2)`$ and $`Y \sim N(\mu_2, \sigma_2^2)`$ are **independent**, then
+
+```math
+X + Y \sim N(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2), \qquad X - Y \sim N(\mu_1 - \mu_2,\ \sigma_1^2 + \sigma_2^2).
+```
+
+Means and variances add, as in [Random Variables and Expectation](/learn/probability-statistics/random-variables-and-expectation). The bonus is that the result is exactly normal. And yes, variances add for a difference too.
+
+<Exercise id="sum-normals" answer={0.02275} tol={0.02} difficulty="hard"
+	mistakes={[{ answer: 0.0766, why: 'You added the SDs (0.7 mm). For independent lengths, the variances add.' }]}>
+
+A shaft of length $`N(50, 0.3^2)`$ mm is joined end to end with a sleeve of length $`N(30, 0.4^2)`$ mm, independently. The assembly must not exceed 81 mm. What fraction of assemblies is too long?
+
+<ShaftSleeveStack />
+
+<Steps>
+<Step answer={80} unit="mm">What is the mean total length?</Step>
+<Step answer={0.5} unit="mm">What is the SD of the total length?</Step>
+<Step answer={2}>How many SDs above the mean is 81 mm?</Step>
+</Steps>
+
+<Hint>
+
+Total length $`T \sim N(80, 0.3^2 + 0.4^2)`$. What's its SD?
+
+</Hint>
+
+<Hint>
+
+$`\sqrt{0.09 + 0.16} = \sqrt{0.25}`$.
+
+</Hint>
+
+<Solution>
+
+$`T \sim N(80,\ 0.25)`$, so $`\sigma_T = 0.5`$ mm. Then
+
+```math
+P(T > 81) = 1 - \Phi\!\left(\frac{81 - 80}{0.5}\right) = 1 - \Phi(2) \approx 1 - 0.9772 = 0.0228.
+```
+
+The SDs didn't add to 0.7; the variances added. Engineers call this root-sum-square tolerance stacking.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sigma-effect" difficulty="medium">
+
+Two normal distributions have the same mean, but B has twice the standard deviation of A. Which statement is true?
+
+<Choice why="A bigger SD spreads the curve out, and spreading it out with area 1 makes it lower, not taller.">B's curve is twice as tall as A's</Choice>
+<Choice correct>B's curve is half as tall at the peak and twice as wide</Choice>
+<Choice why="The SD controls the width; the mean, which sets the position, is the same.">B has a larger mean than A</Choice>
+<Choice why="Every pdf has total area 1, whatever its SD.">B has twice as much total area under the curve</Choice>
+
+<Hint>
+
+Look at the factor $`\frac{1}{\sigma\sqrt{2\pi}}`$.
+
+</Hint>
+
+<Solution>
+
+The peak is $`\frac{1}{\sigma\sqrt{2\pi}}`$, so doubling $`\sigma`$ halves it, and the curve stretches to twice the width with area still 1.
+
+</Solution>
+
+</Exercise>
+
+## When is "normal" a good model?
+
+It's a model, and sometimes a bad one. Measurement errors, fill weights, machined dimensions and averages of many observations are usually close to normal. Incomes and waiting times are skewed and aren't.
+
+Watch the tails most of all. The normal's are very thin, and financial returns, insurance claims and floods produce extreme values far more often than it predicts. Trust it there and you'll underestimate risk badly. A histogram or a *normal probability plot* (data quantiles against normal quantiles, which should be a straight line) is the standard check.
+
+<Exercise id="six-sigma" difficulty="hard">
+
+A supplier says: "Our process is centred on the target with specification limits at ±3σ, so 99.7% of our parts are good. That's excellent." Explain why a car manufacturer needing 10,000 of these parts a day might disagree, and what tighter control (±6σ) would achieve.
+
+<Hint>
+
+How many bad parts a day is 0.27%?
+
+</Hint>
+
+<Solution>
+
+0.27% of 10,000 is about 27 bad parts a day, nearly 10,000 a year. A car has thousands of parts, so small per-part rates add up to many faulty cars.
+
+With limits at ±6σ the fraction outside is about $`2 \times 10^{-9}`$. Even if the mean drifts by $`1.5\sigma`$, the nearer limit is still $`4.5\sigma`$ away, giving about 3.4 defects per million. Getting there means shrinking $`\sigma`$: a more consistent process.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`N(\mu, \sigma^2)`$ is the bell curve of many small effects added up. 68, 95 and 99.7% lie within 1, 2 and 3 SDs.
+- To get a probability, standardise and use $`\Phi`$. To get a percentile, go backwards: $`x = \mu + z\sigma`$. Know 1.645, 1.96 and 2.576.
+- Independent normals add to a normal, and it's the variances that add.
+
+That's the single-variable toolkit. [Joint Distributions and Correlation](/learn/probability-statistics/joint-distributions-and-correlation) handles two variables at once; after that comes inference, learning about populations from samples.

@@ -1,0 +1,446 @@
+---
+title: Double Integrals in Polar Coordinates
+description: Discs and rings become rectangles, as long as you remember dA = r dr dθ.
+keywords: [polar coordinates, double integral, dA = r dr dθ, area element, Jacobian, polar rectangle, annulus, cardioid, Gaussian integral, pipe flow, polar moment of inertia]
+minutes: 35
+section: Multiple integrals
+prerequisites: [multivariable/double-integrals, calculus/parametric-and-polar, calculus/substitution]
+warmup: ['multivariable/double-integrals#iterated-basic', 'calculus/parametric-and-polar#polar-to-cart', 'calculus/substitution#def-sub-1']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, Surface3D, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import PolarGrid from '#lib/demos/multivariable/PolarGrid.svelte';
+	import PolarPoint from '#lib/demos/multivariable/PolarPoint.svelte';
+	import PolarRegion from '#lib/demos/multivariable/PolarRegion.svelte';
+	import Cardioid from '#lib/demos/multivariable/Cardioid.svelte';
+	import PipeFlow from '#lib/demos/multivariable/PipeFlow.svelte';
+</script>
+
+Water runs through a round pipe, fastest in the middle, slowest at the wall. How many litres a second? In $`x`$ and $`y`$, the disc $`x^2 + y^2 \le 4`$ is $`-2 \le x \le 2`$, $`-\sqrt{4 - x^2} \le y \le \sqrt{4 - x^2}`$, and the square roots pile up fast.
+
+In [polar coordinates](/learn/calculus/parametric-and-polar) the same disc is $`0 \le r \le 2`$, $`0 \le \theta \le 2\pi`$. A rectangle. The only price is one extra factor of $`r`$.
+
+## Polar coordinates, briefly
+
+A point is its distance $`r`$ from the origin and its angle $`\theta`$ from the positive $`x`$-axis:
+
+```math
+x = r\cos\theta, \qquad y = r\sin\theta, \qquad r^2 = x^2 + y^2, \qquad \tan\theta = \frac yx.
+```
+
+<PolarPoint />
+
+Circles about the origin are $`r = \text{const}`$, rays are $`\theta = \text{const}`$. See $`x^2 + y^2`$ in the integrand, or circles in the boundary? Go polar.
+
+## The area element: why dA = r dr dθ
+
+Circles and rays cut the plane into *polar rectangles*. They aren't all the same size: with the same $`\Delta r`$ and $`\Delta\theta`$, a cell far out is much bigger than one near the centre.
+
+Each cell has straight sides $`\Delta r`$ and curved sides $`r\,\Delta\theta`$ (arc length is radius times angle), so
+
+```math
+\Delta A \approx (r\,\Delta\theta)(\Delta r) = r\,\Delta r\,\Delta\theta.
+```
+
+With $`r`$ taken at the middle of the ring, it's exact. Move the red cell outwards: $`r^*\Delta r\,\Delta\theta`$ tracks the true area, while $`\Delta r\,\Delta\theta`$ is only right at $`r = 1`$.
+
+<PolarGrid />
+
+<Callout type="theorem" title="Double integrals in polar coordinates">
+
+If $`f`$ is continuous on the polar rectangle $`R`$: $`0 \le a \le r \le b`$, $`\alpha \le \theta \le \beta`$ (with $`\beta - \alpha \le 2\pi`$), then
+
+```math
+\iint_R f(x, y)\,dA = \int_\alpha^\beta\!\!\int_a^b f(r\cos\theta,\ r\sin\theta)\;r\,dr\,d\theta.
+```
+
+More generally, for a region $`D = \{(r, \theta) : \alpha \le \theta \le \beta,\ h_1(\theta) \le r \le h_2(\theta)\}`$,
+
+```math
+\iint_D f\,dA = \int_\alpha^\beta\!\!\int_{h_1(\theta)}^{h_2(\theta)} f(r\cos\theta,\ r\sin\theta)\;r\,dr\,d\theta.
+```
+
+</Callout>
+
+<Callout type="warning" title="Don't forget the r">
+
+Writing $`dr\,d\theta`$ alone is the classic mistake here. Quick check: a disc of radius $`R`$ must come out as $`\pi R^2`$, and it only does with the $`r`$.
+
+</Callout>
+
+That $`r`$ is a *Jacobian*, the local stretch factor of a change of variables. Spherical coordinates have their own, in the [next lesson](/learn/multivariable/triple-integrals).
+
+<Exercise id="area-element" difficulty="easy">
+
+In polar coordinates, the area element $`dA`$ equals:
+
+<Choice why="That treats every cell as the same size. Cells far from the origin are bigger, by a factor of $r$.">$`dr\,d\theta`$</Choice>
+<Choice correct>$`r\,dr\,d\theta`$</Choice>
+<Choice why="$r^2$ belongs to spherical coordinates in 3D. In the plane a cell's sides are $dr$ and $r\,d\theta$.">$`r^2\,dr\,d\theta`$</Choice>
+<Choice why="$\cos\theta$ appears in $x = r\cos\theta$, not in the size of a cell.">$`\cos\theta\,dr\,d\theta`$</Choice>
+
+<Hint>
+
+How long is a cell's curved side?
+
+</Hint>
+
+<Solution>
+
+A small cell is nearly a rectangle with sides $`dr`$ and $`r\,d\theta`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="disc-area" answer="pi*R^2" vars={['R']} difficulty="easy"
+	mistakes={[{ answer: '2*pi*R', why: 'You integrated $dr\\,d\\theta$. The area element has an extra factor of $r$.' }]}>
+
+Use a polar double integral to find the area of a disc of radius $`R`$.
+
+<Hint>
+
+$`\int_0^{2\pi}\int_0^R r\,dr\,d\theta`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^{2\pi}\!\!\int_0^R r\,dr\,d\theta = \int_0^{2\pi}\tfrac12R^2\,d\theta = \pi R^2.
+```
+
+</Solution>
+
+</Exercise>
+
+## Worked examples
+
+<Callout type="example" title="Half a ring">
+
+$`\iint_D (3x + 4y^2)\,dA`$ over the upper half of the ring between radii 1 and 2. That's $`1 \le r \le 2`$, $`0 \le \theta \le \pi`$:
+
+<PolarRegion rIn={1} rOut={2} from={0} to={180} />
+
+```math
+\begin{aligned}
+\int_0^\pi\!\!\int_1^2 \big(3r\cos\theta + 4r^2\sin^2\theta\big)\,r\,dr\,d\theta
+&= \int_0^\pi \Big[r^3\cos\theta + r^4\sin^2\theta\Big]_{r=1}^{r=2}d\theta \\
+&= \int_0^\pi \big(7\cos\theta + 15\sin^2\theta\big)\,d\theta \\
+&= 0 + 15\cdot\frac\pi2 = \frac{15\pi}{2}.
+\end{aligned}
+```
+
+</Callout>
+
+<FadedExample title="∬(x² + y²) dA over the upper half of the ring 1 ≤ r ≤ 3">
+<Line answer="r^3" vars={['r']} prompt="integrand, with the area factor =">$`x^2 + y^2 = r^2`$, times the $`r`$ from $`dA`$: $`r^3`$.</Line>
+<Line answer="20" prompt="inner integral =">$`\int_1^3 r^3\,dr = \Big[\tfrac14 r^4\Big]_1^3 = \tfrac{81 - 1}{4} = 20`$.</Line>
+<Line>Outer: $`\int_0^\pi 20\,d\theta = 20\pi`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Volume under a paraboloid">
+
+Volume under $`z = 1 - x^2 - y^2`$ above the $`xy`$-plane. The base is the unit disc and the height is $`1 - r^2`$:
+
+```math
+V = \int_0^{2\pi}\!\!\int_0^1 (1 - r^2)\,r\,dr\,d\theta = 2\pi\Big[\tfrac12r^2 - \tfrac14r^4\Big]_0^1 = 2\pi\cdot\tfrac14 = \frac\pi2.
+```
+
+The Cartesian version, $`\int_{-1}^1\int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}}(1 - x^2 - y^2)\,dy\,dx`$, is doable and miserable.
+
+</Callout>
+
+<Exercise id="disc-r2" params={{ a: { list: [1.5, 2, 2.5, 3], value: 2 } }} answer="pi*a^4/2" unit="L" difficulty="easy"
+	mistakes={[{ answer: '2*pi*a^3/3', why: 'You left out the $r$ in $dA = r\\,dr\\,d\\theta$.' }]}>
+
+A lawn sprinkler waters the disc <M t={String.raw`x^2 + y^2 \le {a^2}`} /> (metres), leaving $`x^2 + y^2`$ mm of water at $`(x, y)`$, more towards the edge. One millimetre on one square metre is one litre, so the total is $`\iint_D (x^2 + y^2)\,dA`$ litres. Evaluate it.
+
+<Hint>
+
+With the extra $`r`$, the integrand is $`r^3`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{2\pi}\!\!\int_0^{a} r^2\cdot r\,dr\,d\theta = 2\pi\cdot\Big[\tfrac14r^4\Big]_0^{a} = 2\pi\cdot{a^4/4} = {a^4/2}\pi \approx {pi*a^4/2} \text{ litres}.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="half-disc-y" params={{ a: { min: 2, max: 5, value: 3 } }} answer="2*a^3/3" difficulty="medium"
+	mistakes={[{ answer: 'a^2', why: 'You left out the $r$ in $dA = r\\,dr\\,d\\theta$.' }]}>
+
+Evaluate $`\iint_D y\,dA`$ over the upper half of the disc of radius <P e="a" /> about the origin.
+
+<Hint>
+
+$`y = r\sin\theta`$, with <M t={String.raw`0 \le r \le {a}`} />, $`0 \le \theta \le \pi`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^\pi\!\!\int_0^{a} r\sin\theta\cdot r\,dr\,d\theta = \left(\int_0^\pi\sin\theta\,d\theta\right)\left(\int_0^{a} r^2\,dr\right) = 2\cdot{a^3/3} = {2*a^3/3}.`} digits={3} display />
+
+Divide by the area <M t={String.raw`\tfrac{{a^2}}{2}\pi`} /> and you get the half-disc's centroid height, <M t={String.raw`\frac{{4*a}}{3\pi}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="paraboloid-volume" params={{ h: { list: [1, 4, 9], value: 4 } }} answer="pi*h^2/2" unit="m³" difficulty="medium"
+	mistakes={[{ answer: '4*pi*h^(3/2)/3', why: 'You left out the $r$ in $dA = r\\,dr\\,d\\theta$.' }]}>
+
+A heap of road salt in a council depot has height <M t={'z = {h} - x^2 - y^2'} /> metres above the floor. What volume of salt is in it?
+
+<Hint>
+
+The base is <M t={String.raw`r \le {sqrt(h)}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V = \int_0^{2\pi}\!\!\int_0^{sqrt(h)} ({h} - r^2)\,r\,dr\,d\theta = 2\pi\Big[{h/2}r^2 - \tfrac14r^4\Big]_0^{sqrt(h)} = 2\pi({h^2/2} - {h^2/4}) = {h^2/2}\pi \approx {pi*h^2/2} \text{ m}^3.`} digits={2} display />
+
+Exactly half the cylinder that would fit around it, <M t={String.raw`\pi\cdot {sqrt(h)}^2\cdot {h} = {h^2}\pi`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quarter-ring-xy" answer="15/8" difficulty="medium"
+	mistakes={[{ answer: '7/6', why: 'You left out the $r$ in $dA = r\\,dr\\,d\\theta$.' }]}>
+
+Evaluate $`\iint_D xy\,dA`$ over the part of the ring $`1 \le x^2 + y^2 \le 4`$ in the first quadrant.
+
+<PolarRegion rIn={1} rOut={2} from={0} to={90} rayAt={0.3} caption="The quarter ring: 1 ≤ r ≤ 2 for 0 ≤ θ ≤ π/2." />
+
+<Hint>
+
+The integrand becomes $`r^3\cos\theta\sin\theta`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^{\pi/2}\!\!\int_1^2 r^3\cos\theta\sin\theta\,dr\,d\theta = \left(\int_0^{\pi/2}\sin\theta\cos\theta\,d\theta\right)\left(\int_1^2 r^3dr\right) = \frac12\cdot\frac{15}{4} = \frac{15}{8}.
+```
+
+</Solution>
+
+</Exercise>
+
+## Regions with curved boundaries
+
+If the boundary is a polar curve $`r = h(\theta)`$, the inner limits depend on $`\theta`$. Sweep a ray out from the origin: it enters at $`h_1(\theta)`$ and leaves at $`h_2(\theta)`$.
+
+<Callout type="example" title="Converting a Cartesian integral">
+
+$`\displaystyle\int_{-1}^1\int_0^{\sqrt{1 - x^2}}(x^2 + y^2)^{3/2}\,dy\,dx`$ is over the upper half of the unit disc, and the integrand is $`r^3`$:
+
+```math
+\int_0^\pi\!\!\int_0^1 r^3\cdot r\,dr\,d\theta = \pi\cdot\frac15 = \frac\pi5.
+```
+
+</Callout>
+
+<Exercise id="cardioid-area" answer="3pi/2" difficulty="medium"
+	mistakes={[{ answer: '3pi', why: 'The inner integral of $r\\,dr$ is $\\tfrac12 r^2$. Check the factor of one half.' }]}>
+
+Find the area inside the cardioid $`r = 1 + \cos\theta`$, $`0 \le \theta \le 2\pi`$.
+
+<Cardioid />
+
+<Hint>
+
+The inner integral gives $`\tfrac12(1 + \cos\theta)^2`$.
+
+</Hint>
+
+<Hint>
+
+Over a full turn, $`\int\cos\theta = 0`$ and $`\int\cos^2\theta = \pi`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\tfrac12\int_0^{2\pi}\left(1 + 2\cos\theta + \cos^2\theta\right)d\theta = \tfrac12(2\pi + 0 + \pi) = \frac{3\pi}{2} \approx 4.71.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="convert-exp" answer="pi*(e-1)/4" difficulty="hard"
+	mistakes={[{ answer: 'pi*(e-1)/2', why: 'With $u = r^2$, $du = 2r\\,dr$, so $\\int_0^1 e^{r^2} r\\,dr$ carries a factor of one half.' }]}>
+
+Evaluate $`\displaystyle\int_0^1\int_0^{\sqrt{1 - x^2}} e^{x^2 + y^2}\,dy\,dx`$ by going polar.
+
+<Steps>
+<Step answer="pi/2">The region is part of the unit disc. $`\theta`$ runs from 0 to what?</Step>
+<Step answer="(e-1)/2">What is $`\int_0^1 e^{r^2}\,r\,dr`$?</Step>
+</Steps>
+
+<Hint>
+
+It's the first-quadrant quarter of the unit disc.
+
+</Hint>
+
+<Hint>
+
+Substitute $`u = r^2`$ in $`\int_0^1 e^{r^2}r\,dr`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^{\pi/2}\!\!\int_0^1 e^{r^2}\,r\,dr\,d\theta = \frac\pi2\cdot\frac{e - 1}{2} = \frac{\pi(e - 1)}{4} \approx 1.350.
+```
+
+In Cartesian form you're stuck on $`\int e^{y^2}dy`$. The $`r`$ from $`dA`$ rescues you.
+
+</Solution>
+
+</Exercise>
+
+## The Gaussian integral
+
+$`e^{-x^2}`$, the bell curve, has no elementary antiderivative. Yet the total area under it falls to a trick so neat it's worth seeing once. Call it $`I`$ and square it:
+
+```math
+I^2 = \left(\int_{-\infty}^\infty e^{-x^2}dx\right)\left(\int_{-\infty}^\infty e^{-y^2}dy\right) = \iint_{\mathbb R^2} e^{-(x^2 + y^2)}\,dA.
+```
+
+That's the volume under the surface below, and in polar coordinates it's easy:
+
+```math
+I^2 = \int_0^{2\pi}\!\!\int_0^\infty e^{-r^2}\,r\,dr\,d\theta = 2\pi\Big[-\tfrac12 e^{-r^2}\Big]_0^\infty = 2\pi\cdot\tfrac12 = \pi.
+```
+
+So $`\displaystyle\int_{-\infty}^\infty e^{-x^2}\,dx = \sqrt\pi`$, which is where the $`\sqrt{2\pi}`$ in the normal distribution comes from.
+
+<Surface3D fn="exp(-(x^2 + y^2))" x={[-2.5, 2.5]} y={[-2.5, 2.5]} caption="z = e^(−(x² + y²)): rotationally symmetric, so polar coordinates are the natural choice. The volume under it is π." />
+
+<Exercise id="gaussian-half" answer="sqrt(2pi)" difficulty="hard"
+	mistakes={[{ answer: 'sqrt(pi/2)', why: 'With $x = \\sqrt2\\,u$, $dx = \\sqrt2\\,du$: the factor multiplies, not divides.' }]}>
+
+Use $`\int_{-\infty}^\infty e^{-x^2}dx = \sqrt\pi`$ to compute $`\displaystyle\int_{-\infty}^\infty e^{-x^2/2}\,dx`$.
+
+<Steps>
+<Step answer="sqrt(2)">Substitute $`x = \sqrt2\,u`$. Then $`dx`$ is what number times $`du`$?</Step>
+<Step answer="sqrt(pi)">And $`\int_{-\infty}^\infty e^{-u^2}\,du`$ is?</Step>
+</Steps>
+
+<Hint>
+
+Substitute $`x = \sqrt2\,u`$.
+
+</Hint>
+
+<Solution>
+
+$`\sqrt2\int e^{-u^2}du = \sqrt{2\pi} \approx 2.507`$, which is why the standard normal density carries a $`\frac{1}{\sqrt{2\pi}}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="city-population" params={{ c: { list: [2000, 3000, 4000, 6000], value: 4000 }, s: { list: [4, 5, 6, 8], value: 5 } }} answer="c*pi*s^2" difficulty="hard"
+	mistakes={[{ answer: 'c*pi^(3/2)*s', why: 'You left out the $r$ in $dA = r\\,dr\\,d\\theta$. With it, the substitution works.' }]}>
+
+A city's population density falls off from the centre as <M t={String.raw`\rho = {c}\,e^{-r^2/{s^2}}`} /> people per km², with $`r`$ in km. Integrating over the whole plane, roughly how many people live there?
+
+<Steps>
+<Step answer="s^2/2">What is <M t={String.raw`\int_0^\infty e^{-r^2/{s^2}}\,r\,dr`} />?</Step>
+<Step answer="2*pi">The density doesn't depend on $`\theta`$. What factor does $`\int_0^{2\pi} d\theta`$ give?</Step>
+</Steps>
+
+<Hint>
+
+<M t={String.raw`\int_0^{2\pi}\int_0^\infty {c}\,e^{-r^2/{s^2}}\,r\,dr\,d\theta`} />; substitute <M t={String.raw`u = r^2/{s^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^\infty e^{-r^2/{s^2}}\,r\,dr = {s^2/2}`} />, so the total is <M t={String.raw`{c}\cdot 2\pi\cdot{s^2/2} = {c*s^2}\pi \approx {c*pi*s^2}`} digits={0} /> people. About 63 % of them live within <P e="s" /> km, since $`1 - e^{-1} \approx 0.63`$.
+
+</Solution>
+
+</Exercise>
+
+## Engineering applications
+
+<Callout type="engineering" title="Pipes and shafts">
+
+In steady laminar flow, velocity across a pipe of radius $`R`$ is a parabola, $`v(r) = v_{\max}\left(1 - r^2/R^2\right)`$, and the flow rate is $`Q = \iint v\,dA`$. A drive shaft's resistance to twisting is its *polar moment of inertia* $`J = \iint r^2\,dA`$, which is why hollow shafts work so well: the material sits where $`r`$ is big.
+
+</Callout>
+
+<Exercise id="pipe-flow" params={{ R: { list: [0.02, 0.03, 0.05, 0.1], value: 0.05 }, vm: { list: [1, 1.5, 2, 3], value: 2 } }} answer="pi*R^2*vm/2" unit="m³/s" difficulty="medium"
+	mistakes={[{ answer: 'pi*R^2*vm', why: 'That assumes the water moves at the centre-line speed everywhere. It slows to 0 at the wall.' }]}>
+
+Water flows through a pipe of radius <M t={'R = {R}'} /> m with velocity <M t={String.raw`v(r) = {vm}\left(1 - r^2/R^2\right)`} /> m/s. Find the flow rate $`Q = \iint v\,dA`$.
+
+<PipeFlow />
+
+<Hint>
+
+Do it with letters first: $`\int_0^{2\pi}\int_0^R v_{\max}\left(1 - \frac{r^2}{R^2}\right)r\,dr\,d\theta`$.
+
+</Hint>
+
+<Hint>
+
+The inner integral is $`\frac{v_{\max}R^2}{4}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`Q = 2\pi\cdot\frac{v_{\max}R^2}{4} = \frac{\pi R^2 v_{\max}}{2} = \frac{\pi({R^2})({vm})}{2} = {R^2*vm/2}\pi \approx {pi*R^2*vm/2} \text{ m}^3/\text{s},`} digits={5} display />
+
+about <P e="1000*pi*R^2*vm/2" digits={1} /> litres a second. The average speed is exactly half the centre-line speed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="polar-moment" answer="pi*R^4/2" vars={['R']} difficulty="medium"
+	mistakes={[{ answer: '2*pi*R^3/3', why: 'You left out the $r$ in $dA = r\\,dr\\,d\\theta$.' }]}>
+
+Find $`J = \iint_D r^2\,dA`$ for a solid circular shaft of radius $`R`$.
+
+<Hint>
+
+$`\int_0^{2\pi}\int_0^R r^2\cdot r\,dr\,d\theta`$.
+
+</Hint>
+
+<Solution>
+
+```math
+J = 2\pi\int_0^R r^3\,dr = 2\pi\cdot\frac{R^4}{4} = \frac{\pi R^4}{2}.
+```
+
+Double the radius, 16 times the torsional stiffness.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Round region or $`x^2 + y^2`$ in sight: go polar, and write $`dA = r\,dr\,d\theta`$. The $`r`$ is there because cells grow as you move out. Find limits by sweeping a ray from the origin.
+
+Next, up a dimension: [triple integrals](/learn/multivariable/triple-integrals), with cylindrical and spherical coordinates.

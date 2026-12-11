@@ -1,0 +1,519 @@
+---
+title: Physics and Engineering Applications
+description: Average value, work, pumping, water pressure and centre of mass, all by slicing.
+keywords: [average value, mean value theorem for integrals, average power, RMS, work, Hooke's law, spring, pumping water, hydrostatic pressure, fluid force, dam, moment, centre of mass, centroid]
+minutes: 50
+section: Applications of integrals
+prerequisites: [calculus/fundamental-theorem, calculus/volumes]
+warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/fundamental-theorem#ftc-linear', 'calculus/volumes#vol-disc-x2']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import BeamCentreOfMass from '#lib/demos/calculus/BeamCentreOfMass.svelte';
+	import PumpingTank from '#lib/demos/calculus/PumpingTank.svelte';
+	import HangingCableWork from '#lib/demos/calculus/HangingCableWork.svelte';
+	import DamFaceStrip from '#lib/demos/calculus/DamFaceStrip.svelte';
+</script>
+
+The Hoover Dam is 221 m tall, about 200 m thick at the base and about 15 m at the top. Water pressure grows with depth, so the bottom of the dam takes a far harder push than the top. To size it, engineers needed the total force of water whose pressure changes all the way down.
+
+That's the theme of this lesson. "Rate times amount" works when the rate is constant; when it isn't, you integrate.
+
+<Callout type="key" title="The slicing pattern">
+
+1. Slice the object or process into thin pieces ($`\Delta x`$, $`\Delta y`$ or $`\Delta t`$ wide).
+2. On one slice the varying quantity is nearly constant, so use the simple formula: force × distance, pressure × area, mass × lever arm.
+3. Add up and let the width go to zero.
+
+</Callout>
+
+## Average value of a function
+
+What's the average number of visitors inside a museum over a day, when the count never stops changing? Sample $`f`$ at $`n`$ evenly spaced points, $`\Delta x = \frac{b - a}{n}`$ apart, and average:
+
+```math
+\frac{f(x_1) + \cdots + f(x_n)}{n} = \frac{1}{b - a}\sum_{i=1}^n f(x_i)\,\Delta x \;\xrightarrow{\;n\to\infty\;}\; \frac{1}{b - a}\int_a^b f(x)\,dx.
+```
+
+<Callout type="definition" title="Average value">
+
+The *average value* of $`f`$ on $`[a, b]`$ is
+
+```math
+f_{\text{avg}} = \frac{1}{b - a}\int_a^b f(x)\,dx.
+```
+
+</Callout>
+
+It's the height of the rectangle with the same base and the same area. Move the dashed line until the bits of curve above it balance the gaps below. You should land on $`c = 3`$.
+
+<FunctionPlot
+	fns={[{ fn: 'x^2', label: 'f(x) = x²', domain: [0, 3] }, { fn: 'c', label: 'height c', dash: true, domain: [0, 3] }]}
+	params={{ c: { min: 0, max: 9, value: 1.5, step: 0.1 } }}
+	bbox={[-0.5, 10, 3.5, -1]}
+	caption="The average of x² on [0, 3] is the height c at which the 3 × c rectangle has the same area, 9, as the region under the curve."
+/>
+
+<Callout type="theorem" title="Mean Value Theorem for integrals">
+
+If $`f`$ is continuous on $`[a, b]`$, then $`f(c) = f_{\text{avg}}`$ for at least one $`c`$ in $`[a, b]`$. A continuous function actually hits its average somewhere.
+
+</Callout>
+
+<Exercise id="avg-x2" params={{ b: { min: 2, max: 6, value: 3 } }} answer="b^2/3" difficulty="easy"
+	mistakes={[{ answer: 'b^3/3', why: 'That is the integral, the area. The average is the area divided by the length of the interval.' }]}>
+
+Find the average value of $`f(x) = x^2`$ on <M t={String.raw`[0, {b}]`} />.
+
+<Hint>
+
+<M t={String.raw`\int_0^{{b}}x^2\,dx = {b^3/3}`} digits={2} />; divide by the length of the interval.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f_{\text{avg}} = \frac{1}{{b}}\cdot \frac{{b^3}}{3} = {b^2/3}`} digits={3} />, reached at <M t={String.raw`x = \frac{{b}}{\sqrt3}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="avg-sin" answer="2/pi" difficulty="easy"
+	mistakes={[{ answer: 2, why: 'That is the area under the arch. Divide by the length of the interval, $\\pi$.' }]}>
+
+Find the average value of $`\sin x`$ over one arch, $`[0, \pi]`$. Give an exact answer or three significant figures.
+
+<Hint>
+
+$`\int_0^\pi\sin x\,dx = 2`$.
+
+</Hint>
+
+<Solution>
+
+$`\frac1\pi\int_0^\pi\sin x\,dx = \frac2\pi \approx 0.637`$. So a full-wave rectified signal of peak $`V_0`$ has a DC level of $`\frac{2}{\pi}V_0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="avg-temperature" answer="15 + 10/pi" unit="°C" difficulty="medium"
+	mistakes={[
+		{ answer: 15, why: 'That is the average over the whole day. From 6:00 to 18:00 you only see the warm half of the cycle.' },
+		{ answer: '15 - 10/pi', why: 'Check the sign: the antiderivative of $-\\cos$ is $-\\sin$, and $\\sin\\frac{3\\pi}{2} = -1$.' }
+	]}>
+
+On a spring day the air in a garden shed is at $`T(t) = 15 - 5\cos\!\left(\frac{\pi t}{12}\right)`$ °C, $`t`$ hours after midnight: coldest at midnight, warmest at noon. What is the shed's average temperature from 6:00 to 18:00, in °C? Give an exact answer or three significant figures.
+
+<Hint>
+
+Compute $`\frac{1}{12}\int_6^{18}T(t)\,dt`$; an antiderivative of $`\cos\frac{\pi t}{12}`$ is $`\frac{12}{\pi}\sin\frac{\pi t}{12}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{1}{12}\int_6^{18}\left(15 - 5\cos\tfrac{\pi t}{12}\right)dt = 15 - \frac{5}{12}\cdot\frac{12}{\pi}\Big[\sin\tfrac{\pi t}{12}\Big]_6^{18} = 15 - \frac5\pi(-1 - 1) = 15 + \frac{10}{\pi} \approx 18.2 \text{ °C}.
+```
+
+Warmer than the 15 °C average over the whole day, since daytime covers the warm half of the cycle.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Average power">
+
+A resistor $`R`$ on $`V(t) = V_0\sin(\omega t)`$ draws power $`P(t) = \frac{V(t)^2}{R}`$, which pulses twice a cycle. What heats it is the average over a period $`T`$:
+
+```math
+P_{\text{avg}} = \frac1T\int_0^T\frac{V_0^2\sin^2(\omega t)}{R}\,dt = \frac{V_0^2}{2R},
+```
+
+because $`\sin^2`$ averages to $`\tfrac12`$ (see [trigonometric integrals](/learn/calculus/trigonometric-integrals)). That's what a steady $`V_{\text{rms}} = V_0/\sqrt2`$ would deliver.
+
+</Callout>
+
+<Exercise id="avg-power" params={{ V: { list: [325, 311, 170], value: 325 }, R: { min: 20, max: 100, step: 10, value: 50 } }} answer="V^2/(2*R)" unit="W" difficulty="medium"
+	mistakes={[{ answer: 'V^2/R', why: 'That is the peak power. $\\sin^2$ averages to $\\frac12$ over a cycle.' }]}>
+
+A <P e="R" /> Ω resistor is driven by the voltage <M t={String.raw`V(t) = {V}\sin(100\pi t)`} /> volts. What is its average power?
+
+<Hint>
+
+$`P_{\text{avg}} = \frac{V_0^2}{2R}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{V}^2}{2\cdot {R}} = \frac{{V^2}}{{2*R}} \approx {V^2/(2*R)}`} digits={0} /> W.
+
+</Solution>
+
+</Exercise>
+
+## Work
+
+A constant force $`F`$ pushing something a distance $`d`$ does *work* $`W = Fd`$: newtons times metres gives joules. If the force changes with position, take a short piece $`\Delta x`$ where it's nearly constant. That piece costs about $`F(x)\,\Delta x`$.
+
+<Callout type="definition" title="Work done by a variable force">
+
+```math
+W = \int_a^b F(x)\,dx.
+```
+
+</Callout>
+
+### Springs
+
+*Hooke's law*: a spring stretched $`x`$ beyond its natural length pulls back with $`F = kx`$, where $`k`$ is the *spring constant* in N/m. Stretching it from $`a`$ to $`b`$ takes
+
+```math
+W = \int_a^b kx\,dx = \frac k2\left(b^2 - a^2\right).
+```
+
+<Exercise id="work-spring" params={{ F: { min: 20, max: 80, step: 10, value: 40 }, a: { list: [0.1, 0.2], value: 0.1 }, b: { list: [0.3, 0.4, 0.5], value: 0.3 } }} answer="F/0.4*(b^2 - a^2)" unit="J" difficulty="medium"
+	mistakes={[{ answer: 'F/0.2*(b^2 - a^2)', why: 'The antiderivative of $kx$ is $\\frac k2x^2$: you lost the $\\frac12$.' }]}>
+
+A force of <P e="F" /> N stretches a spring 0.2 m beyond its natural length. How much work does it take to stretch it from <P e="a" /> m to <P e="b" /> m beyond its natural length?
+
+<Hint>
+
+Get $`k`$ from <M t={String.raw`{F} = k\cdot 0.2`} />.
+
+</Hint>
+
+<Hint>
+
+Then integrate <M t={String.raw`{F/0.2}x`} /> from <P e="a" /> to <P e="b" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k = {F/0.2}`} /> N/m, so
+
+<M t={String.raw`W = \int_{{a}}^{{b}}{F/0.2}x\,dx = {F/0.4}\left({b}^2 - {a}^2\right) = {F/0.4}\cdot {b^2-a^2} = {F/0.4*(b^2-a^2)}\ \text{J}.`} digits={3} display />
+
+The first 0.2 m, from 0 to 0.2, costs only <P e="F/10" /> J. A spring gets more expensive the further you've already pulled it.
+
+</Solution>
+
+</Exercise>
+
+### Lifting cables and chains
+
+Winding up a hanging cable, each bit travels a different distance. So slice the cable, not the path. A piece at depth $`y`$ with mass $`\lambda\Delta y`$ ($`\lambda`$ in kg/m) weighs $`\lambda g\,\Delta y`$ and rises $`y`$.
+
+<Exercise id="work-cable" answer={3924} unit="J" difficulty="medium"
+	mistakes={[
+		{ answer: 400, why: 'That is in kg·m. Work needs a force: multiply the mass by $g$.' },
+		{ answer: 7848, why: 'Only the bottom of the cable rises 20 m. A piece at depth $y$ rises only $y$.' }
+	]}>
+
+A 20 m cable with mass 2 kg/m hangs from the top of a building. How much work does it take to wind it all up to the top? Use $`g = 9.81\ \text{m/s}^2`$.
+
+<HangingCableWork length={20} density={2} />
+
+<Hint>
+
+The piece at depth $`y`$ weighs $`2\cdot9.81\,\Delta y`$ N and rises $`y`$ m.
+
+</Hint>
+
+<Solution>
+
+```math
+W = \int_0^{20}2\cdot9.81\cdot y\,dy = 19.62\cdot\frac{20^2}{2} = 3924\ \text{J}.
+```
+
+Check: the cable weighs $`40\cdot9.81`$ N and its centre of mass rises 10 m. Same answer.
+
+</Solution>
+
+</Exercise>
+
+### Pumping liquids
+
+Emptying a tank over the top, every layer of liquid climbs a different height. Slice horizontally. A layer at height $`y`$ with area $`A(y)`$ and thickness $`\Delta y`$ has weight $`\rho g A(y)\,\Delta y`$ (water: $`\rho = 1000\ \text{kg/m}^3`$), and it rises from $`y`$ to the outlet.
+
+<PumpingTank shape="cylinder" radius={2} height={5} />
+
+<Callout type="example" title="Emptying a cylindrical tank">
+
+A vertical cylinder, radius 2 m and height 5 m, is full of water. Pump it out over the top.
+
+With $`y`$ measured up from the bottom, each layer has area $`4\pi`$ and rises $`5 - y`$:
+
+```math
+W = \int_0^5\underbrace{1000\cdot9.81\cdot4\pi\,dy}_{\text{weight of layer}}\cdot\underbrace{(5 - y)}_{\text{distance}} = 39\,240\pi\Big[5y - \frac{y^2}{2}\Big]_0^5 = 39\,240\pi\cdot12.5 \approx 1.54\times10^6\ \text{J}.
+```
+
+About 0.43 kWh: a 1 kW pump, with no losses, needs roughly 26 minutes.
+
+</Callout>
+
+<FadedExample title="Emptying a full cylinder of radius 1 m and height 2 m over the top">
+<Line>A layer at height $`y`$ has area $`\pi`$ and weight $`9810\pi\,dy`$ newtons.</Line>
+<Line answer="2 - y" vars={['y']} prompt="distance it rises =">It rises $`2 - y`$ metres.</Line>
+<Line answer="2" prompt="∫ from 0 to 2 of (2 − y) dy =">$`\int_0^2(2 - y)\,dy = 2`$.</Line>
+<Line>So $`W = 9810\pi\cdot 2 \approx 6.16\times10^4`$ J.</Line>
+</FadedExample>
+
+<Exercise id="work-pump-cone" answer="1000*9.81*16*pi/3" unit="J" tol={0.005} difficulty="hard">
+
+A conical tank has its vertex at the bottom. It is 4 m tall with a top radius of 2 m, and it is full of water. How much work does it take to pump all the water out over the top? Use $`\rho = 1000\ \text{kg/m}^3`$ and $`g = 9.81\ \text{m/s}^2`$.
+
+<PumpingTank shape="cone" radius={2} height={4} />
+
+<Hint>
+
+At height $`y`$ the radius is $`\frac{y}{2}`$, so a layer has area $`\pi\frac{y^2}{4}`$.
+
+</Hint>
+
+<Hint>
+
+Integrate $`1000\cdot9.81\cdot\pi\frac{y^2}{4}(4 - y)`$ from 0 to 4.
+
+</Hint>
+
+<Steps>
+<Step answer="y/2" vars={['y']}>What is the radius of the water surface at height $`y`$ above the vertex?</Step>
+<Step answer="4 - y" vars={['y']}>How far does the layer at height $`y`$ rise to leave over the top?</Step>
+<Step answer="16*pi/3">What is $`\int_0^4\pi\frac{y^2}{4}(4 - y)\,dy`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+W = 9810\cdot\frac\pi4\int_0^4(4y^2 - y^3)\,dy = 9810\cdot\frac\pi4\left(\frac{256}{3} - 64\right) = 9810\cdot\frac\pi4\cdot\frac{64}{3} = \frac{16\cdot9810\,\pi}{3} \approx 1.64\times10^5\ \text{J}.
+```
+
+Far less than the cylinder: less water, and most of it already near the top.
+
+</Solution>
+
+</Exercise>
+
+## Hydrostatic force
+
+At depth $`h`$ a liquid presses with $`p = \rho g h`$, on top of atmospheric pressure, which acts on both sides of a dam and cancels. On a flat bottom, force is pressure × area. On a vertical wall the pressure changes with depth, so slice into horizontal strips: at depth $`h`$, width $`w(h)`$ and height $`\Delta h`$, the pressure is nearly constant.
+
+<Callout type="definition" title="Force of a liquid on a vertical surface">
+
+```math
+F = \int_{h_1}^{h_2}\rho g\,h\,w(h)\,dh,
+```
+
+where $`h`$ is the depth below the surface and $`w(h)`$ is the width of the surface at depth $`h`$.
+
+</Callout>
+
+<Exercise id="hydro-gate" params={{ W: { min: 2, max: 5, value: 3 }, H: { min: 1, max: 3, value: 2 } }} answer="9810*W*H^2/2" unit="N" difficulty="medium"
+	mistakes={[{ answer: '9810*W*H^2', why: 'That uses the pressure at the bottom edge for the whole gate. Pressure grows from zero at the surface.' }]}>
+
+A vertical rectangular sluice gate is <P e="W" /> m wide and <P e="H" /> m tall, with its top edge level with the water surface. Find the force of the water on it. Use $`\rho g = 9810\ \text{N/m}^3`$.
+
+<Hint>
+
+<M t={String.raw`w(h) = {W}`} /> for <M t={String.raw`0 \le h \le {H}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`F = \int_0^{{H}} 9810\cdot h\cdot {W}\,dh = {9810*W}\cdot\frac{{H}^2}{2} = {9810*W*H^2/2}\ \text{N}.`} display />
+
+The weight of about <P e="W*H^2/2" digits={1} /> tonnes. For a rectangle, it's the mid-depth pressure times the area: <M t={String.raw`9810\cdot {H/2}\cdot {W*H}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="hydro-dam" answer={71940000} unit="N" difficulty="hard"
+	mistakes={[{ answer: 85020000, why: 'The dam narrows with depth, so the width should shrink as $h$ grows.' }]}>
+
+A dam's face is a vertical trapezoid: 50 m wide at the water surface, 30 m wide at the bottom, and 20 m tall, with the reservoir full to the top. Find the total force of the water on the dam. Use $`\rho g = 9810\ \text{N/m}^3`$.
+
+<DamFaceStrip top={50} bottom={30} height={20} width="50 − h" />
+
+<Hint>
+
+The width shrinks linearly: $`w(h) = 50 - h`$.
+
+</Hint>
+
+<Hint>
+
+$`F = 9810\int_0^{20}h(50 - h)\,dh`$.
+
+</Hint>
+
+<Steps>
+<Step answer="50 - h" vars={['h']}>What is the width $`w(h)`$ of the dam face at depth $`h`$?</Step>
+<Step answer="22000/3">What is $`\int_0^{20}h\,w(h)\,dh`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+F = 9810\int_0^{20}(50h - h^2)\,dh = 9810\left(25\cdot400 - \frac{8000}{3}\right) = 9810\cdot\frac{22\,000}{3} \approx 7.19\times10^7\ \text{N}.
+```
+
+About 72 MN, the weight of 7300 tonnes, on a modest dam, and most of it low down. Hence the thick base.
+
+</Solution>
+
+</Exercise>
+
+## Moments and centre of mass
+
+A seesaw balances when the *moments*, mass times signed distance from the pivot, cancel. For point masses $`m_i`$ at $`x_i`$, the balance point or *centre of mass* is
+
+```math
+\bar x = \frac{\sum m_i x_i}{\sum m_i} = \frac{\text{total moment about } 0}{\text{total mass}},
+```
+
+a weighted average of positions.
+
+<Exercise id="com-points" params={{ p: { min: 1, max: 5, value: 2 }, q: { min: 1, max: 5, value: 3 }, r: { min: 2, max: 6, value: 5 } }} where="q != r and p + 4*q - 2*r != 0" answer="(p + 4*q - 2*r)/(p + q + r)" unit="m" difficulty="easy"
+	mistakes={[
+		{ answer: 'p + 4*q - 2*r', why: 'That is the total moment. Divide it by the total mass.' },
+		{ answer: 1, why: 'That averages the positions without weighting them by mass.' }
+	]}>
+
+Bags of <P e="p" /> kg, <P e="q" /> kg and <P e="r" /> kg hang from a light shoulder pole at $`x = 1`$, $`x = 4`$ and $`x = -2`$ (metres). Where is the centre of mass, the point to rest on your shoulder?
+
+<Hint>
+
+Total moment is <M t={String.raw`{p}\cdot1 + {q}\cdot4 + {r}\cdot(-2)`} />; total mass is <P e="p + q + r" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\bar x = \frac{{p} + {4*q} - {2*r}}{{p+q+r}} \approx {(p + 4*q - 2*r)/(p + q + r)}`} digits={3} /> m. Rest the pole anywhere else and it tips.
+
+</Solution>
+
+</Exercise>
+
+For a beam whose *linear density* $`\rho(x)`$ (mass per metre) varies, slice it into bits of mass $`\rho(x)\,\Delta x`$ and the sums become integrals.
+
+<Callout type="definition" title="Centre of mass of a rod">
+
+For a rod along $`a \le x \le b`$ with linear density $`\rho(x)`$:
+
+```math
+m = \int_a^b\rho(x)\,dx, \qquad M_0 = \int_a^b x\,\rho(x)\,dx, \qquad \bar x = \frac{M_0}{m}.
+```
+
+</Callout>
+
+The demo's 10 m beam has density $`\rho(x) = 10\left(1 + \frac{kx}{10}\right)`$ kg/m. At $`k = 0`$ it balances in the middle. Raise $`k`$ or add a point load and watch the fulcrum chase the balance point.
+
+<BeamCentreOfMass />
+
+<Exercise id="com-rod" params={{ c: { min: 1, max: 4, value: 1 } }} answer="(2 + 8*c/3)/(2 + 2*c)" unit="m" difficulty="medium"
+	mistakes={[{ answer: '2 + 8*c/3', why: 'That is the moment $M_0$. Divide it by the mass.' }]}>
+
+A 2 m rod lies along $`0 \le x \le 2`$ with density <M t={String.raw`\rho(x) = 1 + {c}x`} /> kg/m. Find its centre of mass.
+
+<Hint>
+
+<M t={String.raw`m = \int_0^2(1 + {c}x)\,dx`} /> and <M t={String.raw`M_0 = \int_0^2x(1 + {c}x)\,dx`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`m = {2+2*c}`} /> and <M t={String.raw`M_0 = \frac{{6+8*c}}{3}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`m = \Big[x + \frac{{c}x^2}{2}\Big]_0^2 = {2+2*c}, \qquad M_0 = \Big[\frac{x^2}{2} + \frac{{c}x^3}{3}\Big]_0^2 = 2 + \frac{{8*c}}{3} = \frac{{6+8*c}}{3}, \qquad \bar x = \frac{{6+8*c}}{3\cdot {2+2*c}} \approx {(2 + 8*c/3)/(2 + 2*c)}\ \text{m}.`} digits={2} display />
+
+Right of centre, towards the heavy end.
+
+</Solution>
+
+</Exercise>
+
+### Centroids of plane regions
+
+For a flat plate (a *lamina*) of uniform density, the centre of mass depends only on shape and is called the *centroid*. For the region under $`y = f(x) \ge 0`$ with area $`A`$, a vertical strip at $`x`$ has area $`f(x)\,\Delta x`$ and its own centre at $`\left(x, \frac{f(x)}{2}\right)`$:
+
+```math
+\bar x = \frac1A\int_a^b x\,f(x)\,dx, \qquad \bar y = \frac1A\int_a^b\frac{\big[f(x)\big]^2}{2}\,dx.
+```
+
+<Exercise id="com-centroid" answer={[0.75, 0.3]} difficulty="hard">
+
+Find the centroid $`(\bar x, \bar y)`$ of the region under $`y = x^2`$ for $`0 \le x \le 1`$. Enter it as `x, y`.
+
+<Hint>
+
+$`A = \frac13`$.
+
+</Hint>
+
+<Hint>
+
+$`\int_0^1x^3\,dx = \frac14`$ and $`\int_0^1\frac{x^4}{2}\,dx = \frac1{10}`$; divide each by $`A`$.
+
+</Hint>
+
+<Steps>
+<Step answer="1/3">What is the area $`A`$ of the region?</Step>
+<Step answer="3/4">What is $`\bar x = \frac1A\int_0^1 x\cdot x^2\,dx`$?</Step>
+<Step answer="3/10">What is $`\bar y = \frac1A\int_0^1\frac{(x^2)^2}{2}\,dx`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\bar x = 3\int_0^1x^3\,dx = \frac34, \qquad \bar y = 3\int_0^1\frac{x^4}{2}\,dx = \frac{3}{10}.
+```
+
+$`(0.75, 0.3)`$: pulled right, where the region is tall, and low, where most of the area is.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Where centres of mass matter">
+
+Snow on a roof or soil against a retaining wall is a load spread along a beam. For working out the supports, you can swap it for one point load, equal to the total, acting at the centroid. That's how hand calculations of support reactions work. On a dam the resultant acts at the *centre of pressure*, from the moment integral $`\int h\cdot\rho g h\,w(h)\,dh`$, below the centroid because the push is stronger lower down.
+
+</Callout>
+
+<Exercise id="avg-explain" difficulty="medium">
+
+A car's speed over a 2-hour trip is $`v(t)`$ km/h. Explain why $`\frac12\int_0^2 v(t)\,dt`$ is the average speed, and why, if $`v`$ is continuous, the speedometer must have shown exactly that value at some moment.
+
+<Hint>
+
+What does $`\int_0^2 v(t)\,dt`$ measure, and could $`v`$ stay above its average the whole time?
+
+</Hint>
+
+<Solution>
+
+$`\int_0^2 v\,dt`$ is the distance travelled (the [net change](/learn/calculus/fundamental-theorem) in position, since speed is non-negative). Divided by 2 hours, that's the average speed. If $`v`$ were above the average the whole time, the distance would be too big; below, too small. So it's above at some moments and below at others (or equal throughout), and a continuous function must cross the value in between, by the Intermediate Value Theorem. That's the Mean Value Theorem for integrals.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Slice, treat one slice as constant, integrate. The average of $`f`$ is $`\frac{1}{b - a}\int f`$. Work is $`\int F\,dx`$; for cables and tanks, slice the thing being moved. Water pushes with $`\int\rho g\,h\,w(h)\,dh`$. Centre of mass is position averaged by mass.
+
+Next, [sequences](/learn/calculus/sequences): adding infinitely many numbers, and building $`e^x`$ and $`\sin x`$ out of polynomials.

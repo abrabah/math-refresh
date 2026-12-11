@@ -1,0 +1,485 @@
+---
+title: Monte Carlo Methods
+description: Computing definite answers with random numbers, and why that wins in high dimensions.
+keywords: [Monte Carlo, random sampling, Monte Carlo integration, standard error, 1/sqrt(N), confidence interval, curse of dimensionality, variance reduction, importance sampling, antithetic variates, pseudo-random numbers, seed]
+minutes: 40
+section: Optimisation & more
+prerequisites: [probability-statistics/law-of-large-numbers-and-clt, probability-statistics/confidence-intervals, numerical-methods/numerical-integration]
+warmup: ['probability-statistics/law-of-large-numbers-and-clt#sd-of-mean', 'probability-statistics/law-of-large-numbers-and-clt#quadruple', 'probability-statistics/confidence-intervals#ci-me']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import MonteCarloPi from '#lib/demos/numerical-methods/MonteCarloPi.svelte';
+	import GridPointsByDimension from '#lib/demos/numerical-methods/GridPointsByDimension.svelte';
+	import StratifiedSampling from '#lib/demos/numerical-methods/StratifiedSampling.svelte';
+</script>
+
+<Callout type="history" title="A game of solitaire">
+
+In 1946 Stanisław Ulam, recovering from an illness, wondered how often a shuffled deck of Canfield solitaire comes out. The combinatorics went nowhere, so he thought: why not play a hundred games and count? At Los Alamos he and John von Neumann used the same idea on neutrons, simulating random neutron histories on the ENIAC and averaging. Nicholas Metropolis named it *Monte Carlo*, after the casino where Ulam's uncle liked to gamble.
+
+</Callout>
+
+The idea: to compute an average, sample it. Plenty of things with nothing random about them, like $`\pi`$ or an integral, can be written as an average. The catch is an error you can estimate but never remove.
+
+## Estimating π with darts
+
+Throw darts uniformly at the unit square. The quarter disc $`x^2 + y^2 \le 1`$ has area $`\pi/4`$, so each dart lands inside with probability $`\pi/4`$:
+
+```math
+\frac{N_{\text{in}}}{N} \approx \frac{\pi}{4} \qquad\Longrightarrow\qquad \pi \approx 4\,\frac{N_{\text{in}}}{N}.
+```
+
+Throw a few, then thousands, and watch the error on the log–log plot.
+
+<MonteCarloPi />
+
+```python
+import random
+
+def estimate_pi(n, seed=1):
+    rng = random.Random(seed)
+    inside = 0
+    for _ in range(n):
+        x, y = rng.random(), rng.random()
+        if x*x + y*y <= 1:
+            inside += 1
+    return 4 * inside / n
+
+for n in [10, 100, 1000, 10_000, 100_000, 1_000_000]:
+    print(n, estimate_pi(n))
+```
+
+One run (with a different generator, so yours will differ):
+
+| $`N`$ | $`N_{\text{in}}`$ | estimate | error | typical error $`1.64/\sqrt{N}`$ |
+| --- | --- | --- | --- | --- |
+| 10 | 7 | 2.80000 | $`3.4 \times 10^{-1}`$ | $`5.2 \times 10^{-1}`$ |
+| 100 | 82 | 3.28000 | $`1.4 \times 10^{-1}`$ | $`1.6 \times 10^{-1}`$ |
+| 1 000 | 797 | 3.18800 | $`4.6 \times 10^{-2}`$ | $`5.2 \times 10^{-2}`$ |
+| 10 000 | 7 841 | 3.13640 | $`5.2 \times 10^{-3}`$ | $`1.6 \times 10^{-2}`$ |
+| 100 000 | 78 566 | 3.14264 | $`1.0 \times 10^{-3}`$ | $`5.2 \times 10^{-3}`$ |
+| 1 000 000 | 785 791 | 3.14316 | $`1.6 \times 10^{-3}`$ | $`1.6 \times 10^{-3}`$ |
+
+A million darts, three digits. And it's erratic: $`10^6`$ happened to do worse than $`10^5`$. Random errors only have a typical size.
+
+<Exercise id="darts-estimate" params={{ H: { min: 770, max: 800, value: 785 } }} answer="4*H/1000" difficulty="easy"
+	mistakes={[{ answer: 'H/1000', why: 'The fraction inside estimates $\\pi/4$, not $\\pi$.' }]}>
+
+You throw 1000 darts and <P e="H" /> land inside the quarter circle. What is your estimate of $`\pi`$?
+
+<Hint>
+
+The fraction inside estimates $`\pi/4`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`4 \times {H}/1000 = {4*H/1000}`} />. The typical error at this $`N`$ is about 0.05.
+
+</Solution>
+
+</Exercise>
+
+## Monte Carlo integration
+
+If $`U`$ is uniform on $`[a, b]`$, its density is $`1/(b - a)`$, so
+
+```math
+\mathbb{E}[f(U)] = \int_a^b f(x)\,\frac{1}{b - a}\,dx
+\qquad\Longrightarrow\qquad
+\int_a^b f(x)\,dx = (b - a)\,\mathbb{E}[f(U)].
+```
+
+An integral is an average. Swap the expectation for a sample mean:
+
+<Callout type="definition" title="Monte Carlo integration">
+
+Draw independent uniform samples $`x_1, \ldots, x_N`$ in $`[a, b]`$ and set
+
+```math
+\int_a^b f(x)\,dx \;\approx\; I_N = \frac{b - a}{N}\sum_{i=1}^{N} f(x_i).
+```
+
+In $`d`$ dimensions, sample uniformly in a region $`\Omega`$ of volume $`V`$ and use $`\int_\Omega f \approx \frac{V}{N}\sum f(\mathbf{x}_i)`$.
+
+</Callout>
+
+For π, $`f`$ is the *indicator function* of the quarter disc: 1 inside, 0 outside. Compared with the [trapezoid rule](/learn/numerical-methods/numerical-integration), the only change is that the points are random. In one dimension that's a step backwards. In many, it's the only thing that works.
+
+<Callout type="example" title="A small Monte Carlo integral">
+
+Estimate $`\int_0^1 e^x\,dx = e - 1 \approx 1.71828`$ with 10 random points:
+
+| $`x_i`$ | 0.812 | 0.711 | 0.651 | 0.685 | 0.519 | 0.666 | 0.360 | 0.159 | 0.460 | 0.702 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $`e^{x_i}`$ | 2.2524 | 2.0360 | 1.9175 | 1.9838 | 1.6803 | 1.9464 | 1.4333 | 1.1723 | 1.5841 | 2.0178 |
+
+The mean is $`I_{10} = 1.8024`$, off by $`0.084`$; the sample ran high. We'll put an error bar on it shortly.
+
+</Callout>
+
+<FadedExample title="Estimate ∫₀³ x dx from x = 0.5, 1.2, 2.5">
+<Line answer="1.4" prompt="mean of f(xi) =">The mean of $`f(x_i) = x_i`$ is $`(0.5 + 1.2 + 2.5)/3 = 1.4`$.</Line>
+<Line answer="4.2" prompt="estimate =">Multiply by $`b - a = 3`$: $`I_3 = 4.2`$, against the exact $`4.5`$.</Line>
+</FadedExample>
+
+<Exercise id="mc-integral-hand" params={{ p1: { min: 0.1, max: 0.6, step: 0.1, value: 0.4 }, p2: { min: 0.7, max: 1.2, step: 0.1, value: 1 }, p3: { min: 1.3, max: 1.6, step: 0.1, value: 1.6 }, p4: { min: 1.7, max: 1.9, step: 0.1, value: 1.8 } }} answer="(p1^2 + p2^2 + p3^2 + p4^2)/2" difficulty="easy"
+	mistakes={[{ answer: '(p1^2 + p2^2 + p3^2 + p4^2)/4', why: 'That is the average of $f$. Multiply by the interval length $b - a = 2$.' }]}>
+
+Estimate $`\int_0^2 x^2\,dx`$ by Monte Carlo using the random points <M t={String.raw`x = {p1}, {p2}, {p3}, {p4}`} />. (The exact value is $`8/3 \approx 2.667`$.)
+
+<Hint>
+
+Average $`x_i^2`$, then multiply by $`b - a = 2`$.
+
+</Hint>
+
+<Solution>
+
+Values <M t={String.raw`{p1^2}, {p2^2}, {p3^2}, {p4^2}`} /> average to <P e="(p1^2 + p2^2 + p3^2 + p4^2)/4" digits={4} />, so <M t={String.raw`I_4 = {(p1^2 + p2^2 + p3^2 + p4^2)/2}`} digits={4} />. Four points, big error.
+
+</Solution>
+
+</Exercise>
+
+## The 1/√N law
+
+Let $`Y = (b - a)f(U)`$, with mean $`I`$ and variance $`\sigma^2`$. $`I_N`$ is the mean of $`N`$ independent copies. From the [law of large numbers and CLT](/learn/probability-statistics/law-of-large-numbers-and-clt): $`I_N`$ is *unbiased*, its variance is $`\sigma^2/N`$, and for large $`N`$ its error is roughly normal with standard deviation $`\sigma/\sqrt{N}`$.
+
+<Callout type="theorem" title="Monte Carlo error">
+
+The *standard error* of the Monte Carlo estimate is
+
+```math
+\text{SE} = \frac{\sigma}{\sqrt{N}}, \qquad \sigma^2 = \operatorname{Var}(Y).
+```
+
+In practice $`\sigma`$ is unknown and is estimated from the same samples by the sample standard deviation $`s = \sqrt{\frac{1}{N-1}\sum (y_i - \bar{y})^2}`$. An approximate *95% confidence interval* for $`I`$ is
+
+```math
+I_N \pm 1.96\,\frac{s}{\sqrt{N}}.
+```
+
+</Callout>
+
+One more digit costs 100 times the samples. That's the slope $`-\tfrac12`$ in the demo. For π, $`Y`$ is 4 with probability $`\pi/4`$ and 0 otherwise, so $`\sigma^2 = \pi(4 - \pi) \approx 2.697`$ and $`\sigma \approx 1.642`$, the constant in the table.
+
+<Callout type="example" title="An error bar for the e^x example">
+
+The ten values have $`s = 0.3276`$, so $`\text{SE} = 0.3276/\sqrt{10} = 0.104`$ and the 95% interval is about $`[1.60, 2.01]`$. It contains 1.718. (At $`N = 10`$ the normal approximation is rough; it's fine at realistic $`N`$.)
+
+</Callout>
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(seed=42)
+N = 100_000
+x = rng.random(N)
+y = np.exp(x)                      # (b - a) * f(x) with b - a = 1
+est = y.mean()
+se = y.std(ddof=1) / np.sqrt(N)
+print(f"{est:.5f} ± {1.96 * se:.5f}")   # true value 1.71828
+```
+
+<Callout type="key">
+
+A Monte Carlo answer without an error bar isn't finished. The same samples give you $`s`$ for free.
+
+</Callout>
+
+<Exercise id="hundredfold" params={{ k: { list: [10, 2, 3, 5, 4], value: 10 } }} answer="k^2" difficulty="easy"
+	mistakes={[{ answer: 'k', why: 'The standard error falls like $1/\\sqrt{N}$, not $1/N$.' }]}>
+
+A path-tracing renderer averages $`10^4`$ random light paths per pixel, and the pixel's brightness still has a standard error of 0.03 (visible grain). By what factor must you increase the paths per pixel to bring it down to <P e="0.03/k" digits={4} />?
+
+<Hint>
+
+$`\text{SE} \propto 1/\sqrt{N}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}^2 = {k^2}`} />, so <P e="10000*k^2" /> paths per pixel. That's why renderers lean on denoising filters instead of brute force.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="std-error" params={{ s: { min: 1, max: 5, value: 2 }, N: { list: [10000, 400, 2500, 100, 1600], value: 10000 } }} answer="s/sqrt(N)" difficulty="easy"
+	mistakes={[{ answer: 's/N', why: 'Divide by the square root of $N$, not by $N$ itself.' }]}>
+
+$`Y`$ has standard deviation <M t={String.raw`\sigma = {s}`} />. What is the standard error of the mean of <M t={String.raw`N = {N}`} /> samples?
+
+<Hint>
+
+$`\sigma/\sqrt{N}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{s}/{sqrt(N)} = {s/sqrt(N)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="season-simulation" params={{ S: { min: 1500, max: 3500, step: 100, value: 2300 } }} answer="sqrt(S/10000*(1 - S/10000))/100" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 'S/10000*(1 - S/10000)/100', why: 'That is the variance over 100. The standard deviation is $\\sqrt{p(1 - p)}$.' }]}>
+
+A football analyst simulates the rest of a season 10,000 times from match-by-match win probabilities. The team avoids relegation in <P e="S" /> of the runs. What is the standard error of the estimated probability <P e="S/10000" />?
+
+<Hint>
+
+Each run is 1 (survives) or 0, so $`\sigma = \sqrt{p(1 - p)}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sigma = \sqrt{{S/10000} \times {1 - S/10000}} \approx {sqrt(S/10000*(1 - S/10000))}`} digits={4} />, so <M t={String.raw`\text{SE} = \sigma/\sqrt{10\,000} \approx {sqrt(S/10000*(1 - S/10000))/100}`} digits={5} />. Report <P e="S/100" />% ± <P e="196*sqrt(S/10000*(1 - S/10000))/100" digits={1} />% at 95%: plenty for a pundit, since the input win probabilities are far shakier than that.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conf-interval" params={{ s: { min: 0.3, max: 0.8, step: 0.01, value: 0.49 }, N: { list: [400, 100, 900, 1600], value: 400 }, m: { min: 1.5, max: 2.5, step: 0.01, value: 1.72 } }} answer="1.96*s/sqrt(N)" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 's/sqrt(N)', why: 'That is one standard error. A 95% interval reaches 1.96 standard errors each way.' }]}>
+
+An insurer simulates <M t={String.raw`N = {N}`} /> random years of storm damage. The mean annual loss is £<P e="m" /> million, with sample standard deviation <M t={String.raw`s = {s}`} /> (£ million). What is the half-width of the 95% confidence interval, in £ million?
+
+<Hint>
+
+$`1.96\, s/\sqrt{N}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1.96 \times {s}/{sqrt(N)} \approx {1.96*s/sqrt(N)}`} digits={3} />, so the expected loss is £<P e="m" /> ± <P e="1.96*s/sqrt(N)" digits={3} /> million.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pi-samples" params={{ k: { list: [3, 2, 4], value: 3 } }} answer="pi*(4 - pi)*10^(2*k)" tol={0.02} difficulty="medium"
+	mistakes={[{ answer: 'sqrt(pi*(4 - pi))*10^k', why: 'Solving $\\sigma/\\sqrt{N} = \\text{SE}$ for $N$ means squaring: $N = (\\sigma/\\text{SE})^2$.' }]}>
+
+With $`\sigma = \sqrt{\pi(4 - \pi)} \approx 1.642`$, how many darts give a standard error of <M t={String.raw`10^{-{k}}`} /> for π?
+
+<Hint>
+
+Solve <M t={String.raw`1.642/\sqrt{N} = 10^{-{k}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`N \approx (1.642 \times 10^{{k}})^2 \approx {pi*(4 - pi)*10^(2*k)}`} digits={0} />. The series in [Taylor series](/learn/calculus/taylor-series) do far better. Monte Carlo is a terrible way to compute π and a superb way to compute what nothing else can.
+
+</Solution>
+
+</Exercise>
+
+## The curse of dimensionality
+
+So why put up with three digits per million samples? Because $`\sigma/\sqrt{N}`$ doesn't care about dimension.
+
+Grids do. Simpson with $`m`$ points per axis has error about $`m^{-4}`$, and in $`d`$ dimensions that's $`N = m^d`$ points:
+
+```math
+\text{error} \sim m^{-4} = N^{-4/d}.
+```
+
+Superb in 1D, no better than Monte Carlo at $`d = 8`$, worse beyond. Even two points per axis in 100 dimensions is $`2^{100} \approx 10^{30}`$ evaluations. That explosion is the *curse of dimensionality*.
+
+<GridPointsByDimension />
+
+And high dimensions are common. A photorealistic pixel is an integral over every path light could take to reach it, with a few dimensions per bounce. Renderers estimate it by averaging random paths, and the grain in a quick render is Monte Carlo error you can see.
+
+<Exercise id="curse-dim" difficulty="medium">
+
+You need to integrate a smooth function over $`[0, 1]^{20}`$ with a budget of $`10^{7}`$ evaluations. Which approach is sensible?
+
+<Choice why="Even 3 points per axis is 3²⁰ ≈ 3.5 billion evaluations: the order can't help when the grid doesn't fit the budget.">A tensor-product Simpson grid: it is fourth-order accurate</Choice>
+<Choice why="That is 10²⁰ points, ten trillion times the budget.">A tensor-product trapezoid grid with 10 points per axis</Choice>
+<Choice correct>Monte Carlo (or quasi-Monte Carlo) sampling with error estimate</Choice>
+<Choice why="Monte Carlo's error doesn't depend on the dimension, so they can.">None: 20-dimensional integrals cannot be computed numerically</Choice>
+
+<Hint>
+
+How many points does a grid with 3 points per axis need in 20 dimensions?
+
+</Hint>
+
+<Solution>
+
+$`3^{20} \approx 3.5 \times 10^{9}`$, over budget and still coarse; 10 per axis is $`10^{20}`$. Monte Carlo gives error about $`\sigma \times 3 \times 10^{-4}`$ in any dimension, with a confidence interval.
+
+</Solution>
+
+</Exercise>
+
+## Pseudo-random numbers
+
+Computers are deterministic. They use *pseudo-random number generators*: algorithms whose output passes statistical tests for randomness. The classic is the *linear congruential generator*
+
+```math
+s_{k+1} = (a\, s_k + c) \bmod m, \qquad u_k = s_k / m,
+```
+
+started from a *seed* $`s_0`$. Some old ones were awful: IBM's RANDU put all its triples on just 15 planes in the cube. Today's libraries use better ones, such as PCG64 in NumPy and the Mersenne Twister in Python's `random`.
+
+<Callout type="tip" title="Seeds and reproducibility">
+
+Set the seed (`np.random.default_rng(seed=42)`) when you need to reproduce a result. Don't hunt for the seed that gives the nicest answer. For parallel runs, use independent streams (`SeedSequence.spawn`), not seeds 1, 2, 3. And never use these generators for passwords; use `secrets`.
+
+</Callout>
+
+*Quasi-Monte Carlo* swaps random points for *low-discrepancy* sequences (Sobol, Halton) that fill space more evenly. For smooth integrands in moderate dimension the error can approach $`N^{-1}`$. See `scipy.stats.qmc`.
+
+<Exercise id="seed-choice" difficulty="easy">
+
+You run a Monte Carlo simulation twice with the same code and seed. What happens?
+
+<Choice why="The seed fixes the whole random sequence, so the runs are identical, not independent.">You get two independent estimates, so you can average them for a better result</Choice>
+<Choice correct>You get exactly the same result both times</Choice>
+<Choice why="A pseudo-random generator restarted from the same seed repeats itself exactly; there is no warming up.">The second run is more accurate because the generator has warmed up</Choice>
+<Choice why="That is what two different seeds would give. The same seed gives the same numbers.">The results differ by about one standard error</Choice>
+
+<Hint>
+
+What does the seed determine?
+
+</Hint>
+
+<Solution>
+
+Same seed, same sequence, same answer. Handy for debugging; useless for averaging.
+
+</Solution>
+
+</Exercise>
+
+## Variance reduction
+
+The error is $`\sigma/\sqrt{N}`$. Raising $`N`$ is slow; lowering $`\sigma`$ is often cheap. Halve $`\sigma`$ and you've saved three quarters of your samples.
+
+### Antithetic variates
+
+Use each random number twice, as $`u`$ and $`1 - u`$. For monotonic $`f`$, one is high when the other is low, and their average barely moves:
+
+```math
+I \approx \frac{1}{N}\sum_{i=1}^{N} \frac{f(u_i) + f(1 - u_i)}{2}.
+```
+
+For $`\int_0^1 e^x\,dx`$ the variance drops from about 0.242 to 0.0039. Even paying for two evaluations per sample, that's about 31 times more efficient.
+
+### Importance sampling
+
+Sample more where $`f`$ matters. Drawing $`X`$ from a density $`g`$:
+
+```math
+\int f(x)\,dx = \int \frac{f(x)}{g(x)}\,g(x)\,dx = \mathbb{E}_g\!\left[\frac{f(X)}{g(X)}\right] \approx \frac{1}{N}\sum_{i=1}^{N}\frac{f(x_i)}{g(x_i)}, \quad x_i \sim g.
+```
+
+If $`g \propto \lvert f\rvert`$, then $`f/g`$ is constant and the variance vanishes. You can't normalise that ideal $`g`$ without knowing the answer, but a $`g`$ of the right shape helps enormously. For a one-in-a-million failure, plain sampling would need many millions of runs just to see a few failures; importance sampling makes rare events visible.
+
+### Control variates and stratification
+
+A *control variate* subtracts a similar $`h`$ with a known integral, $`\int f = \int h + \int (f - h)`$, so you only estimate the small remainder. *Stratified sampling* splits the domain and samples each piece separately, removing the luck in how many points land where.
+
+<StratifiedSampling />
+
+<Exercise id="antithetic-pair" params={{ u: { list: [0.2, 0.1, 0.3, 0.4, 0.15], value: 0.2 } }} answer="(exp(u) + exp(1 - u))/2" tol={0.001} difficulty="medium"
+	mistakes={[{ answer: 'exp(u)', why: 'That is the plain sample. The antithetic estimate averages it with $e^{1 - u}$.' }]}>
+
+With antithetic variates for $`\int_0^1 e^x\,dx`$ and the single random number <M t={String.raw`u = {u}`} />, what is $`\tfrac12\left(e^{u} + e^{1-u}\right)`$?
+
+<Hint>
+
+Average <M t={String.raw`e^{{u}}`} /> and <M t={String.raw`e^{{1 - u}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tfrac12({exp(u)} + {exp(1 - u)}) = {(exp(u) + exp(1 - u))/2}`} digits={5} />, close to $`e - 1 = 1.71828`$. The plain sample <M t={String.raw`e^{{u}}`} /> is <P e="100*abs(exp(u) - 1.718281828)/1.718281828" digits={0} />% off.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="importance-choice" difficulty="medium">
+
+You want $`\int_0^{\infty} x^3 e^{-x}\,dx`$ (which equals 6) by importance sampling. Which density $`g`$ gives the smallest variance?
+
+<Choice why="It wastes samples where f is tiny and never looks past 10, so it is biased too.">Uniform on $`[0, 10]`$</Choice>
+<Choice why="Unbiased, but f/g = x³ still varies a lot: variance 684.">$`g(x) = e^{-x}`$ (exponential)</Choice>
+<Choice correct>$`g(x) = \frac{1}{6}x^3 e^{-x}`$</Choice>
+<Choice why="It decays faster than f, so f/g blows up in the tail and the variance is infinite.">$`g(x) = 2e^{-2x}`$</Choice>
+
+<Hint>
+
+The zero-variance choice is $`g \propto \lvert f\rvert`$.
+
+</Hint>
+
+<Solution>
+
+With $`g = \tfrac16 x^3 e^{-x}`$, $`f/g = 6`$ every time: zero variance, though you needed the answer to build $`g`$. The exponential gives variance $`720 - 36 = 684`$. The density $`2e^{-2x}`$ decays too fast, so $`f/g`$ explodes in the tail and the variance is infinite, a classic trap. The uniform one ignores everything past 10.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ball-volume" difficulty="hard">
+
+Estimate the volume of the 5-dimensional unit ball, $`\{x : x_1^2 + \cdots + x_5^2 \le 1\}`$, by sampling uniformly in $`[-1, 1]^5`$, with a 95% confidence interval. How many samples give two correct decimal places? What goes wrong in 20 dimensions?
+
+<Hint>
+
+The cube has volume 32, and the exact answer is $`8\pi^2/15 \approx 5.2638`$.
+
+</Hint>
+
+<Hint>
+
+$`Y = 32 \cdot \mathbf{1}[\text{inside}]`$ has $`\sigma = 32\sqrt{p(1-p)}`$ with $`p \approx 0.164`$.
+
+</Hint>
+
+<Solution>
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+N, d = 1_000_000, 5
+x = rng.uniform(-1, 1, size=(N, d))
+y = 32.0 * ((x**2).sum(axis=1) <= 1)
+est, se = y.mean(), y.std(ddof=1) / np.sqrt(N)
+print(f"{est:.4f} ± {1.96*se:.4f}")      # about 5.26 ± 0.02
+```
+
+$`\sigma \approx 11.9`$, so a half-width of 0.005 needs $`N \approx 2 \times 10^{7}`$. In 20 dimensions the ball fills about $`2.5 \times 10^{-8}`$ of the cube, so a million samples will almost surely see nothing inside. That's a rare-event problem, and it needs importance sampling, not more uniform points.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Pricing a basket option">
+
+A bank pricing an option on 50 stocks needs an expectation over a 50-dimensional space. No grid can touch that. So it simulates a few million market scenarios, averages the payoffs, and reports the price with its standard error.
+
+</Callout>
+
+## What to remember
+
+Write the quantity as an expectation and average random samples: $`\int_a^b f \approx \frac{b - a}{N}\sum f(x_i)`$. The standard error is $`\sigma/\sqrt{N}`$, so always report $`I_N \pm 1.96\,s/\sqrt{N}`$. That rate is slow, 100 times the samples per digit, but it doesn't depend on dimension, which is why Monte Carlo wins where grids drown. Variance reduction shrinks $`\sigma`$ and often beats buying more samples.
+
+That's the module. For the probability underneath, see [the law of large numbers and the CLT](/learn/probability-statistics/law-of-large-numbers-and-clt) and [confidence intervals](/learn/probability-statistics/confidence-intervals). Stochastic gradient descent from [optimisation algorithms](/learn/numerical-methods/optimization-algorithms) is Monte Carlo too, and [Euler's method](/learn/differential-equations/eulers-method) looks different with this toolkit.

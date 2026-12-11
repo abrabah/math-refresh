@@ -1,0 +1,493 @@
+---
+title: Rank and Null Space
+description: What a matrix can produce, what it destroys, and the law that balances the two.
+keywords: [column space, null space, kernel, image, range, rank, nullity, rank-nullity theorem, row space, pivot columns, general solution, invertible matrix theorem]
+minutes: 40
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/span-independence-and-basis, linear-algebra/linear-systems-and-gaussian-elimination]
+warmup: ['linear-algebra/linear-systems-and-gaussian-elimination#sys-free-var', 'linear-algebra/span-independence-and-basis#sib-span-k', 'linear-algebra/span-independence-and-basis#sib-dep-3']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import NullSpaceCollapse from '#lib/demos/linear-algebra/NullSpaceCollapse.svelte';
+	import MatrixBlockProduct from '#lib/demos/linear-algebra/MatrixBlockProduct.svelte';
+</script>
+
+A camera flattens a 3D street into a 2D photo. A small car close up and a big lorry far away can look identical, because depth along each line of sight has been crushed out.
+
+Matrices lose information the same way. Which outputs can $`A`$ actually produce? That's the *column space*. Which inputs does it send to $`\mathbf{0}`$? That's the *null space*. Between them they decide whether $`A\mathbf{x} = \mathbf{b}`$ has a solution and how many.
+
+## The column space: what $`A`$ can produce
+
+With columns $`\mathbf{a}_1, \ldots, \mathbf{a}_n`$, the product $`A\mathbf{x}`$ is a combination of the columns:
+
+```math
+A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \cdots + x_n\mathbf{a}_n.
+```
+
+So the possible outputs are exactly the span of the columns.
+
+<Callout type="definition" title="Column space">
+
+The *column space* of $`A`$ is the span of its columns:
+
+```math
+\operatorname{Col} A = \{\, A\mathbf{x} : \mathbf{x} \in \mathbb{R}^n \,\} \subseteq \mathbb{R}^m.
+```
+
+It is also called the *image* or *range* of $`A`$. The system $`A\mathbf{x} = \mathbf{b}`$ has a solution exactly when $`\mathbf{b}`$ is in $`\operatorname{Col} A`$.
+
+</Callout>
+
+<Exercise id="rn-col-k" answer="p + 3*q" difficulty="easy"
+	params={{ p: { min: 1, max: 5, value: 1 }, q: { min: 1, max: 4, value: 1 } }}>
+
+A queue at a newly opened ticket desk has <P e="p + q" />, <P e="p + 2*q" /> and $`k`$ people after 1, 2 and 3 minutes. The counts fit a straight line $`c + rt`$ exactly when <M t={String.raw`\mathbf{b} = ({p + q}, {p + 2*q}, k)`} /> is in the column space of $`A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{bmatrix}`$ (columns: the constant $`c`$, and $`r`$ times the time). For which $`k`$ does that happen?
+
+<Hint>
+
+Solve the first two equations, then let the third decide $`k`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'x + y = {p + q}'} /> and <M t={'x + 2y = {p + 2*q}'} /> give <M t={'x = {p}'} />, <M t={'y = {q}'} />: start at <P e="p" />, grow by <P e="q" /> per minute. The third row is <M t={'x + 3y = {p + 3*q}'} />, so <M t={'k = {p + 3*q}'} />. Any other $`k`$ puts $`\mathbf{b}`$ off the plane $`\operatorname{Col} A`$, and no line fits all three counts, which is where [least squares](/learn/linear-algebra/least-squares) comes in.
+
+</Solution>
+
+</Exercise>
+
+## The null space: what $`A`$ destroys
+
+<Callout type="definition" title="Null space">
+
+The *null space* (or *kernel*) of $`A`$ is the set of solutions of $`A\mathbf{x} = \mathbf{0}`$:
+
+```math
+\operatorname{Nul} A = \{\, \mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \mathbf{0} \,\} \subseteq \mathbb{R}^n.
+```
+
+It is a subspace of the input space $`\mathbb{R}^n`$. Its dimension is called the *nullity* of $`A`$.
+
+</Callout>
+
+Mind where they live: for an $`m\times n`$ matrix, $`\operatorname{Col} A`$ holds outputs in $`\mathbb{R}^m`$ and $`\operatorname{Nul} A`$ holds inputs in $`\mathbb{R}^n`$.
+
+Pick a singular matrix below. The grey grid lands on one orange line, the column space, while the purple null space is crushed to the origin. Slide $`\mathbf{x}`$ along the dashed line and $`A\mathbf{x}`$ doesn't budge.
+
+<NullSpaceCollapse />
+
+### Computing bases for both spaces
+
+One row reduction gives both.
+
+<Callout type="example" title="Null space and column space from the RREF">
+
+Let
+
+```math
+A = \begin{bmatrix} 1 & 2 & 0 & 1 \\ 2 & 4 & 1 & 4 \\ 3 & 6 & 1 & 5 \end{bmatrix}.
+```
+
+$`R_2 - 2R_1`$ and $`R_3 - 3R_1`$ both give $`(0, 0, 1, 2)`$, and $`R_3 - R_2`$ clears the last row:
+
+```math
+\operatorname{RREF}(A) = \begin{bmatrix} \boxed{1} & 2 & 0 & 1 \\ 0 & 0 & \boxed{1} & 2 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+```
+
+Pivots in columns 1 and 3; $`x_2`$ and $`x_4`$ are free.
+
+Null space: $`x_1 = -2x_2 - x_4`$ and $`x_3 = -2x_4`$, so
+
+```math
+\mathbf{x} = \begin{bmatrix} -2x_2 - x_4 \\ x_2 \\ -2x_4 \\ x_4 \end{bmatrix} = x_2\begin{bmatrix} -2 \\ 1 \\ 0 \\ 0 \end{bmatrix} + x_4\begin{bmatrix} -1 \\ 0 \\ -2 \\ 1 \end{bmatrix}.
+```
+
+Those two vectors are a basis; the nullity is 2.
+
+Column space: the pivot columns of the original $`A`$ form a basis:
+
+```math
+\operatorname{Col} A = \operatorname{span}\left\{ \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} \right\}, \qquad \dim \operatorname{Col} A = 2.
+```
+
+The RREF also records the rest: column 2 is twice column 1, and column 4 is column 1 plus twice column 3.
+
+</Callout>
+
+<Callout type="warning">
+
+Take the column space basis from the original $`A`$, not the RREF. Row operations change the column space (every RREF column above ends in 0; the columns of $`A`$ don't). They don't change the null space or the relations between columns.
+
+</Callout>
+
+<FadedExample title="Both spaces of a 2 × 3 matrix">
+<Line>Take $`A = \begin{bmatrix} 1 & 3 & 2 \\ 2 & 6 & 5 \end{bmatrix}`$. Then $`R_2 - 2R_1`$ and $`R_1 - 2R_2`$ give $`\operatorname{RREF}(A) = \begin{bmatrix} 1 & 3 & 0 \\ 0 & 0 & 1 \end{bmatrix}`$.</Line>
+<Line answer={[-3, 1, 0]} prompt="Null space basis vector, with the free variable x2 = 1:">$`x_1 = -3x_2`$ and $`x_3 = 0`$, so $`\operatorname{Nul} A`$ is spanned by $`(-3, 1, 0)`$.</Line>
+<Line answer={[2, 5]} prompt="Pivots are in columns 1 and 3. The column space basis vector from column 3:">$`\operatorname{Col} A = \operatorname{span}\{(1, 2), (2, 5)\}`$, taken from the original $`A`$, not the RREF.</Line>
+<Line>Rank 2 plus nullity 1 makes 3, the number of columns.</Line>
+</FadedExample>
+
+<Exercise id="rn-chem-balance" answer={[1, 2, 1, 2]} difficulty="medium">
+
+Silane, a gas used in making computer chips, catches fire by itself in air. Balancing $`x_1\,\mathrm{SiH_4} + x_2\,\mathrm{O_2} \to x_3\,\mathrm{SiO_2} + x_4\,\mathrm{H_2O}`$ means counting silicon, hydrogen and oxygen atoms on both sides, which is $`A\mathbf{x} = \mathbf{0}`$ with
+
+```math
+A = \begin{bmatrix} 1 & 0 & -1 & 0 \\ 4 & 0 & 0 & -2 \\ 0 & 2 & -2 & -1 \end{bmatrix}.
+```
+
+Find the vector in $`\operatorname{Nul} A`$ with $`x_1 = 1`$. Type it as four numbers.
+
+<Hint>
+
+Row 1 gives $`x_3 = x_1`$ and row 2 gives $`x_4 = 2x_1`$.
+
+</Hint>
+
+<Solution>
+
+With $`x_1 = 1`$: $`x_3 = 1`$, $`x_4 = 2`$, and row 3 gives $`2x_2 = 2 + 2 = 4`$, so $`x_2 = 2`$. That's $`\mathrm{SiH_4} + 2\,\mathrm{O_2} \to \mathrm{SiO_2} + 2\,\mathrm{H_2O}`$. The null space is a line (rank 3, four columns), which is why a balanced equation is only fixed up to a multiple.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rn-rank-easy" answer={1} difficulty="easy"
+	mistakes={[{ answer: 2, why: 'Two rows don\'t guarantee two pivots: row reduce first and count what survives.' }]}>
+
+How many pivots does $`A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}`$ have? (This number is the rank of $`A`$.)
+
+<Hint>
+
+Subtract twice row 1 from row 2.
+
+</Hint>
+
+<Solution>
+
+$`\begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix}`$ has one pivot. The column space is the line through $`(1, 2)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rn-null-2" answer={['-a', 1]} difficulty="easy"
+	params={{ a: { min: -4, max: 5, value: 2 }, m: { min: 2, max: 4, value: 2 } }}
+	where="a != 0"
+	mistakes={[{ answer: ['a', 1], why: 'Check the sign: moving a term to the other side of the equals sign flips it.' }]}>
+
+Find the vector in <M t={String.raw`\operatorname{Nul}\begin{bmatrix} 1 & {a} \\ {m} & {m*a} \end{bmatrix}`} /> whose second component is 1.
+
+<Hint>
+
+The only equation left is <M t={'x_1 + {a}x_2 = 0'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'x_1 = {-a}x_2'} />, so <M t={'({-a}, 1)'} />. Every multiple of it is crushed to $`\mathbf{0}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rn-null-3" answer={[1, -2, 1]} difficulty="medium">
+
+Find the vector with third component 1 that spans the null space of $`A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{bmatrix}`$.
+
+<Hint>
+
+The RREF is $`\begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{bmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+$`x_1 = x_3`$ and $`x_2 = -2x_3`$, so $`(1, -2, 1)`$. It records the column dependence $`\mathbf{a}_1 - 2\mathbf{a}_2 + \mathbf{a}_3 = \mathbf{0}`$: every null vector is a recipe for combining the columns into zero.
+
+</Solution>
+
+</Exercise>
+
+## Rank and the rank–nullity theorem
+
+<Callout type="definition" title="Rank">
+
+The *rank* of $`A`$ is the dimension of its column space. It equals the number of pivots in its echelon form.
+
+</Callout>
+
+In the example, 4 columns split into 2 pivot columns and 2 free ones. Always so: each column either adds a dimension to the column space or a free variable to the null space.
+
+<Callout type="theorem" title="Rank–nullity theorem">
+
+For any $`m\times n`$ matrix $`A`$,
+
+```math
+\operatorname{rank} A + \dim \operatorname{Nul} A = n \quad (\text{the number of columns}).
+```
+
+</Callout>
+
+Read it as conservation of dimension. Of the $`n`$ input dimensions, some survive to the output and the rest are crushed, with none unaccounted for.
+
+<Exercise id="rn-rank-3" answer={2} difficulty="easy"
+	mistakes={[{ answer: 3, why: 'A $3\\times3$ matrix has rank 3 only if row reduction leaves three pivots. Does it?' }]}>
+
+What is the rank of $`\begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{bmatrix}`$?
+
+<Hint>
+
+Row reduce and count the pivots.
+
+</Hint>
+
+<Solution>
+
+The RREF is $`\begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{bmatrix}`$: two pivots, so rank 2. Rank–nullity agrees: the null space is the line through $`(1, -2, 1)`$, and $`2 + 1 = 3`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rn-nullity" answer="n - j" difficulty="easy"
+	params={{ n: { min: 5, max: 9, value: 5 }, j: { min: 3, max: 5, value: 3 } }}
+	where="n - j >= 2 and n - j != j"
+	mistakes={[{ answer: 'j', why: 'That is the rank, the number of independent junction equations; the null space gets the columns left over.' }]}>
+
+Engineers model a water-pipe network with <P e="n" /> pipes and <P e="j" /> junctions. "Water in = water out" at each junction gives a <M t={String.raw`{j}\times {n}`} /> matrix of rank <P e="j" />, and the possible flows are its null space. How many flows can they choose freely, that is, what is the dimension of the null space?
+
+<Hint>
+
+Rank plus nullity equals the number of columns.
+
+</Hint>
+
+<Solution>
+
+<M t={'{n} - {j} = {n - j}'} />. Measure the flow in <P e="n - j" /> well-chosen pipes and the other <P e="j" /> follow.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rn-min-nullity" answer="c - r" difficulty="medium"
+	params={{ r: { min: 2, max: 6, value: 4 }, c: { min: 4, max: 9, value: 6 } }}
+	where="c > r"
+	mistakes={[{ answer: 0, why: 'Not every column can have a pivot: there is at most one pivot per row.' }]}>
+
+What is the smallest possible nullity of a <M t={String.raw`{r}\times {c}`} /> matrix?
+
+<Hint>
+
+There's at most one pivot per row.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{rank} A \le {r}`} />, so nullity <M t={String.raw`\ge {c} - {r} = {c - r}`} />. More unknowns than equations always leaves free variables.
+
+</Solution>
+
+</Exercise>
+
+### Row rank equals column rank
+
+The *row space* is the span of the rows, $`\operatorname{Col}(A^{\mathsf T})`$. Row operations don't change it, and the nonzero rows of the echelon form are a basis, one per pivot. So
+
+```math
+\dim \operatorname{Row} A = \text{number of pivots} = \dim \operatorname{Col} A, \qquad \operatorname{rank} A = \operatorname{rank} A^{\mathsf T}.
+```
+
+That deserves a moment. A $`3\times 100`$ matrix has 100 columns in $`\mathbb{R}^3`$ and 3 rows in $`\mathbb{R}^{100}`$, yet the counts of independent rows and columns always agree.
+
+<Exercise id="rn-why-rank-t" difficulty="hard">
+
+Explain in your own words why the number of independent rows of a matrix equals the number of independent columns. Use the echelon form.
+
+<Hint>
+
+What do row operations do to the row space, and to the relations between columns?
+
+</Hint>
+
+<Solution>
+
+Row operations keep the row space (they're reversible combinations of rows) and keep the column relations (they keep the solutions of $`A\mathbf{x} = \mathbf{0}`$, which are those relations). In echelon form there is one independent nonzero row per pivot, and one independent pivot column per pivot, with the rest depending on them. Both counts are the number of pivots.
+
+</Solution>
+
+</Exercise>
+
+## The structure of all solutions
+
+If $`\mathbf{x}_p`$ and $`\mathbf{x}`$ both solve $`A\mathbf{x} = \mathbf{b}`$, then $`A(\mathbf{x} - \mathbf{x}_p) = \mathbf{b} - \mathbf{b} = \mathbf{0}`$. The difference is in the null space.
+
+<Callout type="theorem" title="General solution">
+
+If $`A\mathbf{x} = \mathbf{b}`$ is consistent and $`\mathbf{x}_p`$ is any one solution, then all solutions are
+
+```math
+\mathbf{x} = \mathbf{x}_p + \mathbf{x}_h, \qquad \mathbf{x}_h \in \operatorname{Nul} A.
+```
+
+The solution set is the null space shifted by $`\mathbf{x}_p`$: the dashed line in the demo.
+
+</Callout>
+
+The column space decides existence; the null space decides uniqueness.
+
+| | $`\operatorname{Nul} A = \{\mathbf{0}\}`$ | $`\operatorname{Nul} A`$ bigger |
+| --- | --- | --- |
+| $`\mathbf{b} \in \operatorname{Col} A`$ | exactly one solution | infinitely many solutions |
+| $`\mathbf{b} \notin \operatorname{Col} A`$ | no solution | no solution |
+
+<Callout type="example" title="Particular plus homogeneous">
+
+Solve $`\begin{bmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \end{bmatrix}\mathbf{x} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}`$.
+
+The augmented matrix reduces to $`\left[\begin{smallmatrix} 1 & 2 & -1 & 2 \\ 0 & 0 & 3 & -3 \end{smallmatrix}\right]`$. So $`x_3 = -1`$ and $`x_1 = 2 - 2x_2 + x_3 = 1 - 2x_2`$, with $`x_2 = t`$ free:
+
+```math
+\mathbf{x} = \underbrace{\begin{bmatrix} 1 \\ 0 \\ -1 \end{bmatrix}}_{\mathbf{x}_p} + t\underbrace{\begin{bmatrix} -2 \\ 1 \\ 0 \end{bmatrix}}_{\in\,\operatorname{Nul} A}.
+```
+
+A line in $`\mathbb{R}^3`$ parallel to the null space. Rank 2, 3 columns, nullity 1.
+
+</Callout>
+
+<Exercise id="rn-general" difficulty="medium">
+
+What is the complete solution set of $`\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\mathbf{x} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}`$?
+
+<Choice why="One solution is only the start: the matrix has a nonzero null space, so solutions aren't unique.">Only $`\mathbf{x} = (3, 0)`$</Choice>
+<Choice correct why="One particular solution plus the whole null space.">$`\mathbf{x} = (3, 0) + t(-2, 1)`$ for all real $`t`$</Choice>
+<Choice why="That is the column space, a set of outputs, not the inputs that solve the system.">$`\mathbf{x} = t(1, 2)`$ for all real $`t`$</Choice>
+<Choice why="The right-hand side is a multiple of the first column, so it is in the column space and the system is consistent.">There is no solution</Choice>
+
+<Hint>
+
+Spot one solution, then add the null space.
+
+</Hint>
+
+<Solution>
+
+$`(3, 0)`$ works, and the null space is spanned by $`(-2, 1)`$. The option $`t(1, 2)`$ is the column space, a set of outputs, not inputs.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rn-tall" difficulty="medium">
+
+$`A`$ is a $`5\times3`$ matrix of rank 3. Which statement is true?
+
+<Choice why="Full rank here means full column rank: three columns span at most 3 of the 5 output dimensions.">$`A\mathbf{x} = \mathbf{b}`$ has a solution for every $`\mathbf{b}`$ in $`\mathbb{R}^5`$</Choice>
+<Choice correct why="Nullity is $3 - 3 = 0$, so there is nothing to add to a solution.">$`A\mathbf{x} = \mathbf{b}`$ has at most one solution for each $`\mathbf{b}`$</Choice>
+<Choice why="Rank–nullity uses the number of columns, 3, not the number of rows.">The null space of $`A`$ is a plane</Choice>
+<Choice why="Rank 3 with 3 columns means every column has a pivot, which is independence.">The columns of $`A`$ are linearly dependent</Choice>
+
+<Hint>
+
+Find the nullity, then compare $`\dim\operatorname{Col} A`$ with 5.
+
+</Hint>
+
+<Solution>
+
+Nullity $`3 - 3 = 0`$, so solutions are unique when they exist. But a 3-dimensional column space can't fill $`\mathbb{R}^5`$. Tall matrices like this are what [least squares](/learn/linear-algebra/least-squares) is for.
+
+</Solution>
+
+</Exercise>
+
+## Square matrices: the big equivalence
+
+For a square matrix, everything so far collapses into one list, often called the *invertible matrix theorem*.
+
+<Callout type="theorem" title="Invertible matrix theorem (part of it)">
+
+For an $`n\times n`$ matrix $`A`$, the following are all equivalent:
+
+- $`A`$ is invertible;
+- $`\det A \ne 0`$;
+- $`\operatorname{rank} A = n`$ (a pivot in every row and column);
+- $`\operatorname{Nul} A = \{\mathbf{0}\}`$;
+- $`\operatorname{Col} A = \mathbb{R}^n`$;
+- the columns of $`A`$ form a basis of $`\mathbb{R}^n`$;
+- $`A\mathbf{x} = \mathbf{b}`$ has exactly one solution for every $`\mathbf{b}`$.
+
+</Callout>
+
+All true or all false. Next lesson adds another: $`0`$ is not an eigenvalue.
+
+<Exercise id="rn-singular-k" answer="c - 1" difficulty="medium"
+	params={{ c: { min: 2, max: 7, value: 2 } }}
+	mistakes={[{ answer: '(c - 1)/5', why: 'Sign slip: the middle cofactor term is $-2 \\cdot (0 - k)$, which is $+2k$.' }]}>
+
+For which $`k`$ does <M t={String.raw`A = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & k \\ 1 & 3 & {c} \end{bmatrix}`} /> have rank less than 3?
+
+<Hint>
+
+Rank below 3 means $`\det A = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\det A = 1\cdot({c} - 3k) - 2\cdot(0 - k) + 1\cdot(0 - 1) = {c - 1} - k.`} display />
+
+So <M t={'k = {c - 1}'} />, when row 3 is row 1 plus row 2.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Low rank saves space">
+
+Put daily temperatures from 1000 weather stations over 800 days in a $`1000\times800`$ table. If it has rank 20, it can be stored as $`CR`$: $`C`$ ($`1000\times20`$) holds a basis of the column space and $`R`$ ($`20\times800`$) says how to combine it. Real temperature tables aren't exactly low rank, but they're close (nearby stations rise and fall together), and [the SVD](/learn/linear-algebra/svd-and-pca) finds the best low-rank approximation.
+
+<MatrixBlockProduct
+	terms={[
+		{ name: 'A', dims: '1000 × 800', h: 150, w: 120 },
+		{ name: 'C', dims: '1000 × 20', h: 150, w: 14, color: 'blue' },
+		{ name: 'R', dims: '20 × 800', h: 14, w: 120, color: 'green' }
+	]}
+	alt="Block diagram: a tall, wide 1000 by 800 matrix A equals a thin 1000 by 20 column block C times a thin 20 by 800 row block R."
+	caption="Rank 20: one thin block of columns times one thin block of rows."
+/>
+
+</Callout>
+
+<Exercise id="rn-storage" answer="S*k + k*D" difficulty="medium"
+	params={{ S: { list: [500, 1000, 2000], value: 1000 }, D: { list: [365, 800, 1000], value: 800 }, k: { list: [10, 20, 40], value: 20 } }}
+	mistakes={[{ answer: 'S*k*D', why: 'You multiplied the sizes of $C$ and $R$; the two factors are stored side by side, so their entries add.' }]}>
+
+A table of daily temperatures from <P e="S" /> weather stations over <P e="D" /> days is a <M t={String.raw`{S}\times{D}`} /> matrix of rank <P e="k" />, and we store it as a product $`CR`$ with $`C`$ of size <M t={String.raw`{S}\times{k}`} /> and $`R`$ of size <M t={String.raw`{k}\times{D}`} />. How many numbers do we store? (Storing the full matrix takes <P e="S*D" />.)
+
+<Hint>
+
+Count the entries of $`C`$ and $`R`$ separately.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{S}\cdot{k} + {k}\cdot{D} = {S*k} + {k*D} = {S*k + k*D}`} />, which is <P e="100*(S*k + k*D)/(S*D)" digits={1} />% of the original.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`\operatorname{Col} A`$ is every possible output; $`A\mathbf{x} = \mathbf{b}`$ is solvable exactly when $`\mathbf{b}`$ is in it.
+- $`\operatorname{Nul} A`$ is what gets crushed; it decides uniqueness. All solutions are $`\mathbf{x}_p + \mathbf{x}_h`$.
+- Rank is the number of pivots, and $`\operatorname{rank} A + \dim\operatorname{Nul} A = n`$.
+
+Next, the directions a matrix only stretches and never turns: [eigenvalues and eigenvectors](/learn/linear-algebra/eigenvalues-and-eigenvectors).

@@ -1,0 +1,592 @@
+---
+title: Differentiation Rules
+description: Six rules that turn ten lines of limits into one line of algebra.
+keywords: [power rule, constant rule, sum rule, constant multiple rule, product rule, quotient rule, linearity, polynomial derivative, tangent line, marginal cost]
+minutes: 40
+section: Derivatives
+prerequisites: [calculus/the-derivative, foundations/exponents-and-roots]
+warmup: ['foundations/exponents-and-roots#negative-exponent', 'foundations/exponents-and-roots#fractional-exp', 'calculus/the-derivative#tangent-line']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, P, M } from '#components';
+	import ProductRuleRectangle from '#lib/demos/calculus/ProductRuleRectangle.svelte';
+</script>
+
+In [the derivative](/learn/calculus/the-derivative), $`x^2`$ took three lines of limits and $`x^3`$ needed a binomial expansion. Try that on $`\dfrac{3x^5 - 2\sqrt x}{x^2 + 1}`$ and you'll be there all afternoon.
+
+You don't multiply 347 × 29 by repeated addition either. Six rules, each proved once, cover every polynomial and every fraction of polynomials. By the end, that expression takes a minute.
+
+Notation: $`\dfrac{d}{dx}`$ means "the derivative with respect to $`x`$ of", so $`\dfrac{d}{dx}(x^2) = 2x`$.
+
+## Rule 1: constants
+
+A constant has a flat graph. From the definition, $`\dfrac{c - c}{h} = 0`$ for every $`h`$:
+
+```math
+\frac{d}{dx}(c) = 0.
+```
+
+## Rule 2: the power rule
+
+You've seen $`x \to 1`$, $`x^2 \to 2x`$, $`x^3 \to 3x^2`$. The exponent drops to the front and goes down by one.
+
+<Callout type="theorem" title="Power rule">
+
+For every real number $`n`$,
+
+```math
+\frac{d}{dx}\left(x^n\right) = n\,x^{n-1}.
+```
+
+</Callout>
+
+Why, for positive integers $`n`$: by the binomial theorem,
+
+```math
+(x + h)^n = x^n + n x^{n-1}h + \big(\text{terms containing } h^2, h^3, \ldots\big).
+```
+
+Subtract $`x^n`$, divide by $`h`$, and everything except $`n x^{n-1}`$ still has an $`h`$ in it, so it vanishes. Negative and fractional powers work too (at least for $`x \gt 0`$); [implicit differentiation](/learn/calculus/implicit-differentiation) has a neat proof for fractions.
+
+It earns its keep once you write roots and reciprocals as powers:
+
+<Callout type="example" title="Power rule with rewriting">
+
+```math
+\begin{aligned}
+\frac{d}{dx}\,x^{7} &= 7x^{6} \\
+\frac{d}{dx}\,\frac1x &= \frac{d}{dx}\,x^{-1} = -x^{-2} = -\frac{1}{x^2} \\
+\frac{d}{dx}\,\sqrt{x} &= \frac{d}{dx}\,x^{1/2} = \tfrac12 x^{-1/2} = \frac{1}{2\sqrt x} \\
+\frac{d}{dx}\,\sqrt[3]{x^2} &= \frac{d}{dx}\,x^{2/3} = \tfrac23 x^{-1/3} = \frac{2}{3\sqrt[3]{x}}
+\end{aligned}
+```
+
+</Callout>
+
+<FadedExample title="Differentiate x√x">
+<Line answer="x^(3/2)" prompt="As a single power, x√x =">Rewrite: $`x\sqrt{x} = x^{3/2}`$.</Line>
+<Line answer="3/2*x^(1/2)" prompt="Power rule: the derivative is">Bring down $`\tfrac32`$ and lower the power by one: $`\tfrac32 x^{1/2}`$.</Line>
+<Line>So $`\dfrac{d}{dx}\,x\sqrt{x} = \tfrac32\sqrt{x}`$.</Line>
+</FadedExample>
+
+Change $`n`$. Wherever $`x^n`$ goes flat, its derivative crosses zero.
+
+<FunctionPlot
+	fns={[{ fn: 'x^n', label: 'xⁿ' }, { fn: 'n*x^(n-1)', label: 'n·xⁿ⁻¹', dash: true }]}
+	params={{ n: { min: -2, max: 4, value: 3, step: 0.5 } }}
+	bbox={[-3, 5, 3, -5]}
+	caption="xⁿ and its derivative. For fractional n, only x > 0 is drawn."
+/>
+
+<Exercise id="power-negative" params={{ n: { min: 2, max: 6, value: 3 } }} answer="-n/x^(n+1)" difficulty="easy"
+	mistakes={[{ answer: '-n/x^(n-1)', why: 'Lowering a negative power by one makes it more negative: the new power is one below the old one.' }]}>
+
+Differentiate <M t={String.raw`f(x) = \dfrac{1}{x^{n}}`} />.
+
+<Hint>
+
+Rewrite as <M t={'x^{-n}'} /> first.
+
+</Hint>
+
+<Solution>
+
+<M t={'f(x) = x^{-n}'} />, so <M t={String.raw`f'(x) = -{n}x^{-n-1} = -\dfrac{{n}}{x^{n+1}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Rules 3 and 4: constant multiples and sums
+
+Stretch a graph by $`c`$ and every slope stretches by $`c`$. And rates add: if one rain barrel fills at 100 L an hour and another at 50 L an hour, together they gain 150 L an hour.
+
+<Callout type="theorem" title="Constant multiple and sum rules">
+
+```math
+\frac{d}{dx}\big(c\,f(x)\big) = c\,f'(x), \qquad \frac{d}{dx}\big(f(x) \pm g(x)\big) = f'(x) \pm g'(x).
+```
+
+</Callout>
+
+Both drop straight out of the limit laws. Together they say differentiation is *linear*: do a polynomial term by term.
+
+<Callout type="example" title="A polynomial, term by term">
+
+```math
+\begin{aligned}
+\frac{d}{dx}\left(4x^5 - 3x^2 + 7x - 9\right)
+&= 4\cdot 5x^4 - 3\cdot 2x + 7\cdot 1 - 0 \\
+&= 20x^4 - 6x + 7.
+\end{aligned}
+```
+
+</Callout>
+
+<Callout type="example" title="Rewrite, then differentiate">
+
+Differentiate $`f(x) = \dfrac{x^3 + 2\sqrt x}{x}`$. No quotient rule needed: divide first.
+
+```math
+f(x) = x^2 + 2x^{-1/2} \quad\Longrightarrow\quad f'(x) = 2x - x^{-3/2} = 2x - \frac{1}{x\sqrt{x}}.
+```
+
+</Callout>
+
+<Exercise id="poly-1" params={{ a: { min: 2, max: 9, value: 4 }, b: { min: 2, max: 9, value: 5 }, c: { min: 2, max: 9, value: 7 }, d: { min: 1, max: 9, value: 2 } }} answer="3*a*x^2 - 2*b*x + c" difficulty="easy"
+	mistakes={[{ answer: '3*a*x^2 - 2*b*x + c - d', why: 'A constant term is flat: its derivative is 0, so it disappears.' }]}>
+
+Differentiate <M t={'f(x) = {a}x^3 - {b}x^2 + {c}x - {d}'} />.
+
+<Hint>
+
+Term by term. What does the <M t={'-{d}'} /> become?
+
+</Hint>
+
+<Solution>
+
+<M t={"f'(x) = {3*a}x^2 - {2*b}x + {c}"} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rewrite-roots" answer="1/(2*sqrt(x)) - 1/(2*x^(3/2))" difficulty="medium"
+	mistakes={[{ answer: '1/(2*sqrt(x)) - sqrt(x)/2', why: 'One below $-\\tfrac12$ is $-\\tfrac32$: lowering a negative power makes it more negative.' }]}>
+
+Differentiate $`g(x) = \sqrt{x} + \dfrac{1}{\sqrt{x}}`$.
+
+<Hint>
+
+Write $`g(x) = x^{1/2} + x^{-1/2}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+g'(x) = \tfrac12 x^{-1/2} - \tfrac12 x^{-3/2} = \frac{1}{2\sqrt x} - \frac{1}{2x\sqrt x}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pendulum-length" params={{ c: { list: [1, 4, 0.25, 2.25], value: 1 } }} answer="1/sqrt(c)" unit="s/m" difficulty="easy"
+	mistakes={[
+		{ answer: '2*sqrt(c)', why: 'That is the sway time $T$ itself, not how fast it changes with length.' },
+		{ answer: '1/(2*sqrt(c))', why: 'You dropped the factor 2 in front of the root.' }
+	]}>
+
+A ceiling lamp hanging on a cord $`L`$ metres long sways (there and back) in $`T(L) = 2\sqrt{L}`$ seconds, to good accuracy. Find <M t={"T'({c})"} />.
+
+<Hint>
+
+$`T = 2L^{1/2}`$.
+
+</Hint>
+
+<Solution>
+
+$`T'(L) = 2 \cdot \tfrac12 L^{-1/2} = \dfrac{1}{\sqrt L}`$, so <M t={String.raw`T'({c}) = \dfrac{1}{\sqrt{{c}}} = {1/sqrt(c)}`} digits={3} /> s/m. Near <P e="c" /> m, each extra millimetre of cord makes the sway about <P e="1/sqrt(c)" digits={2} /> ms slower.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simplify-first" params={{ k: { min: 1, max: 9, value: 1 } }} answer="1 - k/x^2" difficulty="medium"
+	mistakes={[{ answer: '2*x', why: 'Differentiating top and bottom separately does not work: the derivative of a quotient is not the quotient of the derivatives.' }]}>
+
+Differentiate <M t={String.raw`h(x) = \dfrac{x^2 + {k}}{x}`} /> by simplifying first.
+
+<Hint>
+
+<M t={String.raw`\dfrac{x^2 + {k}}{x} = x + \dfrac{{k}}{x}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'h(x) = x + {k}x^{-1}'} />, so <M t={String.raw`h'(x) = 1 - {k}x^{-2} = 1 - \dfrac{{k}}{x^2}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Using derivatives: tangent lines and flat spots
+
+$`f'(a)`$ is the slope of the tangent at $`(a, f(a))`$, so the tangent line is
+
+```math
+y = f(a) + f'(a)(x - a).
+```
+
+Where $`f'(x) = 0`$ the tangent is flat. That's where peaks and valleys hide.
+
+<Callout type="example" title="Horizontal tangents">
+
+Where does $`y = x^3 - 6x^2 + 9x + 1`$ have a horizontal tangent?
+
+```math
+y' = 3x^2 - 12x + 9 = 3(x^2 - 4x + 3) = 3(x - 1)(x - 3) = 0 \quad\Longrightarrow\quad x = 1 \text{ or } x = 3.
+```
+
+A peak at $`(1, 5)`$ and a valley at $`(3, 1)`$.
+
+</Callout>
+
+<FunctionPlot fns={[{ fn: 'x^3 - 6x^2 + 9x + 1', label: 'y = x³ − 6x² + 9x + 1' }, { fn: '5', label: 'horizontal tangents', dash: true }, { fn: '1', dash: true, color: '#e05d5d' }]} points={[{ x: 1, y: 5 }, { x: 3, y: 1 }]} bbox={[-0.8, 8, 4.8, -2]} caption="Flat tangents exactly where y′ = 0." />
+
+<Exercise id="tangent-line-eq" params={{ a: { list: [2, 3, -2, -3], value: 2 } }} answer="(3*a^2 - 3)*x - 2*a^3" difficulty="medium"
+	mistakes={[{ answer: '3x^2 - 3', why: "That is the slope function $y'$. The tangent line has the fixed slope $y'({a})$ and passes through the point." }]}>
+
+Find the equation of the tangent line to $`y = x^3 - 3x`$ at <M t={'x = {a}'} />. Give the right-hand side of $`y = \ldots`$.
+
+<Hint>
+
+You need the point <M t={'({a}, y({a}))'} /> and the slope <M t={"y'({a})"} />.
+
+</Hint>
+
+<Solution>
+
+$`y' = 3x^2 - 3`$, so the slope is <P e="3*a^2 - 3" />, and <M t={'y({a}) = {a^3 - 3*a}'} />. So <M t={'y = {a^3 - 3*a} + {3*a^2 - 3}(x - {a}) = {3*a^2 - 3}x - {2*a^3}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="horizontal-tangents" type="set" params={{ p: { min: -4, max: -1, value: -1 }, q: { min: 1, max: 5, value: 3 } }} where="mod(p + q, 2) == 0 and p + q != 0" answer={['p', 'q']} difficulty="medium">
+
+At which $`x`$-values does <M t={'y = x^3 - {1.5*(p+q)}x^2 + {3*p*q}x + 1'} /> have a horizontal tangent? Separate them with commas.
+
+<Hint>
+
+Solve $`y' = 0`$, factoring out the 3.
+
+</Hint>
+
+<Solution>
+
+<M t={"y' = 3x^2 - {3*(p+q)}x + {3*p*q} = 3(x - {q})(x + {-p})"} />, zero at <P e="p" /> and <P e="q" />.
+
+</Solution>
+
+</Exercise>
+
+## Rule 5: the product rule
+
+Is the derivative of a product the product of the derivatives? Try $`x \cdot x`$: that would give $`1 \cdot 1 = 1`$, but the answer is $`2x`$. No luck. A picture does better.
+
+Treat $`u(x)\,v(x)`$ as a rectangle, width $`u`$, height $`v`$. Nudge $`x`$ by $`\Delta x`$: the width grows by $`\Delta u`$, the height by $`\Delta v`$, and the area gains three pieces:
+
+```math
+\Delta(uv) = \underbrace{v\,\Delta u}_{\text{right strip}} + \underbrace{u\,\Delta v}_{\text{top strip}} + \underbrace{\Delta u\,\Delta v}_{\text{corner}}.
+```
+
+Divide by $`\Delta x`$ and shrink it. The strips give $`v\frac{du}{dx}`$ and $`u\frac{dv}{dx}`$. The corner, small times small, gives $`u'\cdot 0 = 0`$. Watch the corner vanish:
+
+<ProductRuleRectangle />
+
+<Callout type="theorem" title="Product rule">
+
+```math
+\frac{d}{dx}\big(f(x)\,g(x)\big) = f'(x)\,g(x) + f(x)\,g'(x).
+```
+
+Derivative of the first times the second, plus the first times the derivative of the second.
+
+</Callout>
+
+Proof: add and subtract $`f(x + h)g(x)`$ on top:
+
+```math
+\begin{aligned}
+\frac{f(x+h)g(x+h) - f(x)g(x)}{h}
+&= f(x+h)\,\frac{g(x+h) - g(x)}{h} + g(x)\,\frac{f(x+h) - f(x)}{h} \\
+&\xrightarrow{h\to0} f(x)\,g'(x) + g(x)\,f'(x).
+\end{aligned}
+```
+
+The step $`f(x + h) \to f(x)`$ uses continuity. ∎
+
+<Callout type="example" title="Product rule">
+
+Differentiate $`y = (x^2 + 3x)(2x^3 - 1)`$.
+
+$`f = x^2 + 3x`$, $`f' = 2x + 3`$, $`g = 2x^3 - 1`$, $`g' = 6x^2`$:
+
+```math
+\begin{aligned}
+y' &= (2x + 3)(2x^3 - 1) + (x^2 + 3x)(6x^2) \\
+&= 4x^4 + 6x^3 - 2x - 3 + 6x^4 + 18x^3 \\
+&= 10x^4 + 24x^3 - 2x - 3.
+\end{aligned}
+```
+
+Expanding first works too. The product rule is for when you can't expand, like $`x^2\sin x`$ in [the next lesson](/learn/calculus/derivatives-of-trig-exp-log).
+
+</Callout>
+
+<Callout type="engineering" title="Power in a circuit">
+
+Power is $`P = V I`$. When both change, the product rule gives
+
+```math
+\frac{dP}{dt} = \frac{dV}{dt}\,I + V\,\frac{dI}{dt}.
+```
+
+A motor at 12 V and 3 A, voltage sagging 0.5 V/s, current rising 0.2 A/s: $`\frac{dP}{dt} = (-0.5)(3) + (12)(0.2) = 0.9`$ W/s. Still climbing.
+
+</Callout>
+
+<Exercise id="product-poly" answer="5x^4 - 1" difficulty="easy"
+	mistakes={[{ answer: '2x(3x^2 - 1)', why: "The derivative of a product is not the product of the derivatives: use $f'g + fg'$." }]}>
+
+Use the product rule to differentiate $`y = (x^2 + 1)(x^3 - x)`$, and simplify.
+
+<Hint>
+
+$`f = x^2 + 1`$, $`f' = 2x`$; $`g = x^3 - x`$, $`g' = 3x^2 - 1`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+y' &= 2x(x^3 - x) + (x^2 + 1)(3x^2 - 1) \\
+&= 2x^4 - 2x^2 + 3x^4 - x^2 + 3x^2 - 1 = 5x^4 - 1.
+\end{aligned}
+```
+
+Check: the product is $`x^5 - x`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="city-income" params={{ m: { min: 1, max: 5, value: 2 }, dp: { list: [30000, 20000, 50000], value: 30000 }, a: { list: [40000, 30000, 50000], value: 40000 }, da: { list: [1200, 800, 1000, 1500], value: 1200 } }} answer="(dp*a + m*10^6*da)/10^9" unit="billion €/year" difficulty="medium"
+	mistakes={[
+		{ answer: 'm*10^6*da/10^9', why: 'You only counted pay rises. The newcomers bring income too.' },
+		{ answer: 'dp*a/10^9', why: 'You only counted newcomers. The people already there are getting pay rises too.' }
+	]}>
+
+A city has <P e="m" /> million people, growing by <P e="dp" /> a year, and the average income is €<P e="a" money />, rising by €<P e="da" money /> a year. Total income is population × average income. How fast is total income growing, in billions of euros per year?
+
+<Hint>
+
+Product rule: $`(PA)' = P'A + PA'`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{dp} \cdot {a} + {m*10^6} \cdot {da} = {dp*a/10^9} \times 10^9 + {m*da/1000} \times 10^9 = {(dp*a + m*10^6*da)/10^9} \times 10^9.`} display />
+
+€<P e="(dp*a + m*10^6*da)/10^9" money /> billion a year, <P e="100*m*10^6*da/(dp*a + m*10^6*da)" digits={0} />% of it from pay rises and the rest from newcomers.
+
+</Solution>
+
+</Exercise>
+
+## Rule 6: the quotient rule
+
+<Callout type="theorem" title="Quotient rule">
+
+Where $`g(x) \ne 0`$,
+
+```math
+\frac{d}{dx}\left(\frac{f(x)}{g(x)}\right) = \frac{f'(x)\,g(x) - f(x)\,g'(x)}{g(x)^2}.
+```
+
+With "hi" on top and "lo" below: *lo d-hi minus hi d-lo, over lo squared.* Get the order wrong and the sign flips.
+
+</Callout>
+
+Where it comes from: $`Q = \frac{f}{g}`$ means $`f = Q\,g`$, so $`f' = Q'g + Qg'`$. Solve for $`Q'`$:
+
+```math
+Q' = \frac{f' - Qg'}{g} = \frac{f' - \frac{f}{g}g'}{g} = \frac{f'g - fg'}{g^2}.
+```
+
+(That assumes $`Q`$ is differentiable, which a limit argument confirms.)
+
+<Callout type="example" title="Quotient rule">
+
+Differentiate $`y = \dfrac{x^2}{x + 1}`$.
+
+$`f = x^2`$, $`f' = 2x`$, $`g = x + 1`$, $`g' = 1`$:
+
+```math
+y' = \frac{2x(x + 1) - x^2\cdot 1}{(x+1)^2} = \frac{x^2 + 2x}{(x + 1)^2} = \frac{x(x + 2)}{(x+1)^2}.
+```
+
+</Callout>
+
+<Callout type="tip" title="Do you even need the quotient rule?">
+
+A single power downstairs? Divide: $`\frac{x^3 + 1}{x^2} = x + x^{-2}`$. A constant upstairs? $`\frac{5}{x^3} = 5x^{-3}`$. Save the quotient rule for real sums in the denominator.
+
+</Callout>
+
+<Exercise id="quotient-1" params={{ k: { min: 1, max: 9, value: 1 } }} answer="k/(x+k)^2" difficulty="easy"
+	mistakes={[{ answer: '-k/(x+k)^2', why: "Order matters in the quotient rule: $f'g$ comes first, then subtract $fg'$." }]}>
+
+Differentiate <M t={String.raw`y = \dfrac{x}{x + {k}}`} />.
+
+<Hint>
+
+<M t={"f = x,\ f' = 1,\ g = x + {k},\ g' = 1"} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = \frac{1\cdot(x + {k}) - x\cdot 1}{(x + {k})^2} = \frac{{k}}{(x+{k})^2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quotient-2" params={{ k: { min: 1, max: 6, value: 1 } }} answer="4*k*x/(x^2+k)^2" difficulty="medium"
+	mistakes={[{ answer: '-4*k*x/(x^2+k)^2', why: "Order matters in the quotient rule: $f'g - fg'$, with the top's derivative first." }]}>
+
+Differentiate <M t={String.raw`y = \dfrac{x^2 - {k}}{x^2 + {k}}`} /> and simplify.
+
+<Hint>
+
+Both $`f`$ and $`g`$ have derivative $`2x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = \frac{2x(x^2 + {k}) - (x^2 - {k})(2x)}{(x^2 + {k})^2} = \frac{2x^3 + {2*k}x - 2x^3 + {2*k}x}{(x^2+{k})^2} = \frac{{4*k}x}{(x^2 + {k})^2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drug-concentration" params={{ a: { min: 3, max: 8, value: 5 }, b: { list: [2, 3, 4], value: 2 }, s: { min: 1, max: 3, value: 1 } }} where="s < b" answer="a*(b^2 - s^2)/(s^2 + b^2)^2" unit="mg/L per hour" difficulty="medium"
+	mistakes={[{ answer: '-a*(b^2 - s^2)/(s^2 + b^2)^2', why: "Check the order in the quotient rule: $f'g - fg'$." }]}>
+
+After a chemical leak upstream, a river monitoring station measures the pollutant at <M t={String.raw`C(t) = \dfrac{{a}t}{t^2 + {b^2}}`} /> mg/L, $`t`$ hours after the leak. How fast is the concentration changing at <M t={'t = {s}'} />?
+
+<Hint>
+
+Quotient rule with <M t={'f = {a}t'} /> and <M t={'g = t^2 + {b^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`C'(t) = \frac{{a}(t^2 + {b^2}) - {a}t \cdot 2t}{(t^2 + {b^2})^2} = \frac{{a}({b^2} - t^2)}{(t^2+{b^2})^2}, \qquad C'({s}) = \frac{{a*(b^2 - s^2)}}{{(s^2 + b^2)^2}} \approx {a*(b^2 - s^2)/(s^2 + b^2)^2}.`} digits={3} display />
+
+Rising at about <P e="a*(b^2 - s^2)/(s^2 + b^2)^2" digits={3} /> mg/L per hour. The numerator says the plume peaks at <M t={'t = {b}'} /> h and thins out after that.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quotient-values" params={{ fa: { min: 1, max: 6, value: 3 }, fp: { min: -4, max: 4, value: -1 }, ga: { min: 2, max: 5, value: 4 }, gp: { min: 1, max: 6, value: 5 } }} where="fp*ga != fa*gp" answer="(fp*ga - fa*gp)/ga^2" difficulty="medium"
+	mistakes={[
+		{ answer: '(fa*gp - fp*ga)/ga^2', why: "Order matters in the quotient rule: $f'g$ comes first, then subtract $fg'$." },
+		{ answer: '(fp*ga - fa*gp)/ga', why: 'The denominator is $g(2)$ squared.' }
+	]}>
+
+Suppose <M t={"f(2) = {fa}, f'(2) = {fp}, g(2) = {ga}"} /> and <M t={"g'(2) = {gp}"} />. Find $`\left(\dfrac{f}{g}\right)'(2)`$.
+
+<Hint>
+
+Use $`\dfrac{f'(2)g(2) - f(2)g'(2)}{g(2)^2}`$, minding the order.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{({fp})({ga}) - ({fa})({gp})}{{ga}^2} = \frac{{fp*ga - fa*gp}}{{ga^2}} = {(fp*ga - fa*gp)/ga^2}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+## Putting it together
+
+<Callout type="example" title="The opening example">
+
+Differentiate $`y = \dfrac{3x^5 - 2\sqrt x}{x^2 + 1}`$.
+
+$`f = 3x^5 - 2x^{1/2}`$, $`f' = 15x^4 - x^{-1/2}`$, $`g = x^2 + 1`$, $`g' = 2x`$:
+
+```math
+y' = \frac{\left(15x^4 - \frac{1}{\sqrt x}\right)(x^2 + 1) - \left(3x^5 - 2\sqrt x\right)(2x)}{(x^2 + 1)^2}.
+```
+
+A perfectly good answer. Only tidy it if you need to, say to solve $`y' = 0`$.
+
+</Callout>
+
+<Callout type="engineering" title="The cost of one more">
+
+If $`C(q)`$ is a data centre's monthly electricity bill when it runs $`q`$ servers, then $`C(q + 1) \approx C(q) + C'(q)`$: the derivative is roughly what one more server adds. Economists call $`C'(q)`$ the *marginal cost*.
+
+</Callout>
+
+<Exercise id="marginal-cost" params={{ b: { list: [15, 10, 20], value: 15 }, Q: { list: [500, 200, 300, 400, 600], value: 500 } }} answer="b + 0.02*Q" unit="€ per unit" difficulty="medium"
+	mistakes={[{ answer: '(2000 + b*Q + 0.01*Q^2)/Q', why: 'That is the average cost per server, not what one more server adds.' }]}>
+
+A data centre's monthly power bill is <M t={'C(q) = 2000 + {b}q + 0.01q^2'} /> euros when it runs $`q`$ servers. Find the marginal cost <M t={"C'({Q})"} />: roughly what the <P e="Q + 1" />st server adds to the bill.
+
+<Hint>
+
+Differentiate term by term, then put in <M t={'q = {Q}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={"C'(q) = {b} + 0.02q"} />, so <M t={"C'({Q}) = {b + 0.02*Q}"} /> € per server. The exact extra cost of server <P e="Q + 1" /> is €<P e="b + 0.02*Q + 0.01" money />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="product-proof-sketch" difficulty="hard">
+
+Use the product rule twice to find a formula for $`(fgh)'`$, the derivative of a product of three functions. Then check it on $`x \cdot x \cdot x`$.
+
+<Hint>
+
+Group it as $`(fg)\cdot h`$.
+
+</Hint>
+
+<Solution>
+
+```math
+(fgh)' = (fg)'h + (fg)h' = (f'g + fg')h + fgh' = f'gh + fg'h + fgh'.
+```
+
+Each term differentiates one factor. For $`x \cdot x \cdot x`$: $`x^2 + x^2 + x^2 = 3x^2`$, as it should be.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+| Rule | Formula |
+| --- | --- |
+| Constant | $`(c)' = 0`$ |
+| Power | $`(x^n)' = n x^{n-1}`$, for any real $`n`$ |
+| Constant multiple | $`(cf)' = c f'`$ |
+| Sum and difference | $`(f \pm g)' = f' \pm g'`$ |
+| Product | $`(fg)' = f'g + fg'`$ |
+| Quotient | $`\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}`$ |
+
+Rewrite roots and reciprocals as powers first. A product's derivative is not the product of derivatives: picture the rectangle.
+
+[Next](/learn/calculus/derivatives-of-trig-exp-log): $`\sin`$, $`\cos`$, $`e^x`$ and $`\ln x`$.

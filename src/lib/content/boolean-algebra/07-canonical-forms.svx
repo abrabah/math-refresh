@@ -1,0 +1,460 @@
+---
+title: Canonical Forms
+description: A mechanical way to turn any truth table into a formula.
+keywords: [canonical form, minterm, maxterm, sum of products, product of sums, SOP, POS, DNF, CNF, sigma notation, functional completeness, don't care, seven-segment]
+minutes: 35
+section: Boolean algebra
+prerequisites: [boolean-algebra/boolean-algebra-laws, boolean-algebra/binary-and-number-systems]
+warmup: ['boolean-algebra/binary-and-number-systems#bin-to-dec', 'boolean-algebra/boolean-algebra-laws#simp-combine']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import MintermBuilder from '#lib/demos/boolean-algebra/MintermBuilder.svelte';
+	import SevenSegment from '#lib/demos/boolean-algebra/SevenSegment.svelte';
+	import CircuitDiagram from '#lib/demos/boolean-algebra/CircuitDiagram.svelte';
+	import { sopTwoLevel } from '#lib/demos/boolean-algebra/circuitFigures.js';
+</script>
+
+The clock on an oven draws each digit with seven bars, $`a`$ to $`g`$. A tiny circuit takes the digit as a 4-bit number and decides which bars light. Segment $`e`$, lower left, is on for 0, 2, 6 and 8.
+
+Nobody hands the engineer a formula for $`e`$. They have a table. So this time we go backwards: from truth table to expression. There's a method that always works.
+
+<SevenSegment segment="e" />
+
+## Minterms: one term per row
+
+Build a product that is 1 in exactly one row, then OR together one of those for every row where the output is 1.
+
+Which product is 1 only when $`A = 1, B = 0, C = 1`$? It needs $`A`$, not $`B`$, and $`C`$ all at once: $`A\overline{B}C`$. Plain where the row has a 1, barred where it has a 0.
+
+<Callout type="definition" title="Minterm">
+
+A **minterm** of $`n`$ variables is an AND in which every variable appears exactly once, plain or complemented. It is 1 in exactly one row.
+
+Minterms are numbered by that row read in binary. With $`A, B, C`$:
+
+```math
+m_0 = \overline{A}\,\overline{B}\,\overline{C},\quad m_1 = \overline{A}\,\overline{B}C,\quad m_2 = \overline{A}B\overline{C},\quad \ldots,\quad m_5 = A\overline{B}C,\quad \ldots,\quad m_7 = ABC.
+```
+
+</Callout>
+
+A variable, plain or complemented, is a **literal**. A minterm of $`n`$ variables has $`n`$ literals.
+
+<Exercise id="minterm-5" type="bool" answer="A B' C" vars={['A','B','C']} placeholder="e.g. A'BC" difficulty="easy"
+	mistakes={[{ answer: "A' B C'", why: 'That is 1 in row 010. In a minterm a 0 bit gets the bar, not a 1 bit.' }, { answer: "A' + B + C'", why: 'That is a sum, the maxterm for row 5. A minterm is an AND.' }]}>
+
+Write the minterm $`m_5`$ of the variables $`A, B, C`$, starting from the number 5 alone.
+
+<Hint>
+
+$`5 = 101_2`$; a 0 means complemented.
+
+</Hint>
+
+<Solution>
+
+$`A\overline{B}C`$, typed `AB'C`.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="minterm-index" answer={4} difficulty="easy"
+	mistakes={[{ answer: '11', why: 'You read the barred letters as 1s. In a minterm, plain means 1.' }]}>
+
+Which minterm number is $`\overline{A}B\overline{C}\,\overline{D}`$ (variables in the order $`A, B, C, D`$)?
+
+<Hint>
+
+Plain is 1, complemented is 0.
+
+</Hint>
+
+<Solution>
+
+$`0100_2 = 4`$, so $`m_4`$.
+
+</Solution>
+
+</Exercise>
+
+## Sum of products
+
+<Callout type="theorem" title="Canonical sum of products">
+
+Every Boolean function is the OR of the minterms of the rows where it is 1:
+
+```math
+F = \sum_{\text{rows } i \text{ with } F = 1} m_i.
+```
+
+This is the **canonical sum of products** (SOP), or **disjunctive normal form** (DNF). Shorthand: $`F = \sum m(1, 2, 3, 5)`$.
+
+</Callout>
+
+In any row only that row's own minterm is 1. If it's in the list, $`F = 1`$; if not, everything is 0. Exactly the table we wanted.
+
+<Callout type="example" title="From a table to a formula">
+
+| row | $`A`$ | $`B`$ | $`C`$ | $`F`$ | minterm |
+| :-: | :-: | :-: | :-: | :-: | --- |
+| 0 | 0 | 0 | 0 | 0 | |
+| 1 | 0 | 0 | 1 | **1** | $`\overline{A}\,\overline{B}C`$ |
+| 2 | 0 | 1 | 0 | **1** | $`\overline{A}B\overline{C}`$ |
+| 3 | 0 | 1 | 1 | **1** | $`\overline{A}BC`$ |
+| 4 | 1 | 0 | 0 | 0 | |
+| 5 | 1 | 0 | 1 | **1** | $`A\overline{B}C`$ |
+| 6 | 1 | 1 | 0 | 0 | |
+| 7 | 1 | 1 | 1 | 0 | |
+
+```math
+F = \sum m(1, 2, 3, 5) = \overline{A}\,\overline{B}C + \overline{A}B\overline{C} + \overline{A}BC + A\overline{B}C.
+```
+
+Correct, but long. The [laws of Boolean algebra](/learn/boolean-algebra/boolean-algebra-laws) shrink it to $`\overline{A}B + \overline{B}C`$.
+
+</Callout>
+
+<FadedExample title="F of A, B, C is 1 in rows 0, 3 and 6">
+<Line>Row 0 is 000, so its minterm is $`\overline{A}\,\overline{B}\,\overline{C}`$.</Line>
+<Line answer="A'BC" type="bool" vars={['A','B','C']} prompt="Row 3 is 011. Its minterm:">Row 3 is 011: $`\overline{A}BC`$.</Line>
+<Line answer="ABC'" type="bool" vars={['A','B','C']} prompt="Row 6 is 110. Its minterm:">Row 6 is 110: $`AB\overline{C}`$.</Line>
+<Line>So $`F = \sum m(0, 3, 6) = \overline{A}\,\overline{B}\,\overline{C} + \overline{A}BC + AB\overline{C}`$.</Line>
+</FadedExample>
+
+Click outputs to build a function and watch its canonical forms update.
+
+<MintermBuilder />
+
+<Callout type="key" title="AND, OR and NOT can do anything">
+
+Every truth table has a canonical SOP, and it uses only AND, OR and NOT. So those three can build every Boolean function. Such a set is **functionally complete**. In lesson 9, NAND alone turns out to be complete too.
+
+(The always-0 function has no minterms; we just write $`F = 0`$.)
+
+</Callout>
+
+<Exercise id="majority-minterms" type="set" answer={[3, 5, 6, 7]} placeholder="row numbers, e.g. 0, 4, 6" difficulty="easy"
+	mistakes={[{ answer: [3, 5, 6], why: '"At least two" includes the row where all three sensors report overheating.' }]}>
+
+A rocket engine's shutdown command reads three independent temperature sensors $`A, B, C`$ and acts only when at least two of them report overheating, so one faulty sensor can't stop the engine or hide a fire. This is the **majority** function. List its minterm numbers, separated by commas.
+
+<Hint>
+
+Which 3-bit rows have at least two 1s?
+
+</Hint>
+
+<Solution>
+
+011, 101, 110, 111: $`\sum m(3, 5, 6, 7)`$. Voting between three copies like this is called triple modular redundancy.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="parity-sop" type="bool" answer="A'B'C + A'BC' + AB'C' + ABC" vars={['A','B','C']} placeholder="e.g. A'B'C + ..." difficulty="medium">
+
+A function of $`A, B, C`$ is 1 exactly when an **odd** number of its inputs are 1. Write its canonical sum of products.
+
+<Hint>
+
+Rows 001, 010, 100 and 111.
+
+</Hint>
+
+<Solution>
+
+```math
+F = \overline{A}\,\overline{B}C + \overline{A}B\overline{C} + A\overline{B}\,\overline{C} + ABC.
+```
+
+This is 3-input **parity**, $`A \oplus B \oplus C`$, used to catch transmission errors. SOP can't shrink it: no two of its minterms differ in just one variable.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="minterm-car" answer={6} difficulty="easy"
+	mistakes={[{ answer: '1', why: 'You read the barred letter as 1. In a minterm, plain means 1.' }]}>
+
+A car beeps when the headlights are on ($`L`$), the driver's door is open ($`D`$) and the ignition is off ($`\overline{I}`$). With variables in the order $`L, D, I`$, which minterm number is $`LD\overline{I}`$?
+
+<Hint>
+
+Plain is 1, complemented is 0.
+
+</Hint>
+
+<Solution>
+
+$`110_2 = 6`$, so $`m_6`$. The beep's whole truth table has a single 1, in row 6.
+
+</Solution>
+
+</Exercise>
+
+## Maxterms and product of sums
+
+The mirror image: describe where $`F`$ is 0, and veto those rows one at a time.
+
+Which OR is 0 only at $`A = 1, B = 0, C = 1`$? Every part must be 0 there, so use $`\overline{A}`$, $`B`$ and $`\overline{C}`$: the sum $`\overline{A} + B + \overline{C}`$.
+
+<Callout type="definition" title="Maxterm">
+
+A **maxterm** is an OR in which every variable appears once. It is 0 in exactly one row. The maxterm $`M_i`$ has each variable **complemented where row $`i`$ has a 1**, the opposite of a minterm:
+
+```math
+M_i = \overline{m_i}, \qquad\text{e.g. } M_5 = \overline{A\overline{B}C} = \overline{A} + B + \overline{C}.
+```
+
+</Callout>
+
+<Callout type="theorem" title="Canonical product of sums">
+
+Every Boolean function is the AND of the maxterms of the rows where it is 0:
+
+```math
+F = \prod_{\text{rows } i \text{ with } F = 0} M_i.
+```
+
+This is the **canonical product of sums** (POS), or **conjunctive normal form** (CNF). Shorthand: $`F = \prod M(0, 4, 6, 7)`$.
+
+</Callout>
+
+Each maxterm forces a 0 in its own row and is 1 everywhere else. The example function is 0 in rows 0, 4, 6, 7:
+
+```math
+F = \sum m(1, 2, 3, 5) = \prod M(0, 4, 6, 7) = (A + B + C)(\overline{A} + B + C)(\overline{A} + \overline{B} + C)(\overline{A} + \overline{B} + \overline{C}).
+```
+
+The two lists between them use every row number exactly once.
+
+<Exercise id="maxterm-5" type="bool" answer="A' + B + C'" vars={['A','B','C']} placeholder="e.g. A + B' + C" difficulty="easy"
+	mistakes={[{ answer: "A B' C", why: 'That is the minterm $m_5$, an AND that is 1 in row 5. A maxterm is an OR that is 0 there.' }, { answer: "A + B' + C", why: 'That is 0 in row 010. In a maxterm a 1 bit gets the bar.' }]}>
+
+Write the maxterm $`M_5`$ of $`A, B, C`$ (check that it's 0 only in row 5).
+
+<Hint>
+
+$`5 = 101_2`$; in a maxterm, a 1 means complemented.
+
+</Hint>
+
+<Solution>
+
+$`\overline{A} + B + \overline{C}`$, typed `A' + B + C'`. At $`A = 1, B = 0, C = 1`$ every literal is 0.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sigma-to-pi" type="set" answer={[1, 4, 5, 6]} placeholder="row numbers, e.g. 0, 2" difficulty="easy"
+	mistakes={[{ answer: [0, 2, 3, 7], why: 'Maxterms go with the rows where $F$ is 0, not where it is 1.' }]}>
+
+A function of three variables is $`F = \sum m(0, 2, 3, 7)`$. Write it as $`\prod M(\ldots)`$: which row numbers go in the maxterm list?
+
+<Hint>
+
+Every row from 0 to 7 that isn't a minterm.
+
+</Hint>
+
+<Solution>
+
+$`\{0, \ldots, 7\} \setminus \{0, 2, 3, 7\} = \{1, 4, 5, 6\}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="xor-pos" type="bool" answer="(A + B)(A' + B')" vars={['A','B']} placeholder="e.g. (A + B)(A' + B')" difficulty="medium"
+	mistakes={[{ answer: "(A + B')(A' + B)", why: 'Those maxterms veto the rows 01 and 10, so the product is 0 when the inputs differ.' }]}>
+
+Write the canonical product of sums of $`A \oplus B`$, which is 1 exactly when the two inputs differ.
+
+<Hint>
+
+XOR is 0 at 00 and 11.
+
+</Hint>
+
+<Solution>
+
+$`M_0 = A + B`$ and $`M_3 = \overline{A} + \overline{B}`$:
+
+```math
+A \oplus B = (A + B)(\overline{A} + \overline{B}).
+```
+
+At least one is 1, and at least one is 0: they differ.
+
+</Solution>
+
+</Exercise>
+
+## The complement for free
+
+$`F`$ and $`\overline{F}`$ split the rows between them, so one minterm list gives you the other:
+
+```math
+F = \sum m(1, 2, 3, 5) \quad\Longrightarrow\quad \overline{F} = \sum m(0, 4, 6, 7).
+```
+
+Complement again and apply De Morgan, and out comes the POS: $`F = \overline{\overline{F}} = \overline{m_0 + m_4 + m_6 + m_7} = \overline{m_0}\,\overline{m_4}\,\overline{m_6}\,\overline{m_7} = M_0 M_4 M_6 M_7`$.
+
+<Exercise id="complement-proof" difficulty="medium">
+
+Explain why, for any function $`F`$ of $`n`$ variables, $`F + \overline{F}`$ is the sum of **all** $`2^n`$ minterms, and deduce that the sum of all minterms equals 1.
+
+<Hint>
+
+In a given row, can $`F`$ and $`\overline{F}`$ both be 1? Both be 0?
+
+</Hint>
+
+<Solution>
+
+In each row exactly one of $`F`$, $`\overline{F}`$ is 1, so their minterm lists are disjoint and cover every row. Hence $`F + \overline{F} = \sum_{i=0}^{2^n - 1} m_i`$, and $`F + \overline{F} = 1`$.
+
+</Solution>
+
+</Exercise>
+
+## From an expression to canonical form
+
+To compare two designs, it helps to put both in canonical form. Either evaluate every row, or multiply each term missing a variable $`X`$ by $`(X + \overline{X}) = 1`$ and expand.
+
+<Callout type="example" title="Expanding to minterms">
+
+$`F = A + \overline{B}C`$ with variables $`A, B, C`$:
+
+```math
+\begin{aligned}
+A &= A(B + \overline{B})(C + \overline{C}) = ABC + AB\overline{C} + A\overline{B}C + A\overline{B}\,\overline{C} = m_7 + m_6 + m_5 + m_4, \\
+\overline{B}C &= (A + \overline{A})\overline{B}C = A\overline{B}C + \overline{A}\,\overline{B}C = m_5 + m_1.
+\end{aligned}
+```
+
+$`m_5`$ appears twice, but $`X + X = X`$, so $`F = \sum m(1, 4, 5, 6, 7)`$. Shortcut: a term missing $`k`$ variables covers $`2^k`$ rows, all those matching its literals.
+
+</Callout>
+
+<Exercise id="expand-minterms" type="set" answer={[0, 1, 3, 7]} placeholder="row numbers, e.g. 1, 4, 5" difficulty="medium"
+	mistakes={[{ answer: [0, 3], why: 'A term missing one variable covers two rows, one for each value of the missing variable.' }]}>
+
+Write $`F = \overline{A}\,\overline{B} + BC`$ as a minterm list (variables $`A, B, C`$).
+
+<Hint>
+
+$`\overline{A}\,\overline{B}`$ is missing $`C`$, so it covers 000 and 001.
+
+</Hint>
+
+<Hint>
+
+$`BC`$ covers 011 and 111.
+
+</Hint>
+
+<Solution>
+
+$`\sum m(0, 1, 3, 7)`$.
+
+</Solution>
+
+</Exercise>
+
+## General SOP and POS
+
+Any OR of AND-terms is a **sum of products** (SOP), canonical or not: $`\overline{A}B + \overline{B}C`$. Any AND of OR-terms is a **product of sums** (POS): $`(A + B)(\overline{B} + C)`$. Each is a two-level circuit, a row of AND gates feeding one OR or the other way round, so every signal passes through just two gates. That's what makes them fast.
+
+<CircuitDiagram circuit={sopTwoLevel} alt="Inputs A, B and C. NOT gates make not-A and not-B. One AND gate takes not-A and B, another takes not-B and C, and an OR gate combines the two AND outputs into F." caption="F = ĀB + B̄C as a two-level circuit: a row of ANDs, then one OR." />
+
+<Exercise id="which-sop" difficulty="easy">
+
+Which expression is in sum-of-products form?
+
+<Choice why="That is a product with a sum inside it. Expanded, it would be SOP.">$`(A + B)C`$</Choice>
+<Choice correct why="A single literal like $D$ counts as a one-letter product.">$`A\overline{B} + \overline{A}C + D`$</Choice>
+<Choice why="The bar covers a whole sum; push it inside with De Morgan first.">$`\overline{A + B}`$</Choice>
+<Choice why="That is an AND of OR-terms: a product of sums.">$`(A + \overline{B})(C + D)`$</Choice>
+
+<Hint>
+
+A single literal counts as a very short product.
+
+</Hint>
+
+<Solution>
+
+$`A\overline{B} + \overline{A}C + D`$ is an OR of products. Two others are products of sums, and $`\overline{A + B}`$ has a bar over a whole sum.
+
+</Solution>
+
+</Exercise>
+
+## Don't-cares
+
+The display's input is 4 bits, so it could go up to 15, but digits stop at 9. Inputs 10 to 15 never happen, so we **don't care** what the circuit does there and mark them X. Each X can be 0 or 1, whichever simplifies more. Compare the two "simplest" formulas in the demo at the top to see how much that saves.
+
+```math
+e = \textstyle\sum m(0, 2, 6, 8) + d(10, 11, 12, 13, 14, 15).
+```
+
+<Exercise id="segment-e-canonical" type="bool" answer="A'B'C'D' + A'B'CD' + A'BCD' + AB'C'D'" vars={['A','B','C','D']} placeholder="e.g. A'B'C'D' + ..." difficulty="medium">
+
+Treating inputs 10–15 as 0, write the canonical SOP for segment $`e`$, which lights for 0, 2, 6 and 8. The inputs are $`A, B, C, D`$, with $`A`$ the most significant bit.
+
+<Hint>
+
+$`0 = 0000`$, $`2 = 0010`$, $`6 = 0110`$, $`8 = 1000`$.
+
+</Hint>
+
+<Solution>
+
+```math
+e = m_0 + m_2 + m_6 + m_8 = \overline{A}\,\overline{B}\,\overline{C}\,\overline{D} + \overline{A}\,\overline{B}C\overline{D} + \overline{A}BC\overline{D} + A\overline{B}\,\overline{C}\,\overline{D}.
+```
+
+Every term has $`\overline{D}`$, a sign it shrinks a lot. With don't-cares, $`e = \overline{B}\,\overline{D} + C\overline{D}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="count-minterms" params={{ n: { min: 3, max: 6, value: 4 } }} answer="2^(n - 1)" difficulty="easy"
+	mistakes={[{ answer: '2^n', why: 'That counts every row. $F = A$ is 1 only in the rows where $A = 1$.' }]}>
+
+As a function of <P e="n" /> variables, one of which is $`A`$, how many minterms does $`F = A`$ have?
+
+<Hint>
+
+The other variables are free.
+
+</Hint>
+
+<Solution>
+
+Half of the <P e="2^n" /> rows: <M t={'2^{n - 1} = {2^(n - 1)}'} />, the rows where $`A = 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Lookup tables in FPGAs">
+
+FPGAs, chips you can rewire after manufacture, take "the truth table is the function" literally. Their basic block is a **lookup table**: a tiny memory with, say, 6 inputs and 64 stored bits. Programming it means filling in the output column. Any 6-input function, one LUT.
+
+</Callout>
+
+## What to remember
+
+- A minterm is 1 in one row; a maxterm is 0 in one row. $`M_i = \overline{m_i}`$.
+- $`F = \sum m`$ over its 1s $`= \prod M`$ over its 0s. So AND, OR and NOT can build anything.
+- Inputs that never happen are don't-cares, free to be 0 or 1.
+
+Canonical forms are easy but long. Next, Karnaugh maps find the short ones.

@@ -1,0 +1,551 @@
+---
+title: Mixed Problems
+description: Harder problems that chain two or more numerical methods, with no label telling you which.
+keywords: [mixed problems, review, interleaving, step size, condition number, stability, Newton's method, Richardson extrapolation, Monte Carlo, Rayleigh quotient]
+minutes: 60
+section: Mixed problems
+prerequisites: [numerical-methods/root-finding, numerical-methods/numerical-integration, numerical-methods/ode-solvers]
+warmup: ['numerical-methods/root-finding#newton-step', 'numerical-methods/numerical-integration#trap-one-panel', 'numerical-methods/ode-solvers#euler-one-step']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, P, M, Steps, Step } from '#components';
+	import HeatedRodGrid from '#lib/demos/numerical-methods/HeatedRodGrid.svelte';
+	import TwoMassSprings from '#lib/demos/numerical-methods/TwoMassSprings.svelte';
+</script>
+
+Each problem below needs at least two ideas from this module, sometimes one from an earlier one too. Nobody tells you which. Deciding is half the work, and the half that real problems test.
+
+Try each one properly before opening a hint. The hints point at a strategy, not at the answer.
+
+## Errors and accuracy
+
+<Exercise id="mix-1" answer={4.35e-6} tol={0.02} difficulty="hard" builds={['numerical-methods/numerical-differentiation', 'numerical-methods/floating-point-and-errors', 'calculus/taylor-series']}>
+
+A design code estimates the sensitivity of an amplifier gain model $`f(x) = e^{2x}`$ at $`x = 0`$ with the central difference $`\dfrac{f(h) - f(-h)}{2h}`$ in double precision. Treat each computed value of $`f`$ as carrying an absolute rounding error of $`\varepsilon\lvert f\rvert`$ with $`\varepsilon = 2.2 \times 10^{-16}`$. Which step $`h`$ minimises the total error?
+
+<Steps>
+<Step answer={8}>What is $`\lvert f'''(0)\rvert`$ for $`f(x) = e^{2x}`$?</Step>
+<Step answer={8.25e-17} tol={0.01}>Minimising $`E(h) = \tfrac{4}{3}h^2 + \varepsilon/h`$ gives $`h^3 = `$ what?</Step>
+</Steps>
+
+<Hint>
+
+Expand $`f(\pm h)`$ in a Taylor series to get the truncation term. Its size depends on $`f'''`$.
+
+</Hint>
+
+<Hint>
+
+The rounding term is the worst case of two errors of size $`\varepsilon\lvert f\rvert`$, divided by $`2h`$.
+
+</Hint>
+
+<Hint>
+
+Add the two terms and set the derivative with respect to $`h`$ to zero.
+
+</Hint>
+
+<Solution>
+
+Taylor gives a truncation error of $`\tfrac{h^2}{6}\lvert f'''(0)\rvert = \tfrac{8h^2}{6}`$. The rounding error is $`\tfrac{2\varepsilon}{2h} = \tfrac{\varepsilon}{h}`$, since $`f(0) = 1`$.
+
+```math
+E(h) = \frac{4h^2}{3} + \frac{\varepsilon}{h}, \qquad E'(h) = \frac{8h}{3} - \frac{\varepsilon}{h^2} = 0
+\;\Longrightarrow\; h^3 = \frac{3\varepsilon}{8} = 8.25 \times 10^{-17}.
+```
+
+So $`h^* \approx 4.35 \times 10^{-6}`$, close to the $`\varepsilon^{1/3}`$ rule of thumb.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" answer={0.00736} tol={0.03} difficulty="hard" builds={['numerical-methods/floating-point-and-errors', 'calculus/taylor-series', 'numerical-methods/numerical-differentiation']}>
+
+A beam-deflection routine evaluates $`g(x) = \dfrac{1 - \cos x}{x^2}`$ for small $`x`$ in double precision. You can use the direct formula, or the two-term series $`\tfrac{1}{2} - \tfrac{x^2}{24}`$. Model the direct formula's numerator as having absolute error $`\varepsilon = 2.2 \times 10^{-16}`$, and the series' error as its first neglected term. Below which $`x`$ is the series more accurate?
+
+<Steps>
+<Step answer="1/720">The first neglected term of $`g`$'s series is $`c\,x^4`$. What is $`c`$?</Step>
+<Step answer={1.584e-13} tol={0.01}>Setting the relative errors $`x^4/360`$ and $`2\varepsilon/x^2`$ equal gives $`x^6 = `$ what?</Step>
+</Steps>
+
+<Hint>
+
+Write both errors as relative errors in $`g \approx \tfrac{1}{2}`$.
+
+</Hint>
+
+<Hint>
+
+You need the next term of the Maclaurin series of $`\cos x`$, divided by $`x^2`$.
+
+</Hint>
+
+<Hint>
+
+One error grows with $`x`$, the other shrinks. Find where they are equal.
+
+</Hint>
+
+<Solution>
+
+The numerator is about $`x^2/2`$, so the direct formula's relative error is $`\varepsilon / (x^2/2) = 2\varepsilon/x^2`$.
+
+From $`\cos x = 1 - \tfrac{x^2}{2} + \tfrac{x^4}{24} - \tfrac{x^6}{720} + \cdots`$, the first neglected term of $`g`$ is $`x^4/720`$, a relative error of $`x^4/360`$.
+
+```math
+\frac{x^4}{360} = \frac{2\varepsilon}{x^2} \;\Longrightarrow\; x^6 = 720\,\varepsilon = 1.58 \times 10^{-13} \;\Longrightarrow\; x \approx 7.36 \times 10^{-3}.
+```
+
+Below that, switch to the series. Libraries do exactly this kind of branch.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" difficulty="medium" builds={['numerical-methods/solving-linear-systems-numerically', 'numerical-methods/floating-point-and-errors', 'linear-algebra/matrix-inverse']}>
+
+Two strain gauges on nearly aligned axes give the calibration system
+
+```math
+\begin{pmatrix} 1 & 2 \\ 2 & 4.001 \end{pmatrix}\mathbf{x} = \mathbf{b},
+```
+
+solved with a stable method in single precision ($`u = 2^{-24} \approx 6 \times 10^{-8}`$). About how many correct significant digits can you expect in $`\mathbf{x}`$?
+
+<Steps>
+<Step answer={6001}>What is $`\lVert A^{-1}\rVert_\infty`$?</Step>
+<Step answer={36012} tol={0.01}>And $`\kappa_\infty(A)`$?</Step>
+</Steps>
+
+<Hint>
+
+Compute $`\kappa_\infty(A) = \lVert A\rVert_\infty \lVert A^{-1}\rVert_\infty`$. The 2 by 2 inverse formula is quick.
+
+</Hint>
+
+<Hint>
+
+Multiply $`\kappa`$ by the unit roundoff to get the relative error.
+
+</Hint>
+
+<Choice why="A stable method keeps its own error near u, but the problem still amplifies it by κ.">About 7, since a stable method loses nothing</Choice>
+<Choice why="κ is about 3.6 × 10⁴, so you lose 4 to 5 of single precision's 7 digits, not 2.">About 5</Choice>
+<Choice correct>About 2 or 3</Choice>
+<Choice why="det A = 0.001 is tiny, but 4.001 is stored to 7 digits: A is ill-conditioned, not singular.">None: the matrix is singular in single precision</Choice>
+
+<Solution>
+
+$`\det A = 0.001`$, so
+
+```math
+A^{-1} = 1000\begin{pmatrix} 4.001 & -2 \\ -2 & 1 \end{pmatrix}, \quad \lVert A^{-1}\rVert_\infty = 6001, \quad \lVert A\rVert_\infty = 6.001, \quad \kappa_\infty \approx 3.6 \times 10^{4}.
+```
+
+Relative error $`\approx 3.6 \times 10^4 \times 6 \times 10^{-8} \approx 2 \times 10^{-3}`$: two or three digits. The matrix is not singular in single precision: 4.001 is stored to about 7 digits.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" params={{ v1: { min: 7, max: 10, value: 9 }, v2: { min: 14, max: 17, value: 16 }, v3: { min: 19, max: 22, value: 21 }, v4: { min: 23, max: 26, value: 24 } }} where="abs(10*(v1 + v2 + v3 + v4/2) - 20*(v2 + v4/2)) >= 10" answer="(4*10*(v1 + v2 + v3 + v4/2) - 20*(v2 + v4/2))/3" tol={0.001} unit="m" difficulty="medium"
+	mistakes={[{ answer: '10*(v1 + v2 + v3 + v4/2)', why: 'That is the finer trapezoid estimate on its own. Combine it with the coarse one to cancel the $h^2$ error.' }]} builds={['numerical-methods/numerical-integration', 'numerical-methods/numerical-differentiation', 'calculus/the-definite-integral']}>
+
+A motorbike accelerating along a test strip has its speed logged every 10 s:
+
+| $`t`$ (s) | 0 | 10 | 20 | 30 | 40 |
+| --- | --- | --- | --- | --- | --- |
+| $`v`$ (m/s) | 0 | <P e="v1" /> | <P e="v2" /> | <P e="v3" /> | <P e="v4" /> |
+
+Compute the trapezoid estimates of the distance with steps of 20 s and 10 s, then Richardson-extrapolate them. What distance do you get?
+
+<Steps>
+<Step answer="20*(v2 + v4/2)">What is the trapezoid estimate $`T_{20}`$, using $`t = 0, 20, 40`$?</Step>
+<Step answer="10*(v1 + v2 + v3 + v4/2)">And $`T_{10}`$, using all five readings?</Step>
+</Steps>
+
+<Hint>
+
+The trapezoid error shrinks like $`h^2`$. Halving $`h`$ cuts it by 4.
+
+</Hint>
+
+<Hint>
+
+Eliminate the $`h^2`$ term: combine the two estimates with weights $`\tfrac{4}{3}`$ and $`-\tfrac{1}{3}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{aligned}
+T_{20} &= 20\left(\tfrac{0}{2} + {v2} + \tfrac{{v4}}{2}\right) = {20*(v2 + v4/2)}, \\
+T_{10} &= 10\left(\tfrac{0}{2} + {v1} + {v2} + {v3} + \tfrac{{v4}}{2}\right) = {10*(v1 + v2 + v3 + v4/2)}, \\
+R &= \frac{4T_{10} - T_{20}}{3} \approx {(4*10*(v1 + v2 + v3 + v4/2) - 20*(v2 + v4/2))/3} \text{ m}.
+\end{aligned}`} digits={1} display />
+
+That is exactly Simpson's rule with $`h = 10`$. One Richardson step on the trapezoid rule is Simpson.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-5" params={{ k: { list: [6, 4, 5], value: 6 } }} answer="ceil(1/sqrt(8*10^(-k)/exp(1))) + 1" tol={0.0005} difficulty="medium"
+	mistakes={[{ answer: 'ceil(1/sqrt(8*10^(-k)/exp(1)))', why: 'That counts the intervals. A table needs one more entry than gaps.' }]} builds={['numerical-methods/interpolation', 'calculus/higher-derivatives', 'numerical-methods/floating-point-and-errors']}>
+
+A microcontroller without a fast `exp` stores $`e^x`$ at equally spaced points on $`[0, 1]`$ and uses linear interpolation between them. The interpolation error must stay below <M t={String.raw`10^{-{k}}`} /> everywhere. What is the smallest number of table entries?
+
+<Steps>
+<Step answer="sqrt(8*10^(-k)/exp(1))" tol={0.005}>What is the largest allowed step $`h`$?</Step>
+<Step answer="ceil(1/sqrt(8*10^(-k)/exp(1)))" tol={0.000001}>How many intervals does that need on $`[0, 1]`$?</Step>
+</Steps>
+
+<Hint>
+
+Linear interpolation's error bound involves the step and the maximum of $`\lvert f''\rvert`$ on the interval.
+
+</Hint>
+
+<Hint>
+
+Turn the largest allowed step into a number of intervals, then count the points, not the gaps.
+
+</Hint>
+
+<Solution>
+
+The bound is $`\tfrac{h^2}{8}\max\lvert f''\rvert = \tfrac{h^2 e}{8}`$.
+
+<M t={String.raw`\frac{h^2 e}{8} \le 10^{-{k}} \;\Longrightarrow\; h \le \sqrt{8 \times 10^{-{k}}/e} \approx {sqrt(8*10^(-k)/exp(1))}.`} digits={6} display />
+
+That needs <M t={String.raw`1/h \ge {1/sqrt(8*10^(-k)/exp(1))}`} digits={1} />, so <P e="ceil(1/sqrt(8*10^(-k)/exp(1)))" /> intervals and <P e="ceil(1/sqrt(8*10^(-k)/exp(1))) + 1" /> entries. Stored as float32, each entry's rounding error is about $`10^{-7}`$, comfortably below the target.
+
+</Solution>
+
+</Exercise>
+
+## Linear algebra inside other methods
+
+<Exercise id="mix-6" type="vector" answer={[0.9565217391, -0.4782608696]} tol={0.001} difficulty="hard" builds={['numerical-methods/optimization-algorithms', 'multivariable/multivariable-optimization', 'linear-algebra/matrix-inverse']}>
+
+A two-joint linkage with a nonlinear spring settles where its potential energy
+
+```math
+V(x, y) = x^4 + xy + y^2 - 3x
+```
+
+is smallest. Starting from $`(x, y) = (1, 0)`$, take one Newton step for minimising $`V`$. Give the new point.
+
+<Steps>
+<Step answer={[1, 1]} type="vector">What is $`\nabla V(1, 0)`$?</Step>
+<Step answer={['-1/23', '-11/23']} type="vector" tol={0.001}>Solve $`H\mathbf{d} = -\nabla V`$. What is the step $`\mathbf{d}`$?</Step>
+</Steps>
+
+<Hint>
+
+A minimum is a root of $`\nabla V`$. Newton for that root needs the Jacobian of $`\nabla V`$, which is the Hessian.
+
+</Hint>
+
+<Hint>
+
+Solve $`H\,\mathbf{d} = -\nabla V`$ at $`(1, 0)`$ with the 2 by 2 inverse.
+
+</Hint>
+
+<Solution>
+
+```math
+\nabla V = \begin{pmatrix} 4x^3 + y - 3 \\ x + 2y \end{pmatrix} = \begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad
+H = \begin{pmatrix} 12x^2 & 1 \\ 1 & 2 \end{pmatrix} = \begin{pmatrix} 12 & 1 \\ 1 & 2 \end{pmatrix}.
+```
+
+```math
+\mathbf{d} = -\frac{1}{23}\begin{pmatrix} 2 & -1 \\ -1 & 12 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = -\frac{1}{23}\begin{pmatrix} 1 \\ 11 \end{pmatrix}.
+```
+
+New point: $`\left(\tfrac{22}{23}, -\tfrac{11}{23}\right) \approx (0.957, -0.478)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-7" answer={42} tol={0.001} difficulty="hard" builds={['numerical-methods/optimization-algorithms', 'linear-algebra/eigenvalues-and-eigenvectors', 'foundations/logarithms']}>
+
+Calibrating a sensor by least squares means minimising a quadratic with Hessian
+
+```math
+H = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}.
+```
+
+You run gradient descent with the best fixed learning rate. How many iterations guarantee the error has shrunk by a factor of $`10^{6}`$?
+
+<Steps>
+<Step answer={[1, 6]} type="set">What are the eigenvalues of $`H`$?</Step>
+<Step answer="5/7">What is the convergence factor per step, $`(\kappa - 1)/(\kappa + 1)`$?</Step>
+</Steps>
+
+<Hint>
+
+The convergence factor per step depends only on the condition number of $`H`$.
+
+</Hint>
+
+<Hint>
+
+Trace and determinant give the eigenvalues of a 2 by 2 matrix fast.
+
+</Hint>
+
+<Hint>
+
+Take logarithms to solve $`r^k \le 10^{-6}`$, then round up.
+
+</Hint>
+
+<Solution>
+
+Trace 7 and determinant 6 give eigenvalues 1 and 6, so $`\kappa = 6`$ and the factor is $`\tfrac{\kappa - 1}{\kappa + 1} = \tfrac{5}{7}`$.
+
+```math
+\left(\tfrac{5}{7}\right)^k \le 10^{-6} \;\Longrightarrow\; k \ge \frac{6}{\log_{10}(7/5)} \approx 41.06,
+```
+
+so 42 iterations.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-8" type="vector" answer={[0.03125, 0.046875, 0.0546875]} tol={0.001} difficulty="hard" builds={['numerical-methods/iterative-methods', 'numerical-methods/numerical-differentiation', 'differential-equations/partial-differential-equations-intro']}>
+
+A rod of length 1 with steady internal heating satisfies $`-u'' = 1`$, with $`u(0) = u(1) = 0`$. Replace $`u''`$ by the central second-difference formula on the grid $`x = \tfrac{1}{4}, \tfrac{1}{2}, \tfrac{3}{4}`$, then take one Gauss–Seidel sweep (in that order) from $`u = 0`$. Give $`(u_1, u_2, u_3)`$.
+
+<HeatedRodGrid />
+
+<Steps>
+<Step answer="1/32">With $`h = \tfrac{1}{4}`$, each update is $`u_i = \tfrac{1}{2}\bigl(\tfrac{1}{16} + u_{i-1} + u_{i+1}\bigr)`$. What is the first value, $`u_1`$?</Step>
+<Step answer={0.046875}>Using the new $`u_1`$, what is $`u_2`$?</Step>
+</Steps>
+
+<Hint>
+
+The second difference is $`(u_{i-1} - 2u_i + u_{i+1})/h^2`$. Write one equation per interior node.
+
+</Hint>
+
+<Hint>
+
+Solve each equation for its diagonal unknown, and use new values as soon as you have them.
+
+</Hint>
+
+<Solution>
+
+With $`h = \tfrac{1}{4}`$ each equation reads $`2u_i - u_{i-1} - u_{i+1} = \tfrac{1}{16}`$, so $`u_i = \tfrac{1}{2}\left(\tfrac{1}{16} + u_{i-1} + u_{i+1}\right)`$.
+
+```math
+u_1 = \tfrac{1}{32} = 0.03125, \quad
+u_2 = \tfrac{1}{2}\left(\tfrac{1}{16} + \tfrac{1}{32}\right) = 0.046875, \quad
+u_3 = \tfrac{1}{2}\left(\tfrac{1}{16} + 0.046875\right) = 0.0546875.
+```
+
+The exact answer is $`u = x(1 - x)/2`$, which is $`(0.094, 0.125, 0.094)`$. One sweep is a long way off.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-9" answer="sqrt(280)" tol={0.002} unit="rad/s" difficulty="hard" builds={['numerical-methods/eigenvalue-algorithms', 'differential-equations/mechanical-and-electrical-vibrations', 'linear-algebra/eigenvalues-and-eigenvectors']}>
+
+Two 10 kg masses sit between two walls, joined wall–mass–mass–wall by three springs of 1000 N/m. Their motion is $`\mathbf{x}'' = -\tfrac{k}{m}K\mathbf{x}`$ with
+
+```math
+K = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}.
+```
+
+Take one step of power iteration on $`K`$ from $`(1, 0)`$, use the Rayleigh quotient to estimate the largest eigenvalue, and convert it to an estimate of the highest natural frequency $`\omega`$.
+
+<TwoMassSprings />
+
+<Steps>
+<Step answer={[5, -4]} type="vector">One step gives $`K(1, 0) = (2, -1)`$. What is $`K(2, -1)`$?</Step>
+<Step answer={2.8}>What is the Rayleigh quotient of $`(2, -1)`$?</Step>
+</Steps>
+
+<Hint>
+
+Try $`\mathbf{x} = \mathbf{v}\cos\omega t`$ to see how $`\omega`$ relates to an eigenvalue $`\lambda`$ of $`K`$.
+
+</Hint>
+
+<Hint>
+
+The Rayleigh quotient is $`\dfrac{\mathbf{x}^{\mathsf T}K\mathbf{x}}{\mathbf{x}^{\mathsf T}\mathbf{x}}`$, evaluated at the new vector.
+
+</Hint>
+
+<Solution>
+
+$`K(1, 0) = (2, -1)`$ and $`K(2, -1) = (5, -4)`$, so
+
+```math
+\lambda \approx \frac{(2)(5) + (-1)(-4)}{2^2 + 1^2} = \frac{14}{5} = 2.8.
+```
+
+Substituting $`\mathbf{v}\cos\omega t`$ gives $`\omega^2 = \tfrac{k}{m}\lambda = 100 \times 2.8`$, so $`\omega \approx \sqrt{280} \approx 16.7`$ rad/s. The true value is $`\sqrt{300} \approx 17.3`$.
+
+</Solution>
+
+</Exercise>
+
+## Time stepping and sampling
+
+<Exercise id="mix-10" params={{ a: { list: [101, 51, 201, 76], value: 101 }, d: { list: [2, 1, 4], value: 2 } }} answer="2/(2*a - d)" difficulty="medium"
+	mistakes={[{ answer: '2/d', why: 'That is the limit for the slow mode. Every mode must be stable, and the fast one is stricter.' }]} builds={['numerical-methods/ode-solvers', 'linear-algebra/eigenvalues-and-eigenvectors', 'differential-equations/systems-of-linear-odes']}>
+
+Two chips on a shared heat spreader have temperature excesses $`\mathbf{T}`$ obeying
+
+<M t={String.raw`\mathbf{T}' = \begin{pmatrix} -{a} & {a - d} \\ {a - d} & -{a} \end{pmatrix}\mathbf{T}.`} display />
+
+What is the largest time step for which forward Euler stays stable?
+
+<Steps>
+<Step type="set" answer={['-d', '-(2*a - d)']}>What are the eigenvalues of the matrix?</Step>
+<Step answer="2*a - d">Which $`\lvert\lambda\rvert`$ sets the step limit?</Step>
+</Steps>
+
+<Hint>
+
+In the eigenvector basis the system splits into separate scalar equations $`y' = \lambda y`$.
+
+</Hint>
+
+<Hint>
+
+Every eigenvalue must satisfy the scalar stability condition. One of them is much stricter.
+
+</Hint>
+
+<Solution>
+
+The eigenvalues are <M t={String.raw`-{a} \pm {a - d}`} />, that is <M t={String.raw`{-d}`} /> and <M t={String.raw`{-(2*a - d)}`} /> (eigenvectors $`(1, 1)`$ and $`(1, -1)`$). Forward Euler needs $`\lvert 1 + h\lambda\rvert \le 1`$ for both, so <M t={String.raw`h \le 2/{2*a - d} \approx {2/(2*a - d)}`} digits={5} />.
+
+The fast mode dies out almost at once, yet it still dictates the step. That is stiffness.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-11" answer={0.7709} tol={0.002} difficulty="hard" builds={['numerical-methods/ode-solvers', 'numerical-methods/root-finding', 'differential-equations/eulers-method']}>
+
+A nonlinear dashpot slows a sliding mass according to $`v' = -v^3`$ (scaled units), with $`v(0) = 1`$. Take one backward Euler step with $`h = 0.5`$. What is $`v_1`$?
+
+<Steps>
+<Step answer={0.8}>Backward Euler needs a root of $`g(v) = v + 0.5v^3 - 1`$. What is the first Newton iterate from $`v = 1`$?</Step>
+<Step answer={0.7714} tol={0.0005}>And the second?</Step>
+</Steps>
+
+<Hint>
+
+Backward Euler gives an equation for $`v_1`$, not a formula. It is a cubic.
+
+</Hint>
+
+<Hint>
+
+Newton's method from $`v_0`$ is a good start, and two iterations are plenty.
+
+</Hint>
+
+<Solution>
+
+$`v_1 = v_0 - h v_1^3`$ means solving $`g(v) = v + 0.5v^3 - 1 = 0`$, with $`g'(v) = 1 + 1.5v^2`$.
+
+```math
+\begin{aligned}
+v^{(1)} &= 1 - \frac{0.5}{2.5} = 0.8, \\
+v^{(2)} &= 0.8 - \frac{0.056}{1.96} \approx 0.7714, \\
+v^{(3)} &\approx 0.7709.
+\end{aligned}
+```
+
+So $`v_1 \approx 0.771`$. Every implicit step on a nonlinear ODE hides a root-finding problem like this.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-13" answer={9.533} tol={0.0005} unit="s" difficulty="hard" builds={['numerical-methods/root-finding', 'calculus/fundamental-theorem', 'calculus/derivatives-of-trig-exp-log']}>
+
+A simple model of an electric go-kart launching from rest is $`v(t) = 12\left(1 - e^{-t/1.2}\right)`$ m/s: fast acceleration towards a top speed of 12 m/s. According to this model, how long does the go-kart take to cover 100 m? Give 3 decimal places.
+
+<Steps>
+<Step answer="12*(t - 1.2*(1 - e^(-t/1.2)))" vars={['t']} domain={[1, 10]}>What is the distance $`d(t)`$ covered by time $`t`$?</Step>
+<Step answer={-6.392} tol={0.002}>With $`f(t) = d(t) - 100`$, what is $`f(9)`$?</Step>
+</Steps>
+
+<Hint>
+
+Distance is the integral of speed from 0 to $`t`$; set it equal to 100.
+
+</Hint>
+
+<Hint>
+
+The equation has no closed-form solution, but Newton's method is cheap here: the derivative of distance is $`v(t)`$, which you already have.
+
+</Hint>
+
+<Solution>
+
+```math
+d(t) = \int_0^t v\,ds = 12\left(t - 1.2\left(1 - e^{-t/1.2}\right)\right).
+```
+
+Solve $`f(t) = d(t) - 100 = 0`$ with $`f'(t) = v(t)`$. From $`t_0 = 9`$: $`f(9) \approx -6.392`$, $`v(9) \approx 11.993`$, so $`t_1 \approx 9.53296`$, and $`t_2 \approx 9.53291`$. The model says 9.533 s. Once $`t`$ is large, $`d \approx 12t - 14.4`$: the start costs the go-kart 1.2 s against one already at top speed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" answer={3.64e5} tol={0.01} difficulty="hard" builds={['numerical-methods/monte-carlo-methods', 'probability-statistics/confidence-intervals', 'probability-statistics/random-variables-and-expectation']}>
+
+The average of a half-wave rectified signal is $`\int_0^1 \sin(\pi x)\,dx`$. You estimate it by Monte Carlo, averaging $`\sin(\pi U)`$ over $`N`$ uniform samples $`U`$ on $`[0, 1]`$. How large must $`N`$ be for a 95% confidence interval of half-width $`0.001`$?
+
+<Steps>
+<Step answer="1/2 - 4/pi^2" tol={0.002}>What is $`\sigma^2 = \operatorname{Var}(\sin \pi U)`$?</Step>
+<Step answer="1.96*sqrt(1/2 - 4/pi^2)/0.001" tol={0.005}>What is $`\sqrt{N}`$ for half-width $`0.001`$?</Step>
+</Steps>
+
+<Hint>
+
+The half-width is $`1.96\,\sigma/\sqrt{N}`$, where $`\sigma^2 = \operatorname{Var}(\sin \pi U)`$.
+
+</Hint>
+
+<Hint>
+
+You can get $`\sigma^2`$ exactly from $`E[\sin \pi U]`$ and $`E[\sin^2 \pi U]`$, both ordinary integrals.
+
+</Hint>
+
+<Solution>
+
+$`E[\sin \pi U] = \tfrac{2}{\pi}`$ and $`E[\sin^2 \pi U] = \tfrac{1}{2}`$, so
+
+```math
+\sigma^2 = \frac{1}{2} - \frac{4}{\pi^2} \approx 0.09472, \qquad
+N = \left(\frac{1.96\,\sigma}{0.001}\right)^2 \approx 3.64 \times 10^{5}.
+```
+
+Simpson's rule with seven points beats that. Monte Carlo earns its keep in high dimensions, not in one.
+
+</Solution>
+
+</Exercise>
+
+If one of these stumped you, the lesson in its "Builds on" list is the place to go back to.

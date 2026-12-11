@@ -1,0 +1,664 @@
+---
+title: The Unit Circle and Trig Functions
+description: Sine and cosine for every angle, and the waves they make.
+keywords: [unit circle, sine, cosine, tangent, radians, period, amplitude, phase shift, sinusoid, midline, reference angle, periodic function]
+minutes: 40
+section: Functions & trigonometry
+prerequisites: [foundations/right-triangle-trigonometry, foundations/graph-transformations]
+warmup: ['foundations/right-triangle-trigonometry#deg-to-rad', 'foundations/right-triangle-trigonometry#special-product', 'foundations/graph-transformations#period-compress']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, FadedExample, Line } from '#components';
+	import UnitCircleTracerDemo from '#lib/demos/foundations/UnitCircleTracerDemo.svelte';
+	import ReferenceAngle from '#lib/demos/foundations/ReferenceAngle.svelte';
+	import FerrisWheel from '#lib/demos/foundations/FerrisWheel.svelte';
+</script>
+
+You board a Ferris wheel at the bottom. It lifts you up, over the top and back down, once every eight minutes. What's your height at any moment?
+
+In [right-triangle trigonometry](/learn/foundations/right-triangle-trigonometry), sine and cosine were side ratios, and a right triangle only holds angles up to 90°. The wheel keeps going round. One circle of radius 1 fixes that, and turns sine and cosine into the functions of anything that repeats.
+
+## From triangles to the circle
+
+The *unit circle* is the circle of radius 1 centred at the origin: $`x^2 + y^2 = 1`$.
+
+Start at $`(1, 0)`$ and walk anticlockwise, sweeping out an angle $`\theta`$ at the centre. Call where you stop $`P`$. For an acute angle, dropping a line from $`P`$ to the $`x`$-axis gives a right triangle with hypotenuse 1, so
+
+```math
+\cos\theta = \frac{\text{adjacent}}{\text{hypotenuse}} = \frac{x}{1} = x,
+\qquad
+\sin\theta = \frac{\text{opposite}}{\text{hypotenuse}} = \frac{y}{1} = y.
+```
+
+Cosine is the $`x`$-coordinate of $`P`$, sine the $`y`$-coordinate. Now make that the definition, for every angle.
+
+<Callout type="definition" title="Sine and cosine of any angle">
+
+Let $`P`$ be the point reached by rotating $`(1, 0)`$ about the origin through the angle $`\theta`$ (anticlockwise for positive $`\theta`$, clockwise for negative $`\theta`$). Then
+
+```math
+P = (\cos\theta,\ \sin\theta), \qquad \tan\theta = \frac{\sin\theta}{\cos\theta} \ \ (\text{when } \cos\theta \ne 0).
+```
+
+</Callout>
+
+The circle doesn't care whether the angle is 30°, 150°, 400° or −90°. Drag $`P`$ round and watch the green length (cosine) and red length (sine); on the right they trace out waves.
+
+<UnitCircleTracerDemo />
+
+Three things you can read straight off:
+
+- Both coordinates stay between $`-1`$ and $`1`$.
+- One full turn, $`2\pi`$, brings you back, so the values repeat every $`2\pi`$.
+- $`x^2 + y^2 = 1`$ becomes $`\cos^2\theta + \sin^2\theta = 1`$ for every angle, with $`\sin^2\theta`$ meaning $`(\sin\theta)^2`$. You'll lean on this constantly in the [next lesson](/learn/foundations/trig-identities-and-equations).
+
+<Callout type="tip" title="Radians, please">
+
+From here on, angles are mostly in radians: $`\pi \text{ rad} = 180^\circ`$. On the unit circle an angle of $`\theta`$ radians cuts off an arc of length exactly $`\theta`$, so the angle is the distance you've walked. Calculus only works cleanly in radians, so get used to them now.
+
+</Callout>
+
+## Signs in the four quadrants
+
+The axes cut the plane into four *quadrants*, numbered anticlockwise from the top right. The signs of sine and cosine depend only on which one $`P`$ is in.
+
+| Quadrant | Angles (radians) | $`\cos\theta`$ ($`x`$) | $`\sin\theta`$ ($`y`$) | $`\tan\theta`$ |
+| --- | --- | --- | --- | --- |
+| I | $`0`$ to $`\frac{\pi}{2}`$ | + | + | + |
+| II | $`\frac{\pi}{2}`$ to $`\pi`$ | − | + | − |
+| III | $`\pi`$ to $`\frac{3\pi}{2}`$ | − | − | + |
+| IV | $`\frac{3\pi}{2}`$ to $`2\pi`$ | + | − | − |
+
+The usual mnemonic, from quadrant I round: "All Students Take Calculus". All positive, then only sine, only tangent, only cosine.
+
+<Exercise id="quadrant-signs" difficulty="easy">
+
+An angle $`\theta`$ has $`\sin\theta > 0`$ and $`\cos\theta < 0`$. In which quadrant does its point on the unit circle lie?
+
+<Choice why="In quadrant I both coordinates are positive, so the cosine would be positive too.">Quadrant I</Choice>
+<Choice correct>Quadrant II</Choice>
+<Choice why="In quadrant III the point is below the x-axis, so the sine is negative.">Quadrant III</Choice>
+<Choice why="That has the signs swapped: there cosine is positive and sine negative.">Quadrant IV</Choice>
+
+<Hint>
+
+Where is $`y`$ positive and $`x`$ negative?
+
+</Hint>
+
+<Solution>
+
+Above the $`x`$-axis and left of the $`y`$-axis: quadrant II, where 150° lives.
+
+</Solution>
+
+</Exercise>
+
+## Exact values
+
+The half-square and half-equilateral triangles from last lesson, scaled to hypotenuse 1, give these:
+
+| $`\theta`$ (degrees) | $`0^\circ`$ | $`30^\circ`$ | $`45^\circ`$ | $`60^\circ`$ | $`90^\circ`$ |
+| --- | --- | --- | --- | --- | --- |
+| $`\theta`$ (radians) | $`0`$ | $`\frac{\pi}{6}`$ | $`\frac{\pi}{4}`$ | $`\frac{\pi}{3}`$ | $`\frac{\pi}{2}`$ |
+| $`\sin\theta`$ | $`0`$ | $`\frac{1}{2}`$ | $`\frac{\sqrt2}{2}`$ | $`\frac{\sqrt3}{2}`$ | $`1`$ |
+| $`\cos\theta`$ | $`1`$ | $`\frac{\sqrt3}{2}`$ | $`\frac{\sqrt2}{2}`$ | $`\frac{1}{2}`$ | $`0`$ |
+| $`\tan\theta`$ | $`0`$ | $`\frac{\sqrt3}{3}`$ | $`1`$ | $`\sqrt3`$ | undefined |
+
+<Callout type="tip" title="A pattern to remember the table">
+
+The sines are $`\frac{\sqrt0}{2}, \frac{\sqrt1}{2}, \frac{\sqrt2}{2}, \frac{\sqrt3}{2}, \frac{\sqrt4}{2}`$. The cosines are the same list backwards.
+
+</Callout>
+
+Every other point on the circle is a mirror image of one in quadrant I. The *reference angle* of $`\theta`$ is the acute angle between $`OP`$ and the $`x`$-axis.
+
+<ReferenceAngle />
+
+<Callout type="key" title="Reference-angle method">
+
+1. Find the quadrant of $`\theta`$.
+2. Find the reference angle $`\alpha`$ (the acute angle to the nearest part of the x-axis).
+3. $`\sin\theta`$ and $`\cos\theta`$ have the same size as $`\sin\alpha`$ and $`\cos\alpha`$. Fix the signs from the quadrant.
+
+</Callout>
+
+<Callout type="example" title="Three exact values">
+
+$`\frac{5\pi}{6} = 150^\circ`$: quadrant II, reference $`\frac{\pi}{6}`$, sine positive.
+
+```math
+\sin\frac{5\pi}{6} = +\sin\frac{\pi}{6} = \frac12.
+```
+
+$`\frac{4\pi}{3} = 240^\circ`$: quadrant III, reference $`\frac{\pi}{3}`$, cosine negative.
+
+```math
+\cos\frac{4\pi}{3} = -\cos\frac{\pi}{3} = -\frac12.
+```
+
+$`\frac{7\pi}{4} = 315^\circ`$: quadrant IV, reference $`\frac{\pi}{4}`$, cosine positive and sine negative.
+
+```math
+\tan\frac{7\pi}{4} = \frac{-\sqrt2/2}{\sqrt2/2} = -1.
+```
+
+</Callout>
+
+<FadedExample title="Find sin(7π/6)">
+<Line>$`\frac{7\pi}{6} = 210^\circ`$.</Line>
+<Line answer="3" prompt="Which quadrant (1 to 4)?">Quadrant III.</Line>
+<Line answer="pi/6" prompt="Reference angle, in radians:">Reference angle $`\frac{\pi}{6}`$.</Line>
+<Line answer="-1/2" prompt="sin(7π/6) =">Sine is negative in quadrant III: $`\sin\frac{7\pi}{6} = -\sin\frac{\pi}{6} = -\frac12`$.</Line>
+</FadedExample>
+
+Press the 150° button in the demo and read off 0.5.
+
+<Exercise id="cos-2pi-3" answer="-1/2" difficulty="easy"
+	mistakes={[{ answer: '1/2', why: 'Right size, wrong sign. Is the x-coordinate positive in that quadrant?' }]}>
+
+Find the exact value of $`\cos\frac{2\pi}{3}`$.
+
+<Hint>
+
+$`120^\circ`$: which quadrant, and what reference angle?
+
+</Hint>
+
+<Solution>
+
+Quadrant II, reference $`\frac{\pi}{3}`$, cosine negative:
+
+```math
+\cos\frac{2\pi}{3} = -\cos\frac{\pi}{3} = -\frac12.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sin-neg-3pi-4" answer="-sqrt(2)/2" difficulty="medium"
+	mistakes={[{ answer: 'sqrt(2)/2', why: 'Right size, wrong sign. Clockwise by 135° takes you below the x-axis.' }]}>
+
+Find the exact value of $`\sin\left(-\frac{3\pi}{4}\right)`$. (You may type `sqrt(2)`.)
+
+<Hint>
+
+Negative means clockwise; 135° clockwise lands in which quadrant?
+
+</Hint>
+
+<Hint>
+
+It's the same point as $`\frac{5\pi}{4}`$.
+
+</Hint>
+
+<Solution>
+
+Quadrant III, reference $`\frac{\pi}{4}`$, sine negative:
+
+```math
+\sin\left(-\frac{3\pi}{4}\right) = -\sin\frac{\pi}{4} = -\frac{\sqrt2}{2} \approx -0.7071.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="clock-hand" params={{ L: { min: 10, max: 25, value: 15 }, m: { list: [5, 10, 20, 25, 35, 40, 50, 55], value: 20 } }} answer="200 + L*cos(m*pi/30)" tol={0.002} unit="cm" difficulty="medium"
+	mistakes={[{ answer: '200 + L*sin(m*pi/30)', why: 'The angle is measured from straight up, so the height above the centre comes from cosine here, not sine.' }]}>
+
+A wall clock's minute hand is <P e="L" /> cm long and the centre of the clock is 200 cm above the floor. How high above the floor is the tip of the minute hand at <P e="m" /> minutes past the hour?
+
+<Hint>
+
+At <P e="m" /> past, the hand has turned <P e="6*m" />° from straight up. Its height above the centre is <M t={String.raw`{L}\cos {6*m}^\circ`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\cos {6*m}^\circ = {cos(m*pi/30)}`} digits={4} />, so
+
+<M t={String.raw`h = 200 + {L} \cos {6*m}^\circ = 200 + {L*cos(m*pi/30)} \approx {200 + L*cos(m*pi/30)} \text{ cm}.`} digits={2} display />
+
+Measuring from straight up swaps the usual roles: height comes from cosine here.
+
+</Solution>
+
+</Exercise>
+
+## Symmetries for free
+
+- Periodicity: $`\sin(\theta + 2\pi) = \sin\theta`$ and $`\cos(\theta + 2\pi) = \cos\theta`$.
+- Negative angles mirror $`P`$ in the $`x`$-axis: $`\cos(-\theta) = \cos\theta`$ and $`\sin(-\theta) = -\sin\theta`$. Cosine is even, sine is odd, as in [even and odd functions](/learn/foundations/graph-transformations).
+- A half turn sends $`P`$ to the opposite point: $`\sin(\theta + \pi) = -\sin\theta`$, $`\cos(\theta + \pi) = -\cos\theta`$.
+- $`\sin^2\theta + \cos^2\theta = 1`$, so one of them plus the quadrant gives you the other.
+
+<Callout type="example" title="From sine to cosine">
+
+$`\sin\theta = \frac{3}{5}`$ in quadrant II:
+
+```math
+\cos^2\theta = 1 - \sin^2\theta = 1 - \frac{9}{25} = \frac{16}{25}
+\quad\Rightarrow\quad \cos\theta = \pm\frac45.
+```
+
+Quadrant II makes it $`-\frac45`$, and $`\tan\theta = -\frac34`$.
+
+</Callout>
+
+<Exercise id="cos-from-sin" params={{ m: { min: 2, max: 5, value: 3 }, n: { min: 1, max: 4, value: 2 } }} where="n < m and mod(m - n, 2) == 1 and gcd(m, n) == 1" answer="-2*m*n/(m^2 + n^2)" difficulty="medium"
+	mistakes={[{ answer: '2*m*n/(m^2 + n^2)', why: 'Right size, wrong sign. In quadrant III the point is below the x-axis.' }]}>
+
+An angle $`\theta`$ in quadrant III has <M t={String.raw`\cos\theta = -\frac{{m^2 - n^2}}{{m^2 + n^2}}`} />. Find $`\sin\theta`$.
+
+<Hint>
+
+$`\sin^2\theta = 1 - \cos^2\theta`$, then pick the sign.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sin^2\theta = 1 - \frac{{(m^2 - n^2)^2}}{{(m^2 + n^2)^2}} = \frac{{(2*m*n)^2}}{{(m^2 + n^2)^2}} \quad\Rightarrow\quad \sin\theta = \pm\frac{{2*m*n}}{{m^2 + n^2}}.`} display />
+
+Quadrant III: <M t={String.raw`-\frac{{2*m*n}}{{m^2 + n^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## The graphs
+
+Now treat $`\sin x`$ and $`\cos x`$ as ordinary functions of a number $`x`$ in radians.
+
+<FunctionPlot
+	fns={[{ fn: 'sin(x)', label: 'y = sin x' }, { fn: 'cos(x)', label: 'y = cos x', dash: true, color: '#2a9d8f' }]}
+	bbox={[-7, 1.8, 7, -1.8]}
+	caption="sin x (solid) and cos x (dashed): the same wave, a quarter period apart."
+/>
+
+<Callout type="key" title="Features of y = sin x and y = cos x">
+
+- Domain: all real numbers. Range: $`[-1, 1]`$.
+- Period $`2\pi`$.
+- Sine: zeros at $`x = n\pi`$ for any integer $`n`$; maximum 1 at $`\frac{\pi}{2}`$, minimum $`-1`$ at $`\frac{3\pi}{2}`$. Odd.
+- Cosine: zeros at $`x = \frac{\pi}{2} + n\pi`$; maximum 1 at $`0`$, minimum $`-1`$ at $`\pi`$. Even.
+- $`\cos x = \sin\left(x + \frac{\pi}{2}\right)`$: cosine is sine shifted left by a quarter period.
+
+</Callout>
+
+A function that repeats is *periodic*, and the shortest repeat is its *period*. Any curve shaped like a sine wave, whatever its size or position, is a *sinusoid*.
+
+## Tangent
+
+On the circle, $`\tan\theta = \frac{\sin\theta}{\cos\theta}`$ is the slope of $`OP`$. That explains the graph:
+
+- When $`\cos x = 0`$, $`OP`$ is vertical and tangent is undefined: vertical asymptotes at $`x = \frac{\pi}{2} + n\pi`$.
+- When $`\sin x = 0`$, at $`x = n\pi`$, it's 0.
+- Opposite points share a line through the origin, so tangent repeats every half turn. Its period is $`\pi`$.
+- A line can have any slope, so the range is all real numbers.
+
+<FunctionPlot
+	fns={[{ fn: 'tan(x)', label: 'y = tan x' }]}
+	bbox={[-5, 5, 5, -5]}
+	caption="tan x: period π, asymptotes at ±π/2, ±3π/2, …"
+/>
+
+<Exercise id="tan-asymptotes" difficulty="easy">
+
+For which values of $`x`$ is $`\tan x`$ undefined? ($`n`$ is any integer.)
+
+<Choice why="There the sine is 0, so tangent is 0, not undefined.">$`x = n\pi`$</Choice>
+<Choice correct>$`x = \frac{\pi}{2} + n\pi`$</Choice>
+<Choice why="There the point is (1, 0) and tangent is 0. Undefined needs a zero on the bottom.">$`x = 2n\pi`$</Choice>
+<Choice why="There sine and cosine are equal, so tangent is 1.">$`x = \frac{\pi}{4} + n\pi`$</Choice>
+
+<Hint>
+
+When is $`\cos x`$ zero?
+
+</Hint>
+
+<Solution>
+
+$`\cos x = 0`$ at $`x = \frac{\pi}{2} + n\pi`$. At $`n\pi`$ tangent is 0; at $`\frac{\pi}{4} + n\pi`$ it's 1.
+
+</Solution>
+
+</Exercise>
+
+## Amplitude, period, phase and midline
+
+A Ferris wheel is 40 m across, not 2. A tide repeats every 12.4 hours, not $`2\pi`$. The [graph transformations](/learn/foundations/graph-transformations) you know stretch and shift $`\sin x`$ to fit:
+
+```math
+y = A\sin\big(B(x - C)\big) + D.
+```
+
+Work out what each slider does before reading on.
+
+<FunctionPlot
+	fns={[
+		{ fn: 'a*sin(b*(x-c))+d', label: 'y = A sin(B(x − C)) + D' },
+		{ fn: 'sin(x)', label: 'y = sin x', dash: true, color: '#8a94a6' },
+		{ fn: 'd', label: 'midline y = D', dash: true, color: '#2a9d8f' }
+	]}
+	params={{
+		a: { min: -3, max: 3, value: 2, step: 0.1, label: 'A' },
+		b: { min: 0.25, max: 4, value: 1, step: 0.05, label: 'B' },
+		c: { min: -3.2, max: 3.2, value: 0, step: 0.05, label: 'C' },
+		d: { min: -2, max: 2, value: 0, step: 0.1, label: 'D' }
+	}}
+	bbox={[-7, 5.5, 7, -5.5]}
+	caption="A stretches, B squeezes, C slides sideways, D lifts."
+/>
+
+<Callout type="definition" title="Parts of a sinusoid">
+
+For $`y = A\sin\big(B(x - C)\big) + D`$ or $`y = A\cos\big(B(x - C)\big) + D`$ with $`B > 0`$:
+
+- *Amplitude* $`\lvert A \rvert`$: the distance from the midline to a peak. If $`A < 0`$ the wave is also flipped upside down.
+- *Period* $`\dfrac{2\pi}{B}`$: the length of one full cycle. Bigger $`B`$ means a shorter period. The *frequency*, cycles per unit of $`x`$, is $`\frac{B}{2\pi}`$.
+- *Phase shift* $`C`$: the graph is moved $`C`$ units to the right (left if $`C < 0`$).
+- *Midline* $`y = D`$: the line the wave oscillates around. The maximum is $`D + \lvert A \rvert`$ and the minimum is $`D - \lvert A \rvert`$.
+
+</Callout>
+
+<Callout type="warning" title="Factor out B before reading the shift">
+
+$`\sin(2x - \pi) = \sin\big(2(x - \tfrac{\pi}{2})\big)`$, so the shift is $`\frac{\pi}{2}`$, not $`\pi`$. The squeeze acts on the shift too.
+
+</Callout>
+
+<Callout type="example" title="Reading a sinusoid">
+
+$`y = 3\sin\big(2(x - \frac{\pi}{4})\big) + 1`$: amplitude 3, period $`\pi`$, shift $`\frac{\pi}{4}`$ right, midline $`y = 1`$, so it runs between $`-2`$ and 4.
+
+The cycle starts at $`\frac{\pi}{4}`$ and sine peaks a quarter period ($`\frac{\pi}{4}`$) later, at $`x = \frac{\pi}{2}`$. Check: $`3\sin\frac{\pi}{2} + 1 = 4`$. Try $`A = 3, B = 2, C \approx 0.8, D = 1`$ on the sliders.
+
+</Callout>
+
+<Callout type="example" title="Building a sinusoid from a description">
+
+Amplitude 4, period 10, midline $`y = -1`$, no shift: $`\frac{2\pi}{B} = 10`$ gives $`B = \frac{\pi}{5}`$, so
+
+```math
+y = 4\sin\left(\frac{\pi}{5}x\right) - 1.
+```
+
+</Callout>
+
+<Exercise id="period-5sin4x" params={{ A: { min: 2, max: 9, value: 5 }, B: { min: 2, max: 8, value: 4 } }} where="A != B" answer="2*pi/B" difficulty="easy"
+	mistakes={[
+		{ answer: '2*pi*B', why: 'A bigger $B$ squeezes the wave, so the period should get shorter, not longer.' },
+		{ answer: '2*pi/A', why: 'The number in front is the amplitude. The period comes from the number multiplying $x$.' }
+	]}>
+
+What is the period of <M t={String.raw`y = {A}\sin({B}x)`} />? Give an exact answer (you may type `pi`).
+
+<Hint>
+
+$`\frac{2\pi}{B}`$; the <P e="A" /> is irrelevant.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{2\pi}{{B}} \approx {2*pi/B}`} digits={4} />. <P e="B" /> cycles per $`2\pi`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="concert-a" answer="880*pi" difficulty="easy"
+	mistakes={[
+		{ answer: 440, why: '440 counts cycles per second. $B$ counts radians per second, and each cycle is a full turn.' },
+		{ answer: '2*pi/440', why: 'That is $2\\pi$ times the period. Solve $2\\pi/B = 1/440$ for $B$ instead.' }
+	]}>
+
+The A that orchestras tune to vibrates 440 times a second. Its pressure wave is $`p(t) = A\sin(Bt)`$ with $`t`$ in seconds. What is $`B`$? (You may type `pi`.)
+
+<Hint>
+
+The period is $`\frac{1}{440}`$ s, and the period is $`\frac{2\pi}{B}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{2\pi}{B} = \frac{1}{440} \;\Longrightarrow\; B = 880\pi \approx 2765 \text{ rad/s}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="phase-shift" params={{ B: { list: [2, 3, 4], value: 2 }, k: { list: [2, 3, 4, 6], value: 3 } }} answer="pi/(B*k)" difficulty="medium"
+	mistakes={[{ answer: 'pi/k', why: 'You read the shift before factoring out the coefficient of $x$.' }]}>
+
+By how much is <M t={String.raw`y = \sin\left({B}x - \frac{\pi}{{k}}\right)`} /> shifted to the right compared with <M t={String.raw`y = \sin({B}x)`} />? Give the answer in radians.
+
+<Hint>
+
+<M t={String.raw`{B}x - \frac{\pi}{{k}} = {B}(x - \;?)`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sin\left({B}x - \frac{\pi}{{k}}\right) = \sin\left({B}\left(x - \frac{\pi}{{B*k}}\right)\right),`} display />
+
+so <M t={String.raw`\frac{\pi}{{B*k}}`} />, not <M t={String.raw`\frac{\pi}{{k}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="build-sinusoid" params={{ a: { min: 2, max: 6, value: 2 }, d: { min: 1, max: 9, value: 3 } }} where="a != d" answer="a*sin(2x)+d" difficulty="medium"
+	mistakes={[{ answer: 'a*sin(x/2)+d', why: 'That has period $4\\pi$. The period is $2\\pi/B$, so a shorter period needs a bigger $B$.' }]}>
+
+Write the equation of a sinusoid with amplitude <P e="a" />, period $`\pi`$ and midline <M t={String.raw`y = {d}`} />, which crosses its midline going upwards at $`x = 0`$. Enter the right-hand side, e.g. `2*sin(...) + ...`.
+
+<Hint>
+
+That's how plain sine starts, so no shift; then solve $`\frac{2\pi}{B} = \pi`$.
+
+</Hint>
+
+<Solution>
+
+$`B = 2`$:
+
+<M t={String.raw`y = {a}\sin(2x) + {d}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Modelling something that repeats
+
+1. Midline $`D`$ = (max + min) / 2.
+2. Amplitude = (max − min) / 2.
+3. $`B = \frac{2\pi}{\text{period}}`$.
+4. Choose the start: sine if it starts on the midline going up, cosine if at a maximum, $`-\cos`$ if at a minimum. Otherwise add a shift $`C`$.
+
+<Callout type="example" title="The Ferris wheel">
+
+Radius 20 m, centre 22 m up, one turn every 8 minutes, and you board at the bottom at $`t = 0`$.
+
+<FerrisWheel />
+
+Midline 22, amplitude 20, $`B = \frac{2\pi}{8} = \frac{\pi}{4}`$, starting at a minimum:
+
+```math
+h(t) = 22 - 20\cos\left(\frac{\pi}{4}t\right).
+```
+
+$`h(0) = 2`$, $`h(4) = 42`$ at the top, $`h(8) = 2`$ again.
+
+</Callout>
+
+<Exercise id="ferris-formula" params={{ r: { min: 10, max: 30, value: 20 }, c: { min: 1, max: 4, value: 2 }, T: { list: [4, 6, 8, 10, 12], value: 8 } }} answer="(r + c) - r*cos(2*pi*t/T)" domain={[0, 8]} difficulty="medium"
+	mistakes={[{ answer: '(r + c) + r*cos(2*pi*t/T)', why: 'That formula starts at the top of the wheel, but the rider boards at the bottom.' }]}>
+
+Write the height $`h(t)`$ (in metres, with $`t`$ in minutes) of a Ferris wheel rider: radius <P e="r" /> m, centre <P e="r + c" /> m above the ground, one revolution every <P e="T" /> minutes, starting at the bottom. Use `t` as the variable.
+
+<Hint>
+
+Midline is the centre, amplitude the radius.
+
+</Hint>
+
+<Hint>
+
+Which of $`\sin`$, $`\cos`$, $`-\cos`$ starts at its minimum?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h(t) = {r + c} - {r}\cos\left(\frac{2\pi t}{{T}}\right).`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ferris-height" params={{ R: { min: 10, max: 30, value: 20 }, c: { min: 1, max: 4, value: 2 } }} answer="R + c - R*sqrt(2)/2" tol={0.002} unit="m" difficulty="medium"
+	mistakes={[{ answer: 'R + c - R*cos(1)', why: 'You put $t = 1$ straight into the cosine. The angle is $\\frac{\\pi}{4} \\cdot 1$.' }]}>
+
+A Ferris wheel rider's height is <M t={String.raw`h(t) = {R + c} - {R}\cos\left(\frac{\pi}{4}t\right)`} /> metres, $`t`$ minutes after boarding at the bottom. How high is the rider one minute after boarding? Give the answer to 3 decimal places.
+
+<Hint>
+
+$`\cos\frac{\pi}{4} = \frac{\sqrt2}{2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h(1) = {R + c} - {R}\cos\frac{\pi}{4} = {R + c} - {R}\cdot\frac{\sqrt2}{2} = {R + c} - {R/2}\sqrt2 \approx {R + c - R*sqrt(2)/2} \text{ m}.`} digits={3} display />
+
+Height changes slowly near the bottom and fastest at the midline, though the wheel turns steadily.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="example" title="Tides">
+
+High tide 4.6 m, low tide 1.2 m, 12.4 hours between high tides, high tide at midnight:
+
+```math
+D = \frac{4.6 + 1.2}{2} = 2.9, \qquad A = \frac{4.6 - 1.2}{2} = 1.7, \qquad B = \frac{2\pi}{12.4},
+```
+
+and starting at a maximum,
+
+```math
+h(t) = 2.9 + 1.7\cos\left(\frac{2\pi t}{12.4}\right).
+```
+
+At 3 a.m., about a quarter period after high tide, $`h(3) = 2.9 + 1.7\cos(1.520) \approx 2.99`$ m: right on the midline.
+
+</Callout>
+
+<Exercise id="daylight" answer="12.2 + 4.4*sin(2*pi*t/365)" domain={[10, 350]} difficulty="medium"
+	mistakes={[{ answer: '12.2 + 4.4*cos(2*pi*t/365)', why: 'Cosine starts at its maximum, but at the equinox daylight is at its midline and rising.' }]}>
+
+In London, the longest day has about 16.6 hours of daylight and the shortest about 7.8. Model the hours of daylight $`D(t)`$, $`t`$ days after the spring equinox (when daylight is at its midline value and rising), as a sinusoid with a period of 365 days. Use `t` as the variable.
+
+<Hint>
+
+Midline and amplitude come from the max and min; starting on the midline going up means plain sine.
+
+</Hint>
+
+<Solution>
+
+Midline $`\frac{16.6 + 7.8}{2} = 12.2`$, amplitude $`\frac{16.6 - 7.8}{2} = 4.4`$, $`B = \frac{2\pi}{365}`$:
+
+```math
+D(t) = 12.2 + 4.4\sin\left(\frac{2\pi t}{365}\right).
+```
+
+It peaks a quarter of a year later, around 21 June, as it should.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="A bass note at your ear">
+
+A deep 50 Hz bass note from a speaker makes the air pressure at your ear swing as $`p(t) = 325\sin(100\pi t)`$ millipascals: amplitude 325 mPa, 50 cycles a second. Engineers call $`B`$ the *angular frequency* $`\omega`$ and write $`A\sin(\omega t + \varphi)`$, with $`\varphi`$ the *phase angle*.
+
+</Callout>
+
+<Exercise id="ac-value" answer={229.8} tol={0.002} unit="V" difficulty="medium"
+	mistakes={[{ answer: '325*sin(pi/4*pi/180)', why: 'Your calculator is in degree mode, but $100\\pi t$ is in radians.' }]}>
+
+A sinusoidal voltage is $`v(t) = 325\sin(100\pi t)`$ volts, with $`t`$ in seconds (period $`\frac{2\pi}{100\pi} = 0.02`$ s, i.e. 50 Hz). What is the voltage at $`t = 2.5`$ ms?
+
+<Hint>
+
+$`t = 0.0025`$ s makes $`100\pi t`$ a familiar angle.
+
+</Hint>
+
+<Solution>
+
+$`100\pi \cdot 0.0025 = \frac{\pi}{4}`$, so
+
+```math
+v = 325\sin\frac{\pi}{4} = 325\cdot\frac{\sqrt2}{2} \approx 229.8 \text{ V}.
+```
+
+That's $`325/\sqrt2`$, the root-mean-square (RMS) value: an eighth of a cycle in, the voltage equals its RMS.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-tan-period" difficulty="hard">
+
+Using the unit circle, explain why $`\tan(\theta + \pi) = \tan\theta`$, even though $`\sin`$ and $`\cos`$ need a full $`2\pi`$ to repeat.
+
+<Hint>
+
+Where does $`P`$ go after half a turn, and what happens to its coordinates?
+
+</Hint>
+
+<Hint>
+
+What happens to a ratio when top and bottom both change sign?
+
+</Hint>
+
+<Solution>
+
+Half a turn sends $`P = (\cos\theta, \sin\theta)`$ to $`(-\cos\theta, -\sin\theta)`$. Both signs flip, so the ratio doesn't:
+
+```math
+\tan(\theta + \pi) = \frac{-\sin\theta}{-\cos\theta} = \frac{\sin\theta}{\cos\theta} = \tan\theta.
+```
+
+Geometrically, the opposite point lies on the same line through the origin, so it has the same slope.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+The point at angle $`\theta`$ on the unit circle is $`(\cos\theta, \sin\theta)`$. The quadrant sets the signs; the reference angle sets the size.
+
+$`\sin^2\theta + \cos^2\theta = 1`$. Sine and cosine repeat every $`2\pi`$, tangent every $`\pi`$.
+
+$`A\sin\big(B(x - C)\big) + D`$: amplitude $`\lvert A \rvert`$, period $`\frac{2\pi}{B}`$, shift $`C`$ (factor out $`B`$ first), midline $`D`$.
+
+Next, the identities that tie these functions together, and how to run them backwards: [trig identities and equations](/learn/foundations/trig-identities-and-equations).

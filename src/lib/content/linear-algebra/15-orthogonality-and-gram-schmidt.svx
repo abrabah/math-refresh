@@ -1,0 +1,493 @@
+---
+title: Orthogonality and Gram–Schmidt
+description: Perpendicular bases make coordinates, projections and inverses easy, and Gram–Schmidt builds one.
+keywords: [orthogonal, orthonormal basis, orthogonal matrix, orthogonal complement, orthogonal projection, Gram-Schmidt, QR factorization, QR decomposition, rotation, reflection]
+minutes: 45
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/dot-product, linear-algebra/span-independence-and-basis]
+warmup: ['linear-algebra/dot-product#dot-orthogonal-k', 'linear-algebra/dot-product#dot-proj', 'linear-algebra/span-independence-and-basis#sib-coeffs']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import GramSchmidtSteps from '#lib/demos/linear-algebra/GramSchmidtSteps.svelte';
+	import ProjectionOntoPlane from '#lib/demos/linear-algebra/ProjectionOntoPlane.svelte';
+</script>
+
+Walk 3 km east and you are exactly as far north as before. Perpendicular directions don't interfere, which is why maps use them.
+
+With a skewed basis, finding coordinates meant solving a system ([span, independence and basis](/learn/linear-algebra/span-independence-and-basis)). With a perpendicular one, each coordinate is a single dot product and the inverse is a transpose. When you're handed a skewed basis, *Gram–Schmidt* straightens it.
+
+## Orthogonal and orthonormal sets
+
+Vectors $`\mathbf{u}`$ and $`\mathbf{v}`$ are *orthogonal* when $`\mathbf{u}\cdot\mathbf{v} = 0`$ ([dot product](/learn/linear-algebra/dot-product)).
+
+<Callout type="definition" title="Orthogonal and orthonormal">
+
+A set of vectors $`\mathbf{u}_1, \ldots, \mathbf{u}_k`$ is
+
+- *orthogonal* if every pair is perpendicular: $`\mathbf{u}_i\cdot\mathbf{u}_j = 0`$ for $`i \ne j`$;
+- *orthonormal* if, in addition, every vector has length 1: $`\mathbf{u}_i\cdot\mathbf{u}_i = 1`$.
+
+</Callout>
+
+The standard basis is orthonormal, and so is $`\tfrac{1}{\sqrt2}(1, 1)`$, $`\tfrac{1}{\sqrt2}(1, -1)`$. Dividing each nonzero vector of an orthogonal set by its length (*normalising*) makes it orthonormal.
+
+<Callout type="theorem" title="Orthogonal sets are independent">
+
+An orthogonal set of nonzero vectors is linearly independent. So $`n`$ such vectors in $`\mathbb{R}^n`$ form a basis.
+
+</Callout>
+
+<Exercise id="og-k" answer="-(n + c)/m" difficulty="easy"
+	params={{ m: { min: 1, max: 3, value: 2 }, n: { min: 1, max: 5, value: 3 }, c: { min: -3, max: 3, value: -1 } }}
+	where="mod(n + c, m) == 0 and n + c != 0"
+	mistakes={[{ answer: '(n + c)/m', why: 'Sign slip: moving the other terms across the equals sign changes their sign.' }]}>
+
+For which $`k`$ are <M t={'(1, {m}, {c})'} /> and <M t={'({n}, k, 1)'} /> orthogonal?
+
+<Hint>
+
+Set the dot product to zero.
+
+</Hint>
+
+<Solution>
+
+<M t={'{n} + {m}k + {c} = 0'} />, so <M t={'k = {-(n + c)/m}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="og-indep-proof" difficulty="medium">
+
+Prove the theorem: if $`\mathbf{u}_1, \ldots, \mathbf{u}_k`$ are nonzero and mutually orthogonal, they are linearly independent.
+
+<Hint>
+
+Dot both sides of $`c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k = \mathbf{0}`$ with $`\mathbf{u}_1`$.
+
+</Hint>
+
+<Solution>
+
+Dot $`c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k = \mathbf{0}`$ with $`\mathbf{u}_i`$. Every other term vanishes, leaving
+
+```math
+c_i\,(\mathbf{u}_i\cdot\mathbf{u}_i) = 0.
+```
+
+Since $`\mathbf{u}_i\cdot\mathbf{u}_i = \lVert\mathbf{u}_i\rVert^2 > 0`$, $`c_i = 0`$ for every $`i`$.
+
+</Solution>
+
+</Exercise>
+
+## Coordinates for free
+
+Dotting with $`\mathbf{u}_i`$ to kill every other term is also how you find coordinates.
+
+<Callout type="theorem" title="Coordinates in an orthogonal basis">
+
+If $`\mathbf{u}_1, \ldots, \mathbf{u}_n`$ is an orthogonal basis, then
+
+```math
+\mathbf{x} = \sum_{i=1}^{n} \frac{\mathbf{x}\cdot\mathbf{u}_i}{\mathbf{u}_i\cdot\mathbf{u}_i}\,\mathbf{u}_i.
+```
+
+For an orthonormal basis the denominators are 1, and the coordinates are simply $`c_i = \mathbf{x}\cdot\mathbf{u}_i`$.
+
+</Callout>
+
+One dot product per coordinate, no elimination. Each term is the shadow of $`\mathbf{x}`$ on one axis, and perpendicular shadows add up exactly.
+
+<Callout type="example" title="Coordinates by dot products">
+
+$`\mathbf{u}_1 = (1, 1, 0)`$, $`\mathbf{u}_2 = (1, -1, 0)`$ and $`\mathbf{u}_3 = (0, 0, 1)`$ are mutually orthogonal. Express $`\mathbf{x} = (5, 1, 4)`$ in this basis.
+
+```math
+c_1 = \frac{\mathbf{x}\cdot\mathbf{u}_1}{\mathbf{u}_1\cdot\mathbf{u}_1} = \frac{6}{2} = 3, \quad
+c_2 = \frac{\mathbf{x}\cdot\mathbf{u}_2}{\mathbf{u}_2\cdot\mathbf{u}_2} = \frac{4}{2} = 2, \quad
+c_3 = \frac{4}{1} = 4.
+```
+
+Check: $`3(1,1,0) + 2(1,-1,0) + 4(0,0,1) = (5, 1, 4)`$. ✓
+
+</Callout>
+
+<Exercise id="og-coords" answer={['(3*x1 + 4*x2)/5', '(-4*x1 + 3*x2)/5']} difficulty="easy"
+	params={{ x1: { min: -2, max: 4, value: 2 }, x2: { min: -2, max: 4, value: 1 } }}
+	where="x1 != 0 and x2 != 0"
+	mistakes={[{ answer: ['x1', 'x2'], why: 'Those are the coordinates in the standard basis; dot with each new basis vector.' }]}>
+
+A phone's volume slider is drawn tilted, along $`\mathbf{u}_1 = (3/5, 4/5)`$ (right, up), and $`\mathbf{u}_2 = (-4/5, 3/5)`$ points straight off its left side. A finger swipes <M t={String.raw`\mathbf{x} = ({x1}, {x2})`} /> cm. How much of the swipe runs along the slider and how much across it? Give the coordinates of $`\mathbf{x}`$ in the basis $`\mathbf{u}_1, \mathbf{u}_2`$.
+
+<Hint>
+
+$`c_i = \mathbf{x}\cdot\mathbf{u}_i`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c_1 = \tfrac{{3*x1} + {4*x2}}{5} = {(3*x1 + 4*x2)/5}`} /> and <M t={String.raw`c_2 = \tfrac{{-4*x1} + {3*x2}}{5} = {(-4*x1 + 3*x2)/5}`} /> cm. A negative $`c_2`$ means the swipe drifts off the slider's right side. Check: <M t={String.raw`c_1\mathbf{u}_1 + c_2\mathbf{u}_2 = ({x1}, {x2})`} />. ✓
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="og-audio" answer={['p + q', 'p - q']} difficulty="medium"
+	params={{ p: { min: 3, max: 9, value: 5 }, q: { min: 1, max: 8, value: 3 } }}
+	where="p > q"
+	mistakes={[{ answer: ['2*(p + q)', '2*(p - q)'], why: 'Each $\\mathbf q_i$ carries a factor $\\tfrac12$, and it multiplies the dot product too.' }]}>
+
+A light sensor reads a flickering LED four times: <M t={String.raw`\mathbf{x} = ({p}, {q}, {p}, {q})`} />. Describe it in the orthonormal vectors $`\mathbf{q}_1 = \tfrac12(1, 1, 1, 1)`$ (steady brightness) and $`\mathbf{q}_2 = \tfrac12(1, -1, 1, -1)`$ (fastest flicker). Find the coordinates $`c_1, c_2`$ along them.
+
+<Hint>
+
+$`c_i = \mathbf{x}\cdot\mathbf{q}_i`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c_1 = \tfrac12({p} + {q} + {p} + {q}) = {p + q}`} /> and <M t={String.raw`c_2 = \tfrac12({p} - {q} + {p} - {q}) = {p - q}`} />. Check: <M t={String.raw`{p + q}\mathbf{q}_1 + {p - q}\mathbf{q}_2 = ({p}, {q}, {p}, {q})`} />. ✓ Two numbers store four readings; signal and image compression use the same trick with longer orthonormal bases.
+
+</Solution>
+
+</Exercise>
+
+## Orthogonal projection onto a subspace
+
+Use only some of the basis vectors and the same formula gives the nearest point in a subspace.
+
+<Callout type="theorem" title="Orthogonal projection">
+
+Let $`W`$ be a subspace with orthogonal basis $`\mathbf{u}_1, \ldots, \mathbf{u}_k`$. The *orthogonal projection* of $`\mathbf{x}`$ onto $`W`$ is
+
+```math
+\operatorname{proj}_W\mathbf{x} = \frac{\mathbf{x}\cdot\mathbf{u}_1}{\mathbf{u}_1\cdot\mathbf{u}_1}\mathbf{u}_1 + \cdots + \frac{\mathbf{x}\cdot\mathbf{u}_k}{\mathbf{u}_k\cdot\mathbf{u}_k}\mathbf{u}_k.
+```
+
+It is the point of $`W`$ closest to $`\mathbf{x}`$, and the error $`\mathbf{x} - \operatorname{proj}_W\mathbf{x}`$ is perpendicular to every vector in $`W`$.
+
+</Callout>
+
+<ProjectionOntoPlane />
+
+<Callout type="warning">
+
+The basis of $`W`$ must be orthogonal. With a skewed basis the one-dimensional projections overlap and the sum comes out wrong. This mistake is easy to make and hard to spot.
+
+</Callout>
+
+<Exercise id="og-proj-plane" answer={['(x1 + x2)/2 + (x1 - x2 + 2*x3)/6', '(x1 + x2)/2 - (x1 - x2 + 2*x3)/6', '(x1 - x2 + 2*x3)/3']} difficulty="medium"
+	params={{ x1: { min: -2, max: 4, value: 1 }, x2: { min: -2, max: 4, value: 2 }, x3: { min: -2, max: 4, value: 3 } }}
+	where="x1 + x2 != 0 and x1 - x2 + 2*x3 != 0 and x1 + x2 + x3 != 0"
+	mistakes={[{ answer: ['(x1 + x2) + (x1 - x2 + 2*x3)', '(x1 + x2) - (x1 - x2 + 2*x3)', '2*(x1 - x2 + 2*x3)'], why: "These basis vectors aren't unit length: divide each dot product by $\\mathbf u_i\\cdot\\mathbf u_i$." }]}>
+
+$`\mathbf{u}_1 = (1, 1, 0)`$ and $`\mathbf{u}_2 = (1, -1, 2)`$ are orthogonal. Project <M t={String.raw`\mathbf{x} = ({x1}, {x2}, {x3})`} /> onto the plane $`W = \operatorname{span}\{\mathbf{u}_1, \mathbf{u}_2\}`$. Fractions like `7/3` are fine.
+
+<Hint>
+
+<M t={String.raw`\mathbf{x}\cdot\mathbf{u}_1 = {x1 + x2}`} />, $`\mathbf{u}_1\cdot\mathbf{u}_1 = 2`$, <M t={String.raw`\mathbf{x}\cdot\mathbf{u}_2 = {x1 - x2 + 2*x3}`} />, $`\mathbf{u}_2\cdot\mathbf{u}_2 = 6`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{proj}_W\mathbf{x} = \frac{x1 + x2}{2}(1, 1, 0) + \frac{x1 - x2 + 2*x3}{6}(1, -1, 2) = \left(\frac{3*(x1 + x2) + x1 - x2 + 2*x3}{6},\ \frac{3*(x1 + x2) - (x1 - x2 + 2*x3)}{6},\ \frac{x1 - x2 + 2*x3}{3}\right).`} display />
+
+The error $`\mathbf{x} - \operatorname{proj}_W\mathbf{x}`$ has zero dot product with both $`\mathbf{u}_1`$ and $`\mathbf{u}_2`$. ✓
+
+</Solution>
+
+</Exercise>
+
+### Orthogonal complements
+
+All the vectors perpendicular to a subspace $`W`$ form another subspace, the *orthogonal complement* $`W^\perp`$ ("W perp"). In $`\mathbb{R}^3`$ a line through the origin and its perpendicular plane are each other's complements. Every vector splits uniquely:
+
+```math
+\mathbf{x} = \underbrace{\operatorname{proj}_W\mathbf{x}}_{\in W} + \underbrace{(\mathbf{x} - \operatorname{proj}_W\mathbf{x})}_{\in W^\perp}, \qquad \dim W + \dim W^\perp = n.
+```
+
+$`A\mathbf{x} = \mathbf{0}`$ says $`\mathbf{x}`$ is perpendicular to every row of $`A`$ ([rank and null space](/learn/linear-algebra/rank-and-null-space)), so
+
+```math
+\operatorname{Nul} A = (\operatorname{Row} A)^\perp.
+```
+
+The plane $`x + y + z = 0`$, for instance, is the complement of the line through its normal $`(1, 1, 1)`$.
+
+## Orthogonal matrices
+
+<Callout type="definition" title="Orthogonal matrix">
+
+A square matrix $`Q`$ is *orthogonal* if its columns form an orthonormal basis. Equivalently,
+
+```math
+Q^{\mathsf T}Q = I, \qquad\text{so}\qquad Q^{-1} = Q^{\mathsf T}.
+```
+
+</Callout>
+
+"Orthonormal matrix" would be the honest name, but nobody uses it. Entry $`(i, j)`$ of $`Q^{\mathsf T}Q`$ is column $`i`$ dotted with column $`j`$, hence the identity.
+
+In the plane these are exactly the rotations and reflections; in higher dimensions, combinations of them. Since $`(Q\mathbf{x})\cdot(Q\mathbf{y}) = \mathbf{x}^{\mathsf T}Q^{\mathsf T}Q\mathbf{y} = \mathbf{x}^{\mathsf T}\mathbf{y}`$, they keep every length and angle. And $`\det Q = \pm1`$: $`+1`$ for rotations, $`-1`$ when a reflection is involved.
+
+<Exercise id="og-which-orth" difficulty="easy">
+
+Which matrix is orthogonal?
+
+<Choice why="Perpendicular columns aren't enough: these have length $\sqrt2$, not 1.">$`\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}`$</Choice>
+<Choice correct why="Perpendicular unit columns: a rotation by $-45°$.">$`\dfrac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix}`$</Choice>
+<Choice why="Determinant 1 doesn't make a matrix orthogonal: it stretches one axis and squashes the other.">$`\begin{bmatrix} 2 & 0 \\ 0 & 1/2 \end{bmatrix}`$</Choice>
+<Choice why="Columns of a shear aren't perpendicular: their dot product is 1.">$`\begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}`$</Choice>
+
+<Hint>
+
+The columns must be perpendicular and of length 1.
+
+</Hint>
+
+<Solution>
+
+The first has perpendicular columns of length $`\sqrt2`$; dividing by $`\sqrt2`$ gives the second, a rotation by $`-45°`$. The third stretches and squashes. The fourth is a shear.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="og-inverse" answer={[['a/h', 'b/h'], ['-b/h', 'a/h']]} difficulty="easy"
+	params={{ a: { list: [3, 4, 7, 24], value: 3 }, b: { list: [4, 3, 24, 7], value: 4 }, h: { list: [5, 25], value: 5 } }}
+	where="a^2 + b^2 == h^2"
+	mistakes={[{ answer: [['a/h', '-b/h'], ['b/h', 'a/h']], why: "That's $Q$ itself; the inverse of a rotation turns the other way." }]}>
+
+A VR headset records the wearer's head turn (seen from above) as <M t={String.raw`Q = \begin{bmatrix} {a/h} & -{b/h} \\ {b/h} & {a/h} \end{bmatrix}`} />, and every frame it needs the matrix that turns it back. Find $`Q^{-1}`$.
+
+<Hint>
+
+Check that the columns are orthonormal, then transpose.
+
+</Hint>
+
+<Solution>
+
+Lengths <M t={String.raw`\sqrt{{(a/h)^2} + {(b/h)^2}} = 1`} /> and dot product 0, so <M t={String.raw`Q^{-1} = Q^{\mathsf T} = \begin{bmatrix} {a/h} & {b/h} \\ -{b/h} & {a/h} \end{bmatrix}`} />. It rotates back by about <P e="atan(b/a)*180/pi" digits={1} />°.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="og-length" answer="sqrt(x1*x1 + x2*x2)" difficulty="easy"
+	params={{ x1: { min: -6, max: 6, value: 3 }, x2: { min: -6, max: 6, value: 4 } }}
+	where="x1 != 0 and x2 != 0"
+	mistakes={[{ answer: 'abs(x1) + abs(x2)', why: 'Length comes from Pythagoras, not from adding the components.' }]}>
+
+A phone measures an acceleration of <M t={String.raw`\mathbf{x} = ({x1}, {x2})`} /> m/s² along its own axes. To get map axes it multiplies by the orthogonal matrix $`Q = \begin{bmatrix} 0.6 & -0.8 \\ 0.8 & 0.6 \end{bmatrix}`$. What is the size of the acceleration, $`\lVert Q\mathbf{x}\rVert`$, in map axes?
+
+<Hint>
+
+What do orthogonal matrices do to lengths?
+
+</Hint>
+
+<Solution>
+
+They keep them: <M t={String.raw`\lVert\mathbf{x}\rVert = \sqrt{{x1^2} + {x2^2}} \approx {sqrt(x1^2 + x2^2)}`} digits={3} /> m/s², whichever way the phone is held. Directly, <M t={String.raw`Q\mathbf{x} = ({0.6*x1 - 0.8*x2}, {0.8*x1 + 0.6*x2})`} /> has the same length.
+
+</Solution>
+
+</Exercise>
+
+## The Gram–Schmidt process
+
+Gram–Schmidt turns any basis $`\mathbf{a}_1, \mathbf{a}_2, \ldots`$ into an orthonormal one. The whole idea: take each new vector, remove its components along the directions you already have, and what's left is perpendicular to them.
+
+<GramSchmidtSteps />
+
+<Callout type="definition" title="Gram–Schmidt process">
+
+Given independent vectors $`\mathbf{a}_1, \ldots, \mathbf{a}_k`$:
+
+```math
+\begin{aligned}
+\mathbf{w}_1 &= \mathbf{a}_1, \\
+\mathbf{w}_2 &= \mathbf{a}_2 - \frac{\mathbf{a}_2\cdot\mathbf{w}_1}{\mathbf{w}_1\cdot\mathbf{w}_1}\mathbf{w}_1, \\
+\mathbf{w}_3 &= \mathbf{a}_3 - \frac{\mathbf{a}_3\cdot\mathbf{w}_1}{\mathbf{w}_1\cdot\mathbf{w}_1}\mathbf{w}_1 - \frac{\mathbf{a}_3\cdot\mathbf{w}_2}{\mathbf{w}_2\cdot\mathbf{w}_2}\mathbf{w}_2, \\
+&\ \ \vdots
+\end{aligned}
+```
+
+Then $`\mathbf{w}_1, \ldots, \mathbf{w}_k`$ is orthogonal, and $`\mathbf{q}_i = \mathbf{w}_i/\lVert\mathbf{w}_i\rVert`$ is orthonormal. For each $`j`$, the first $`j`$ vectors span the same space as $`\mathbf{a}_1, \ldots, \mathbf{a}_j`$.
+
+</Callout>
+
+<Callout type="example" title="Gram–Schmidt in ℝ³">
+
+Orthogonalise $`\mathbf{a}_1 = (1, 1, 0)`$, $`\mathbf{a}_2 = (1, 0, 1)`$, $`\mathbf{a}_3 = (0, 1, 1)`$.
+
+Step 1: $`\mathbf{w}_1 = (1, 1, 0)`$.
+
+Step 2: $`\mathbf{a}_2\cdot\mathbf{w}_1 = 1`$ and $`\mathbf{w}_1\cdot\mathbf{w}_1 = 2`$, so
+
+```math
+\mathbf{w}_2 = (1, 0, 1) - \tfrac12(1, 1, 0) = \left(\tfrac12, -\tfrac12, 1\right).
+```
+
+Scaling doesn't spoil orthogonality, so dodge the fractions with $`\mathbf{w}_2 = (1, -1, 2)`$.
+
+Step 3: $`\mathbf{a}_3\cdot\mathbf{w}_1 = 1`$, $`\mathbf{a}_3\cdot\mathbf{w}_2 = 1`$ and $`\mathbf{w}_2\cdot\mathbf{w}_2 = 6`$:
+
+```math
+\mathbf{w}_3 = (0, 1, 1) - \tfrac12(1, 1, 0) - \tfrac16(1, -1, 2) = \left(-\tfrac23, \tfrac23, \tfrac23\right) \;\to\; (-1, 1, 1).
+```
+
+All three pairwise dot products are 0. ✓ Normalised: $`\mathbf{q}_1 = \tfrac{1}{\sqrt2}(1, 1, 0)`$, $`\mathbf{q}_2 = \tfrac{1}{\sqrt6}(1, -1, 2)`$, $`\mathbf{q}_3 = \tfrac{1}{\sqrt3}(-1, 1, 1)`$.
+
+</Callout>
+
+<FadedExample title="Orthogonalise (1, 0, 1) and (1, 1, 3)">
+<Line>$`\mathbf{w}_1 = \mathbf{a}_1 = (1, 0, 1)`$.</Line>
+<Line answer="2" prompt="(a2·w1)/(w1·w1) =">$`\mathbf{a}_2\cdot\mathbf{w}_1 = 4`$ and $`\mathbf{w}_1\cdot\mathbf{w}_1 = 2`$, so the coefficient is $`2`$.</Line>
+<Line answer={[-1, 1, 1]} prompt="w2 =">$`\mathbf{w}_2 = (1, 1, 3) - 2(1, 0, 1) = (-1, 1, 1)`$.</Line>
+<Line>Check: $`\mathbf{w}_2\cdot\mathbf{w}_1 = -1 + 0 + 1 = 0`$. ✓</Line>
+</FadedExample>
+
+<Exercise id="og-gs-2d" answer={[0.8, -0.6]} difficulty="medium"
+	mistakes={[{ answer: [0.64, -0.48], why: "That's $\\mathbf w_2$; it still has to be normalised." }]}>
+
+Apply Gram–Schmidt to $`\mathbf{a}_1 = (3, 4)`$ and $`\mathbf{a}_2 = (1, 0)`$. What is $`\mathbf{q}_2`$?
+
+<Hint>
+
+With $`\mathbf{q}_1 = (0.6, 0.8)`$, subtract $`(\mathbf{a}_2\cdot\mathbf{q}_1)\mathbf{q}_1`$ from $`\mathbf{a}_2`$ and normalise.
+
+</Hint>
+
+<Solution>
+
+```math
+\mathbf{w}_2 = (1, 0) - 0.6(0.6, 0.8) = (0.64, -0.48), \qquad \lVert\mathbf{w}_2\rVert = \sqrt{0.4096 + 0.2304} = 0.8,
+```
+
+so $`\mathbf{q}_2 = (0.8, -0.6)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="og-gs-3d" answer={['p - (p + q + r)/3', 'q - (p + q + r)/3', 'r - (p + q + r)/3']} difficulty="medium"
+	params={{ p: { min: 0, max: 4, value: 1 }, q: { min: 0, max: 5, value: 2 }, r: { min: 1, max: 6, value: 3 } }}
+	where="mod(p + q + r, 3) == 0 and not (p == q and q == r) and p + q + r > 0"
+	mistakes={[{ answer: ['p - (p + q + r)', 'q - (p + q + r)', 'r - (p + q + r)'], why: 'You subtracted $(\\mathbf a_2\\cdot\\mathbf a_1)\\mathbf a_1$; $\\mathbf a_1$ is not a unit vector, so divide by $\\mathbf a_1\\cdot\\mathbf a_1$.' }]}>
+
+Apply the first step of Gram–Schmidt to $`\mathbf{a}_1 = (1, 1, 1)`$ and <M t={String.raw`\mathbf{a}_2 = ({p}, {q}, {r})`} />. What is $`\mathbf{w}_2`$ (not normalised)?
+
+<Hint>
+
+Subtract $`\dfrac{\mathbf{a}_2\cdot\mathbf{a}_1}{\mathbf{a}_1\cdot\mathbf{a}_1}\mathbf{a}_1`$ from $`\mathbf{a}_2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathbf{w}_2 = ({p}, {q}, {r}) - \tfrac{{p + q + r}}{3}(1, 1, 1) = ({p - (p + q + r)/3}, {q - (p + q + r)/3}, {r - (p + q + r)/3}).`} display />
+
+</Solution>
+
+</Exercise>
+
+## The QR factorisation
+
+Gram–Schmidt is quietly factoring a matrix. Each $`\mathbf{a}_j`$ uses only $`\mathbf{q}_1, \ldots, \mathbf{q}_j`$, with coefficients $`r_{ij} = \mathbf{q}_i\cdot\mathbf{a}_j`$:
+
+```math
+\mathbf{a}_1 = r_{11}\mathbf{q}_1, \qquad \mathbf{a}_2 = r_{12}\mathbf{q}_1 + r_{22}\mathbf{q}_2, \qquad \ldots
+```
+
+<Callout type="theorem" title="QR factorisation">
+
+If $`A`$ ($`m\times n`$) has independent columns, then
+
+```math
+A = QR,
+```
+
+where $`Q`$ ($`m\times n`$) has orthonormal columns (from Gram–Schmidt), and $`R = Q^{\mathsf T}A`$ ($`n\times n`$) is upper triangular with positive diagonal entries $`r_{jj} = \lVert\mathbf{w}_j\rVert`$.
+
+</Callout>
+
+<Callout type="example" title="QR of a 2×2 matrix">
+
+For $`A = \begin{bmatrix} 3 & 1 \\ 4 & 0 \end{bmatrix}`$, Gram–Schmidt on the columns (an exercise above) gave $`\mathbf{q}_1 = (0.6, 0.8)`$ and $`\mathbf{q}_2 = (0.8, -0.6)`$, with
+
+```math
+r_{11} = \lVert\mathbf{a}_1\rVert = 5, \quad r_{12} = \mathbf{q}_1\cdot\mathbf{a}_2 = 0.6, \quad r_{22} = \lVert\mathbf{w}_2\rVert = 0.8.
+```
+
+```math
+\begin{bmatrix} 3 & 1 \\ 4 & 0 \end{bmatrix} = \begin{bmatrix} 0.6 & 0.8 \\ 0.8 & -0.6 \end{bmatrix}\begin{bmatrix} 5 & 0.6 \\ 0 & 0.8 \end{bmatrix}.
+```
+
+Column 2: $`0.6(0.6, 0.8) + 0.8(0.8, -0.6) = (1, 0)`$. ✓
+
+</Callout>
+
+<Exercise id="og-qr" answer={[[2, 's + t'], [0, 't - s']]} difficulty="hard"
+	params={{ s: { min: 0, max: 4, value: 1 }, t: { min: 2, max: 9, value: 5 } }}
+	where="t > s"
+	mistakes={[{ answer: [[2, '2*(s + t)'], [0, 't - s']], why: 'Top-right entry: dot $\\mathbf a_2$ with the unit vector $\\mathbf q_1$, not with $\\mathbf a_1$.' }]}>
+
+Find $`R`$ in the QR factorisation of <M t={String.raw`A = \begin{bmatrix} 1 & {s} \\ 1 & {t} \\ 1 & {s} \\ 1 & {t} \end{bmatrix}`} />.
+
+<Steps>
+<Step answer={2}>What is $`r_{11} = \lVert\mathbf{a}_1\rVert`$?</Step>
+<Step answer="s + t" mistakes={[{ answer: '2*(s + t)', why: 'Use the unit vector $\\mathbf q_1 = \\tfrac12(1, 1, 1, 1)$, not $\\mathbf a_1$.' }]}>What is $`r_{12} = \mathbf{q}_1\cdot\mathbf{a}_2`$?</Step>
+<Step answer="t - s">What is $`r_{22}`$, the length of $`\mathbf{w}_2 = \mathbf{a}_2 - r_{12}\mathbf{q}_1`$?</Step>
+</Steps>
+
+<Hint>
+
+$`r_{11} = \lVert\mathbf{a}_1\rVert`$ and $`r_{12} = \mathbf{q}_1\cdot\mathbf{a}_2`$.
+
+</Hint>
+
+<Hint>
+
+$`r_{22}`$ is the length of $`\mathbf{w}_2 = \mathbf{a}_2 - r_{12}\mathbf{q}_1`$.
+
+</Hint>
+
+<Solution>
+
+$`r_{11} = 2`$ and $`\mathbf{q}_1 = \tfrac12(1, 1, 1, 1)`$. Then
+
+<M t={String.raw`r_{12} = \mathbf{q}_1\cdot\mathbf{a}_2 = \tfrac12({s} + {t} + {s} + {t}) = {s + t}, \qquad \mathbf{w}_2 = \mathbf{a}_2 - {s + t}\,\mathbf{q}_1 = ({(s - t)/2}, {(t - s)/2}, {(s - t)/2}, {(t - s)/2}),`} display />
+
+so <M t={'r_{22} = {t - s}'} /> and $`\mathbf{q}_2 = \tfrac12(-1, 1, -1, 1)`$:
+
+<M t={String.raw`R = \begin{bmatrix} 2 & {s + t} \\ 0 & {t - s} \end{bmatrix}.`} display />
+
+The tall $`4\times2`$ $`Q`$ is the usual shape in data fitting.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Rounding errors stay small">
+
+Multiplying by an orthogonal matrix never magnifies rounding errors, because lengths don't change. That's why good software solves [least-squares problems](/learn/linear-algebra/least-squares) with QR rather than the textbook formula, and finds eigenvalues with the QR algorithm ([eigenvalue algorithms](/learn/numerical-methods/eigenvalue-algorithms)). The same idea makes Fourier coefficients one integral each: sines of different frequencies are orthogonal functions ([Fourier series](/learn/complex-transforms/fourier-series)).
+
+</Callout>
+
+## What to remember
+
+- In an orthonormal basis, coordinates are dot products: $`c_i = \mathbf{x}\cdot\mathbf{u}_i`$.
+- Projection onto $`W`$ is the closest point, and the error lies in $`W^\perp`$. $`\operatorname{Nul} A = (\operatorname{Row} A)^\perp`$.
+- Orthogonal matrices have $`Q^{-1} = Q^{\mathsf T}`$ and keep lengths and angles.
+- Gram–Schmidt subtracts projections onto earlier vectors; in matrix form it's $`A = QR`$.
+
+Next, using projections to "solve" equations that have no solution: [least squares](/learn/linear-algebra/least-squares).

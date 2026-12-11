@@ -1,0 +1,492 @@
+---
+title: Phasors and AC Circuits
+description: One complex number per sinusoid, and circuit calculus becomes Ohm's law.
+keywords: [phasor, sinusoid, amplitude, phase, angular frequency, impedance, reactance, AC circuit, RC filter, RLC, resonance, power factor, RMS]
+minutes: 45
+section: Complex numbers
+prerequisites: [complex-transforms/polar-form-and-eulers-formula, complex-transforms/complex-numbers, foundations/unit-circle-and-trig-functions]
+warmup: ['complex-transforms/polar-form-and-eulers-formula#polar-product', 'complex-transforms/complex-numbers#divide-1', 'foundations/unit-circle-and-trig-functions#concert-a']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import PhasorProjection from '#lib/demos/complex-transforms/PhasorProjection.svelte';
+	import ImpedanceTriangle from '#lib/demos/complex-transforms/ImpedanceTriangle.svelte';
+	import CircuitDiagram from '#lib/demos/complex-transforms/CircuitDiagram.svelte';
+	import RlPhasorDiagram from '#lib/demos/complex-transforms/RlPhasorDiagram.svelte';
+</script>
+
+A phone charger in Europe is fed $`v(t) = 325\cos(2\pi \cdot 50\, t)`$ volts. Inside, capacitors obey $`i = C\,\frac{dv}{dt}`$ and inductors $`v = L\,\frac{di}{dt}`$, so even a small circuit is a system of differential equations.
+
+In the 1890s Charles Proteus Steinmetz showed engineers a shortcut for sinusoids. Write each one as a single complex number, a **phasor**, and every derivative becomes a multiplication. Circuit analysis turns into Ohm's law with complex numbers. This is where the last three lessons start paying rent.
+
+## Sinusoids
+
+A **sinusoid** is a signal
+
+```math
+v(t) = A\cos(\omega t + \varphi),
+```
+
+with three parameters:
+
+- the **amplitude** $`A > 0`$, the peak value;
+- the **angular frequency** $`\omega`$ in rad/s, with $`\omega = 2\pi f = \frac{2\pi}{T}`$ for frequency $`f`$ in hertz and period $`T`$;
+- the **phase** $`\varphi`$. Positive means the wave peaks earlier: it *leads* a plain cosine. Negative means it *lags*.
+
+A sine is a cosine lagging by $`90^\circ`$: $`\sin\omega t = \cos(\omega t - 90^\circ)`$. We always convert to cosines.
+
+Here's why sinusoids get special treatment. Feed one into a linear circuit and, once the switch-on transients have died away, every voltage and current is a sinusoid of the same frequency; only amplitude and phase change. Two numbers per signal, or one complex number.
+
+## Phasors
+
+By [Euler's formula](/learn/complex-transforms/polar-form-and-eulers-formula),
+
+```math
+A\cos(\omega t + \varphi) = \operatorname{Re}\left\{A e^{j(\omega t + \varphi)}\right\} = \operatorname{Re}\left\{\underbrace{A e^{j\varphi}}_{\mathbf V}\, e^{j\omega t}\right\}.
+```
+
+Every signal in the circuit shares the $`e^{j\omega t}`$. What's individual is the constant $`\mathbf V`$.
+
+<Callout type="definition" title="Phasor">
+
+The **phasor** of the sinusoid $`A\cos(\omega t + \varphi)`$ is the complex number
+
+```math
+\mathbf V = A e^{j\varphi} = A\angle\varphi.
+```
+
+Going back: $`v(t) = \operatorname{Re}\{\mathbf V e^{j\omega t}\}`$. Modulus is amplitude, argument is phase.
+
+</Callout>
+
+Think of $`\mathbf V e^{j\omega t}`$ as an arrow spinning at $`\omega`$ rad/s; the signal is its shadow on the real axis, and the phasor is a snapshot at $`t = 0`$. Press Play, then pause and reset to $`t = 0`$. The angle between the arrows never changes: that's the phase difference.
+
+<PhasorProjection />
+
+<Callout type="example" title="From signal to phasor and back">
+
+- $`v(t) = 10\cos(100t + 30^\circ)`$ has phasor $`\mathbf V = 10\angle 30^\circ = 10e^{j\pi/6} \approx 8.66 + 5j`$.
+- $`i(t) = 3\sin(100t) = 3\cos(100t - 90^\circ)`$, so $`\mathbf I = 3\angle{-90^\circ} = -3j`$.
+- $`\mathbf V = 4 + 3j = 5\angle 36.87^\circ`$ at $`\omega = 50`$ rad/s means $`v(t) = 5\cos(50t + 36.87^\circ)`$.
+
+</Callout>
+
+<Exercise id="phasor-back" params={{ A: { min: 2, max: 9, value: 2 }, w: { list: [50, 100, 200, 314], value: 100 } }} answer="A*sin(w*t)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: '-A*sin(w*t)', why: 'Sign slip: a cosine lagging by $90^\\circ$ is $+\\sin$, since $\\cos(\\theta - 90^\\circ) = \\sin\\theta$.' }, { answer: 'A*cos(w*t)', why: 'The $-j$ carries a phase: $-j$ points straight down, at $-90^\\circ$.' }]}>
+
+A current has phasor <M t={String.raw`\mathbf I = -{A}j`} /> A at <M t={String.raw`\omega = {w}`} /> rad/s. Write $`i(t)`$ as a function of $`t`$.
+
+<Hint>
+
+<M t={String.raw`-{A}j = {A}\angle{-90^\circ}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`i(t) = {A}\cos({w}t - 90^\circ) = {A}\sin({w}t)`} /> A.
+
+</Solution>
+
+</Exercise>
+
+### Adding sinusoids is adding phasors
+
+$`\operatorname{Re}`$ is linear, so $`\operatorname{Re}\{\mathbf V_1 e^{j\omega t}\} + \operatorname{Re}\{\mathbf V_2 e^{j\omega t}\} = \operatorname{Re}\{(\mathbf V_1 + \mathbf V_2)e^{j\omega t}\}`$. A page of trig identities becomes one complex addition.
+
+<Exercise id="add-phasors" params={{ A: { list: [4, 6, 8, 10, 12, 20], value: 10 } }} answer={['A', '-60']} tol={0.003} difficulty="medium"
+	mistakes={[{ answer: ['2*A', '-60'], why: 'Amplitudes only add when the waves are in step. Add the phasors as complex numbers.' }]}>
+
+Let <M t={String.raw`v_1 = {A}\cos(\omega t)`} /> and <M t={String.raw`v_2 = {A}\cos(\omega t - 120^\circ)`} />. Find the amplitude and phase (degrees) of $`v_1 + v_2`$. Type `amplitude, degrees`.
+
+<Hint>
+
+In rectangular form, <M t={String.raw`{A}\angle{-120^\circ} = -{A/2} - {A/2}\sqrt3\, j`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathbf V_1 + \mathbf V_2 = {A} + (-{A/2} - {A/2}\sqrt3\, j) = {A/2} - {A*sqrt(3)/2}j = {A}\angle{-60^\circ}.`} digits={2} display />
+
+That's <M t={String.raw`-{A}\cos(\omega t - 240^\circ)`} />: the three phasors at $`0^\circ`$, $`-120^\circ`$ and $`-240^\circ`$ with equal amplitudes sum to zero, as the roots of unity predicted.
+
+</Solution>
+
+</Exercise>
+
+### Differentiation is multiplication by jω
+
+Differentiate a spinning phasor:
+
+```math
+\frac{d}{dt}\left(\mathbf V e^{j\omega t}\right) = j\omega\,\mathbf V e^{j\omega t}.
+```
+
+<Callout type="key" title="Calculus becomes algebra">
+
+If $`v(t)`$ has phasor $`\mathbf V`$, then $`\dfrac{dv}{dt}`$ has phasor $`j\omega\mathbf V`$, and $`\displaystyle\int v\,dt`$ has phasor $`\dfrac{\mathbf V}{j\omega}`$.
+
+Multiplying by $`j\omega`$ scales by $`\omega`$ and rotates by $`+90^\circ`$, matching $`\frac{d}{dt}\cos\omega t = \omega\cos(\omega t + 90^\circ)`$.
+
+</Callout>
+
+Hold on to "derivative becomes multiplication". In the Fourier and Laplace lessons, $`j\omega`$ grows into $`s`$.
+
+## Impedance
+
+Apply the rule to the three passive components, with phasor voltage $`\mathbf V`$ across and current $`\mathbf I`$ through:
+
+| Component | Time domain | Phasor domain | Impedance $`Z = \mathbf V/\mathbf I`$ |
+| --- | --- | --- | --- |
+| Resistor | $`v = Ri`$ | $`\mathbf V = R\,\mathbf I`$ | $`R`$ |
+| Inductor | $`v = L\,\dfrac{di}{dt}`$ | $`\mathbf V = j\omega L\,\mathbf I`$ | $`j\omega L`$ |
+| Capacitor | $`i = C\,\dfrac{dv}{dt}`$ | $`\mathbf I = j\omega C\,\mathbf V`$ | $`\dfrac{1}{j\omega C} = -\dfrac{j}{\omega C}`$ |
+
+<Callout type="definition" title="Impedance">
+
+The **impedance** of a component or network is $`Z = \mathbf V / \mathbf I`$, in ohms, and Ohm's law becomes $`\mathbf V = Z\mathbf I`$. Writing $`Z = R + jX`$, $`R`$ is the *resistance* and $`X`$ the *reactance*.
+
+</Callout>
+
+An inductor's reactance $`\omega L`$ grows with frequency: it passes DC and blocks high frequencies, and its voltage leads its current by $`90^\circ`$. A capacitor is the opposite: it blocks DC, and its current leads by $`90^\circ`$. A resistor ignores frequency.
+
+Everything you know about resistor networks carries over. Series impedances add, parallel ones combine as $`\frac{1}{Z} = \frac{1}{Z_1} + \frac{1}{Z_2}`$, and Kirchhoff's laws and voltage dividers work with phasors.
+
+<Exercise id="inductor-reactance" params={{ L: { list: [10, 20, 50, 100, 200], value: 50 }, f: { list: [50, 60], value: 50 } }} answer="2*pi*f*L/1000" unit="Ω" difficulty="easy"
+	mistakes={[{ answer: 'f*L/1000', why: 'The angular frequency is $\\omega = 2\\pi f$, not $f$.' }, { answer: '2*pi*f*L', why: 'Convert millihenries to henries first.' }]}>
+
+What is the reactance $`\omega L`$ of a <P e="L" /> mH inductor at the mains frequency of <P e="f" /> Hz?
+
+<Hint>
+
+$`\omega = 2\pi f`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega = 2\pi \cdot {f} \approx {2*pi*f}`} digits={2} /> rad/s, so <M t={String.raw`X_L = {2*pi*f} \times {L/1000} \approx {2*pi*f*L/1000}\ \Omega`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="capacitor-reactance" params={{ C: { list: [10, 22, 47, 100, 220, 470], value: 100 }, f: { list: [50, 60], value: 50 } }} answer="1/(2*pi*f*C*10^-6)" unit="Ω" difficulty="easy"
+	mistakes={[{ answer: '1/(f*C*10^-6)', why: 'The angular frequency is $\\omega = 2\\pi f$, not $f$.' }, { answer: '2*pi*f*C*10^-6', why: 'That is $\\omega C$. The reactance is its reciprocal.' }]}>
+
+A <P e="C" /> µF capacitor is connected to <P e="f" /> Hz mains. Its impedance is $`Z_C = -jX`$. Find $`X`$.
+
+<Hint>
+
+$`X = \frac{1}{\omega C}`$, with <M t={String.raw`C = {C} \times 10^{-6}`} /> F.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X = \frac{1}{2\pi \cdot {f} \cdot {C}\times 10^{-6}} \approx {1/(2*pi*f*C*10^-6)}\ \Omega`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="who-leads" difficulty="easy">
+
+A sinusoidal voltage is applied across an ideal capacitor. How are the current and voltage related?
+
+<Choice why="That is a resistor. A capacitor's impedance has a $j$ in it, which turns the phase.">They are in phase.</Choice>
+<Choice correct why="Multiplying by $j$ adds $90^\circ$, so the current peaks first.">The current leads the voltage by 90°.</Choice>
+<Choice why="That is an inductor. Here the current is $j\omega C$ times the voltage, and $j$ adds $+90^\circ$.">The current lags the voltage by 90°.</Choice>
+<Choice why="Zero only for DC. With AC the capacitor keeps charging and discharging, so current flows.">The current is zero.</Choice>
+
+<Hint>
+
+$`\mathbf I = j\omega C\,\mathbf V`$; what does multiplying by $`j`$ do to an angle?
+
+</Hint>
+
+<Solution>
+
+Multiplying by $`j`$ adds $`+90^\circ`$, so the current is $`90^\circ`$ ahead. The old mnemonic is "ELI the ICE man": in L, voltage (E) before current; in C, current before voltage.
+
+</Solution>
+
+</Exercise>
+
+## Analysing a circuit with phasors
+
+1. Turn every source into a phasor and every component into its impedance at $`\omega`$.
+2. Solve as if it were a DC resistor network, in complex arithmetic.
+3. Turn the phasors back into sinusoids.
+
+<Callout type="example" title="A series RL circuit">
+
+A source $`v_s(t) = 10\cos(1000t)`$ V drives a $`10\ \Omega`$ resistor in series with a 10 mH inductor. Find the current and the inductor voltage.
+
+<CircuitDiagram layout="series" source={['10 cos(1000', { v: 't' }, ') V']} parts={[{ kind: 'R', label: '10 Ω' }, { kind: 'L', label: '10 mH' }]} alt="An AC source 10 cos(1000t) volts in a single loop with a 10 ohm resistor and a 10 millihenry inductor in series." caption="One loop, so the same current flows through the source, the resistor and the inductor." />
+
+Step 1: $`\mathbf V_s = 10\angle 0^\circ`$, $`Z_R = 10`$, $`Z_L = j \cdot 1000 \cdot 0.01 = 10j`$.
+
+Step 2: $`Z = 10 + 10j \approx 14.14\angle 45^\circ\ \Omega`$, so
+
+```math
+\mathbf I = \frac{\mathbf V_s}{Z} = \frac{10\angle 0^\circ}{14.14\angle 45^\circ} = 0.707\angle{-45^\circ}\text{ A}, \qquad
+\mathbf V_L = Z_L \mathbf I = (10\angle 90^\circ)(0.707\angle{-45^\circ}) = 7.07\angle 45^\circ\text{ V}.
+```
+
+Step 3: $`i(t) = 0.707\cos(1000t - 45^\circ)`$ A and $`v_L(t) = 7.07\cos(1000t + 45^\circ)`$ V.
+
+Notice $`7.07 + 7.07 \ne 10`$. Amplitudes don't add; phasors do: $`7.07\angle{-45^\circ} + 7.07\angle 45^\circ = 10\angle 0^\circ`$.
+
+<RlPhasorDiagram />
+
+</Callout>
+
+<FadedExample title="Current in a series RL loop: 20∠0° V across 8 Ω and an inductor of reactance 6 Ω">
+<Line>Impedances: $`Z = 8 + 6j`$.</Line>
+<Line answer={10} prompt="|Z| =">$`\lvert Z\rvert = \sqrt{64 + 36} = 10\ \Omega`$, at angle $`\arctan\frac{6}{8} \approx 36.87^\circ`$.</Line>
+<Line answer={-36.87} tol={0.003} prompt="phase of I (degrees) =">$`\mathbf I = \dfrac{20\angle 0^\circ}{10\angle 36.87^\circ} = 2\angle{-36.87^\circ}`$ A: dividing subtracts the angle.</Line>
+<Line>Back in time: $`i(t) = 2\cos(\omega t - 36.87^\circ)`$ A.</Line>
+</FadedExample>
+
+<Exercise id="series-rl" answer={[2, -53.13010235415598]} tol={0.003} difficulty="medium"
+	mistakes={[{ answer: [2, 53.13010235415598], why: 'Dividing by $Z$ subtracts its angle. In an inductive circuit the current lags.' }]}>
+
+A source $`\mathbf V = 100\angle 0^\circ`$ V is connected to a resistor $`R = 30\ \Omega`$ in series with an inductor of reactance $`40\ \Omega`$. Find the current phasor. Type `amplitude, phase in degrees`.
+
+<CircuitDiagram layout="series" source="100∠0° V" parts={[{ kind: 'R', label: '30 Ω' }, { kind: 'L', label: 'reactance 40 Ω' }]} alt="A source of 100 volts at angle 0 in a single loop with a 30 ohm resistor and an inductor of reactance 40 ohms in series." caption="A series loop: the impedances add." />
+
+<Hint>
+
+$`Z = 30 + 40j`$; find its modulus and argument.
+
+</Hint>
+
+<Solution>
+
+$`Z = 50\angle 53.13^\circ\ \Omega`$, so
+
+```math
+\mathbf I = \frac{100\angle 0^\circ}{50\angle 53.13^\circ} = 2\angle{-53.13^\circ}\text{ A}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="parallel-rc" answer={[50, -50]} unit="Ω" difficulty="medium"
+	mistakes={[{ answer: [100, -100], why: 'That is the series sum. In parallel, use product over sum.' }]}>
+
+A $`100\ \Omega`$ resistor is in parallel with a capacitor whose impedance at the operating frequency is $`-100j\ \Omega`$. Find the combined impedance. Type `re, im`.
+
+<CircuitDiagram layout="parallel" parts={[{ kind: 'R', label: '100 Ω' }, { kind: 'C', label: '−100j Ω' }]} alt="A 100 ohm resistor and a capacitor of impedance minus 100j ohms connected in parallel between two terminals; Z is the impedance seen between the terminals." caption="Two branches between the same two terminals." />
+
+<Hint>
+
+$`Z = \dfrac{100 \cdot (-100j)}{100 - 100j}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+Z = \frac{-10000j}{100 - 100j} = \frac{-100j}{1 - j} = \frac{-100j(1 + j)}{2} = \frac{-100j + 100}{2} = 50 - 50j\ \Omega.
+```
+
+Its size, $`70.7\ \Omega`$, is smaller than either branch, as parallel paths should be.
+
+</Solution>
+
+</Exercise>
+
+## The RC low-pass filter
+
+Impedances depend on $`\omega`$, so a circuit treats frequencies differently. That's a **filter**. The simplest is a resistor then a capacitor, output across the capacitor, which is a voltage divider:
+
+<CircuitDiagram layout="lowpass" parts={[{ kind: 'R', label: { v: 'R' } }, { kind: 'C', label: { v: 'C' } }]} alt="An RC low-pass filter: the input voltage V in is applied across two terminals on the left; a resistor R runs along the top wire to a node, a capacitor C runs from that node down to the bottom wire, and the output voltage V out is taken across the capacitor at the terminals on the right." caption="The input drives R and C in series; the output is the voltage across C alone." />
+
+```math
+H(j\omega) = \frac{\mathbf V_{\text{out}}}{\mathbf V_{\text{in}}} = \frac{Z_C}{Z_R + Z_C} = \frac{\frac{1}{j\omega C}}{R + \frac{1}{j\omega C}} = \frac{1}{1 + j\omega RC}.
+```
+
+$`H(j\omega)`$ is the **frequency response**. Its modulus is the *gain* and its argument the *phase shift*:
+
+```math
+|H| = \frac{1}{\sqrt{1 + (\omega RC)^2}}, \qquad \arg H = -\arctan(\omega RC).
+```
+
+Low frequencies pass almost untouched. High ones have their gain cut to about $`\frac{1}{\omega RC}`$. At the **cutoff frequency** $`\omega_c = \frac{1}{RC}`$, $`H = \frac{1}{1 + j}`$: gain $`\frac{1}{\sqrt2} \approx 0.707`$ (−3 dB) and phase $`-45^\circ`$.
+
+<Callout type="engineering" title="Filters everywhere">
+
+An RC low-pass takes the hiss off a signal before an audio amplifier. Swap R and C and you get a high-pass that blocks DC, the coupling capacitor between two audio stages. In [transfer functions](/learn/complex-transforms/transfer-functions-and-stability) we plot $`\lvert H(j\omega)\rvert`$ across all frequencies at once.
+
+</Callout>
+
+<Exercise id="rc-cutoff" params={{ R: { list: [1, 2.2, 4.7, 10], value: 1 }, C: { list: [0.1, 0.47, 1, 2.2], value: 1 } }} where="1000/(2*pi*R*C) > 40 and 1000/(2*pi*R*C) < 400" answer="1000/(2*pi*R*C)" unit="Hz" difficulty="medium"
+	mistakes={[{ answer: '1000/(R*C)', why: 'That is $\\omega_c$ in rad/s. The question asks for hertz.' }]}>
+
+A passive RC low-pass filter in front of a subwoofer amplifier lets only the bass through. It has <M t={String.raw`R = {R}\ \text{k}\Omega`} /> and <M t={String.raw`C = {C}\ \mu\text{F}`} />. What is its cutoff frequency in **hertz**?
+
+<Hint>
+
+$`\omega_c = \frac{1}{RC}`$, then $`f_c = \frac{\omega_c}{2\pi}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`RC = {R*C/1000}`} /> s, so <M t={String.raw`\omega_c \approx {1000/(R*C)}`} digits={1} /> rad/s and <M t={String.raw`f_c = \frac{\omega_c}{2\pi} \approx {1000/(2*pi*R*C)}`} digits={1} /> Hz: kick drums and bass guitar pass, most of a voice is cut.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rc-gain" params={{ w: { list: [2000, 3000, 4000, 5000, 6000, 8000], value: 4000 } }} answer="1/sqrt(1 + (w/1000)^2)" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: '1/(1 + (w/1000)^2)', why: 'The gain is the modulus of $H$: take the square root of $1 + (\\omega RC)^2$.' }, { answer: '1/(1 + w/1000)', why: 'The $j$ matters: the modulus of $1 + jx$ is not $1 + x$.' }]}>
+
+A subwoofer filter has $`R = 1\ \text{k}\Omega`$ and $`C = 1\ \mu\text{F}`$. A singer's note at <P e="w" /> rad/s (about <P e="w/(2*pi)" digits={0} /> Hz) arrives with amplitude 1 V. What is the output amplitude in volts?
+
+<Hint>
+
+<M t={String.raw`\omega RC = {w/1000}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lvert H\rvert = \frac{1}{\sqrt{{1 + (w/1000)^2}}} \approx {1/sqrt(1 + (w/1000)^2)}`} digits={4} />, so about <P e="1/sqrt(1 + (w/1000)^2)" digits={3} /> V, lagging by <M t={String.raw`\arctan {w/1000} \approx {atan(w/1000)*180/pi}^\circ`} digits={0} />. The voice reaches the subwoofer at about <P e="100/sqrt(1 + (w/1000)^2)" digits={0} /> % of its strength.
+
+</Solution>
+
+</Exercise>
+
+## Resonance
+
+A resistor, inductor and capacitor in series have impedance
+
+```math
+Z = R + j\left(\omega L - \frac{1}{\omega C}\right).
+```
+
+One reactance grows with $`\omega`$, the other shrinks, and at one frequency they cancel. There $`Z = R`$, the impedance is smallest and the current largest. That's **resonance**:
+
+```math
+\omega_0 L = \frac{1}{\omega_0 C} \quad\Longleftrightarrow\quad \omega_0 = \frac{1}{\sqrt{LC}}.
+```
+
+Sweep $`f`$ through $`f_0`$ and watch the blue $`Z`$ arrow cross the real axis, from capacitive below to inductive above.
+
+<ImpedanceTriangle />
+
+<Callout type="engineering" title="Tuning a radio">
+
+An old radio tuner is an LC circuit with a variable capacitor. Turning the knob moves $`\omega_0`$, and only the station near it drives a large current.
+
+</Callout>
+
+<Exercise id="resonance" params={{ L: { list: [1, 2.2, 4.7, 10, 22], value: 10 }, C: { list: [0.1, 0.47, 1, 2.2], value: 1 } }} answer="1/(2*pi*sqrt(L*C*10^-9))" unit="Hz" difficulty="medium"
+	mistakes={[{ answer: '1/sqrt(L*C*10^-9)', why: 'That is $\\omega_0$ in rad/s. Divide by $2\\pi$ for hertz.' }, { answer: '1/(2*pi*L*C*10^-9)', why: 'Resonance needs the square root of $LC$.' }]}>
+
+A metal detector's search coil has <M t={'L = {L}'} /> mH and is tuned by a <M t={String.raw`C = {C}\ \mu`} />F capacitor in series, with a small resistance. At what frequency in hertz does this RLC circuit resonate?
+
+<Hint>
+
+$`\omega_0 = \frac{1}{\sqrt{LC}}`$ in rad/s; divide by $`2\pi`$ for hertz.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega_0 = \frac{1}{\sqrt{{L/1000}\cdot {C}\times 10^{-6}}} \approx {1/sqrt(L*C*10^-9)}`} digits={0} /> rad/s, so <M t={String.raw`f_0 = \frac{\omega_0}{2\pi} \approx {1/(2*pi*sqrt(L*C*10^-9))}`} digits={0} /> Hz. A coin under the coil shifts $`L`$, and the detector notices the change.
+
+</Solution>
+
+</Exercise>
+
+## Power
+
+Engineers quote **RMS** (root-mean-square) values; for a sinusoid of amplitude $`A`$, $`V_{\text{rms}} = \frac{A}{\sqrt 2}`$. Europe's "230 V" is RMS; the peak is $`230\sqrt 2 \approx 325`$ V.
+
+If current and voltage are $`\theta`$ apart (the argument of the load impedance), the **average power** is
+
+```math
+P = V_{\text{rms}}\, I_{\text{rms}} \cos\theta.
+```
+
+$`\cos\theta`$ is the **power factor**. Out of phase, some energy sloshes back to the source each cycle. A pure inductor takes no average power at all, yet its current still heats the wires, which is why factories with big motors add capacitor banks to cancel the inductive reactance.
+
+<Exercise id="power-factor" params={{ I: { list: [2, 3, 4, 5, 6, 8, 10], value: 5 }, th: { list: [15, 20, 25, 30, 35, 40, 45], value: 30 } }} answer="230*I*cos(th*pi/180)" unit="W" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: '230*I', why: 'That is the apparent power. Only the in-phase part of the current does work.' }, { answer: '230*I*cos(th)', why: 'Your calculator took the angle in radians.' }]}>
+
+A motor draws <P e="I" /> A RMS from a 230 V RMS supply, and its current lags the voltage by <M t={'{th}^\\circ'} />. What average power does it consume?
+
+<Hint>
+
+$`P = V_\text{rms} I_\text{rms} \cos\theta`$, with $`\theta`$ the phase difference.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P = 230 \times {I} \times \cos {th}^\circ \approx {230*I*cos(th*pi/180)}`} digits={0} /> W. The <P e="230*I" /> VA is the *apparent power*; only <P e="cos(th*pi/180)" digits={3} /> of it does work.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kettle-peak-current" params={{ kW: { list: [1.5, 2, 2.2, 2.5, 3], value: 3 } }} answer="kW*1000/230*sqrt(2)" unit="A" tol={0.003} difficulty="easy"
+	mistakes={[{ answer: 'kW*1000/230', why: 'That is the RMS current. The peak is larger.' }, { answer: 'kW*1000/230/sqrt(2)', why: 'The peak is bigger than the RMS value, so multiply by $\\sqrt2$.' }]}>
+
+A <P e="kW" /> kW electric kettle runs on a 230 V RMS supply and behaves as a pure resistor. What is the peak current through its element, in amperes?
+
+<Hint>
+
+For a resistor $`\cos\theta = 1`$, so $`P = V_\text{rms} I_\text{rms}`$; then the peak is $`\sqrt2`$ times the RMS value.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`I_\text{rms} = \frac{{kW*1000}}{230} \approx {kW*1000/230}`} digits={2} /> A, so the peak is <M t={String.raw`{kW*1000/230}\sqrt2 \approx {kW*1000/230*sqrt(2)}`} digits={2} /> A, a hundred times a second (twice per 50 Hz cycle).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="capacitor-impedance-derivation" difficulty="hard">
+
+Starting from $`i = C\,\frac{dv}{dt}`$ and $`v(t) = V\cos(\omega t)`$, compute $`i(t)`$ directly with calculus. Then show that the ratio of the phasors, $`\mathbf V/\mathbf I`$, equals $`\frac{1}{j\omega C}`$.
+
+<Hint>
+
+$`\frac{d}{dt}\cos\omega t = \omega\cos(\omega t + 90^\circ)`$.
+
+</Hint>
+
+<Solution>
+
+$`i(t) = -\omega CV\sin\omega t = \omega C V\cos(\omega t + 90^\circ)`$.
+
+So $`\mathbf V = V\angle 0^\circ`$ and $`\mathbf I = \omega CV\angle 90^\circ = j\omega C V`$, giving
+
+```math
+\frac{\mathbf V}{\mathbf I} = \frac{V}{j\omega C V} = \frac{1}{j\omega C}.
+```
+
+The phasor route needs no calculus at all.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`A\cos(\omega t + \varphi)`$ has phasor $`A\angle\varphi`$. Same-frequency sinusoids add as phasors.
+- $`\frac{d}{dt}`$ becomes $`\times j\omega`$, so $`Z_R = R`$, $`Z_L = j\omega L`$, $`Z_C = \frac{1}{j\omega C}`$, and $`\mathbf V = Z\mathbf I`$.
+- The RC low-pass $`H = \frac{1}{1 + j\omega RC}`$ cuts off at $`1/RC`$; series RLC resonates at $`1/\sqrt{LC}`$.
+- Average power is $`V_{\text{rms}}I_{\text{rms}}\cos\theta`$.
+
+Phasors handle one frequency. Music has thousands at once; [signals and systems](/learn/complex-transforms/signals-and-systems) starts on that.

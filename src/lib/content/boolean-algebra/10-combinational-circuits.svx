@@ -1,0 +1,478 @@
+---
+title: Combinational Circuits
+description: Gates that add, subtract, select, decode and compare.
+keywords: [combinational circuit, half adder, full adder, ripple-carry adder, subtractor, overflow, multiplexer, mux, decoder, encoder, comparator, seven-segment decoder, ALU]
+minutes: 40
+section: Digital circuits
+prerequisites: [boolean-algebra/logic-gates, boolean-algebra/binary-and-number-systems]
+warmup: ['boolean-algebra/binary-and-number-systems#add-bits', 'boolean-algebra/binary-and-number-systems#read-negative', 'boolean-algebra/logic-gates#read-circuit']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import CircuitSim from '#lib/demos/boolean-algebra/CircuitSim.svelte';
+	import RippleAdder from '#lib/demos/boolean-algebra/RippleAdder.svelte';
+	import { halfAdder, fullAdder, mux2, decoder2to4, comparator1 } from '#lib/demos/boolean-algebra/circuits.js';
+	import AdderSubtractor from '#lib/demos/boolean-algebra/AdderSubtractor.svelte';
+	import MuxBlock from '#lib/demos/boolean-algebra/MuxBlock.svelte';
+</script>
+
+Type `6 + 7` into a calculator. Nothing in the chip knows arithmetic, and there's no table of sums. `0110` and `0111` flow through a few dozen gates, and `1101` comes out. Thirteen.
+
+We'll build that adder, then the other standard parts of a processor: multiplexers, decoders and comparators. All are **combinational circuits**: the outputs depend only on the current inputs, with no memory. Memory is next lesson.
+
+## The half adder
+
+One column of binary addition:
+
+| $`A`$ | $`B`$ | $`A + B`$ | carry $`C`$ | sum $`S`$ |
+| :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 | 1 |
+| 1 | 0 | 1 | 0 | 1 |
+| 1 | 1 | 2 = `10` in binary | 1 | 0 |
+
+The sum column is XOR and the carry column is AND:
+
+```math
+S = A \oplus B, \qquad C = AB.
+```
+
+Two gates. That's a **half adder**.
+
+<CircuitSim circuit={halfAdder} caption="Half adder: S = A ⊕ B and C = AB. Set A = B = 1 and you get 1 + 1 = 10 in binary." />
+
+<Exercise id="half-adder-11" type="text" answer={['10']} placeholder="two bits: C then S" difficulty="easy"
+	mistakes={[{ answer: ['01'], why: 'Carry comes first. One plus one is two, which needs the carry bit.' }, { answer: ['11'], why: 'The sum bit is XOR, which is 0 when both inputs are 1.' }]}>
+
+A half adder receives $`A = 1`$, $`B = 1`$. Write its outputs as a two-bit string, carry first: $`CS`$.
+
+<Hint>
+
+$`C = AB`$ and $`S = A \oplus B`$.
+
+</Hint>
+
+<Solution>
+
+$`C = 1`$, $`S = 0`$: `10`, which is 2.
+
+</Solution>
+
+</Exercise>
+
+## The full adder
+
+Every column but the first may have a carry coming in, so it adds three bits: $`A`$, $`B`$ and $`C_{in}`$. The total is 0 to 3, which fits in a sum bit $`S`$ and a carry-out $`C_{out}`$.
+
+| $`A`$ | $`B`$ | $`C_{in}`$ | total | $`C_{out}`$ | $`S`$ |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 | 1 |
+| 0 | 1 | 0 | 1 | 0 | 1 |
+| 0 | 1 | 1 | 2 | 1 | 0 |
+| 1 | 0 | 0 | 1 | 0 | 1 |
+| 1 | 0 | 1 | 2 | 1 | 0 |
+| 1 | 1 | 0 | 2 | 1 | 0 |
+| 1 | 1 | 1 | 3 | 1 | 1 |
+
+The sum is 1 for an odd number of 1s: a 3-input XOR. The carry is 1 when at least two inputs are, the *majority* function.
+
+```math
+S = A \oplus B \oplus C_{in}, \qquad C_{out} = AB + C_{in}(A \oplus B).
+```
+
+Carry if $`A`$ and $`B`$ are both 1, or exactly one is and a carry comes in. $`A \oplus B`$ is already needed for the sum, so the circuit reuses it: two half adders and an OR.
+
+<CircuitSim circuit={fullAdder} caption="Full adder: two XORs make the sum, two ANDs and an OR make the carry." />
+
+<Exercise id="majority" type="bool" answer="AB + AC + BC" vars={['A','B','C']} placeholder="e.g. AB + AC + BC" difficulty="medium"
+	mistakes={[{ answer: 'ABC', why: 'A carry also comes out when exactly two of the three inputs are 1.' }]}>
+
+Write the full adder's carry-out using only AND and OR (no XOR), with $`C`$ standing for $`C_{in}`$.
+
+<Hint>
+
+It's 1 when at least two inputs are 1.
+
+</Hint>
+
+<Hint>
+
+Which pairs can that be?
+
+</Hint>
+
+<Solution>
+
+$`AB + AC + BC`$, the majority function: 1 in rows 011, 101, 110, 111.
+
+</Solution>
+
+</Exercise>
+
+## Ripple-carry adders
+
+For 4-bit numbers, line up four full adders. Each carry-out feeds the next carry-in to the left, and the first carry-in is 0. The carry ripples right to left, hence **ripple-carry adder**.
+
+Try $`6 + 7`$, then $`15 + 1`$ and watch the carry run through every stage.
+
+<RippleAdder />
+
+<Callout type="example" title="Adding 1011 + 0110 by hand">
+
+```math
+\begin{array}{lcccccl}
+\text{carries} & 1 & 1 & 1 & 0 & & \\
+ & & 1 & 0 & 1 & 1 & (11) \\
++ & & 0 & 1 & 1 & 0 & (6) \\ \hline
+ & 1 & 0 & 0 & 0 & 1 & (17)
+\end{array}
+```
+
+The last carry becomes a fifth bit. In a 4-bit adder that's the carry-out $`c_4`$, saying 17 doesn't fit.
+
+</Callout>
+
+<Exercise id="binary-sum" type="text" answer={['10001']} placeholder="binary, e.g. 10110" difficulty="easy"
+	mistakes={[{ answer: ['0001', '1'], why: 'The carry out of the leftmost column is part of the result: it needs a fifth bit.' }]}>
+
+Add the binary numbers `1101` and `0100`. Give the full result in binary (it may need 5 bits).
+
+<Hint>
+
+The third column from the right carries.
+
+</Hint>
+
+<Solution>
+
+$`13 + 4`$: `10001` = 17.
+
+</Solution>
+
+</Exercise>
+
+The catch is speed. The top sum bit isn't right until the carry has rippled all the way up. At 2 gate delays per stage, a 64-bit adder waits about 128 delays. Real processors use **carry-lookahead** adders, which spend extra gates to compute all carries at once.
+
+<Exercise id="ripple-delay" params={{ n: { list: [8, 16, 24, 32, 48, 64], value: 32 } }} answer="2*n" difficulty="medium"
+	mistakes={[{ answer: 'n', why: 'Each stage costs two gate levels, not one.' }]}>
+
+In a ripple-carry adder, the carry passes through 2 gate levels in each full adder (an AND and an OR). In the worst case, how many gate delays does the carry need to travel from the carry-in of bit 0 to the carry-out of a **<P e="n" />-bit** adder?
+
+<Hint>
+
+It passes through all <P e="n" /> stages.
+
+</Hint>
+
+<Solution>
+
+<M t={'{n} \\times 2 = {2*n}'} />.
+
+</Solution>
+
+</Exercise>
+
+### Subtraction for free
+
+From [binary and number systems](/learn/boolean-algebra/binary-and-number-systems), in two's complement $`-B = \overline{B} + 1`$, so
+
+```math
+A - B = A + \overline{B} + 1.
+```
+
+The "+1" is the first carry-in. To invert $`B`$ on demand, use XOR: $`b \oplus 0 = b`$ and $`b \oplus 1 = \overline{b}`$. One control wire, $`\text{SUB}`$, feeds the XORs on $`B`$ and the carry-in $`c_0`$, and the adder becomes an adder-subtractor. Switch the demo to $`A - B`$.
+
+<AdderSubtractor />
+
+<Callout type="key" title="Detecting overflow">
+
+Write $`c_i`$ for the carry into bit $`i`$, so $`c_0`$ is the first carry-in and $`c_n`$ the carry out of the top bit of an $`n`$-bit adder.
+
+- **Unsigned** (0 to $`2^n - 1`$): when adding, a carry-out $`c_n = 1`$ means overflow.
+- **Signed** ($`-2^{n-1}`$ to $`2^{n-1} - 1`$): overflow when two same-sign inputs give the other sign. In hardware, $`V = c_{n-1} \oplus c_n`$: the carry into the top bit differs from the carry out.
+
+</Callout>
+
+<Exercise id="subtract" type="text" answer={['1110']} placeholder="four bits" difficulty="medium"
+	mistakes={[{ answer: ['1101'], why: 'Inverting $B$ alone gives $-B - 1$. The subtract signal also feeds a carry-in of 1.' }]}>
+
+Compute $`5 - 7`$ with a 4-bit adder-subtractor: $`A`$ = `0101`, $`B`$ = `0111`. Give the 4-bit result.
+
+<Hint>
+
+Invert $`B`$ to `1000`.
+
+</Hint>
+
+<Hint>
+
+Then `0101` + `1000` + 1.
+
+</Hint>
+
+<Solution>
+
+`1110`, which is $`-8 + 4 + 2 = -2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="overflow" difficulty="medium">
+
+A 4-bit adder computes `0111` + `0001`. Which statement is true?
+
+<Choice why="Add the columns again: no carry leaves the top bit.">Unsigned overflow, because the carry-out is 1.</Choice>
+<Choice correct>Signed overflow: the result `1000` would be read as −8, but 7 + 1 = 8.</Choice>
+<Choice why="Read as signed, two positives gave a negative.">No overflow of any kind.</Choice>
+<Choice why="Unsigned, 8 fits in 4 bits, so only one reading overflows.">Both signed and unsigned overflow.</Choice>
+
+<Hint>
+
+Is there a carry out of the top bit? Into it?
+
+</Hint>
+
+<Solution>
+
+`1000` with $`c_4 = 0`$, so unsigned is fine: 8. Signed, `1000` is $`-8`$. Here $`c_3 = 1`$, $`c_4 = 0`$, so $`V = 1`$.
+
+</Solution>
+
+</Exercise>
+
+## Multiplexers
+
+A **multiplexer** (mux) is a digital rotary switch: several data inputs, some **select** inputs, one output. The select bits say which input gets through.
+
+A **2:1 mux** has inputs $`D_0`$, $`D_1`$ and select $`S`$:
+
+```math
+Y = \overline{S}\,D_0 + S\,D_1.
+```
+
+It's the mystery circuit from last lesson.
+
+<CircuitSim circuit={mux2} caption="A 2:1 multiplexer. With S = 0 the output follows D₀; with S = 1 it follows D₁." />
+
+A **4:1 mux** uses two select bits $`S_1 S_0`$ as a binary number:
+
+```math
+Y = \overline{S_1}\,\overline{S_0}\,D_0 + \overline{S_1}\,S_0\,D_1 + S_1\,\overline{S_0}\,D_2 + S_1\,S_0\,D_3.
+```
+
+A $`2^k`$:1 mux needs $`k`$ select lines. Processors use them constantly, for instance to pick which register feeds the adder.
+
+<Exercise id="mux-expr" type="bool" answer="S'X + SY" vars={['S','X','Y']} placeholder="e.g. S'X + SY" difficulty="easy"
+	mistakes={[{ answer: "SX + S'Y", why: 'That picks $X$ when $S = 1$. Check which input goes with $S = 0$.' }]}>
+
+A 2:1 mux has select input $`S`$ and data inputs $`X`$ (chosen when $`S = 0`$) and $`Y`$ (chosen when $`S = 1`$). Write its output.
+
+<Hint>
+
+One term per data input, each switched on by a value of $`S`$.
+
+</Hint>
+
+<Solution>
+
+$`\overline{S}X + SY`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mux-select-lines" params={{ k: { min: 2, max: 6, value: 4 } }} answer="k" difficulty="easy"
+	mistakes={[{ answer: '2^k', why: 'That is the number of data inputs. The select lines name one of them in binary.' }]}>
+
+A conference room has <P e="2^k" /> microphones but the recorder has only one input, so a <P e="2^k" />:1 multiplexer picks which microphone it records. How many select lines does the mux need?
+
+<Hint>
+
+They must name any of <P e="2^k" /> inputs in binary.
+
+</Hint>
+
+<Solution>
+
+<M t={'2^{k} = {2^k}'} />, so <P e="k" />. Each <P e="k" />-bit code picks one microphone.
+
+</Solution>
+
+</Exercise>
+
+### A mux can compute anything
+
+Put $`A`$ and $`B`$ on the select lines of a 4:1 mux. Now the select lines pick a row of a truth table, so wire each data input to that row's output, 0 or 1. The mux computes the function. A $`2^n`$:1 mux with the truth table wired to its data inputs computes any $`n`$-variable function.
+
+<Exercise id="mux-function" difficulty="medium">
+
+A 4:1 mux has $`A`$ on $`S_1`$ and $`B`$ on $`S_0`$, and its data inputs are wired to the constants $`D_0 D_1 D_2 D_3`$ = 0, 1, 1, 0. Which function does it compute?
+
+<MuxBlock data={['0', '1', '1', '0']} selects={['A', 'B']} out="F" alt="A 4:1 multiplexer. Its data inputs D0 to D3 are wired to the constants 0, 1, 1, 0; select line S1 is driven by A and S0 by B; the output is F." width={300} />
+
+<Choice why="AND has column 0001: only the last data input would be 1.">$`AB`$</Choice>
+<Choice why="OR has column 0111, but $D_3$ is 0 here.">$`A + B`$</Choice>
+<Choice correct>$`A \oplus B`$</Choice>
+<Choice why="XNOR has column 1001, the opposite of the wired constants.">$`\overline{A \oplus B}`$</Choice>
+
+<Hint>
+
+Which gate has column `0110`?
+
+</Hint>
+
+<Solution>
+
+`0110` is XOR.
+
+</Solution>
+
+</Exercise>
+
+## Decoders and encoders
+
+A **decoder** turns an $`n`$-bit number into $`2^n`$ outputs with exactly one lit, the one with that number. For a 2-to-4 decoder:
+
+```math
+Y_0 = \overline{A_1}\,\overline{A_0}, \quad Y_1 = \overline{A_1}A_0, \quad Y_2 = A_1\overline{A_0}, \quad Y_3 = A_1 A_0.
+```
+
+Each output is a minterm.
+
+<CircuitSim circuit={decoder2to4} caption="A 2-to-4 decoder. Exactly one output is lit: the one whose number is A₁A₀ in binary." />
+
+In a memory chip, the address goes into a decoder and each output enables one row of cells. And since a decoder makes every minterm, a decoder plus an OR gate builds any function.
+
+An **encoder** goes the other way: one of $`2^n`$ lines is active, and it outputs that line's number. A **priority encoder** reports the highest active line, which is how a processor picks among simultaneous interrupt requests.
+
+<Callout type="engineering" title="BCD decoders">
+
+A BCD decoder takes a digit 0–9 as 4 bits and lights one of a row of ten LEDs, one per digit. Each LED is a separate Boolean function. Codes 10–15 never occur, so they're don't-cares, and lesson 8's Karnaugh maps make each function small.
+
+</Callout>
+
+<Exercise id="decoder-outputs" params={{ k: { min: 2, max: 5, value: 3 } }} answer="2^k" difficulty="easy"
+	mistakes={[{ answer: '2^k - 1', why: 'The floors start at 0, and that input gets a lamp too.' }]}>
+
+A lift sends its current floor as a <P e="k" />-bit number to a decoder, and each decoder output lights one floor lamp on the panel. How many outputs does a decoder with <P e="k" /> input bits have, so how many floors can it show?
+
+<Hint>
+
+One per possible input number.
+
+</Hint>
+
+<Solution>
+
+<M t={'2^{k} = {2^k}'} />, floors 0 to <P e="2^k - 1" />, and exactly one lamp is ever lit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="decoder-full-adder" difficulty="hard">
+
+Show how to build a full adder from a 3-to-8 decoder (inputs $`A, B, C_{in}`$, outputs $`Y_0, \dots, Y_7`$) and two OR gates.
+
+<Hint>
+
+List the rows where $`S = 1`$ and where $`C_{out} = 1`$.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[1, 2, 4, 7]} placeholder="row numbers, e.g. 0, 3">In which rows (numbered by $`A B C_{in}`$ in binary) is the sum $`S`$ equal to 1?</Step>
+<Step type="set" answer={[3, 5, 6, 7]} placeholder="row numbers, e.g. 0, 3">In which rows is $`C_{out}`$ equal to 1?</Step>
+</Steps>
+
+<Solution>
+
+$`Y_m`$ is 1 exactly in row $`m`$, so:
+
+- $`S = Y_1 + Y_2 + Y_4 + Y_7`$.
+- $`C_{out} = Y_3 + Y_5 + Y_6 + Y_7`$.
+
+Sum of minterms, in hardware.
+
+</Solution>
+
+</Exercise>
+
+## Comparators
+
+A **comparator** says whether one number is equal to, bigger or smaller than another. For single bits:
+
+```math
+(A > B) = A\overline{B}, \qquad (A = B) = \overline{A \oplus B}, \qquad (A < B) = \overline{A}B.
+```
+
+<CircuitSim circuit={comparator1} caption="A 1-bit comparator. Exactly one of the three outputs is 1." />
+
+Multi-bit numbers are equal when every pair of bits matches:
+
+```math
+(A = B) = \overline{A_3 \oplus B_3}\cdot\overline{A_2 \oplus B_2}\cdot\overline{A_1 \oplus B_1}\cdot\overline{A_0 \oplus B_0}.
+```
+
+Four XNORs and an AND. For "greater than", start at the top bit: $`A > B`$ if $`A_3 > B_3`$, or they're equal and $`A_2 > B_2`$, and so on.
+
+<Exercise id="greater" type="bool" answer="AB'" vars={['A','B']} placeholder="e.g. AB'" difficulty="easy"
+	mistakes={[{ answer: "A'B", why: 'That is 1 when $B$ is the bigger one.' }]}>
+
+Write the 1-bit "$`A`$ is greater than $`B`$" output as a Boolean expression.
+
+<Hint>
+
+It happens in one row only.
+
+</Hint>
+
+<Solution>
+
+$`A = 1`$, $`B = 0`$: $`A\overline{B}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eq2" type="bool" answer="(A ^ C)'(B ^ D)'" vars={['A','B','C','D']} placeholder="e.g. (A ^ C)'(B ^ D)'" difficulty="medium"
+	mistakes={[{ answer: "(A ^ B)'(C ^ D)'", why: 'Compare bits in the same position: the two high bits, then the two low bits.' }, { answer: '(A ^ C)(B ^ D)', why: 'XOR is 1 when bits differ. You want them to match.' }]}>
+
+In a four-lane runner game, the player's lane is the 2-bit number $`AB`$ and an oncoming obstacle's lane is $`CD`$ ($`A`$ and $`C`$ are the high bits). A crash happens when the lanes are equal. Write an expression that is 1 exactly when $`AB = CD`$. You may use `^` for XOR.
+
+<Hint>
+
+High bits match and low bits match.
+
+</Hint>
+
+<Hint>
+
+"Match" is XNOR.
+
+</Hint>
+
+<Solution>
+
+$`\overline{A \oplus C}\cdot\overline{B \oplus D}`$, typed `(A ^ C)'(B ^ D)'`.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="The ALU">
+
+A processor's **arithmetic logic unit** is this lesson bolted together: an adder-subtractor, bitwise AND, OR and XOR, comparators, and a mux at the end that the current instruction uses to pick the result. Add flags for zero, carry and overflow, and you have the core of a CPU.
+
+</Callout>
+
+## What to remember
+
+- Half adder: $`S = A \oplus B`$, $`C = AB`$. Full adder: 3-input XOR for the sum, majority for the carry.
+- Chain full adders to add; invert $`B`$ and carry in 1 to subtract.
+- A mux selects, a decoder makes minterms, a comparator uses XNORs. A mux or a decoder can build any function.
+
+All of these forget everything the moment their inputs change. Next: feedback, and memory.

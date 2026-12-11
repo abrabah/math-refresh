@@ -1,0 +1,461 @@
+---
+title: Linear Approximation and Differentials
+description: Up close, every smooth curve is a straight line, and lines are easy.
+keywords: [linear approximation, linearisation, linearization, tangent line approximation, differentials, dy, dx, error estimation, relative error, small angle approximation]
+minutes: 30
+section: Applications of derivatives
+prerequisites: [calculus/the-derivative, calculus/derivatives-of-trig-exp-log, calculus/higher-derivatives]
+warmup: ['calculus/the-derivative#tangent-line', 'calculus/differentiation-rules#power-negative', 'calculus/higher-derivatives#concavity-point']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import TangentApproxError from '#lib/demos/calculus/TangentApproxError.svelte';
+	import OneInSixtyRule from '#lib/demos/calculus/OneInSixtyRule.svelte';
+</script>
+
+What is $`\sqrt{4.1}`$, without a calculator? A bit more than 2, clearly. Calculus says 2.025 in about ten seconds. The true value is 2.02485.
+
+The trick is something you saw in [the derivative](/learn/calculus/the-derivative): zoom in on a smooth curve and it looks like its tangent line. Near a point, use the line instead of the curve.
+
+## The tangent line approximation
+
+The tangent to $`y = f(x)`$ at $`x = a`$ goes through $`(a, f(a))`$ with slope $`f'(a)`$:
+
+```math
+L(x) = f(a) + f'(a)(x - a).
+```
+
+<Callout type="definition" title="Linearisation">
+
+The function $`L(x) = f(a) + f'(a)(x - a)`$ is the *linearisation* (or *linear approximation*) of $`f`$ at $`a`$. For $`x`$ near $`a`$,
+
+```math
+f(x) \approx f(a) + f'(a)(x - a).
+```
+
+The point $`a`$ is the *base point*. Pick one where $`f(a)`$ and $`f'(a)`$ are easy.
+
+</Callout>
+
+Pick a function, set $`a`$, and step away with $`dx`$. The orange segment is the error.
+
+<TangentApproxError />
+
+Halve $`dx`$ and the error drops to about a quarter: it grows like $`(dx)^2`$, which [Taylor series](/learn/calculus/taylor-series) will make precise. The more the curve bends, the faster it grows. And notice the tangent always sits above $`\sqrt{x}`$ and $`\ln x`$, always below $`e^x`$.
+
+<Callout type="example" title="Estimating √4.1">
+
+Use $`f(x) = \sqrt{x}`$ at $`a = 4`$: $`f(4) = 2`$, $`f'(x) = \frac{1}{2\sqrt{x}}`$, so $`f'(4) = \frac{1}{4}`$.
+
+```math
+L(x) = 2 + \tfrac{1}{4}(x - 4), \qquad \sqrt{4.1} \approx L(4.1) = 2 + \tfrac{1}{4}(0.1) = 2.025.
+```
+
+The same line gives $`\sqrt{5} \approx 2.25`$ against a true 2.23607. Further from the base point, worse estimate.
+
+</Callout>
+
+<FadedExample title="Estimate √9.3">
+<Line>Use $`f(x) = \sqrt{x}`$ at $`a = 9`$, so $`f(9) = 3`$.</Line>
+<Line answer="1/6" prompt="f'(9) =">$`f'(9) = \frac{1}{2\sqrt 9} = \frac16`$.</Line>
+<Line answer={3.05} prompt="L(9.3) =">$`\sqrt{9.3} \approx 3 + \frac16(0.3) = 3.05`$. The true value is 3.04959.</Line>
+</FadedExample>
+
+<Exercise id="la-linearise-sqrt" params={{ k: { min: 2, max: 6, value: 2 } }} answer="k + (x - k^2)/(2*k)" difficulty="easy"
+	mistakes={[{ answer: 'k + x/(2*k)', why: "The slope multiplies the step away from the base point, $(x - a)$, not $x$." }]}>
+
+Find the linearisation $`L(x)`$ of $`f(x) = \sqrt{x}`$ at <M t={'a = {k^2}'} />. Any equivalent form is fine.
+
+<Hint>
+
+<M t={String.raw`f({k^2}) = {k}`} /> and <M t={String.raw`f'({k^2}) = \frac{1}{2\sqrt{{k^2}}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L(x) = f({k^2}) + f'({k^2})(x - {k^2}) = {k} + \frac{1}{{2*k}}(x - {k^2}) = {k/2} + \frac{x}{{2*k}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="la-reciprocal" params={{ k: { min: 2, max: 5, value: 2 } }} answer="2/k - x/k^2" difficulty="easy"
+	mistakes={[{ answer: '1/k + (x - k)/k^2', why: "Check the sign of the slope: $1/x$ is decreasing." }]}>
+
+Find the linearisation of $`f(x) = \dfrac{1}{x}`$ at <M t={'a = {k}'} />.
+
+<Hint>
+
+$`f'(x) = -\dfrac{1}{x^2}`$, so <M t={String.raw`f'({k}) = -\dfrac{1}{{k^2}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L(x) = \frac{1}{{k}} - \frac{1}{{k^2}}(x - {k}) = \frac{2}{{k}} - \frac{x}{{k^2}}.`} display />
+
+So <M t={String.raw`\frac{1}{{k+0.1}} \approx {1/k - 0.1/k^2}`} digits={5} />, against a true <P e="1/(k + 0.1)" digits={5} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="la-cuberoot" params={{ c: { list: [3, 2, 4, 5], value: 3 }, s: { list: [0.02, 0.01, 0.03], value: 0.02 } }} answer="c + s" difficulty="medium"
+	mistakes={[{ answer: 'c + c*s', why: "Check $f'(a)$: $x^{-2/3}$ is one over the cube root, squared." }]}>
+
+Use a linear approximation to estimate <M t={String.raw`\sqrt[3]{{c^3 + 3*c^2*s}}`} />.
+
+<Hint>
+
+Use $`f(x) = x^{1/3}`$ with base point <M t={'a = {c^3}'} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`f'({c^3}) = \frac{1}{3 \cdot {c^2}} = \frac{1}{{3*c^2}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt[3]{{c^3 + 3*c^2*s}} \approx {c} + \frac{1}{{3*c^2}}({3*c^2*s}) = {c} + {s} = {c + s}.`} display />
+
+The true value is <P e="cbrt(c^3 + 3*c^2*s)" digits={5} />.
+
+</Solution>
+
+</Exercise>
+
+## Over or under? Ask which way it bends
+
+If the graph bends down near $`a`$, like $`\sqrt{x}`$, it sits below its tangent and $`L`$ overestimates. If it bends up, like $`e^x`$, $`L`$ underestimates.
+
+That bending is *concavity*, and the [second derivative](/learn/calculus/higher-derivatives) measures it: $`f'' < 0`$ bends down, $`f'' > 0`$ bends up. [Curve sketching](/learn/calculus/curve-sketching) does it properly.
+
+<Exercise id="la-over-under" difficulty="easy">
+
+The tangent at $`a = 4`$ gave $`\sqrt{4.1} \approx 2.025`$. Is that too big or too small?
+
+<Choice correct>An overestimate, because the graph of $`\sqrt{x}`$ bends downward</Choice>
+<Choice why="A curve that bends downward lies below its tangent, so the tangent's value is too high.">An underestimate, because the graph of $`\sqrt{x}`$ bends downward</Choice>
+<Choice why="Increasing or decreasing says nothing about over or under; the bending does.">An underestimate, because $`\sqrt{x}`$ is increasing</Choice>
+<Choice why="Close means a small error, not none: the curve still bends away from the line.">Exact, because 4.1 is so close to 4</Choice>
+
+<Hint>
+
+Picture the graph of $`\sqrt x`$ and one of its tangents.
+
+</Hint>
+
+<Solution>
+
+$`f''(x) = -\frac{1}{4}x^{-3/2} < 0`$, so the curve lies below its tangents and 2.025 is slightly high. Increasing or decreasing has nothing to do with it.
+
+</Solution>
+
+</Exercise>
+
+## Approximations worth knowing by heart
+
+These linearisations at $`a = 0`$ turn up constantly. For small $`x`$:
+
+| Function | Linearisation at 0 | Example |
+| --- | --- | --- |
+| $`\sin x`$ | $`x`$ | $`\sin(0.05) \approx 0.05`$ (true: 0.049979) |
+| $`\tan x`$ | $`x`$ | small-angle optics |
+| $`\cos x`$ | $`1`$ | |
+| $`e^x`$ | $`1 + x`$ | $`e^{0.02} \approx 1.02`$ |
+| $`\ln(1 + x)`$ | $`x`$ | a 3% rise is about $`\ln 1.03 \approx 0.03`$ |
+| $`(1 + x)^k`$ | $`1 + kx`$ | $`\sqrt{1.06} \approx 1.03`$ |
+
+The last, the *binomial approximation*, works for any power $`k`$, negative or fractional. Check it: $`f(0) = 1`$ and $`f'(0) = k`$.
+
+Drag $`\theta`$ (in radians) and compare the two heights.
+
+<FunctionPlot
+	fns={[{ fn: 'sin(x)', label: 'sin x' }, { fn: 'x', label: 'y = x', dash: true }]}
+	params={{ t: { min: -1.5, max: 1.5, value: 0.3, step: 0.01, label: '\\theta' } }}
+	points={[{ x: 't', y: 'sin(t)', label: 'sin θ' }, { x: 't', y: 't', label: 'θ' }]}
+	bbox={[-2, 1.6, 2, -1.6]}
+	caption="Up to about 0.25 rad (14°), sin θ and θ differ by less than 1%."
+/>
+
+<Callout type="engineering" title="The 1 in 60 rule">
+
+Pilots know that a 1° heading error puts you about 1 mile off course after 60 miles. That's $`\tan\theta \approx \theta`$: one degree is $`\frac{\pi}{180} \approx \frac{1}{57}`$ rad.
+
+<OneInSixtyRule />
+
+The same approximation turns the pendulum equation into one with the period $`T = 2\pi\sqrt{L/g}`$.
+
+</Callout>
+
+<Exercise id="la-binomial" params={{ n: { list: [10, 5, 15, 20], value: 10 } }} answer="1 + 0.02*n" difficulty="easy"
+	mistakes={[{ answer: '1.02^n', why: 'That is the exact factor from a calculator; the question asks for the linear estimate.' }]}>
+
+In the late 1960s the world's population grew by about 2% a year. Kept up for <P e="n" /> years, that multiplies it by <M t={'1.02^{n}'} />. Estimate that factor with $`(1 + x)^k \approx 1 + kx`$.
+
+<Hint>
+
+Here $`x = 0.02`$ and <M t={'k = {n}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'1.02^{n} \\approx 1 + {n}(0.02) = {1 + 0.02*n}'} />, as if each year added 2% of the starting population. The true value is <P e="1.02^n" digits={5} />: compound growth bends upward, so the line is low, and the gap is growth on the growth.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gps-relativity" answer={7.19} unit="μs" tol={0.01} difficulty="hard"
+	mistakes={[{ answer: 14.38, why: 'You dropped the power: the square root means $k = \\frac12$.' }]}>
+
+A clock moves at 3.87 km/s. Special relativity says it ticks slower by the factor $`\sqrt{1 - v^2/c^2}`$, with $`c = 3.00 \times 10^5`$ km/s. Use $`(1 + x)^k \approx 1 + kx`$ to estimate how many microseconds it falls behind per day (86 400 s).
+
+<Hint>
+
+$`x = -v^2/c^2`$ and $`k = \frac12`$, so the clock loses a fraction $`\frac{v^2}{2c^2}`$ of each second.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{v^2}{2c^2} = \frac12\left(\frac{3.87}{3.00\times10^5}\right)^2 \approx 8.32 \times 10^{-11}, \qquad 8.32\times10^{-11} \cdot 86\,400 \approx 7.19 \times 10^{-6} \text{ s}.
+```
+
+About 7 μs a day: tiny, but light covers 2 km in that time.
+
+</Solution>
+
+<Steps>
+<Step answer={8.32e-11} tol={0.01}>What fraction of each second does the clock lose, $`\frac{v^2}{2c^2}`$?</Step>
+<Step answer={7.19} unit="μs" tol={0.01}>Multiply by the 86 400 s in a day. How many microseconds is that?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="la-cos61" answer={0.4849} tol={0.0001} difficulty="hard"
+	mistakes={[{ answer: -0.366, why: 'The step must be in radians for the derivative of cosine to be $-\\sin x$.' }]}>
+
+Estimate $`\cos 61^\circ`$ using the linearisation of $`\cos x`$ at $`60^\circ`$. Give four decimal places.
+
+<Hint>
+
+Derivatives of trig functions need radians, and one degree is $`\frac{\pi}{180} \approx 0.017453`$ rad.
+
+</Hint>
+
+<Hint>
+
+$`\cos 61^\circ \approx \cos 60^\circ - \sin 60^\circ \cdot \frac{\pi}{180}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\cos 61^\circ \approx \frac12 - \frac{\sqrt3}{2}\cdot\frac{\pi}{180} \approx 0.5 - 0.866 \cdot 0.017453 \approx 0.4849.
+```
+
+The true value is 0.48481.
+
+</Solution>
+
+<Steps>
+<Step answer="pi/180" tol={0.0001}>What is the step $`dx`$, one degree, in radians?</Step>
+<Step answer={-0.866} tol={0.001}>What is the slope of $`\cos x`$ at $`60^\circ`$?</Step>
+</Steps>
+
+</Exercise>
+
+## Differentials
+
+Leibniz's notation packs the same idea into one line.
+
+<Callout type="definition" title="Differentials">
+
+The *differential* $`dx`$ is an independent variable: any (usually small) change in $`x`$. The *differential* $`dy`$ is then defined as
+
+```math
+dy = f'(x)\,dx.
+```
+
+The actual change in $`y`$ is $`\Delta y = f(x + dx) - f(x)`$. For small $`dx`$, $`\Delta y \approx dy`$.
+
+</Callout>
+
+$`dy`$ is the rise along the tangent, $`\Delta y`$ the rise along the curve. In the demo, the orange segment is $`\Delta y - dy`$.
+
+Writing $`dy = f'(x)\,dx`$ treats $`\frac{dy}{dx}`$ like a fraction you can multiply out. You'll need exactly that move for the [substitution rule](/learn/calculus/substitution).
+
+<Callout type="example" title="Differential vs actual change">
+
+For $`y = x^2`$ at $`x = 3`$ with $`dx = 0.1`$: $`dy = 2x\,dx = 0.6`$, while $`\Delta y = 3.1^2 - 3^2 = 0.61`$.
+
+The missing $`0.01 = (dx)^2`$ is the little corner square when a 3 × 3 square grows to 3.1 × 3.1. The differential counts the two thin strips and ignores the corner.
+
+</Callout>
+
+<Exercise id="la-dy" params={{ a: { min: 2, max: 4, value: 2 }, q: { list: [0.1, 0.05, 0.2], value: 0.1 } }} answer="(3*a^2 - 2)*q" difficulty="easy"
+	mistakes={[
+		{ answer: '3*a^2 - 2', why: 'That is $dy/dx$, the rate; multiply by $dx$.' },
+		{ answer: 'a^3 - 2*a', why: 'That is $y$ itself; $dy$ is a change in $y$.' }
+	]}>
+
+Let $`y = x^3 - 2x`$. Compute the differential $`dy`$ when <M t={'x = {a}'} /> and <M t={'dx = {q}'} />.
+
+<Hint>
+
+$`dy = f'(x)\,dx`$ with $`f'(x) = 3x^2 - 2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`dy = (3 \cdot {a^2} - 2)({q}) = {3*a^2 - 2} \cdot {q} = {(3*a^2 - 2)*q}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="equator-rope" params={{ u: { list: [1, 0.5, 2, 3], value: 1 } }} answer="2*pi*u" unit="m" difficulty="medium">
+
+A rope fits snugly round the Earth's equator, radius 6371 km. How much longer must it be to float <P e="u" /> m above the ground all the way round? Use $`dC = C'(r)\,dr`$ for $`C = 2\pi r`$.
+
+<Hint>
+
+$`C'(r) = 2\pi`$, whatever $`r`$ is.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`dC = 2\pi \cdot {u} \approx {2*pi*u}`} digits={2} /> m. The Earth's radius never enters: the same <P e="2*pi*u" digits={2} /> m would lift a rope round a football by <P e="u" /> m. $`C`$ is linear, so here the differential is exact.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="la-delta-y" params={{ a: { min: 2, max: 4, value: 2 }, q: { list: [0.1, 0.2], value: 0.1 } }} answer="(a+q)^3 - 2*(a+q) - (a^3 - 2*a)" difficulty="medium"
+	mistakes={[{ answer: '(3*a^2 - 2)*q', why: 'That is the differential $dy$, the tangent line\'s estimate; the question asks for the actual change.' }]}>
+
+For $`y = x^3 - 2x`$, compute the actual change $`\Delta y`$ when $`x`$ goes from <P e="a" /> to <P e="a + q" />.
+
+<Hint>
+
+<M t={'{a+q}^3 = {(a+q)^3}'} digits={6} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'f({a+q}) = {(a+q)^3} - {2*(a+q)} = {(a+q)^3 - 2*(a+q)}'} digits={6} /> and <M t={'f({a}) = {a^3 - 2*a}'} />, so <M t={String.raw`\Delta y = {(a+q)^3 - 2*(a+q) - (a^3 - 2*a)}`} digits={6} />. The differential, <P e="(3*a^2 - 2)*q" digits={4} />, is about <P e="100*(3*a*q^2 + q^3)/((a+q)^3 - 2*(a+q) - (a^3 - 2*a))" digits={0} />% off; a smaller step would do much better.
+
+</Solution>
+
+</Exercise>
+
+## How errors spread
+
+Measure $`x`$ with a possible error $`dx`$ and the computed $`y = f(x)`$ inherits an error of about
+
+```math
+dy = f'(x)\,dx.
+```
+
+The *relative error* $`\frac{dy}{y}`$ (times 100 for a *percentage error*) usually tells you more.
+
+<Callout type="example" title="A measured cube">
+
+A cube's edge is 30 cm, give or take 0.1 cm. Then $`dV = 3x^2\,dx = 3(900)(0.1) = 270 \text{ cm}^3`$. Out of $`27\,000 \text{ cm}^3`$, that's
+
+```math
+\frac{dV}{V} = \frac{3x^2\,dx}{x^3} = 3\,\frac{dx}{x} = 3 \cdot \frac{0.1}{30} = 1\%.
+```
+
+A third of a percent in the edge becomes 1% in the volume. For $`y = x^k`$, $`\frac{dy}{y} = k\frac{dx}{x}`$: the power multiplies the relative error.
+
+</Callout>
+
+<Exercise id="la-sphere-error" params={{ R: { min: 15, max: 30, value: 21 }, ee: { list: [0.05, 0.1, 0.02], value: 0.05 } }} answer="300*ee/R" unit="%" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: '100*ee/R', why: 'That is the error in the radius. The volume goes as $r^3$, which multiplies the relative error.' }]}>
+
+A ball bearing's radius is measured as <P e="R" /> cm, give or take <P e="ee" /> cm. Estimate the maximum percentage error in the computed volume $`V = \frac43\pi r^3`$.
+
+<Hint>
+
+For $`V = Cr^3`$, $`\frac{dV}{V} = 3\frac{dr}{r}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dV}{V} = \frac{4\pi r^2\,dr}{\frac43\pi r^3} = 3\,\frac{dr}{r} = 3 \cdot \frac{{ee}}{{R}} \approx {3*ee/R}`} digits={5} />, about <P e="300*ee/R" digits={2} />%.
+
+</Solution>
+
+</Exercise>
+
+Blood flow through an artery goes as $`r^4`$, so narrowing it by 1% cuts the flow by about 4%.
+
+<Exercise id="la-pendulum-clock" params={{ g: { list: [1, 0.5, 0.2, 0.1], value: 1 } }} answer="432*g" unit="s" tol={0.01} difficulty="hard"
+	mistakes={[{ answer: '864*g', why: 'The period goes as $\\sqrt{L}$, so it changes by less than $L$ does.' }]}>
+
+A pendulum clock has period $`T = 2\pi\sqrt{L/g}`$. On a hot day the rod expands and $`L`$ grows by <P e="g" />%. Estimate how many seconds the clock loses per day (86 400 s).
+
+<Hint>
+
+$`T \propto L^{1/2}`$, so $`\frac{dT}{T} = \frac12\frac{dL}{L}`$.
+
+</Hint>
+
+<Hint>
+
+Each swing takes <P e="g/2" />% longer, so the clock counts <P e="g/2" />% too few seconds.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dT}{T} = \frac12 \cdot {g}\% = {g/2}\%`} />, so it loses about <M t={String.raw`{g/200} \cdot 86\,400 = {432*g}`} /> s a day. That is <P e="432*g/60" digits={1} /> minutes, which is why precision pendulums were built to compensate for temperature.
+
+</Solution>
+
+<Steps>
+<Step answer="g/2" unit="%">By what percentage does the period grow?</Step>
+<Step answer="432*g" unit="s" tol={0.01}>How many seconds a day does that cost?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="la-exp-under" difficulty="medium">
+
+Explain why $`e^x \approx 1 + x`$ is an underestimate for every $`x \neq 0`$, positive or negative.
+
+<Hint>
+
+Look at the second derivative of $`e^x`$.
+
+</Hint>
+
+<Solution>
+
+$`(e^x)'' = e^x > 0`$, so the graph bends upward everywhere and lies above all its tangents, including $`y = 1 + x`$ at 0. So $`e^x \ge 1 + x`$, with equality only at $`x = 0`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Near $`a`$, $`f(x) \approx f(a) + f'(a)(x - a)`$. The error grows like $`(x - a)^2`$, and concavity tells you which side it's on.
+
+Errors propagate as $`dy = f'(x)\,dx`$, and a power $`k`$ multiplies relative errors by $`k`$.
+
+Next, [extreme values](/learn/calculus/extreme-values): using the derivative to find the highest and lowest points of a function.

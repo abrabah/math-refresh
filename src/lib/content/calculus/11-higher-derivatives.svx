@@ -1,0 +1,474 @@
+---
+title: Higher Derivatives
+description: Rates of rates. The second derivative is acceleration, and it's also how a graph bends.
+keywords: [second derivative, third derivative, higher-order derivatives, acceleration, jerk, velocity, position, concavity, concave up, concave down, inflection point, nth derivative, f'']
+minutes: 35
+section: Derivatives
+prerequisites: [calculus/differentiation-rules, calculus/derivatives-of-trig-exp-log, calculus/chain-rule]
+warmup: ['calculus/differentiation-rules#poly-1', 'calculus/derivatives-of-trig-exp-log#trig-product', 'calculus/chain-rule#chain-sin']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, Steps, Step, P, M } from '#components';
+	import MotionLinkedGraphs from '#lib/demos/calculus/MotionLinkedGraphs.svelte';
+</script>
+
+In autumn 1972, President Nixon announced that "the rate of increase of inflation is decreasing". Mathematicians still quote it, because it's a third derivative in a political speech. Prices were rising, and rising faster. The good news was only that the speeding-up was slowing down.
+
+Word play, maybe. But your accelerator pedal controls the rate of change of the rate of change of position, so you use a second derivative every time you drive.
+
+## Differentiating again
+
+$`f'`$ is a function, so differentiate it: that's the *second derivative* $`f''`$. Again, and you get the *third derivative* $`f'''`$.
+
+<Callout type="definition" title="Higher derivatives">
+
+```math
+f''(x) = \frac{d}{dx}f'(x), \qquad f'''(x) = \frac{d}{dx}f''(x), \qquad f^{(n)}(x) = \frac{d}{dx}f^{(n-1)}(x).
+```
+
+Notation:
+
+| Order | Lagrange | Leibniz | Newton (time) |
+| --- | --- | --- | --- |
+| 1st | $`f'`$, $`y'`$ | $`\dfrac{dy}{dx}`$ | $`\dot x`$ |
+| 2nd | $`f''`$, $`y''`$ | $`\dfrac{d^2y}{dx^2}`$ | $`\ddot x`$ |
+| 3rd | $`f'''`$, $`y'''`$ | $`\dfrac{d^3y}{dx^3}`$ | $`\dddot x`$ |
+| $`n`$th | $`f^{(n)}`$, $`y^{(n)}`$ | $`\dfrac{d^ny}{dx^n}`$ | |
+
+After three primes it gets silly, so write $`f^{(4)}`$. The brackets tell it apart from the power $`f^4`$.
+
+</Callout>
+
+$`\frac{d^2y}{dx^2}`$ is $`\frac{d}{dx}`$ applied twice. Note where the 2s go: on the $`d`$ upstairs, on the $`x`$ downstairs.
+
+<Callout type="example" title="A polynomial, differentiated until it disappears">
+
+Let $`f(x) = x^4 - 2x^3 + 5x`$.
+
+```math
+\begin{aligned}
+f'(x) &= 4x^3 - 6x^2 + 5 \\
+f''(x) &= 12x^2 - 12x \\
+f'''(x) &= 24x - 12 \\
+f^{(4)}(x) &= 24 \\
+f^{(5)}(x) &= 0.
+\end{aligned}
+```
+
+Each step knocks the degree down by one. A degree-$`n`$ polynomial is constant after $`n`$ steps and gone after $`n + 1`$.
+
+</Callout>
+
+<Exercise id="second-poly" params={{ a: { min: 2, max: 9, value: 3 }, b: { min: 2, max: 9, value: 2 } }} answer="12x^2 - 2*a" difficulty="easy"
+	mistakes={[{ answer: '4x^3 - 2*a*x + b', why: "That is $f'$. Differentiate once more." }]}>
+
+Find $`f''(x)`$ for <M t={'f(x) = x^4 - {a}x^2 + {b}x'} />.
+
+<Hint>
+
+Find $`f'`$, then go again.
+
+</Hint>
+
+<Solution>
+
+<M t={"f'(x) = 4x^3 - {2*a}x + {b}"} />, so <M t={"f''(x) = 12x^2 - {2*a}"} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="second-product" answer="2cos(x) - x sin(x)" difficulty="medium"
+	mistakes={[{ answer: 'cos(x) - x*sin(x)', why: "You differentiated only the $x\\cos x$ part of $f'$. The $\\sin x$ term has a derivative too." }]}>
+
+Find $`f''(x)`$ for $`f(x) = x\sin x`$.
+
+<Hint>
+
+$`f'(x) = \sin x + x\cos x`$, and the second term needs the product rule again.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+f'(x) &= \sin x + x\cos x, \\
+f''(x) &= \cos x + (\cos x - x\sin x) = 2\cos x - x\sin x.
+\end{aligned}
+```
+
+</Solution>
+
+</Exercise>
+
+## Position, velocity, acceleration
+
+For something moving along a line with position $`s(t)`$:
+
+| Quantity | Formula | Meaning |
+| --- | --- | --- |
+| velocity | $`v(t) = s'(t)`$ | rate of change of position (sign = direction) |
+| acceleration | $`a(t) = v'(t) = s''(t)`$ | rate of change of velocity |
+| jerk | $`j(t) = a'(t) = s'''(t)`$ | rate of change of acceleration |
+| speed | $`\lvert v(t) \rvert`$ | how fast, regardless of direction |
+
+Newton's $`F = ma`$ says forces set the second derivative of position. That's why mechanics is written in second derivatives.
+
+A cart on a track, $`s(t) = t^3 - 9t^2 + 24t`$ metres. Move the time slider: the slope of each graph is the height of the one below.
+
+<MotionLinkedGraphs />
+
+<Callout type="example" title="Analysing the motion">
+
+For $`s(t) = t^3 - 9t^2 + 24t`$, $`0 \le t \le 6`$:
+
+```math
+v(t) = 3t^2 - 18t + 24 = 3(t - 2)(t - 4), \qquad a(t) = 6t - 18 = 6(t - 3).
+```
+
+It stops at $`t = 2`$ and $`t = 4`$, and goes backward in between. It speeds up when $`v`$ and $`a`$ share a sign (the push is along the motion) and slows down when they don't.
+
+| interval | sign of $`v`$ | sign of $`a`$ | the cart is |
+| --- | --- | --- | --- |
+| $`0 \lt t \lt 2`$ | + | − | moving forward, slowing down |
+| $`2 \lt t \lt 3`$ | − | − | moving backward, speeding up |
+| $`3 \lt t \lt 4`$ | − | + | moving backward, slowing down |
+| $`4 \lt t \lt 6`$ | + | + | moving forward, speeding up |
+
+</Callout>
+
+<Callout type="warning" title="Negative acceleration does not mean slowing down">
+
+This one trips almost everyone. Between $`t = 2`$ and $`t = 3`$ the cart has $`a \lt 0`$ and is speeding up, because it's going backward and being pushed backward. Slowing down means opposite signs.
+
+</Callout>
+
+<Exercise id="motion-accel" params={{ p: { min: 1, max: 3, value: 1 }, q: { min: 3, max: 6, value: 3 }, T: { min: 1, max: 5, value: 3 } }} where="p < q and mod(p + q, 2) == 0 and 2*T != p + q and 3*(T - p)*(T - q) != 6*T - 3*(p + q)" answer="6*T - 3*(p + q)" unit="m/s²" difficulty="easy"
+	mistakes={[{ answer: '3*(T - p)*(T - q)', why: 'That is the velocity. Acceleration is the second derivative.' }]}>
+
+A particle moves with <M t={'s(t) = t^3 - {1.5*(p + q)}t^2 + {3*p*q}t'} /> metres. Find its acceleration at <M t={'t = {T}'} /> s.
+
+<Hint>
+
+Differentiate twice.
+
+</Hint>
+
+<Solution>
+
+<M t={'v(t) = 3t^2 - {3*(p + q)}t + {3*p*q}'} />, <M t={'a(t) = 6t - {3*(p + q)}'} />, so <M t={'a({T}) = {6*T} - {3*(p + q)} = {6*T - 3*(p + q)}'} /> m/s².
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="motion-rest" type="set" params={{ p: { min: 1, max: 3, value: 1 }, q: { min: 3, max: 6, value: 3 } }} where="p < q and mod(p + q, 2) == 0" answer={['p', 'q']} difficulty="easy">
+
+A particle moves with <M t={'s(t) = t^3 - {1.5*(p + q)}t^2 + {3*p*q}t'} /> metres. At which times is it at rest? Separate the times with commas.
+
+<Hint>
+
+Solve $`v(t) = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'3t^2 - {3*(p + q)}t + {3*p*q} = 3(t - {p})(t - {q})'} />, so <M t={'t = {p}'} /> and <M t={'t = {q}'} /> s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="motion-state" difficulty="medium">
+
+A cart on a track has position $`s(t) = t^3 - 9t^2 + 24t`$ metres. What is happening at $`t = 2.5`$ s?
+
+<Choice why="Check the sign of $v(2.5)$: it is negative, so the cart is going backward.">Moving forward and speeding up</Choice>
+<Choice why="Check the sign of $v(2.5)$: it is negative, so the cart is going backward.">Moving forward and slowing down</Choice>
+<Choice correct>Moving backward and speeding up</Choice>
+<Choice why="Slowing down needs $v$ and $a$ of opposite signs. Here both are negative.">Moving backward and slowing down</Choice>
+
+<Hint>
+
+Compare the signs of $`v(2.5)`$ and $`a(2.5)`$.
+
+</Hint>
+
+<Solution>
+
+$`v(2.5) = -2.25`$ m/s and $`a(2.5) = -3`$ m/s². Both negative: backward and speeding up.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="total-distance" answer={44} unit="m" difficulty="hard">
+
+A cart has position $`s(t) = t^3 - 9t^2 + 24t`$ metres at time $`t`$ seconds. What total distance does it travel between $`t = 0`$ and $`t = 6`$? Count every metre it rolls, forward or backward, not just its displacement.
+
+<Hint>
+
+Find where $`v(t) = 0`$: that's where it turns round.
+
+</Hint>
+
+<Hint>
+
+$`s(0) = 0`$, $`s(2) = 20`$, $`s(4) = 16`$, $`s(6) = 36`$.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[2, 4]}>At which times does the cart turn round (where $`v(t) = 0`$)? Separate them with commas.</Step>
+<Step answer={4} unit="m">How far does it roll backward, between those two times?</Step>
+<Step answer={40} unit="m">How far does it roll forward in total, on the other two legs?</Step>
+</Steps>
+
+<Solution>
+
+Three legs:
+
+```math
+|s(2) - s(0)| + |s(4) - s(2)| + |s(6) - s(4)| = 20 + 4 + 20 = 44 \text{ m}.
+```
+
+The displacement is only 36 m: those 4 m backward got driven twice.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="example" title="Free fall">
+
+Pop a champagne cork straight up from 2 m at 15 m/s (ignoring air resistance): $`h(t) = 2 + 15t - 4.9t^2`$. Then $`v(t) = 15 - 9.8t`$ and $`a(t) = -9.8`$ m/s², which is gravity. It tops out when $`v = 0`$, at $`t = \frac{15}{9.8} \approx 1.53`$ s.
+
+</Callout>
+
+<Exercise id="max-height" params={{ h0: { list: [2, 1, 1.5], value: 2 }, v: { list: [15, 10, 12, 20], value: 15 } }} answer="h0 + v^2/19.6" tol={0.002} unit="m" difficulty="medium"
+	mistakes={[{ answer: 'v^2/19.6', why: 'That is how far it rises. It started above the ground.' }]}>
+
+A champagne cork popped straight up has height <M t={'h(t) = {h0} + {v}t - 4.9t^2'} /> metres after $`t`$ seconds. How high does it get?
+
+<Hint>
+
+It tops out when $`h'(t) = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h'(t) = {v} - 9.8t = 0`} /> at <M t={String.raw`t = \frac{{v}}{9.8} \approx {v/9.8}`} digits={4} /> s, where
+
+<M t={String.raw`h = {h0} + {v}t - 4.9t^2 = {h0} + \frac{{v}^2}{9.8} - 4.9\cdot\frac{{v}^2}{9.8^2} = {h0} + \frac{{v^2}}{19.6} \approx {h0} + {v^2/19.6} = {h0 + v^2/19.6} \text{ m}.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Jerk, comfort and safety">
+
+You barely notice steady acceleration. What spills your coffee is a sudden change in it, the jerk $`s'''`$. That's why railways don't join a straight track straight onto a circular curve: a transition curve (a clothoid) in between lets the sideways acceleration build up gradually.
+
+</Callout>
+
+## Patterns in nth derivatives
+
+Some functions repeat themselves, so you can write down $`f^{(n)}`$ for any $`n`$.
+
+<Callout type="example" title="Four classic patterns">
+
+- Exponential: $`\dfrac{d^n}{dx^n}e^{kx} = k^ne^{kx}`$.
+- Sine and cosine cycle every 4: $`\sin x \to \cos x \to -\sin x \to -\cos x \to \sin x`$. Only $`n`$'s remainder mod 4 matters.
+- Powers: $`\dfrac{d^n}{dx^n}x^n = n(n-1)\cdots 2\cdot 1 = n!`$, then 0.
+- Reciprocal: $`x^{-1}`$ gives $`-x^{-2}`$, $`2x^{-3}`$, $`-6x^{-4}`$, $`24x^{-5}`$, … so $`f^{(n)}(x) = \dfrac{(-1)^n\,n!}{x^{n+1}}`$.
+
+</Callout>
+
+[Taylor series](/learn/calculus/taylor-series) will build whole functions out of these patterns.
+
+<Exercise id="exp-second" params={{ k: { min: 2, max: 6, value: 3 } }} answer="k^2*e^(k*x)" difficulty="easy"
+	mistakes={[{ answer: 'k*e^(k*x)', why: 'That is the first derivative. Go once more.' }]}>
+
+Find <M t={String.raw`\dfrac{d^2}{dx^2}e^{{k}x}`} />.
+
+<Hint>
+
+Each derivative brings out a <P e="k" />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{k}e^{{k}x}'} />, then <M t={'{k^2}e^{{k}x}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sin-99" difficulty="medium">
+
+What is $`\dfrac{d^{99}}{dx^{99}}\sin x`$?
+
+<Choice why="Back to $\sin x$ only every 4 derivatives, and 99 is not a multiple of 4.">$`\sin x`$</Choice>
+<Choice why="That is where the cycle is after 1, 5, 9, … derivatives. Find the remainder of 99 divided by 4.">$`\cos x`$</Choice>
+<Choice why="That is where the cycle is after 2, 6, 10, … derivatives. Find the remainder of 99 divided by 4.">$`-\sin x`$</Choice>
+<Choice correct>$`-\cos x`$</Choice>
+
+<Hint>
+
+What's 99 mod 4?
+
+</Hint>
+
+<Solution>
+
+$`99 = 4\cdot 24 + 3`$, so it's the same as the third derivative, $`-\cos x`$.
+
+</Solution>
+
+</Exercise>
+
+## The second derivative and the shape of a graph
+
+$`f'`$ says up or down. $`f''`$ is the rate of change of the slope, so it says which way the graph bends.
+
+- $`f'' \gt 0`$: the slope is increasing and the graph bends up like a cup. It's *concave up*.
+- $`f'' \lt 0`$: it bends down like a cap. It's *concave down*.
+- Where the bending switches is an *inflection point*.
+
+Slide the point along $`x^3 - 3x`$ and watch the tangent. Left of 0 its slope falls, right of 0 it rises. At 0 the bending flips.
+
+<FunctionPlot
+	fns={[{ fn: 'x^3 - 3*x', label: 'f(x) = x³ − 3x' }, { fn: '(3*a^2 - 3)*(x - a) + a^3 - 3*a', label: 'tangent at x = a', dash: true }, { fn: '6*x', label: "f″(x) = 6x", color: '#2a9d8f', dash: true }]}
+	params={{ a: { min: -2.2, max: 2.2, value: -1.5, step: 0.05 } }}
+	points={[{ x: 'a', y: 'a^3 - 3*a' }]}
+	bbox={[-3, 5, 3, -5]}
+	caption="Concave down where f″ < 0, up where f″ > 0. Inflection at x = 0."
+/>
+
+<Callout type="key" title="The second derivative test, in a sentence">
+
+Where $`f'(a) = 0`$, $`f''(a) \gt 0`$ means a cup: a local minimum. $`f''(a) \lt 0`$ means a cap: a local maximum. More in [curve sketching](/learn/calculus/curve-sketching).
+
+</Callout>
+
+<Exercise id="concavity-point" difficulty="easy">
+
+Is $`f(x) = x^3 - 3x`$ concave up or concave down at $`x = -1`$, and what does that say about the flat tangent there?
+
+<Choice why="Check the sign of $f''(-1)$: it is negative, so the graph bends like a cap.">Concave up: $`x = -1`$ is a local minimum</Choice>
+<Choice correct>Concave down: $`x = -1`$ is a local maximum</Choice>
+<Choice why="An inflection point needs $f''$ to be zero and change sign; $f''(-1)$ is not zero.">Neither: $`x = -1`$ is an inflection point</Choice>
+
+<Hint>
+
+Find $`f'(-1)`$ and $`f''(-1)`$.
+
+</Hint>
+
+<Solution>
+
+$`f'(-1) = 0`$ and $`f''(-1) = -6 \lt 0`$. Flat and capped: a peak, at $`f(-1) = 2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="epidemic-inflection" difficulty="medium">
+
+Total ticket sales $`N(t)`$ for a concert tour are still rising. The promoter says the sales curve has passed its inflection point. What does that mean?
+
+<Choice why="Total sales are still rising. The inflection point is about the rate, $N'$, not about $N$.">Total sales have started to fall</Choice>
+<Choice correct>Tickets sold per day have peaked and are now falling</Choice>
+<Choice why="Past its peak, the daily count falls, but tickets are still selling.">Tickets sold per day have dropped to zero</Choice>
+<Choice why="If the daily count were still rising, $N''$ would still be positive: that is before the inflection point.">Tickets sold per day are still rising, but more slowly</Choice>
+
+<Hint>
+
+Tickets sold per day is $`N'`$. What changes sign at an inflection point?
+
+</Hint>
+
+<Solution>
+
+At the inflection point $`N''`$ goes from positive to negative, so $`N'`$, the daily count, stops rising and starts falling. $`N`$ itself keeps rising: tickets already sold stay sold.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Bending beams">
+
+A beam's deflection $`y(x)`$ obeys $`EI\,y''(x) = M(x)`$, with $`M`$ the bending moment, $`E`$ the material's stiffness and $`I`$ a property of the cross-section. The stress peaks where $`|y''|`$ does, and that's where the beam needs the most material.
+
+</Callout>
+
+## Second derivatives of implicit curves
+
+Differentiate the formula for $`y'`$ again, and wherever $`y'`$ pops up, substitute what you know.
+
+<Exercise id="circle-second" answer="-25/y^3" vars={['x', 'y']} difficulty="hard">
+
+On the circle $`x^2 + y^2 = 25`$, [implicit differentiation](/learn/calculus/implicit-differentiation) gave $`y' = -\frac{x}{y}`$. Find $`y''`$ and simplify it using the circle's equation. (Answer in terms of $`y`$.)
+
+<Hint>
+
+Quotient rule, remembering $`y`$ depends on $`x`$: $`y'' = -\dfrac{y - x y'}{y^2}`$.
+
+</Hint>
+
+<Hint>
+
+Substitute $`y' = -\frac xy`$, then use $`x^2 + y^2 = 25`$.
+
+</Hint>
+
+<Steps>
+<Step answer="(x^2 + y^2)/y" vars={['x', 'y']}>In $`y'' = -\dfrac{y - x y'}{y^2}`$, put in $`y' = -\frac xy`$. Write the top, $`y - xy'`$, as a single fraction in $`x`$ and $`y`$.</Step>
+<Step answer="-(x^2 + y^2)/y^3" vars={['x', 'y']}>So what is $`y''`$, in $`x`$ and $`y`$, before using the circle's equation?</Step>
+</Steps>
+
+<Solution>
+
+```math
+y'' = -\frac{y - xy'}{y^2} = -\frac{y - x\left(-\frac{x}{y}\right)}{y^2} = -\frac{y^2 + x^2}{y^3} = -\frac{25}{y^3}.
+```
+
+Top half: $`y'' \lt 0`$, a cap. Bottom half: a cup. Which is a circle.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="nixon" difficulty="medium">
+
+Let $`P(t)`$ be the price level at time $`t`$. Translate Nixon's "the rate of increase of inflation is decreasing" into statements about derivatives of $`P`$, assuming prices were rising and inflation was increasing.
+
+<Hint>
+
+Inflation is roughly $`P'`$.
+
+</Hint>
+
+<Solution>
+
+- Prices rising: $`P' \gt 0`$.
+- Inflation (the rate of price increase, $`P'`$) is increasing: $`P'' \gt 0`$.
+- The rate of increase of inflation is decreasing: $`P''' \lt 0`$.
+
+The good news was about $`P'''`$. (Strictly, inflation is $`P'/P`$, but the point stands.)
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`v = s'`$, $`a = s''`$, jerk $`= s'''`$. Same signs for $`v`$ and $`a`$: speeding up.
+- $`f'' \gt 0`$ is a cup, $`f'' \lt 0`$ a cap, and the switch is an inflection point.
+- $`e^{kx}`$ gives $`k^ne^{kx}`$, sine and cosine repeat every 4.
+
+Next, [related rates](/learn/calculus/related-rates): the chain rule applied to things that change together, like a ladder sliding down a wall.

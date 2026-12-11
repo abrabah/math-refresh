@@ -1,0 +1,534 @@
+---
+title: Algebraic Expressions
+description: Letters for numbers, and how to expand, factor and simplify them.
+keywords: [variable, expression, term, coefficient, like terms, distributive law, expand, FOIL, factorise, factor, special products, difference of squares, perfect square, algebraic fraction, simplify]
+minutes: 40
+section: Numbers & algebra
+prerequisites: [foundations/exponents-and-roots, foundations/numbers-and-arithmetic]
+warmup: ['foundations/numbers-and-arithmetic#order-basic', 'foundations/exponents-and-roots#simplify-laws']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import AreaModelExpand from '#lib/demos/foundations/AreaModelExpand.svelte';
+	import DifferenceOfSquaresArea from '#lib/demos/foundations/DifferenceOfSquaresArea.svelte';
+	import LawnWithPath from '#lib/demos/foundations/LawnWithPath.svelte';
+</script>
+
+Sending a parcel costs 3.50 € plus 1.80 € per kilogram. You could work out the price for 3 kg, then 4, then 5. Or you could write $`3.50 + 1.80m`$ once and be done with every parcel at the same time.
+
+That's algebra: letters standing for numbers. Most of the skill is rewriting an expression into whichever shape is useful right now, expanded, factored or simplified.
+
+## The vocabulary
+
+A *variable* is a letter standing for a number, like $`x`$ or $`m`$. An *expression* combines numbers and variables with operations, like $`3x^2 - 2x + 7`$. No equals sign: it's a quantity, not a claim.
+
+- *Terms* are the pieces between $`+`$ and $`-`$: $`3x^2`$, $`-2x`$, $`7`$. The sign belongs to the term after it.
+- A *coefficient* is the number in front: 3 in $`3x^2`$, $`-2`$ in $`-2x`$, and an invisible 1 in $`x^2`$.
+- A *constant* has no variable: $`7`$.
+- *Like terms* have exactly the same variable part. $`5xy`$ and $`-2xy`$ are; $`x^2`$ and $`x`$ aren't, nor are $`xy`$ and $`x^2y`$.
+
+Multiplication signs usually vanish: $`3x`$ is $`3 \cdot x`$, $`2ab`$ is $`2 \cdot a \cdot b`$.
+
+To *evaluate*, substitute and compute. Put negative numbers in brackets or the signs will bite you:
+
+```math
+x = -2:\quad 3x^2 - 2x + 7 = 3(-2)^2 - 2(-2) + 7 = 12 + 4 + 7 = 23.
+```
+
+<Exercise id="evaluate-fahrenheit" answer={-40} unit="°F" difficulty="easy">
+
+A temperature of $`C`$ degrees Celsius is $`1.8C + 32`$ degrees Fahrenheit. Evaluate this at $`C = -40`$.
+
+<Hint>
+
+$`1.8 \cdot (-40) = -72`$.
+
+</Hint>
+
+<Solution>
+
+$`1.8(-40) + 32 = -72 + 32 = -40`$. At $`-40`$ the two scales agree, the one temperature you never need to convert.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="evaluate-expr" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 2, max: 6, value: 2 }, c: { min: 1, max: 9, value: 1 }, n: { min: 1, max: 4, value: 2 } }} answer="a*n^2 + b*n + c" difficulty="easy"
+	mistakes={[
+		{ answer: '-a*n^2 + b*n + c', why: 'A negative number squared is positive. Use brackets when you substitute.' },
+		{ answer: 'a*n^2 - b*n + c', why: 'Check the middle term: minus times minus is plus.' }
+	]}>
+
+Evaluate <M t={'{a}x^2 - {b}x + {c}'} /> when <M t={'x = -{n}'} />.
+
+<Hint>
+
+Substitute <M t={'(-{n})'} /> with brackets; <M t={'(-{n})^2 = {n^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a}(-{n})^2 - {b}(-{n}) + {c} = {a} \cdot {n^2} + {b*n} + {c} = {a*n^2 + b*n + c}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Collecting like terms
+
+Like terms combine by adding coefficients, the way 3 apples and 5 apples make 8:
+
+```math
+5x + 2y - 3x + 4y + 1 = (5x - 3x) + (2y + 4y) + 1 = 2x + 6y + 1.
+```
+
+$`2x + 6y`$ won't go any further. Apples and bananas.
+
+## The distributive law and expanding
+
+If you remember one rule from algebra, make it the *distributive law*:
+
+```math
+a(b + c) = ab + ac.
+```
+
+Multiplying a bracket means multiplying everything inside it. Using this to remove brackets is called *expanding*.
+
+<Callout type="example" title="A minus sign in front of a bracket">
+
+A minus in front multiplies every term by $`-1`$:
+
+```math
+\begin{aligned}
+3(2x - 5) - 2(x - 4) &= 6x - 15 - 2x + 8 \\
+&= 4x - 7.
+\end{aligned}
+```
+
+The step people miss: $`-2 \cdot (-4) = +8`$.
+
+</Callout>
+
+<FadedExample title="Expand and simplify 4(x − 2) − 3(x − 5)">
+<Line answer="4x - 8" vars={['x']} prompt="4(x − 2) =">$`4(x - 2) = 4x - 8`$.</Line>
+<Line answer="-3x + 15" vars={['x']} prompt="−3(x − 5) =">$`-3(x - 5) = -3x + 15`$: minus times minus is plus.</Line>
+<Line>Collect: $`4x - 8 - 3x + 15 = x + 7`$.</Line>
+</FadedExample>
+
+<Exercise id="collect-like-terms" params={{ p: { min: 3, max: 6, value: 4 }, q: { min: 2, max: 5, value: 3 }, s: { min: 2, max: 6, value: 5 }, v: { min: 1, max: 5, value: 2 } }} answer="(p - 1)*a + (q + s)*b - v" vars={['a', 'b']} difficulty="easy"
+	mistakes={[{ answer: '(p + 1)*a + (q + s)*b - v', why: 'Handing an avocado back takes it off the total.' }]}>
+
+At a market stall avocados cost $`a`$ € each and mangoes $`b`$ € each. You buy <P e="p" /> avocados and <P e="q" /> mangoes, hand one avocado back, add <P e="s" /> mangoes, and pay with a <P e="v" money /> € voucher. Simplify the total, <M t={'{p}a + {q}b - a + {s}b - {v}'} />.
+
+<Hint>
+
+Group the $`a`$ terms, the $`b`$ terms and the constants.
+
+</Hint>
+
+<Solution>
+
+<M t={'({p}a - a) + ({q}b + {s}b) - {v} = {p - 1}a + {q + s}b - {v}'} />: <P e="p - 1" /> avocados, <P e="q + s" /> mangoes, minus the voucher.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="expand-single" params={{ k: { min: 3, max: 7, value: 5 }, m: { min: 2, max: 5, value: 3 }, n: { min: 2, max: 15, value: 14 } }} where="k*m != n" answer="(k - 1)*x + k*m - n" vars={['x']} difficulty="easy"
+	mistakes={[
+		{ answer: '(k - 1)*x + k*m + n', why: 'The minus in front of the second bracket flips both of its signs.' },
+		{ answer: '(k - 1)*x + m - n', why: 'The number in front multiplies everything in its bracket.' }
+	]}>
+
+Expand and simplify <M t={'{k}(x + {m}) - (x + {n})'} />.
+
+<Hint>
+
+The minus flips both signs in the second bracket.
+
+</Hint>
+
+<Solution>
+
+<M t={'{k}x + {k*m} - x - {n} = {k - 1}x + {k*m - n}'} />.
+
+</Solution>
+
+</Exercise>
+
+### Two brackets
+
+Multiply every term in the first bracket by every term in the second:
+
+```math
+(a + b)(c + d) = ac + ad + bc + bd.
+```
+
+A rectangle of width $`a + b`$ and height $`c + d`$ splits into four smaller ones, and that's the whole proof. Untick "square" for the general case, then tick it again for $`(a + b)^2`$.
+
+<AreaModelExpand />
+
+<Callout type="example" title="Expanding two brackets">
+
+```math
+\begin{aligned}
+(x + 3)(x - 5) &= x\cdot x + x\cdot(-5) + 3\cdot x + 3\cdot(-5) \\
+&= x^2 - 5x + 3x - 15 \\
+&= x^2 - 2x - 15.
+\end{aligned}
+```
+
+Some people remember the four products as FOIL: First, Outer, Inner, Last. With bigger brackets, just make sure every pair meets once: $`(x + 1)(x^2 - x + 2)`$ has $`2 \times 3 = 6`$ products.
+
+</Callout>
+
+<Exercise id="expand-double" params={{ a: { min: 2, max: 7, value: 3 }, b: { min: 2, max: 8, value: 5 } }} where="abs(b - a) >= 2" answer="x^2 + (b - a)*x - a*b" vars={['x']} difficulty="easy"
+	mistakes={[
+		{ answer: 'x^2 - a*b', why: 'There are four products, not two: you lost the two middle ones.' },
+		{ answer: 'x^2 + (b - a)*x + a*b', why: 'Check the sign of the last product: minus times plus is minus.' }
+	]}>
+
+Expand <M t={'(x - {a})(x + {b})'} />.
+
+<Hint>
+
+Four products: <M t={String.raw`x\cdot x`} />, <M t={String.raw`x \cdot {b}`} />, <M t={String.raw`-{a}\cdot x`} />, <M t={String.raw`-{a} \cdot {b}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'x^2 + {b}x - {a}x - {a*b} = x^2 + {b - a}x - {a*b}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Special products
+
+Three products turn up so often you should know them cold.
+
+<Callout type="theorem" title="Special products">
+
+```math
+\begin{aligned}
+(a + b)^2 &= a^2 + 2ab + b^2 \\
+(a - b)^2 &= a^2 - 2ab + b^2 \\
+(a + b)(a - b) &= a^2 - b^2
+\end{aligned}
+```
+
+</Callout>
+
+The first is the square in the demo: $`a^2`$, $`b^2`$ and two $`ab`$ rectangles. Forgetting the $`2ab`$ is the classic algebra mistake. The third is the *difference of two squares*: expand it and the middle terms cancel.
+
+<DifferenceOfSquaresArea />
+
+They're also a party trick:
+
+```math
+\begin{aligned}
+51^2 &= (50 + 1)^2 = 2500 + 100 + 1 = 2601, \\
+49 \cdot 51 &= (50 - 1)(50 + 1) = 2500 - 1 = 2499.
+\end{aligned}
+```
+
+<Exercise id="expand-square" params={{ k: { min: 2, max: 5, value: 2 }, m: { min: 1, max: 7, value: 3 } }} answer="k^2*x^2 - 2*k*m*x + m^2" vars={['x']} difficulty="easy"
+	mistakes={[
+		{ answer: 'k^2*x^2 + m^2', why: 'You forgot the middle term, the two rectangles $2ab$.' },
+		{ answer: 'k*x^2 - 2*k*m*x + m^2', why: 'Square the whole first term, number included.' }
+	]}>
+
+Expand <M t={'({k}x - {m})^2'} />.
+
+<Hint>
+
+Use $`(a - b)^2`$ with <M t={'a = {k}x'} /> and <M t={'b = {m}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({k}x)^2 - 2\cdot({k}x)\cdot {m} + {m}^2 = {k^2}x^2 - {2*k*m}x + {m^2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mental-square" params={{ n: { list: [99, 98, 97, 101, 102, 103], value: 99 } }} answer="n^2" difficulty="medium"
+	mistakes={[{ answer: '10000 + (n - 100)^2', why: 'You forgot the middle term, $2ab$.' }]}>
+
+Compute <M t={'{n}^2'} /> in your head with a special product.
+
+<Hint>
+
+<M t={'{n} = 100 + {n - 100}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(100 + {n - 100})^2 = 10\,000 + {200*(n - 100)} + {(n - 100)^2} = {n^2}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Factoring
+
+*Factoring* (or *factorising*) runs expanding backwards: it turns a sum into a product. Products are what you want when solving equations, because if a product is zero, at least one of its factors is. Try these in order.
+
+First, take out a common factor, the biggest one every term shares:
+
+```math
+6x^3 - 9x^2 = 3x^2(2x - 3).
+```
+
+Second, spot a special product read backwards:
+
+```math
+x^2 - 49 = (x - 7)(x + 7), \qquad x^2 + 10x + 25 = (x + 5)^2.
+```
+
+Third, for $`x^2 + bx + c`$: since $`(x + p)(x + q) = x^2 + (p + q)x + pq`$, hunt for two numbers that multiply to $`c`$ and add to $`b`$.
+
+<Callout type="example" title="Factoring a trinomial">
+
+Factor $`x^2 - 2x - 15`$. We need $`pq = -15`$ and $`p + q = -2`$. The pairs are $`(1, -15)`$, $`(-1, 15)`$, $`(3, -5)`$, $`(-3, 5)`$, and $`3, -5`$ adds to $`-2`$:
+
+```math
+x^2 - 2x - 15 = (x + 3)(x - 5).
+```
+
+You expanded exactly this above.
+
+</Callout>
+
+Fourth, when the $`x^2`$ coefficient isn't 1, as in $`ax^2 + bx + c`$, use the *ac method*. Find two numbers that multiply to $`ac`$ and add to $`b`$, split the middle term with them, and factor in pairs (*grouping*).
+
+<Callout type="example" title="The ac method">
+
+Factor $`2x^2 + 7x + 3`$. Here $`ac = 6`$ and $`b = 7`$, so the numbers are 1 and 6.
+
+```math
+\begin{aligned}
+2x^2 + 7x + 3 &= 2x^2 + x + 6x + 3 &&\text{split } 7x = x + 6x \\
+&= x(2x + 1) + 3(2x + 1) &&\text{factor each pair} \\
+&= (2x + 1)(x + 3) &&\text{common factor } (2x + 1)
+\end{aligned}
+```
+
+</Callout>
+
+Always factor completely. After pulling out a common factor, check whether what's left breaks down further.
+
+<Exercise id="factor-trinomial" type="set" answer={[3, -4]} difficulty="easy"
+	mistakes={[{ answer: [-3, 4], why: 'Those multiply to −12 but add to +1. Swap the signs.' }]}>
+
+Write $`x^2 - x - 12 = (x + p)(x + q)`$. Enter $`p`$ and $`q`$, separated by a comma.
+
+<Hint>
+
+You need $`pq = -12`$ and $`p + q = -1`$.
+
+</Hint>
+
+<Solution>
+
+$`3`$ and $`-4`$: product $`-12`$, sum $`-1`$. So $`x^2 - x - 12 = (x + 3)(x - 4)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="factor-ball-height" params={{ v: { list: [20, 10, 15, 25, 30], value: 20 } }} answer="v/5 - t" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'v - t', why: 'Divide every term by $5t$, the first one included.' }]}>
+
+A pebble fired straight up from a slingshot at <P e="v" /> m/s is <M t={'{v}t - 5t^2'} /> metres above the ground after $`t`$ seconds. Factor this as $`5t \cdot (\ldots)`$. What goes in the bracket?
+
+<Hint>
+
+Divide each term by $`5t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'{v}t - 5t^2 = 5t({v/5} - t)'} />. The height is zero when $`t = 0`$ or <M t={'t = {v/5}'} />: the pebble comes back down after <P e="v/5" /> seconds.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="factor-completely" difficulty="medium">
+
+Which is the complete factorisation of $`2x^3 - 18x`$?
+
+<Choice why="Every term also shares a factor of x, so the common factor isn't finished.">$`2(x^3 - 9x)`$</Choice>
+<Choice why="True, but x² − 9 is a difference of squares and breaks down further.">$`2x(x^2 - 9)`$</Choice>
+<Choice correct>$`2x(x - 3)(x + 3)`$</Choice>
+<Choice why="A difference of squares gives (x − 3)(x + 3), not a perfect square.">$`2x(x - 3)^2`$</Choice>
+
+<Hint>
+
+Take out the biggest common factor, then look at what's left.
+
+</Hint>
+
+<Solution>
+
+$`2x^3 - 18x = 2x(x^2 - 9) = 2x(x - 3)(x + 3)`$. $`2(x^3 - 9x)`$ and $`2x(x^2 - 9)`$ are true but unfinished; $`2x(x - 3)^2`$ expands to $`2x^3 - 12x^2 + 18x`$, a different polynomial.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="factor-ac" answer="3x + 2" difficulty="hard"
+	mistakes={[{ answer: '3x - 2', why: 'Expand $(2x - 1)(3x - 2)$ and compare its middle term with $+x$.' }]}>
+
+Factor $`6x^2 + x - 2`$. One factor is $`(2x - 1)`$. What is the other?
+
+<Steps>
+<Step answer={-12}>What is $`ac`$ for $`6x^2 + x - 2`$?</Step>
+<Step type="set" answer={[4, -3]}>Which two numbers multiply to $`ac`$ and add to 1? Separate them with a comma.</Step>
+</Steps>
+
+<Hint>
+
+Which two numbers multiply to $`ac = -12`$ and add to 1?
+
+</Hint>
+
+<Hint>
+
+Split the middle: $`6x^2 + 4x - 3x - 2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+6x^2 + 4x - 3x - 2 = 2x(3x + 2) - 1(3x + 2) = (2x - 1)(3x + 2).
+```
+
+</Solution>
+
+</Exercise>
+
+## Simplifying algebraic fractions
+
+Factor top and bottom, then cancel common factors:
+
+```math
+\frac{x^2 - 9}{x^2 + x - 6} = \frac{(x - 3)(x + 3)}{(x - 2)(x + 3)} = \frac{x - 3}{x - 2}, \qquad x \ne -3,\ x \ne 2.
+```
+
+Keep the conditions. The original is undefined at $`x = -3`$ and $`x = 2`$, and cancelling doesn't change that.
+
+<Callout type="warning" title="Cancel factors, never terms">
+
+In $`\dfrac{x + 6}{x}`$ you can't cancel the $`x`$'s, because $`x`$ doesn't multiply the whole top. Try $`x = 2`$: $`\tfrac{8}{2} = 4`$, but "cancelling" gives 7. The honest simplification is $`1 + \dfrac{6}{x}`$.
+
+</Callout>
+
+<Exercise id="simplify-fraction-expr" params={{ a: { min: 2, max: 5, value: 2 }, b: { min: 1, max: 4, value: 1 } }} where="a != b" answer="(x + a)/(x - b)" vars={['x']} domain={[6, 9]} difficulty="medium"
+	mistakes={[{ answer: '-a^2/(-(a + b)*x + a*b)', why: 'You cancelled the $x^2$ terms. Cancel factors, never terms.' }]}>
+
+Simplify <M t={String.raw`\dfrac{x^2 - {a^2}}{x^2 - {a + b}x + {a*b}}`} />.
+
+<Hint>
+
+The top is a difference of squares, and the bottom needs two numbers multiplying to <P e="a*b" /> and adding to <M t={'-{a + b}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{x^2 - {a^2}}{x^2 - {a + b}x + {a*b}} = \frac{(x - {a})(x + {a})}{(x - {a})(x - {b})} = \frac{x + {a}}{x - {b}}, \qquad x \ne {b},\ x \ne {a}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Where expressions are used
+
+<Callout type="engineering">
+
+Rewriting an expression can make a computer faster. $`ax^3 + bx^2 + cx + d`$ takes 6 multiplications as written. In Horner's form, $`((ax + b)x + c)x + d`$, it takes 3. Same value, half the work.
+
+</Callout>
+
+<Exercise id="garden-path" answer="4x^2 + 32x" difficulty="hard"
+	mistakes={[{ answer: 'x^2 + 16x', why: 'The path is on both sides, so each length grows by $2x$, not $x$.' }]}>
+
+A lawn measures 10 m by 6 m. A path $`x`$ metres wide runs all the way around it. Write the area of the path, expanded and simplified.
+
+<LawnWithPath length="10" width="6" />
+
+<Steps>
+<Step answer="10 + 2x" vars={['x']}>How long is the outer rectangle, lawn plus path, on its 10 m side?</Step>
+<Step answer="4x^2 + 32x + 60" vars={['x']}>Expand the area of the outer rectangle, lawn plus path.</Step>
+</Steps>
+
+<Hint>
+
+Lawn plus path is $`(10 + 2x)`$ by $`(6 + 2x)`$. Why $`2x`$?
+
+</Hint>
+
+<Hint>
+
+Path area is outer area minus lawn area.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+(10 + 2x)(6 + 2x) - 10\cdot 6 &= 60 + 20x + 12x + 4x^2 - 60 \\
+&= 4x^2 + 32x \quad \text{m}^2.
+\end{aligned}
+```
+
+A 1 m path is $`36\ \text{m}^2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-square" difficulty="medium">
+
+A colleague writes $`(a + b)^2 = a^2 + b^2`$. Give a numerical counterexample, and use the area of a square of side $`a + b`$ to say what's missing.
+
+<Hint>
+
+Try $`a = b = 1`$.
+
+</Hint>
+
+<Hint>
+
+Cut a square of side $`a + b`$ into pieces and name their areas.
+
+</Hint>
+
+<Solution>
+
+$`a = b = 1`$: $`(1 + 1)^2 = 4`$, but $`1^2 + 1^2 = 2`$.
+
+The square of side $`a + b`$ splits into an $`a \times a`$ square, a $`b \times b`$ square and two $`a \times b`$ rectangles. The colleague forgot the rectangles: the answer is $`a^2 + 2ab + b^2`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+The distributive law does nearly all the work: every term times every term, and a minus in front flips every sign. Know $`(a \pm b)^2 = a^2 \pm 2ab + b^2`$ and $`(a + b)(a - b) = a^2 - b^2`$ by heart.
+
+Factor in order: common factor, special product, product-and-sum, ac method. Cancel factors, never terms.
+
+Next: [linear equations and inequalities](/learn/foundations/linear-equations-and-inequalities).

@@ -1,0 +1,502 @@
+---
+title: Infinite Series
+description: How infinitely many numbers can add up to something finite, and how to tell when they don't.
+keywords: [series, infinite sum, partial sums, geometric series, telescoping series, harmonic series, divergence test, nth term test, repeating decimal]
+minutes: 35
+section: Sequences & series
+prerequisites: [calculus/sequences, foundations/sequences-and-summation]
+warmup: ['calculus/sequences#lim-rational', 'calculus/sequences#lim-geometric-choice', 'foundations/sequences-and-summation#infinite-third']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SeriesPartialSums from '#lib/demos/calculus/SeriesPartialSums.svelte';
+	import SeriesGeometricSquare from '#lib/demos/calculus/SeriesGeometricSquare.svelte';
+</script>
+
+A frog sits 1 metre from the edge of a pond. Each jump covers half the distance that's left. That's infinitely many jumps, so does it ever get there?
+
+Add up the jumps:
+
+```math
+\frac12 + \frac14 + \frac18 + \frac1{16} + \cdots
+```
+
+Infinitely many positive numbers needn't add up to something infinite. This sum is exactly 1 metre. If each jump also takes half as long as the one before, the frog arrives in a finite time too.
+
+## Partial sums
+
+You can't actually do infinitely many additions. So add the first $`N`$ terms and watch what happens as $`N`$ grows. That turns an infinite sum into a [sequence](/learn/calculus/sequences), which we can already handle.
+
+<Callout type="definition" title="Series, partial sums, sum">
+
+Given a sequence $`a_1, a_2, a_3, \ldots`$, the *series* is the expression
+
+```math
+\sum_{n=1}^{\infty} a_n = a_1 + a_2 + a_3 + \cdots
+```
+
+Its *$`N`$-th partial sum* is the ordinary finite sum $`S_N = a_1 + a_2 + \cdots + a_N`$.
+
+If the sequence of partial sums converges, $`S_N \to S`$, the series *converges* and $`S`$ is its *sum*: $`\sum a_n = S`$. Otherwise the series *diverges*.
+
+</Callout>
+
+Keep two sequences apart: the terms $`a_n`$ you add, and the running total $`S_N`$. Only the running total has to settle. In the demo the bars are terms and the red line is the total. Try the harmonic series $`\sum \frac1n`$: its bars shrink to nothing and the line keeps climbing.
+
+<SeriesPartialSums />
+
+<Exercise id="partial-sum-harmonic" answer="25/12" difficulty="easy">
+
+Compute $`S_4`$ of $`\displaystyle\sum_{n=1}^{\infty} \frac1n`$.
+
+<Hint>
+
+$`S_4 = 1 + \frac12 + \frac13 + \frac14`$, over a common denominator of 12.
+
+</Hint>
+
+<Solution>
+
+```math
+S_4 = \frac{12}{12} + \frac{6}{12} + \frac{4}{12} + \frac{3}{12} = \frac{25}{12} \approx 2.083.
+```
+
+</Solution>
+
+</Exercise>
+
+## Geometric series
+
+If you learn one series, learn this one. In a *geometric series* each term is a fixed multiple $`r`$ of the one before:
+
+```math
+\sum_{n=0}^{\infty} a r^n = a + ar + ar^2 + ar^3 + \cdots
+```
+
+$`r`$ is the *common ratio*. The frog's series has $`a = \frac12`$ and $`r = \frac12`$. Below, each piece fills half the empty space, so after $`n`$ pieces only $`\frac{1}{2^n}`$ is left empty.
+
+<SeriesGeometricSquare />
+
+For general $`r`$, multiply the partial sum by $`r`$ and subtract. Almost everything cancels:
+
+```math
+\begin{aligned}
+S_N &= a + ar + ar^2 + \cdots + ar^{N-1} \\
+r S_N &= \phantom{a + {}} ar + ar^2 + \cdots + ar^{N-1} + ar^N \\
+S_N - rS_N &= a - ar^N.
+\end{aligned}
+```
+
+So for $`r \ne 1`$, $`S_N = a\,\dfrac{1 - r^N}{1 - r}`$. As $`N \to \infty`$, $`r^N \to 0`$ exactly when $`\lvert r\rvert < 1`$.
+
+<Callout type="theorem" title="Geometric series">
+
+If $`\lvert r \rvert < 1`$, the geometric series converges and
+
+```math
+\sum_{n=0}^{\infty} a r^n = \frac{a}{1 - r} = \frac{\text{first term}}{1 - \text{ratio}}.
+```
+
+If $`\lvert r \rvert \ge 1`$ (and $`a \ne 0`$), it diverges.
+
+</Callout>
+
+Remember it as "first term over one minus ratio". Series don't always start at $`n = 0`$, and the words survive that.
+
+<Callout type="example" title="Three geometric series">
+
+1. $`\displaystyle\sum_{n=0}^{\infty} \left(\frac{1}{3}\right)^n = 1 + \frac13 + \frac19 + \cdots = \frac{1}{1 - 1/3} = \frac32`$.
+2. $`\displaystyle\sum_{n=1}^{\infty} \frac{4}{(-2)^n}`$: the first term ($`n = 1`$) is $`-2`$, the ratio is $`-\frac12`$. Sum $`= \dfrac{-2}{1 + 1/2} = -\dfrac43`$.
+3. $`\displaystyle\sum_{n=0}^{\infty} \frac{3^n}{2^n}`$: ratio $`\frac32 > 1`$, so it diverges.
+
+</Callout>
+
+<FadedExample title="Sum of (1/2)ⁿ from n = 2">
+<Line>Find $`\displaystyle\sum_{n=2}^{\infty} \left(\frac12\right)^n`$.</Line>
+<Line answer="1/4" prompt="first term =">The first term ($`n = 2`$) is $`\frac14`$.</Line>
+<Line>The ratio is $`\frac12`$, and $`\lvert r\rvert < 1`$.</Line>
+<Line answer="1/2" prompt="sum =">Sum $`= \dfrac{1/4}{1 - 1/2} = \dfrac12`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Repeating decimals and 0.999… = 1">
+
+Every repeating decimal is a geometric series:
+
+```math
+0.\overline{7} = 0.777\ldots = \frac{7}{10} + \frac{7}{100} + \frac{7}{1000} + \cdots = \frac{7/10}{1 - 1/10} = \frac{7}{9}.
+```
+
+With 9s you get $`0.\overline{9} = \frac{9/10}{1 - 1/10} = 1`$. Not "almost 1". An infinite decimal means the limit of its partial sums, and that limit is 1.
+
+</Callout>
+
+<Exercise id="geom-basic" params={{ p: { min: 1, max: 8, value: 2 }, q: { min: 3, max: 9, value: 3 } }} where="p < q and gcd(p, q) == 1"
+	answer="q/(q-p)" difficulty="easy"
+	mistakes={[{ answer: 'p/(q-p)', why: 'The series starts at $n = 0$, so its first term is $1$, not the ratio.' }]}>
+
+Find <M t={String.raw`\displaystyle\sum_{n=0}^{\infty} \left(\frac{p}{q}\right)^n`} />.
+
+<Hint>
+
+First term 1, ratio <M t={String.raw`\frac{p}{q}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lvert r\rvert = \frac{p}{q} < 1`} />, so the sum is <M t={String.raw`\dfrac{1}{1 - {p}/{q}} = \dfrac{1}{{q-p}/{q}} = {q/(q-p)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="geom-shifted" params={{ c: { min: 2, max: 9, value: 5 }, b: { min: 2, max: 6, value: 3 } }} answer="c/(b-1)" difficulty="easy"
+	mistakes={[{ answer: 'c*b/(b-1)', why: 'The series starts at $n = 1$, so the first term is $\\frac{{c}}{{b}}$, not ${c}$.' }]}>
+
+Find <M t={String.raw`\displaystyle\sum_{n=1}^{\infty} \frac{{c}}{{b}^n}`} />.
+
+<Hint>
+
+It starts at $`n = 1`$, so find that first term, then the ratio.
+
+</Hint>
+
+<Solution>
+
+First term <M t={String.raw`\frac{{c}}{{b}}`} />, ratio <M t={String.raw`\frac{1}{{b}}`} />:
+
+<M t={String.raw`\sum_{n=1}^{\infty} \frac{{c}}{{b}^n} = \frac{{c}/{b}}{1 - 1/{b}} = \frac{{c}/{b}}{{b-1}/{b}} = \frac{{c}}{{b-1}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="geom-decimal" params={{ d: { min: 12, max: 98, value: 36 } }} where="mod(d, 11) != 0 and mod(d, 10) != 0" answer="d/99" difficulty="medium"
+	mistakes={[{ answer: 'd/100', why: 'That is only the first pair of digits. Add up the whole geometric series.' }]}>
+
+Write the repeating decimal 0.<P e="d" /><P e="d" /><P e="d" />… as a fraction in lowest terms.
+
+<Hint>
+
+Take the digits in pairs: <M t={String.raw`\frac{{d}}{100} + \frac{{d}}{100^2} + \cdots`} />
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`0.\overline{{d}} = \frac{{d}/100}{1 - 1/100} = \frac{{d}}{99} = \frac{{d/gcd(d,99)}}{{99/gcd(d,99)}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="geom-ball" params={{ h: { min: 4, max: 20, step: 2, value: 10 }, p: { min: 1, max: 4, value: 3 }, q: { min: 2, max: 5, value: 4 } }} where="p < q and gcd(p, q) == 1"
+	answer="h + 2*h*p/(q-p)" unit="m" difficulty="medium"
+	mistakes={[
+		{ answer: 'h + 2*h*q/(q-p)', why: 'The sum starts at $n = 1$, so its first term is ${h}\\cdot\\frac{{p}}{{q}}$, not ${h}$.' },
+		{ answer: 'h + h*p/(q-p)', why: 'The geometric part is counted twice: check the factor 2 in front of the sum.' }
+	]}>
+
+Evaluate <M t={String.raw`\displaystyle {h} + 2\sum_{n=1}^{\infty} {h}\left(\tfrac{p}{q}\right)^n`} />, a length in metres.
+
+<Hint>
+
+The terms of the sum are <P e="h*p/q" digits={3} />, <P e="h*(p/q)^2" digits={3} />, and so on.
+
+</Hint>
+
+<Hint>
+
+The sum is geometric with first term <P e="h*p/q" digits={3} /> and ratio <M t={String.raw`\tfrac{p}{q}`} />.
+
+</Hint>
+
+<Solution>
+
+The geometric part is <M t={String.raw`\dfrac{{h}\cdot {p}/{q}}{1 - {p}/{q}} = {h*p/(q-p)}`} digits={3} /> m, counted twice:
+
+<M t={String.raw`\text{total} = {h} + 2 \cdot {h*p/(q-p)} = {h + 2*h*p/(q-p)} \text{ m}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="geom-multiplier" params={{ pct: { min: 50, max: 90, step: 5, value: 80 } }} answer="1/(1 - pct/100)" unit="million €" difficulty="medium"
+	mistakes={[{ answer: '(pct/100)/(1 - pct/100)', why: 'That counts only the re-spending. The first €1 million is spending too.' }]}>
+
+A town spends €1 million on a new library. The builders spend <P e="pct" /> % of what they earn in town, the shops they pay spend <P e="pct" /> % of that in town, and so on. In this simple model, how much spending does the €1 million create in total?
+
+<Hint>
+
+Total <M t={String.raw`= 1 + {pct/100} + {pct/100}^2 + \cdots`} /> million euros.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sum_{n=0}^{\infty} {pct/100}^n = \frac{1}{1 - {pct/100}} = {1/(1-pct/100)} \text{ million euros}.`} digits={3} display />
+
+Economists call <M t={String.raw`\frac{1}{1 - {pct/100}}`} /> the *multiplier*. Real ones are much smaller, because money leaks out of town as taxes, savings and imports.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Topping up a pool">
+
+Add a dose $`D`$ of chlorine to a swimming pool every evening, with a fraction $`f`$ of it still in the water by the next evening. Right after the $`n`$-th dose the pool holds $`D(1 + f + f^2 + \cdots + f^{n-1})`$, which levels off at $`\frac{D}{1-f}`$. Any regular top-up settles at a steady state like this.
+
+</Callout>
+
+<Exercise id="geom-dose" params={{ dose: { min: 50, max: 200, step: 10, value: 100 }, f: { list: [0.1, 0.2, 0.25, 0.4, 0.5], value: 0.25 } }} answer="dose/(1 - f)" unit="mg" difficulty="medium"
+	mistakes={[{ answer: 'dose*f/(1 - f)', why: 'That is the amount just before a feed. Right after, the new dose has just been added.' }]}>
+
+A hydroponic tomato bed gets <P e="dose" /> mg of nitrogen in its feed water every 12 hours, and <P e="100*f" />% of it is still in the water 12 hours later. In the long run, how much nitrogen is in the water right after a feed?
+
+<Hint>
+
+Right after the $`n`$-th dose: <M t={String.raw`{dose} + {dose}({f}) + {dose}({f})^2 + \cdots + {dose}({f})^{n-1}`} />.
+
+</Hint>
+
+<Solution>
+
+As $`n \to \infty`$ this tends to
+
+<M t={String.raw`\frac{{dose}}{1 - {f}} = \frac{{dose}}{{1-f}} \approx {dose/(1-f)} \text{ mg}.`} digits={1} display />
+
+</Solution>
+
+</Exercise>
+
+## Telescoping series
+
+Few series have a tidy formula for $`S_N`$. Telescoping series do: write each term as a difference and neighbours cancel, like a telescope sliding shut.
+
+<Callout type="example" title="A telescoping series">
+
+Find $`\displaystyle\sum_{n=1}^{\infty} \frac{1}{n(n+1)}`$.
+
+By partial fractions, $`\dfrac{1}{n(n+1)} = \dfrac1n - \dfrac1{n+1}`$. So
+
+```math
+\begin{aligned}
+S_N &= \left(1 - \tfrac12\right) + \left(\tfrac12 - \tfrac13\right) + \left(\tfrac13 - \tfrac14\right) + \cdots + \left(\tfrac1N - \tfrac1{N+1}\right) \\
+    &= 1 - \frac{1}{N+1}.
+\end{aligned}
+```
+
+Everything in the middle cancels, so the sum is 1. Pick the telescoping series in the demo above to watch it.
+
+</Callout>
+
+<Exercise id="tele-partial" answer="N/(N+1)" vars={['N']} domain={[1, 10]} difficulty="easy"
+	mistakes={[{ answer: '1', why: 'That is the sum of the whole series, the limit of $S_N$. The question wants $S_N$ itself.' }]}>
+
+Write the partial sum $`S_N`$ of $`\sum \frac{1}{n(n+1)}`$ as a single fraction in $`N`$.
+
+<Hint>
+
+Write out a few terms of $`S_N`$ using $`\dfrac{1}{n(n+1)} = \dfrac{1}{n} - \dfrac{1}{n+1}`$.
+
+</Hint>
+
+<Hint>
+
+Only the first and last pieces survive; put them over $`N + 1`$.
+
+</Hint>
+
+<Solution>
+
+$`S_N = 1 - \dfrac{1}{N+1} = \dfrac{N + 1 - 1}{N+1} = \dfrac{N}{N+1}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tele-gap2" answer="3/4" difficulty="hard">
+
+Find $`\displaystyle\sum_{n=1}^{\infty} \frac{1}{n(n+2)}`$.
+
+<Hint>
+
+Partial fractions: $`\dfrac{1}{n(n+2)} = \dfrac12\left(\dfrac1n - \dfrac1{n+2}\right)`$.
+
+</Hint>
+
+<Hint>
+
+Now each term cancels the one two places later, so two terms survive at each end.
+
+</Hint>
+
+<Steps>
+<Step answer="1/2">Write $`\dfrac{1}{n(n+2)} = A\left(\dfrac1n - \dfrac1{n+2}\right)`$. What is $`A`$?</Step>
+<Step answer="3/2">After cancelling, which positive pieces at the start of $`\sum \left(\frac1n - \frac1{n+2}\right)`$ survive? Give their total.</Step>
+</Steps>
+
+<Solution>
+
+```math
+S_N = \frac12\left[\left(1 - \tfrac13\right) + \left(\tfrac12 - \tfrac14\right) + \left(\tfrac13 - \tfrac15\right) + \cdots + \left(\tfrac1N - \tfrac1{N+2}\right)\right].
+```
+
+Only $`1 + \frac12`$ and $`-\frac1{N+1} - \frac1{N+2}`$ survive:
+
+```math
+S_N = \frac12\left(1 + \frac12 - \frac1{N+1} - \frac1{N+2}\right) \to \frac12 \cdot \frac32 = \frac34.
+```
+
+</Solution>
+
+</Exercise>
+
+## The harmonic series
+
+The *harmonic series* is
+
+```math
+\sum_{n=1}^{\infty} \frac1n = 1 + \frac12 + \frac13 + \frac14 + \cdots
+```
+
+It crawls: $`S_{10} \approx 2.93`$, $`S_{100} \approx 5.19`$, $`S_{1000} \approx 7.49`$, and it takes 12 367 terms to pass 10. Surely it converges? No. Nicole Oresme showed why around 1350, by grouping terms:
+
+```math
+\begin{aligned}
+S_{2^k} &= 1 + \tfrac12 + \underbrace{\left(\tfrac13 + \tfrac14\right)}_{\ge\, 2\cdot\frac14 \,=\, \frac12} + \underbrace{\left(\tfrac15 + \tfrac16 + \tfrac17 + \tfrac18\right)}_{\ge\, 4 \cdot \frac18 \,=\, \frac12} + \cdots + \underbrace{\left(\tfrac{1}{2^{k-1}+1} + \cdots + \tfrac{1}{2^k}\right)}_{\ge\, \frac12} \\
+&\ge 1 + \frac{k}{2}.
+\end{aligned}
+```
+
+Each group is worth at least $`\frac12`$, and infinitely many halves make infinity.
+
+<Callout type="key">
+
+Terms going to zero is not enough. The harmonic series grows like $`\ln N`$, in fact $`S_N \approx \ln N + 0.5772`$, and that's slow but not bounded.
+
+</Callout>
+
+<Exercise id="harmonic-pass-3" answer={11} difficulty="medium">
+
+Stack identical books, one per layer, so the pile leans out over a table edge. With $`N`$ books the best possible overhang is $`\frac12\left(1 + \frac12 + \frac13 + \cdots + \frac1N\right)`$ book lengths. What is the smallest $`N`$ that gets the top book more than 1.5 book lengths past the edge? Use the demo or a calculator.
+
+<Hint>
+
+Start from $`S_4 \approx 2.083`$ and keep adding: $`\frac15 = 0.2`$, $`\frac16 \approx 0.167`$, …
+
+</Hint>
+
+<Solution>
+
+You need $`S_N > 3`$. $`S_{10} = 2.928968\ldots`$, and $`S_{11} = S_{10} + \frac1{11} = 3.019877\ldots`$. So $`N = 11`$ books. Because the harmonic series diverges, a tall enough stack can lean out as far as you like.
+
+</Solution>
+
+</Exercise>
+
+## The divergence test
+
+Terms and convergence are linked, one way only. If $`\sum a_n = S`$ converges, then $`a_n = S_n - S_{n-1} \to S - S = 0`$. Turn that round and you get a test.
+
+<Callout type="theorem" title="Divergence test (n-th term test)">
+
+If $`\displaystyle\lim_{n\to\infty} a_n \ne 0`$, or the limit doesn't exist, then $`\sum a_n`$ diverges.
+
+If $`a_n \to 0`$, the test tells you nothing: the series might converge (like $`\sum \frac{1}{n(n+1)}`$) or diverge (like $`\sum \frac1n`$).
+
+</Callout>
+
+Try it first, always. It takes ten seconds: $`\sum \frac{n}{n+1}`$ diverges because its terms approach 1, and $`\sum (-1)^n`$ because its terms approach nothing.
+
+<Exercise id="div-test-apply" difficulty="easy">
+
+What does the divergence test say about $`\displaystyle\sum_{n=1}^{\infty} \frac{n}{2n + 1}`$?
+
+<Choice correct>The series diverges, because the terms tend to $`\frac12`$</Choice>
+<Choice why="Small terms aren't enough: adding infinitely many numbers near 1/2 grows without bound.">The series converges, because the terms are less than 1</Choice>
+<Choice why="The test is inconclusive only when the terms tend to 0. Find their limit.">The test is inconclusive</Choice>
+<Choice why="1/2 is the limit of the terms, not the sum of the series.">The series converges to $`\frac12`$</Choice>
+
+<Hint>
+
+Find $`\displaystyle\lim_{n\to\infty} \frac{n}{2n+1}`$ by dividing top and bottom by $`n`$.
+
+</Hint>
+
+<Solution>
+
+$`\dfrac{n}{2n+1} = \dfrac{1}{2 + 1/n} \to \dfrac12 \ne 0`$, so the series diverges.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="div-test-logic" difficulty="medium">
+
+Which statement is true?
+
+<Choice why="The harmonic series has terms going to 0 and still diverges.">If $`a_n \to 0`$, then $`\sum a_n`$ converges.</Choice>
+<Choice correct>If $`\sum a_n`$ converges, then $`a_n \to 0`$.</Choice>
+<Choice why="The harmonic series diverges, yet its terms go to 0.">If $`\sum a_n`$ diverges, then $`a_n \not\to 0`$.</Choice>
+<Choice why="A geometric series with ratio 1/2 has terms going to 0 and converges.">If $`a_n \to 0`$, then $`\sum a_n`$ diverges.</Choice>
+
+<Hint>
+
+Test each one against $`\sum \frac1n`$ and $`\sum \frac{1}{2^n}`$.
+
+</Hint>
+
+<Solution>
+
+The second is the theorem. The harmonic series kills the first and third, and $`\sum \frac1{2^n}`$ kills the fourth.
+
+</Solution>
+
+</Exercise>
+
+## Rules for convergent series
+
+Series are limits of partial sums, so the limit laws carry over.
+
+<Callout type="theorem" title="Properties of series">
+
+If $`\sum a_n = A`$ and $`\sum b_n = B`$ both converge, then
+
+- $`\sum (a_n \pm b_n) = A \pm B`$,
+- $`\sum c\,a_n = cA`$ for any constant $`c`$.
+
+Adding, removing or changing finitely many terms doesn't change whether a series converges (though it does change the sum).
+
+</Callout>
+
+So $`\displaystyle\sum_{n=0}^{\infty} \left(\frac{3}{2^n} - \frac{1}{5^n}\right) = 3 \cdot 2 - \frac{5}{4} = \frac{19}{4}`$. It doesn't run backwards: $`\sum \left(\frac1n - \frac1n\right) = 0`$ converges though both pieces diverge.
+
+<Exercise id="series-linear" params={{ c: { min: 2, max: 6, value: 2 }, a: { min: 2, max: 5, value: 3 }, b: { min: 2, max: 6, value: 4 } }} where="a != b"
+	answer="c*a/(a-1) - b/(b-1)" difficulty="medium"
+	mistakes={[{ answer: 'c/(a-1) - 1/(b-1)', why: 'The sum starts at $n = 0$, so each geometric part has first term ${c}$ or $1$, not the second term.' }]}>
+
+Compute <M t={String.raw`\displaystyle\sum_{n=0}^{\infty} \left(\frac{{c}}{{a}^n} - \frac{1}{{b}^n}\right)`} />.
+
+<Hint>
+
+Split it into <M t={String.raw`{c}\sum \left(\frac1{{a}}\right)^n - \sum \left(\frac1{{b}}\right)^n`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{c} \cdot \frac{1}{1 - 1/{a}} - \frac{1}{1 - 1/{b}} = {c} \cdot \frac{{a}}{{a-1}} - \frac{{b}}{{b-1}} = {c*a/(a-1) - b/(b-1)}`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A series converges when its partial sums do. The geometric series is the one to know by heart: first term over one minus ratio, provided $`\lvert r\rvert < 1`$.
+
+If the terms don't go to 0, the series diverges. If they do, you've learned nothing yet, as the harmonic series shows.
+
+Most series have no formula for $`S_N`$. The next lesson, [convergence tests](/learn/calculus/convergence-tests), decides convergence without one.

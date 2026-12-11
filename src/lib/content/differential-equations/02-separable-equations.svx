@@ -1,0 +1,480 @@
+---
+title: Separable Equations
+description: Put the y's on one side, the t's on the other, and integrate.
+keywords: [separable equation, separation of variables, exponential growth, decay, half-life, carbon dating, implicit solution, Torricelli, blow-up, equilibrium solution]
+minutes: 35
+section: First-order equations
+prerequisites: [differential-equations/what-is-a-differential-equation, calculus/substitution]
+warmup: ['differential-equations/what-is-a-differential-equation#ivp-exp', 'calculus/substitution#sub-linear-cos', 'calculus/antiderivatives#ivp-first']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SlopeField from '#lib/demos/differential-equations/SlopeField.svelte';
+	import TankDrain from '#lib/demos/differential-equations/TankDrain.svelte';
+
+	const presets = [
+		{ tex: "y' = xy", f: (x, y) => x * y, start: [[0, 0.5], [0, -0.3]] },
+		{ tex: "y' = y^2", f: (x, y) => y * y, start: [[0, 1], [0, -1]] },
+		{ tex: "y' = y^2 - 1", f: (x, y) => y * y - 1, start: [[0, 0.5], [0, 1.2], [0, -2]] }
+	];
+</script>
+
+A lump of charcoal from an old hearth has 30% of the carbon-14 that living wood has. That one number is enough to date the fire, thanks to the equation $`N' = -\lambda N`$ and one trick for solving it: separating the variables.
+
+## Separate and integrate
+
+Take the decay law
+
+```math
+\frac{dN}{dt} = -\lambda N.
+```
+
+Pretend $`\frac{dN}{dt}`$ is a fraction. Put everything with $`N`$ on the left and everything with $`t`$ on the right:
+
+```math
+\frac{dN}{N} = -\lambda\,dt.
+```
+
+Integrate each side in its own variable:
+
+```math
+\int \frac{dN}{N} = \int -\lambda\,dt \quad\Longrightarrow\quad \ln\lvert N\rvert = -\lambda t + C.
+```
+
+Exponentiate to get $`N = Ae^{-\lambda t}`$ with $`A = \pm e^{C}`$, and $`t = 0`$ shows $`A = N(0)`$:
+
+```math
+N(t) = N_0\,e^{-\lambda t}.
+```
+
+Exponential decay in four lines.
+
+<Callout type="definition" title="Separable equation">
+
+A first-order ODE is *separable* if it can be written as
+
+```math
+\frac{dy}{dx} = g(x)\,h(y),
+```
+
+a function of $`x`$ alone times a function of $`y`$ alone.
+
+</Callout>
+
+<Callout type="key" title="Method: separation of variables">
+
+1. Write the equation as $`\dfrac{1}{h(y)}\,dy = g(x)\,dx`$ (assuming $`h(y) \neq 0`$).
+2. Integrate both sides: $`\displaystyle\int \frac{dy}{h(y)} = \int g(x)\,dx + C`$. One constant is enough.
+3. Solve for $`y`$ if you can. If not, the *implicit* solution $`H(y) = G(x) + C`$ is still an answer.
+4. Use the initial condition to find $`C`$.
+5. Check for *constant solutions* $`y = y^*`$ with $`h(y^*) = 0`$, which step 1 may have thrown away.
+
+</Callout>
+
+<Callout type="note" title="Why can dy/dx be split like a fraction?">
+
+It's the chain rule in disguise. Let $`H`$ be an antiderivative of $`1/h`$ and $`G`$ one of $`g`$. If $`y(x)`$ solves $`y' = g(x)h(y)`$, then
+
+```math
+\frac{d}{dx} H\big(y(x)\big) = H'(y)\,y' = \frac{1}{h(y)}\,g(x)\,h(y) = g(x) = \frac{d}{dx}G(x).
+```
+
+Same derivative, so $`H(y) = G(x) + C`$. Leibniz notation just does the bookkeeping for you.
+
+</Callout>
+
+<Exercise id="which-separable" difficulty="easy">
+
+Which equation is not separable?
+
+<Choice why="It is already a product, $x^2$ times $y^3$.">$`y' = x^2 y^3`$</Choice>
+<Choice why={'Exponent laws split it: $e^{x+y} = e^x e^y$.'}>$`y' = e^{x + y}`$</Choice>
+<Choice correct why="A sum of $x$ and $y$ can't be factored into $g(x)h(y)$.">$`y' = x + y`$</Choice>
+<Choice why="Dividing by $y$ is multiplying by $1/y$: it is $\cos x$ times $1/y$.">$`y' = \dfrac{\cos x}{y}`$</Choice>
+
+<Hint>
+
+$`e^{x+y} = e^x e^y`$, but can $`x + y`$ be split into a product?
+
+</Hint>
+
+<Solution>
+
+The other three are products. $`x + y`$ is a sum that won't factor as $`g(x)h(y)`$. It is linear, though: next lesson.
+
+</Solution>
+
+</Exercise>
+
+## Three examples
+
+<Callout type="example" title="Example 1: a Gaussian">
+
+Solve $`y' = xy`$ with $`y(0) = 3`$.
+
+```math
+\begin{aligned}
+\frac{dy}{y} &= x\,dx \\
+\ln\lvert y\rvert &= \tfrac12 x^2 + C \\
+y &= A\,e^{x^2/2}.
+\end{aligned}
+```
+
+$`y(0) = A = 3`$, so $`y = 3e^{x^2/2}`$. Check: $`y' = 3e^{x^2/2}\cdot x = x\,y`$. ✓
+
+</Callout>
+
+<FadedExample title="Solve y' = 2xy with y(0) = 5">
+<Line>Separate: $`\dfrac{dy}{y} = 2x\,dx`$.</Line>
+<Line answer="x^2" prompt="∫ 2x dx =">Integrate: $`\ln\lvert y\rvert = x^2 + C`$.</Line>
+<Line>Exponentiate: $`y = A\,e^{x^2}`$.</Line>
+<Line answer="5" prompt="A =">$`y(0) = A = 5`$, so $`y = 5e^{x^2}`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Example 2: an implicit solution (circles)">
+
+Solve $`\dfrac{dy}{dx} = -\dfrac{x}{y}`$ with $`y(0) = 2`$.
+
+$`y\,dy = -x\,dx`$ integrates to $`\tfrac12 y^2 = -\tfrac12 x^2 + C`$, so
+
+```math
+x^2 + y^2 = R^2.
+```
+
+Circles. The initial condition gives $`R^2 = 4`$, and $`y(0) > 0`$ picks the positive root:
+
+```math
+y = \sqrt{4 - x^2}, \qquad -2 < x < 2.
+```
+
+At $`x = \pm 2`$ the tangent turns vertical and the solution stops. The interval of validity is part of the answer.
+
+</Callout>
+
+<Callout type="example" title="Example 3: blow-up in finite time">
+
+Solve $`y' = y^2`$ with $`y(0) = 1`$.
+
+$`y^{-2}\,dy = dx \;\Rightarrow\; -\dfrac{1}{y} = x + C`$, and $`x = 0`$ gives $`C = -1`$:
+
+```math
+y = \frac{1}{1 - x}.
+```
+
+Nothing in $`y' = y^2`$ mentions $`x = 1`$, yet the solution explodes there. Start at $`y_0 > 0`$ instead and it blows up at $`x = 1/y_0`$. Linear equations never do this.
+
+</Callout>
+
+In the field below, start $`y' = y^2`$ at $`(0, 1)`$ and watch it rocket up near $`x = 1`$. For $`y' = y^2 - 1`$, look for the two flat lines $`y = \pm 1`$: those are step 5's constant solutions.
+
+<SlopeField {presets} bbox={[-3, 3, 3, -3]} />
+
+<Exercise id="sep-cubic" params={{ y0: { min: 2, max: 6, value: 2 } }} answer="y0*e^(x^3)" vars={['x']} domain={[0.1, 1.2]} difficulty="easy"
+	mistakes={[{ answer: 'e^(x^3) + y0 - 1', why: 'The constant of integration sits in the exponent, so after exponentiating it multiplies $e^{x^3}$ instead of being added.' }]}>
+
+Solve $`y' = 3x^2 y`$ with <M t={String.raw`y(0) = {y0}`} />.
+
+<Hint>
+
+Separate as $`\dfrac{dy}{y} = 3x^2\,dx`$.
+
+</Hint>
+
+<Solution>
+
+$`\ln\lvert y\rvert = x^3 + C`$, so $`y = Ae^{x^3}`$ and <M t={String.raw`y(0) = {y0}`} /> gives <M t={String.raw`y = {y0}e^{x^3}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sep-hyperbola" params={{ c: { min: 2, max: 6, value: 3 } }} answer="sqrt(x^2 + c^2)" vars={['x']} difficulty="medium"
+	mistakes={[
+		{ answer: 'sqrt(x^2 + c)', why: 'At $x = 0$ the equation reads $y^2 = $ constant, so the constant is $y(0)$ squared.' },
+		{ answer: 'x + c', why: 'The square root of a sum is not the sum of square roots.' }
+	]}>
+
+Solve $`\dfrac{dy}{dx} = \dfrac{x}{y}`$ with <M t={String.raw`y(0) = {c}`} />. Give $`y`$ explicitly.
+
+<Hint>
+
+Integrate $`y\,dy = x\,dx`$ and use the initial condition before taking the root.
+
+</Hint>
+
+<Hint>
+
+Pick the sign of the root that matches <M t={String.raw`y(0) = {c}`} />.
+
+</Hint>
+
+<Solution>
+
+$`y^2 = x^2 + 2C`$ and $`x = 0`$ gives <M t={String.raw`2C = {c^2}`} />. Since $`y(0) > 0`$,
+
+<M t={String.raw`y = \sqrt{x^2 + {c^2}}.`} display />
+
+This one lives on all of $`\mathbb{R}`$; the curves are hyperbolas.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sep-exp" params={{ y0: { min: 1, max: 4, value: 1 } }} answer="ln(e^x + e^y0 - 1)" vars={['x']} difficulty="medium"
+	mistakes={[{ answer: 'ln(e^x + e^y0)', why: 'Find the constant from $y(0)$: at $x = 0$, $e^x$ is 1, not 0.' }]}>
+
+Solve $`y' = e^{x - y}`$ with <M t={String.raw`y(0) = {y0}`} />.
+
+<Hint>
+
+Write $`e^{x-y} = e^{x}\,e^{-y}`$ and multiply both sides by $`e^{y}`$.
+
+</Hint>
+
+<Hint>
+
+You should reach $`e^{y} = e^{x} + C`$.
+
+</Hint>
+
+<Solution>
+
+$`e^{y}\,dy = e^{x}\,dx \Rightarrow e^{y} = e^{x} + C`$. At $`x = 0`$, <M t={String.raw`e^{{y0}} = 1 + C`} />, so
+
+<M t={String.raw`y = \ln\!\left(e^{x} + e^{{y0}} - 1\right).`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sep-tan-blowup" answer="pi/2" difficulty="medium"
+	mistakes={[{ answer: 'pi', why: '$\\tan x$ has an asymptote before $\\pi$; where is $\\cos x$ first zero?' }]}>
+
+Solve $`y' = 1 + y^2`$ with $`y(0) = 0`$. At which positive $`x`$ does the solution first blow up? Give the exact value.
+
+<Hint>
+
+$`\displaystyle\int \frac{dy}{1 + y^2} = \arctan y`$.
+
+</Hint>
+
+<Solution>
+
+$`\arctan y = x`$, so $`y = \tan x`$, which blows up at $`x = \pi/2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sep-linear-like" params={{ y0: { min: 0, max: 4, value: 0 } }} answer="(1 + y0)*e^(t^2) - 1" vars={['t']} difficulty="medium">
+
+Solve $`\dfrac{dy}{dt} = 2t\,(1 + y)`$ with <M t={String.raw`y(0) = {y0}`} />.
+
+<Hint>
+
+Separate as $`\dfrac{dy}{1 + y} = 2t\,dt`$.
+
+</Hint>
+
+<Solution>
+
+$`\ln\lvert 1 + y\rvert = t^2 + C`$, so $`1 + y = Ae^{t^2}`$ with <M t={String.raw`A = 1 + {y0} = {1 + y0}`} />:
+
+<M t={String.raw`y = {1 + y0}e^{t^2} - 1.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Lost solutions
+
+You can't divide by $`h(y)`$ where it is zero. But at such a $`y^*`$, the constant $`y = y^*`$ gives $`y' = 0 = g(x)h(y^*)`$, so it is a solution. These *equilibrium solutions* matter more than any others in the next few lessons, and separation quietly drops them.
+
+For $`y' = y^2 - 1 = (y - 1)(y + 1)`$ they are $`y = 1`$ and $`y = -1`$, the flat lines in the field above.
+
+<Exercise id="sep-equilibria" params={{ a: { min: 1, max: 5, value: 1 } }} answer={['-a', 'a']} type="set" difficulty="easy"
+	mistakes={[{ answer: ['a'], why: 'A square has two square roots.' }]}>
+
+List all constant solutions $`y = c`$ of <M t={String.raw`y' = (y^2 - {a^2})\cos x`} />, separated by commas.
+
+<Hint>
+
+Where is <M t={String.raw`y^2 - {a^2}`} /> zero?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y = \pm {a}`} />. For both, $`y' = 0`$ and the right side is $`0 \cdot \cos x = 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lost-solution" difficulty="medium">
+
+A student solves $`y' = y^2`$, $`y(0) = 0`$: "$`-1/y = x + C`$. At $`x = 0`$ the left side is undefined, so there's no solution." What is the actual solution?
+
+<Choice why="The formula failing doesn't mean the equation has no solution: dividing by $y^2$ threw one away.">There is no solution, the student is right.</Choice>
+<Choice why="That is the solution with $y(0) = 1$, not $y(0) = 0$.">$`y = \dfrac{1}{1 - x}`$</Choice>
+<Choice correct>$`y = 0`$</Choice>
+<Choice why="This isn't even defined at $x = 0$, so it can't meet the initial condition.">$`y = -\dfrac{1}{x}`$</Choice>
+
+<Hint>
+
+When is dividing by $`y^2`$ not allowed?
+
+</Hint>
+
+<Solution>
+
+Dividing by $`y^2`$ assumed $`y \neq 0`$ and threw away $`y = 0`$, which fits both the equation and the initial condition. By uniqueness it is the solution.
+
+</Solution>
+
+</Exercise>
+
+## Half-lives
+
+For $`N' = -\lambda N`$, the *half-life* $`t_{1/2}`$ is the time for $`N`$ to halve:
+
+```math
+N_0 e^{-\lambda t_{1/2}} = \tfrac12 N_0 \;\Longrightarrow\; t_{1/2} = \frac{\ln 2}{\lambda}.
+```
+
+It doesn't depend on $`N_0`$. One half-life leaves half, two leave a quarter, whatever you started with.
+
+<Callout type="history" title="Radiocarbon dating">
+
+Living things carry the same share of carbon-14 as the air. After death it decays, half-life about 5,730 years, and isn't replaced. Willard Libby turned this into a clock in 1949 and won the 1960 Nobel Prize in Chemistry for it. The age is $`t = \dfrac{\ln(N_0/N)}{\lambda}`$.
+
+</Callout>
+
+<Exercise id="carbon-dating" params={{ p: { list: [10, 20, 25, 30, 40, 60, 70, 80], value: 30 } }} answer="5730*ln(100/p)/ln(2)" tol={0.003} unit="years" difficulty="medium"
+	mistakes={[
+		{ answer: '-5730*ln(100/p)/ln(2)', why: 'An age is positive: check the sign when you take logs of a number below 1.' },
+		{ answer: '5730*ln(p/100)/ln(2)', why: 'An age is positive: check the sign when you take logs of a number below 1.' }
+	]}>
+
+Charcoal has <P e="p" />% of the carbon-14 in living wood. With a half-life of 5730 years, how old is it?
+
+<Hint>
+
+$`\lambda = \ln 2 / 5730`$; solve <M t={String.raw`e^{-\lambda t} = {p/100}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`t = 5730\cdot\frac{\ln(1/{p/100})}{\ln 2} = 5730 \cdot \frac{{round(ln(100/p), 3)}}{0.6931} \approx {round(5730*ln(100/p)/ln(2))} \text{ years}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="caffeine-bedtime" params={{ m0: { min: 100, max: 400, step: 50, value: 200 }, h: { list: [4, 5, 6, 8], value: 5 } }} answer="m0*2^(-14/h)" tol={0.003} unit="mg" difficulty="easy"
+	mistakes={[{ answer: 'm0*(1 - 14/(2*h))', why: 'Decay is not linear: each half-life halves what is left, it doesn\'t remove a fixed amount.' }]}>
+
+A lab prepares <P e="m0" /> mg of a radioactive isotope with a half-life of <P e="h" /> hours at 8 am. How much of it is left at 10 pm?
+
+<Hint>
+
+14 hours is <M t={String.raw`14/{h} \approx {14/h}`} digits={2} /> half-lives.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{m0} \cdot 2^{-14/{h}} \approx {m0} \cdot {2^(-14/h)} \approx {m0*2^(-14/h)} \text{ mg}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+## Cooling, solved
+
+A cake comes out of the oven at 90 °C into a 20 °C kitchen. Newton's cooling law from lesson 1 separates too:
+
+```math
+\frac{dT}{T - T_a} = -k\,dt \;\Rightarrow\; \ln\lvert T - T_a\rvert = -kt + C \;\Rightarrow\; T(t) = T_a + (T_0 - T_a)\,e^{-kt}.
+```
+
+The gap to room temperature decays exponentially. You rarely know $`k`$, so you measure once more and solve for it.
+
+<Exercise id="coffee-30" params={{ T1: { list: [50, 55, 60, 65, 70], value: 60 } }} answer="20 + 70*((T1 - 20)/70)^3" tol={0.003} unit="°C" difficulty="hard"
+	mistakes={[{ answer: '20 + 70*((T1 - 20)/70)^2', why: 'Count the 10-minute intervals between 0 and 30 minutes.' }]}>
+
+A cake out of the oven at 90 °C cools in a 20 °C kitchen. After 10 minutes it is at <P e="T1" /> °C. What is its temperature after 30 minutes?
+
+<Steps>
+<Step answer="(T1 - 20)/70">What is $`e^{-10k}`$, the factor by which the gap to room temperature shrinks in 10 minutes?</Step>
+<Step answer="70*((T1 - 20)/70)^3" unit="°C">How big is the gap $`T - 20`$ after 30 minutes?</Step>
+</Steps>
+
+<Hint>
+
+From $`T(t) = 20 + 70e^{-kt}`$ and <M t={String.raw`T(10) = {T1}`} />, find $`e^{-10k}`$; you never need $`k`$ itself.
+
+</Hint>
+
+<Hint>
+
+$`e^{-30k} = \left(e^{-10k}\right)^3`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`e^{-10k} = \tfrac{{T1 - 20}}{70}`} />, so
+
+<M t={String.raw`T(30) = 20 + 70\left(\tfrac{{T1 - 20}}{70}\right)^3 \approx 20 + {70*((T1 - 20)/70)^3} = {20 + 70*((T1 - 20)/70)^3} \text{ °C}.`} digits={2} display />
+
+The gap shrinks by the same factor every 10 minutes: 70, <P e="T1 - 20" />, <P e="(T1 - 20)^2/70" digits={1} />, <P e="(T1 - 20)^3/4900" digits={1} />.
+
+</Solution>
+
+</Exercise>
+
+## A tank that actually empties
+
+Not every separable equation gives exponentials. A draining tank obeys $`h' = -k\sqrt{h}`$ (Torricelli's law, from [the first lesson](/learn/differential-equations/what-is-a-differential-equation)):
+
+```math
+h^{-1/2}\,dh = -k\,dt \;\Rightarrow\; 2\sqrt{h} = -kt + 2\sqrt{h_0} \;\Rightarrow\; h(t) = \left(\sqrt{h_0} - \tfrac{k}{2}t\right)^2.
+```
+
+That holds until the tank empties at $`t_e = 2\sqrt{h_0}/k`$, after which $`h = 0`$. Exponential decay never reaches zero; this tank does. It can, because $`\sqrt{h}`$ has an infinite slope at $`h = 0`$, so the uniqueness theorem doesn't apply there: two solutions, "just emptied" and "always empty", meet at $`h = 0`$.
+
+<TankDrain />
+
+<Exercise id="torricelli-time" params={{ h0: { list: [4, 9, 16, 25], value: 4 }, h1: { list: [1, 4, 9], value: 1 } }} where="h1 < h0" answer="(sqrt(h0) - sqrt(h1))/0.01" unit="s" difficulty="medium"
+	mistakes={[{ answer: '(h0 - h1)/(0.02*sqrt(h0))', why: 'That keeps the starting drain rate all the way down, but the flow slows as the depth falls.' }]}>
+
+A tank obeys $`h' = -0.02\sqrt{h}`$ ($`h`$ in metres, $`t`$ in seconds) with <M t={String.raw`h(0) = {h0}`} />. How long until the depth is <P e="h1" /> m?
+
+<Hint>
+
+Use $`\sqrt{h(t)} = \sqrt{h_0} - \tfrac{k}{2}t`$ with $`k = 0.02`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt{h} = {sqrt(h0)} - 0.01t = {sqrt(h1)}`} /> at <M t={String.raw`t = {(sqrt(h0) - sqrt(h1))/0.01}`} /> s. It empties at <P e="sqrt(h0)/0.01" /> s.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering">
+
+A capacitor discharging through a resistor obeys $`v' = -v/RC`$, separable and done in one line: $`v = v_0 e^{-t/RC}`$. Engineers use that closed form for quick sizing before they open a simulator.
+
+</Callout>
+
+## What to remember
+
+If $`y' = g(x)h(y)`$, separate, integrate both sides, add one constant. Watch the interval of validity and possible blow-up, and look for the constant solutions where $`h(y) = 0`$, because separation drops them.
+
+Next: $`y' = x + y`$, which won't separate but is linear, and falls to an integrating factor.

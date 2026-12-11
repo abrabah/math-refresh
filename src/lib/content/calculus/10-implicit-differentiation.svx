@@ -1,0 +1,525 @@
+---
+title: Implicit Differentiation
+description: Slopes of curves you can't solve for y, inverse functions, and how to differentiate x to the x.
+keywords: [implicit differentiation, implicit curve, circle, tangent line, inverse function derivative, arcsin, arctan, arccos, inverse trig, logarithmic differentiation, x^x]
+minutes: 40
+section: Derivatives
+prerequisites: [calculus/chain-rule, calculus/derivatives-of-trig-exp-log, foundations/composition-and-inverse-functions]
+warmup: ['calculus/chain-rule#chain-sin', 'calculus/chain-rule#chain-ln', 'calculus/differentiation-rules#product-poly']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import ImplicitCircleTangent from '#lib/demos/calculus/ImplicitCircleTangent.svelte';
+</script>
+
+A circular running track has radius 5 (in hundreds of metres), centred at the origin. Its equation is
+
+```math
+x^2 + y^2 = 25.
+```
+
+You're at $`(3, 4)`$. Which way are you heading? That's $`\frac{dy}{dx}`$. But a circle isn't one function: each $`x`$ has two $`y`$'s. You could split it into $`y = \pm\sqrt{25 - x^2}`$ and differentiate a half.
+
+Now try that with $`x^3 + y^3 = 6xy`$. The curve is perfectly real, but there's no tidy formula for $`y`$. The equation defines $`y`$ *implicitly*, and the chain rule alone gets you its slope. The same trick hands you $`\arcsin`$, $`\arctan`$ and $`x^x`$.
+
+## The method
+
+Near most points, $`y`$ is a function of $`x`$ even if you can't write it down. So differentiate both sides with respect to $`x`$. Every $`y`$ term picks up a factor $`\frac{dy}{dx}`$, courtesy of [the chain rule](/learn/calculus/chain-rule):
+
+```math
+\frac{d}{dx}\left(y^2\right) = 2y\,\frac{dy}{dx}, \qquad \frac{d}{dx}\sin y = \cos y\,\frac{dy}{dx}, \qquad \frac{d}{dx}e^y = e^y\,\frac{dy}{dx}.
+```
+
+<Callout type="key" title="Implicit differentiation in four steps">
+
+1. Differentiate both sides with respect to $`x`$: chain rule on every $`y`$ term, product rule on terms like $`xy`$.
+2. Move the $`\frac{dy}{dx}`$ terms to one side.
+3. Factor out $`\frac{dy}{dx}`$.
+4. Divide. The answer usually has both $`x`$ and $`y`$ in it.
+
+</Callout>
+
+<Callout type="example" title="The circle">
+
+Differentiate $`x^2 + y^2 = 25`$:
+
+```math
+2x + 2y\,\frac{dy}{dx} = 0 \quad\Longrightarrow\quad \frac{dy}{dx} = -\frac{x}{y}.
+```
+
+At $`(3, 4)`$ the slope is $`-\frac34`$. The top half, $`(25 - x^2)^{1/2}`$, agrees: $`\frac{-3}{\sqrt{16}} = -\frac34`$. ✓
+
+</Callout>
+
+<FadedExample title="Slope of the ellipse x² + 4y² = 8">
+<Line answer="8y" vars={['y']} prompt="d/dx of 4y² is (what?)·dy/dx:">$`4y^2`$ gives $`8y\,\frac{dy}{dx}`$, by the chain rule.</Line>
+<Line>So $`2x + 8y\,\frac{dy}{dx} = 0`$.</Line>
+<Line answer="-x/(4y)" vars={['x', 'y']} prompt="dy/dx =">$`\frac{dy}{dx} = -\frac{2x}{8y} = -\frac{x}{4y}`$.</Line>
+</FadedExample>
+
+$`-\frac{x}{y}`$ covers both halves at once. It's also the negative reciprocal of the radius's slope $`\frac{y}{x}`$: the tangent is perpendicular to the radius, as Euclid knew. Drag the point.
+
+<ImplicitCircleTangent />
+
+At $`(\pm 5, 0)`$ you'd divide by zero. The tangent there is vertical.
+
+<Exercise id="circle-implicit" answer="-x/y" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: '-y/x', why: "Upside down: solve $2x + 2y\\,y' = 0$ for $y'$." }]}>
+
+Use implicit differentiation on $`x^2 + y^2 = 25`$ to find $`\frac{dy}{dx}`$ in terms of $`x`$ and $`y`$.
+
+<Hint>
+
+$`y^2`$ becomes $`2y\frac{dy}{dx}`$, and 25 becomes 0.
+
+</Hint>
+
+<Solution>
+
+$`2x + 2y\frac{dy}{dx} = 0`$, so $`\frac{dy}{dx} = -\frac{x}{y}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="circle-slope-bottom" params={{ a: { min: 3, max: 12, value: 3 }, b: { min: 3, max: 12, value: 4 } }} where="sqrt(a^2 + b^2) == round(sqrt(a^2 + b^2))" answer="a/b" difficulty="easy"
+	mistakes={[{ answer: '-a/b', why: 'On the bottom half $y$ is negative. Watch the two minus signs.' }]}>
+
+A runner on the circular track <M t={'x^2 + y^2 = {a^2 + b^2}'} /> passes the point <M t={'({a}, {-b})'} /> on the bottom half. Find the slope of the tangent to the track there.
+
+<Hint>
+
+Substitute into $`-\frac{x}{y}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`-\frac{{a}}{{-b}} = {a/b}`} digits={4} />. On the bottom half, heading right means climbing towards <M t={'({sqrt(a^2 + b^2)}, 0)'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="circle-vertical" difficulty="easy">
+
+At which points does the circle $`x^2 + y^2 = 25`$ have a vertical tangent?
+
+<Choice why="There the top of $-x/y$ is zero, so the slope is 0: those tangents are horizontal.">$`(0, 5)`$ and $`(0, -5)`$</Choice>
+<Choice correct>$`(5, 0)`$ and $`(-5, 0)`$</Choice>
+<Choice why="Where $x = y$ the slope $-x/y$ is $-1$, a perfectly ordinary tangent.">Wherever $`x = y`$</Choice>
+<Choice why="A vertical tangent shows up as division by zero in $-x/y$, and that happens.">Nowhere</Choice>
+
+<Hint>
+
+Where is the denominator of $`-\frac{x}{y}`$ zero?
+
+</Hint>
+
+<Solution>
+
+$`y = 0`$ gives $`x = \pm5`$. At $`(0, \pm5)`$ it's the top that's zero: horizontal tangents.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="isoquant" params={{ w: { list: [50, 40, 80, 125], value: 50 } }} answer="-10000/w^2" unit="machine-hours per worker-hour" difficulty="easy"
+	mistakes={[
+		{ answer: '10000/w^2', why: 'To keep output fixed, more worker-hours must mean fewer machine-hours: check the sign.' },
+		{ answer: '-w^2/10000', why: "Upside down: solve $L\\,K' + K = 0$ for $K'$." }
+	]}>
+
+A workshop's output is $`\sqrt{KL}`$ units, from $`K`$ machine-hours and $`L`$ worker-hours. To keep output at 100 units, $`KL = 10\,000`$. Find $`\dfrac{dK}{dL}`$ when <M t={'L = {w}'} />.
+
+<Hint>
+
+Product rule on $`KL`$: $`\frac{dK}{dL}L + K = 0`$. And <M t={'K = {10000/w}'} /> when <M t={'L = {w}'} />.
+
+</Hint>
+
+<Solution>
+
+$`L\frac{dK}{dL} + K = 0`$, so <M t={String.raw`\frac{dK}{dL} = -\frac{K}{L} = -\frac{{10000/w}}{{w}} = {-10000/w^2}`} />. Near there, one extra worker-hour lets you drop <P e="10000/w^2" /> machine-hours without losing output.
+
+</Solution>
+
+</Exercise>
+
+## More curves
+
+<Callout type="example" title="Products of x and y">
+
+Find $`\frac{dy}{dx}`$ on the curve $`x^2y + y^3 = 2`$, and the slope at $`(1, 1)`$.
+
+$`x^2y`$ is a product: $`\frac{d}{dx}(x^2y) = 2xy + x^2\frac{dy}{dx}`$.
+
+```math
+\begin{aligned}
+2xy + x^2\frac{dy}{dx} + 3y^2\frac{dy}{dx} &= 0 \\
+\left(x^2 + 3y^2\right)\frac{dy}{dx} &= -2xy \\
+\frac{dy}{dx} &= \frac{-2xy}{x^2 + 3y^2}.
+\end{aligned}
+```
+
+At $`(1, 1)`$ the slope is $`-\frac12`$.
+
+</Callout>
+
+<Callout type="example" title="The folium of Descartes">
+
+$`x^3 + y^3 = 6xy`$ has a loop, so no single $`y = f(x)`$ can describe it. Differentiate:
+
+```math
+\begin{aligned}
+3x^2 + 3y^2\frac{dy}{dx} &= 6y + 6x\frac{dy}{dx} \\
+\left(3y^2 - 6x\right)\frac{dy}{dx} &= 6y - 3x^2 \\
+\frac{dy}{dx} &= \frac{2y - x^2}{y^2 - 2x}.
+\end{aligned}
+```
+
+At $`(3, 3)`$, which is on the curve, the slope is $`\frac{6 - 9}{9 - 6} = -1`$.
+
+</Callout>
+
+<Exercise id="product-implicit" answer="-2x*y/(x^2 + 3y^2)" vars={['x', 'y']} difficulty="medium"
+	mistakes={[{ answer: '-2x/(3y)', why: "$x^2y$ is a product, so it gives two terms, and one of them contains $y'$." }]}>
+
+Find $`\frac{dy}{dx}`$ for $`x^2y + y^3 = 2`$ in terms of $`x`$ and $`y`$.
+
+<Hint>
+
+$`x^2y`$ gives $`2xy + x^2y'`$.
+
+</Hint>
+
+<Hint>
+
+Collect: $`(x^2 + 3y^2)\,y' = -2xy`$.
+
+</Hint>
+
+<Solution>
+
+$`2xy + x^2y' + 3y^2y' = 0`$, so $`y' = \dfrac{-2xy}{x^2 + 3y^2}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tangent-ellipse" params={{ p: { min: 1, max: 3, value: 1 }, q: { min: 1, max: 3, value: 2 } }} answer="q - (2*p + q)/(p + 2*q)*(x - p)" difficulty="medium">
+
+The point <M t={'({p}, {q})'} /> lies on the tilted ellipse <M t={'x^2 + xy + y^2 = {p^2 + p*q + q^2}'} />. Find the tangent line there. Give the right-hand side of $`y = \ldots`$.
+
+<Hint>
+
+The $`xy`$ term gives $`y + xy'`$.
+
+</Hint>
+
+<Hint>
+
+You should get $`y' = -\dfrac{2x + y}{x + 2y}`$.
+
+</Hint>
+
+<Solution>
+
+$`2x + y + xy' + 2yy' = 0`$ gives <M t={String.raw`y' = -\dfrac{2x + y}{x + 2y} = -\dfrac{{2*p + q}}{{p + 2*q}}`} /> at <M t={'({p}, {q})'} />. So
+
+<M t={String.raw`y = {q} - \frac{{2*p + q}}{{p + 2*q}}(x - {p}) = {-(2*p + q)/(p + 2*q)}x + {q + p*(2*p + q)/(p + 2*q)}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="folium-slope" answer="4/5" difficulty="medium">
+
+The point $`\left(\frac43, \frac83\right)`$ lies on the folium $`x^3 + y^3 = 6xy`$. Find the slope of the tangent there.
+
+<Hint>
+
+Implicit differentiation gives $`\frac{dy}{dx} = \frac{2y - x^2}{y^2 - 2x}`$. Plug in.
+
+</Hint>
+
+<Hint>
+
+Work in ninths.
+
+</Hint>
+
+<Solution>
+
+Top: $`\frac{48 - 16}{9} = \frac{32}{9}`$. Bottom: $`\frac{64 - 24}{9} = \frac{40}{9}`$. So
+
+```math
+\frac{dy}{dx} = \frac{32/9}{40/9} = \frac45.
+```
+
+</Solution>
+
+</Exercise>
+
+## Derivatives of inverse functions
+
+$`y = f^{-1}(x)`$ means $`f(y) = x`$. That's an implicit equation, so differentiate it:
+
+```math
+f'(y)\,\frac{dy}{dx} = 1 \quad\Longrightarrow\quad \frac{dy}{dx} = \frac{1}{f'(y)} = \frac{1}{f'\big(f^{-1}(x)\big)}.
+```
+
+<Callout type="theorem" title="Derivative of an inverse function">
+
+```math
+\left(f^{-1}\right)'(x) = \frac{1}{f'\big(f^{-1}(x)\big)}, \quad\text{provided } f'\big(f^{-1}(x)\big) \ne 0.
+```
+
+The graph of $`f^{-1}`$ is $`f`$ mirrored in $`y = x`$, and mirroring turns slope $`m`$ into $`\frac1m`$.
+
+</Callout>
+
+<Callout type="example" title="The natural log, again">
+
+$`e^y = x`$ gives $`e^y\frac{dy}{dx} = 1`$, so $`\frac{dy}{dx} = \frac1x`$. The mirror argument from [the last-but-one lesson](/learn/calculus/derivatives-of-trig-exp-log), now in two lines.
+
+</Callout>
+
+<Callout type="example" title="Arcsine">
+
+$`y = \arcsin x`$ (for $`-1 \lt x \lt 1`$) means $`\sin y = x`$ with $`-\frac\pi2 \lt y \lt \frac\pi2`$. Differentiate:
+
+```math
+\cos y\,\frac{dy}{dx} = 1 \quad\Longrightarrow\quad \frac{dy}{dx} = \frac{1}{\cos y}.
+```
+
+In that range $`\cos y \gt 0`$, so $`\cos y = \sqrt{1 - x^2}`$, and
+
+```math
+\frac{d}{dx}\arcsin x = \frac{1}{\sqrt{1 - x^2}}.
+```
+
+</Callout>
+
+Arctangent goes the same way, using $`\sec^2 y = 1 + \tan^2 y = 1 + x^2`$.
+
+| $`f(x)`$ | $`f'(x)`$ |
+| --- | --- |
+| $`\arcsin x`$ | $`\dfrac{1}{\sqrt{1 - x^2}}`$ |
+| $`\arccos x`$ | $`-\dfrac{1}{\sqrt{1 - x^2}}`$ |
+| $`\arctan x`$ | $`\dfrac{1}{1 + x^2}`$ |
+
+<FunctionPlot
+	fns={[{ fn: 'atan(x)', label: 'arctan x' }, { fn: '1/(1 + x^2)', label: '1/(1 + x²)', dash: true }]}
+	bbox={[-6, 2, 6, -2]}
+	caption="arctan x is steepest at 0 and flattens towards ±π/2."
+/>
+
+<Callout type="example" title="The power rule for rational exponents">
+
+The proof promised in [differentiation rules](/learn/calculus/differentiation-rules). If $`y = x^{p/q}`$, then $`y^q = x^p`$, so
+
+```math
+q\,y^{q-1}\,\frac{dy}{dx} = p\,x^{p-1} \quad\Longrightarrow\quad \frac{dy}{dx} = \frac{p}{q}\cdot\frac{x^{p-1}}{y^{q-1}} = \frac{p}{q}\cdot\frac{x^{p-1}}{x^{p - p/q}} = \frac{p}{q}\,x^{p/q - 1}.
+```
+
+</Callout>
+
+<Exercise id="arctan-chain" params={{ k: { min: 2, max: 6, value: 2 } }} answer="k/(1 + k^2*x^2)" difficulty="medium"
+	mistakes={[{ answer: '1/(1 + k^2*x^2)', why: 'You forgot to multiply by the derivative of the inside, ${k}x$.' }]}>
+
+Differentiate <M t={String.raw`y = \arctan({k}x)`} />.
+
+<Hint>
+
+$`\frac{d}{dx}\arctan u = \frac{u'}{1 + u^2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = \dfrac{1}{1 + ({k}x)^2}\cdot {k} = \dfrac{{k}}{1 + {k^2}x^2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="camera-angle" params={{ d: { list: [50, 20, 25, 40, 100], value: 50 } }} answer="1/(2*d)" unit="rad/m" difficulty="medium"
+	mistakes={[{ answer: '1/2', why: 'You forgot the derivative of the inside, $x/{d}$.' }]}>
+
+A trackside camera stands <P e="d" /> m from a straight track. When a car is $`x`$ m past the nearest point, the camera has turned through <M t={String.raw`\theta = \arctan\left(\frac{x}{{d}}\right)`} />. Find $`\dfrac{d\theta}{dx}`$ at <M t={'x = {d}'} />.
+
+<Hint>
+
+$`\frac{d}{dx}\arctan u = \frac{u'}{1 + u^2}`$ with <M t={String.raw`u = \frac{x}{{d}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{d\theta}{dx} = \frac{1/{d}}{1 + (x/{d})^2} = \frac{1/{d}}{2} = {1/(2*d)} \text{ rad/m}.`} display />
+
+Twice as fast at $`x = 0`$, which is why the camera operator has to whip round as the car goes by.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-at-point" params={{ a: { min: 1, max: 3, value: 1 } }} answer="1/(3*a^2 + 1)" difficulty="medium"
+	mistakes={[
+		{ answer: '3*a^2 + 1', why: "That is $f'$ at the matching point. The inverse's slope is its reciprocal." },
+		{ answer: '1/(3*(a^3 + a)^2 + 1)', why: "Evaluate $f'$ at $f^{-1}({a^3 + a})$, not at ${a^3 + a}$ itself." }
+	]}>
+
+$`f(x) = x^3 + x`$ is increasing, so it has an inverse, though not a friendly formula for it. Find <M t={String.raw`\left(f^{-1}\right)'({a^3 + a})`} />.
+
+<Hint>
+
+Which $`x`$ gives <M t={'x^3 + x = {a^3 + a}'} />? Try small integers.
+
+</Hint>
+
+<Hint>
+
+Then use <M t={String.raw`\frac{1}{f'(f^{-1}({a^3 + a}))}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'f({a}) = {a^3 + a}'} />, so <M t={'f^{-1}({a^3 + a}) = {a}'} />, and <M t={"f'({a}) = {3*a^2 + 1}"} />. The answer is <M t={String.raw`\frac{1}{{3*a^2 + 1}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arccos-proof" difficulty="hard">
+
+Prove that $`\dfrac{d}{dx}\arccos x = -\dfrac{1}{\sqrt{1 - x^2}}`$ for $`-1 \lt x \lt 1`$. (Recall that $`\arccos`$ takes values in $`[0, \pi]`$.)
+
+<Hint>
+
+Start from $`\cos y = x`$.
+
+</Hint>
+
+<Hint>
+
+What sign is $`\sin y`$ for $`0 \lt y \lt \pi`$?
+
+</Hint>
+
+<Solution>
+
+With $`\cos y = x`$ and $`0 \lt y \lt \pi`$: $`-\sin y\,\frac{dy}{dx} = 1`$. There $`\sin y \gt 0`$, so $`\sin y = \sqrt{1 - x^2}`$ and $`\frac{dy}{dx} = -\frac{1}{\sqrt{1 - x^2}}`$.
+
+Or the lazy way: $`\arccos x = \frac\pi2 - \arcsin x`$.
+
+</Solution>
+
+</Exercise>
+
+## Logarithmic differentiation
+
+$`x^x`$ is neither a power (the exponent moves) nor an exponential (the base moves). Take logs, and the exponent comes down:
+
+```math
+\ln y = \ln\left(x^x\right) = x\ln x.
+```
+
+Differentiate; the left side gives $`\frac{1}{y}\frac{dy}{dx}`$:
+
+```math
+\frac{1}{y}\frac{dy}{dx} = \ln x + x\cdot\frac1x = \ln x + 1 \quad\Longrightarrow\quad \frac{dy}{dx} = y(\ln x + 1) = x^x(\ln x + 1).
+```
+
+<Callout type="key" title="Logarithmic differentiation">
+
+For variable exponents, or long products and quotients:
+
+1. Take $`\ln`$ of both sides and expand: $`\ln(ab) = \ln a + \ln b`$, $`\ln\frac ab = \ln a - \ln b`$, $`\ln a^k = k\ln a`$.
+2. Differentiate. The left side becomes $`\frac{y'}{y}`$.
+3. Multiply by $`y`$ and put the original back in.
+
+</Callout>
+
+<Callout type="example" title="Taming a messy quotient">
+
+Differentiate $`y = \dfrac{x^3\sqrt{x^2 + 1}}{(3x + 2)^5}`$ (for $`x \gt 0`$).
+
+```math
+\ln y = 3\ln x + \tfrac12\ln(x^2 + 1) - 5\ln(3x + 2).
+```
+
+Then
+
+```math
+\frac{y'}{y} = \frac3x + \frac{x}{x^2 + 1} - \frac{15}{3x + 2}
+\quad\Longrightarrow\quad
+y' = \frac{x^3\sqrt{x^2 + 1}}{(3x + 2)^5}\left(\frac3x + \frac{x}{x^2 + 1} - \frac{15}{3x + 2}\right).
+```
+
+Compare that with a quotient rule wrapped round a product rule wrapped round a chain rule.
+
+</Callout>
+
+<Callout type="engineering" title="Relative rates and error propagation">
+
+$`\frac{y'}{y}`$ is a relative rate, which makes this the engineer's error calculator. A resistor dissipates $`P = \frac{V^2}{R}`$, so $`\ln P = 2\ln V - \ln R`$ and $`\frac{\Delta P}{P} \approx 2\frac{\Delta V}{V} - \frac{\Delta R}{R}`$. A 1% error in voltage becomes 2% in power. More in [linear approximation](/learn/calculus/linear-approximation).
+
+</Callout>
+
+<Exercise id="x-to-x" answer="x^x*(ln(x) + 1)" difficulty="medium"
+	mistakes={[{ answer: 'x*x^(x-1)', why: 'The power rule needs a fixed power. Here the exponent changes too, so take logs.' }]}>
+
+Differentiate $`y = x^x`$ for $`x \gt 0`$.
+
+<Hint>
+
+Take logs first.
+
+</Hint>
+
+<Solution>
+
+$`\frac{y'}{y} = \ln x + 1`$, so $`y' = x^x(\ln x + 1)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="x-to-sin" answer="x^sin(x)*(cos(x)*ln(x) + sin(x)/x)" difficulty="hard">
+
+Differentiate $`y = x^{\sin x}`$ for $`x \gt 0`$.
+
+<Hint>
+
+Take logs; the right side needs the product rule.
+
+</Hint>
+
+<Steps>
+<Step answer="sin(x)*ln(x)">Take $`\ln`$ of both sides. What is $`\ln y`$?</Step>
+<Step answer="cos(x)*ln(x) + sin(x)/x">Differentiate that right-hand side.</Step>
+</Steps>
+
+<Solution>
+
+From $`\ln y = \sin x\ln x`$,
+
+```math
+\frac{y'}{y} = \cos x\ln x + \frac{\sin x}{x} \quad\Longrightarrow\quad y' = x^{\sin x}\left(\cos x\ln x + \frac{\sin x}{x}\right).
+```
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Differentiate both sides, tag every $`y`$ term with $`\frac{dy}{dx}`$, solve. A zero denominator usually means a vertical tangent.
+- Inverses: $`(f^{-1})'(x) = \frac{1}{f'(f^{-1}(x))}`$, which gives $`\arcsin`$, $`\arctan`$ and $`\ln`$.
+- Variable exponent or a monster product? Take logs first.
+
+The derivative is a function too, so you can differentiate it again. [Higher derivatives](/learn/calculus/higher-derivatives) shows what that measures: acceleration, and how a graph bends.

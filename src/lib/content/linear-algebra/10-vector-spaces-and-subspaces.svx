@@ -1,0 +1,463 @@
+---
+title: Vector Spaces and Subspaces
+description: Anything you can add and scale is a vector, including polynomials and sound waves.
+keywords: [vector space, subspace, axioms, closure, zero vector, function space, polynomial space, superposition, subspace test]
+minutes: 35
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/vectors, linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/linear-transformations]
+warmup: ['linear-algebra/vectors#vec-3d-combo', 'linear-algebra/vectors#lin-comb-parallel']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M } from '#components';
+	import SubspaceTest3D from '#lib/demos/linear-algebra/SubspaceTest3D.svelte';
+</script>
+
+A sound engineer mixes 70% of the vocal track with 30% of the guitar. Neither track is an arrow, yet she is adding and scaling them exactly like vectors.
+
+The theorems of linear algebra only ever use those two operations and a few rules about them. So anything with sensible addition and scaling counts as a vector, and every theorem you prove once works for all of it. Few ideas in maths pay out so much for so little.
+
+## What makes something a vector space?
+
+<Callout type="definition" title="Vector space">
+
+A *vector space* is a set $`V`$ of objects called *vectors*, with two operations,
+
+- addition: $`\mathbf{u} + \mathbf{v}`$ is in $`V`$ for every $`\mathbf{u}, \mathbf{v}`$ in $`V`$;
+- scalar multiplication: $`c\mathbf{u}`$ is in $`V`$ for every real number $`c`$ and every $`\mathbf{u}`$ in $`V`$,
+
+that obey the familiar rules of arithmetic: for all $`\mathbf{u}, \mathbf{v}, \mathbf{w}`$ in $`V`$ and scalars $`c, d`$,
+
+1. $`\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}`$
+2. $`(\mathbf{u} + \mathbf{v}) + \mathbf{w} = \mathbf{u} + (\mathbf{v} + \mathbf{w})`$
+3. there is a *zero vector* $`\mathbf{0}`$ with $`\mathbf{u} + \mathbf{0} = \mathbf{u}`$
+4. every $`\mathbf{u}`$ has a *negative* $`-\mathbf{u}`$ with $`\mathbf{u} + (-\mathbf{u}) = \mathbf{0}`$
+5. $`c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}`$
+6. $`(c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}`$
+7. $`c(d\mathbf{u}) = (cd)\mathbf{u}`$
+8. $`1\mathbf{u} = \mathbf{u}`$
+
+</Callout>
+
+Don't memorise the list. It says addition and scaling never leave the set and behave as you'd expect. The two *closure* conditions at the top are the ones that actually fail, so those are what you check.
+
+### A zoo of vector spaces
+
+| Space | Its "vectors" | Zero vector | Typical use |
+| --- | --- | --- | --- |
+| $`\mathbb{R}^n`$ | lists of $`n`$ real numbers | $`(0, \ldots, 0)`$ | positions, data points, colours |
+| $`M_{m\times n}`$ | $`m \times n`$ matrices | the zero matrix | images, transformations |
+| $`P_n`$ | polynomials of degree at most $`n`$ | the polynomial $`0`$ | curve fitting, interpolation |
+| $`C[a, b]`$ | continuous functions on $`[a, b]`$ | the function that is $`0`$ everywhere | signals, temperature profiles |
+| solutions of $`y'' + y = 0`$ | functions like $`3\sin t - \cos t`$ | $`y(t) = 0`$ | vibrations, circuits |
+
+Functions add pointwise, $`(f + g)(x) = f(x) + g(x)`$, and scale as $`(cf)(x) = c\,f(x)`$. Think of a function as a vector with one component for every $`x`$.
+
+A one-second audio clip sampled 44 100 times a second is a vector in $`\mathbb{R}^{44\,100}`$. The engineer's mix is a linear combination.
+
+<Callout type="example" title="Polynomials are vectors">
+
+In $`P_2`$, take $`p(x) = 1 + 2x - x^2`$ and $`q(x) = 3 - x + 4x^2`$. Then
+
+```math
+2p - q = (2 + 4x - 2x^2) - (3 - x + 4x^2) = -1 + 5x - 6x^2.
+```
+
+Same arithmetic as $`2(1, 2, -1) - (3, -1, 4) = (-1, 5, -6)`$ in $`\mathbb{R}^3`$. A polynomial in $`P_2`$ behaves like its list of coefficients, and [the next lesson](/learn/linear-algebra/span-independence-and-basis) makes that precise.
+
+</Callout>
+
+<Exercise id="vs-func-combo" answer="b" difficulty="easy"
+	params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 2, max: 5, value: 2 } }}
+	where="a != b"
+	mistakes={[{ answer: '-b', why: 'Check $\\cos\\pi$: half a turn round the unit circle lands on $(-1, 0)$.' }]}>
+
+A synthesiser has two oscillators, $`f(x) = \sin x`$ and $`g(x) = \cos x`$, and mixes them into the signal <M t={'h = {a}f - {b}g'} />. Evaluate $`h`$ at $`x = \pi`$.
+
+<Hint>
+
+<M t={String.raw`h(x) = {a}\sin x - {b}\cos x`} />; recall $`\sin\pi`$ and $`\cos\pi`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h(\pi) = {a}\sin\pi - {b}\cos\pi = {a}\cdot 0 - {b}\cdot(-1) = {b}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-not-space" difficulty="medium">
+
+With the usual addition and scalar multiplication, which of these sets is not a vector space?
+
+<Choice why="Adding or scaling polynomials never raises the degree, and the zero polynomial is allowed, so this one passes.">All polynomials of degree at most 2</Choice>
+<Choice why="Matrices of the same size add and scale entry by entry, like vectors with six components.">All $`2\times 3`$ matrices</Choice>
+<Choice correct>All polynomials of degree exactly 2</Choice>
+<Choice why="Functions add and scale pointwise, and the zero function is one of them; looking unlike arrows doesn't matter.">All functions from $`\mathbb{R}`$ to $`\mathbb{R}`$</Choice>
+
+<Hint>
+
+Can two members add up to something outside the set?
+
+</Hint>
+
+<Solution>
+
+$`x^2 + x`$ and $`-x^2`$ both have degree 2, but their sum $`x`$ doesn't. The set also lacks the zero polynomial.
+
+</Solution>
+
+</Exercise>
+
+The rules have consequences that hold everywhere. For instance $`0\,\mathbf{u} = \mathbf{0}`$: from $`0\mathbf{u} = (0 + 0)\mathbf{u} = 0\mathbf{u} + 0\mathbf{u}`$, subtract $`0\mathbf{u}`$ from both sides. Likewise $`(-1)\mathbf{u} = -\mathbf{u}`$. We'll use both without comment.
+
+## Subspaces: vector spaces inside vector spaces
+
+A plane through the origin in $`\mathbb{R}^3`$ is a vector space of its own: add or scale vectors in it and you stay in it. Most useful spaces sit inside bigger ones like this.
+
+<Callout type="definition" title="Subspace">
+
+A *subspace* of a vector space $`V`$ is a subset $`W`$ of $`V`$ that is itself a vector space with the same operations. To check that $`W`$ is a subspace, it's enough to check three things:
+
+1. $`\mathbf{0}`$ is in $`W`$;
+2. closed under addition: if $`\mathbf{u}, \mathbf{v}`$ are in $`W`$, so is $`\mathbf{u} + \mathbf{v}`$;
+3. closed under scaling: if $`\mathbf{u}`$ is in $`W`$ and $`c`$ is any scalar, $`c\mathbf{u}`$ is in $`W`$.
+
+</Callout>
+
+The other rules come free from $`V`$. Conditions 2 and 3 together say $`W`$ is closed under linear combinations: with $`\mathbf{u}, \mathbf{v}`$ it contains every $`c\mathbf{u} + d\mathbf{v}`$.
+
+Below, the plane $`x + y - z = d`$ contains $`\mathbf{u}`$ and $`\mathbf{v}`$. At $`d = 0`$ every test passes; move $`d`$ and watch $`\mathbf{u} + \mathbf{v}`$ leave the plane. Then try the paraboloid, which does pass through the origin.
+
+<SubspaceTest3D />
+
+<Callout type="key" title="Subspaces of the plane and of space">
+
+The subspaces of $`\mathbb{R}^2`$ are exactly: $`\{\mathbf{0}\}`$, lines through the origin, and $`\mathbb{R}^2`$ itself.
+
+The subspaces of $`\mathbb{R}^3`$ are: $`\{\mathbf{0}\}`$, lines through the origin, planes through the origin, and $`\mathbb{R}^3`$.
+
+Anything that misses the origin, curves, or has edges is not a subspace.
+
+</Callout>
+
+<Callout type="example" title="A plane through the origin">
+
+Show that $`W = \{(x, y, z) : x + y - z = 0\}`$ is a subspace of $`\mathbb{R}^3`$.
+
+1. Zero: $`0 + 0 - 0 = 0`$.
+2. Addition: $`(x_1 + x_2) + (y_1 + y_2) - (z_1 + z_2) = 0 + 0 = 0`$.
+3. Scaling: $`cx_1 + cy_1 - cz_1 = c(x_1 + y_1 - z_1) = c\cdot 0 = 0`$.
+
+The same argument works for the solutions of any $`A\mathbf{x} = \mathbf{0}`$. That set is the *null space* of $`A`$, and it's always a subspace.
+
+</Callout>
+
+<Callout type="example" title="Two non-subspaces">
+
+The parabola $`W = \{(x, y) : y = x^2\}`$ contains $`\mathbf{0}`$ and $`(1, 1)`$, but not $`2(1, 1) = (2, 2)`$. Scaling fails.
+
+<FunctionPlot
+	fns={[{ fn: 'x^2', label: 'y = x²' }, { fn: 'x', dash: true, color: '#8a94a6' }]}
+	points={[{ x: 0, y: 0, label: '0' }, { x: 1, y: 1, label: '(1, 1)' }, { x: 2, y: 2, label: '(2, 2)' }]}
+	bbox={[-2.5, 4.8, 3.5, -0.8]}
+	height={280}
+	caption="Doubling (1, 1) moves it along the dashed line to (2, 2), off the parabola."
+/>
+
+The shifted plane $`x + y - z = 2`$ misses $`\mathbf{0}`$, and that's enough. The solutions of $`A\mathbf{x} = \mathbf{b}`$ with $`\mathbf{b} \ne \mathbf{0}`$ never form a subspace.
+
+</Callout>
+
+<Exercise id="vs-in-plane" answer="-(p + q)" difficulty="easy"
+	params={{ p: { min: 1, max: 5, value: 1 }, q: { min: -4, max: 4, value: 2 } }}
+	where="p + q != 0 and q != 0"
+	mistakes={[{ answer: 'p + q', why: 'Sign slip: move the other two components to the right-hand side and they change sign.' }]}>
+
+$`W = \{(x, y, z) : x + y + z = 0\}`$. For which $`c`$ is the vector <M t={'({p}, c, {q})'} /> in $`W`$?
+
+<Hint>
+
+Substitute into $`x + y + z = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'{p} + c + {q} = 0'} />, so <M t={'c = {-(p + q)}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-r2-subspace" difficulty="easy">
+
+Which of these subsets of $`\mathbb{R}^2`$ is a subspace?
+
+<Choice correct>The line $`y = 3x`$</Choice>
+<Choice why="Being a straight line isn't enough: this one misses the origin.">The line $`y = 3x + 1`$</Choice>
+<Choice why="It contains the origin, but scaling a vector by a large number takes it outside the disc.">The disc $`x^2 + y^2 \le 1`$</Choice>
+<Choice why="It is closed under addition, but multiplying by $-1$ leaves the quadrant.">The first quadrant, $`x \ge 0`$ and $`y \ge 0`$</Choice>
+
+<Hint>
+
+Only $`\{\mathbf{0}\}`$, lines through the origin and the whole plane qualify.
+
+</Hint>
+
+<Solution>
+
+$`y = 3x`$ is the line of multiples of $`(1, 3)`$. $`y = 3x + 1`$ misses the origin. The disc contains $`(1, 0)`$ but not $`2(1,0)`$. The quadrant fails scaling by negative numbers.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-k-plane" answer={0} difficulty="easy">
+
+For which value of $`k`$ is $`\{(x, y, z) : x + 2y - z = k\}`$ a subspace of $`\mathbb{R}^3`$?
+
+<Hint>
+
+A subspace must contain the zero vector.
+
+</Hint>
+
+<Solution>
+
+Plugging in $`\mathbf{0}`$ gives $`0 = k`$. With $`k = 0`$ the set is the null space of $`\begin{bmatrix} 1 & 2 & -1 \end{bmatrix}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-quadrant" difficulty="easy">
+
+A bakery's stock of (loaves, croissants) is a point of the first quadrant $`Q = \{(x, y) : x \ge 0, y \ge 0\}`$, since you can't hold minus three loaves. $`Q`$ contains $`\mathbf{0}`$, an empty shop. Which subspace condition fails?
+
+<Choice why="Adding two stocks with no negative entries can't produce a negative entry.">Closure under addition</Choice>
+<Choice correct>Closure under scalar multiplication</Choice>
+<Choice why="Addition is fine here; only one condition breaks.">Both of them</Choice>
+<Choice why="Containing $\mathbf 0$ isn't enough: scalars can be negative.">Neither: it is a subspace</Choice>
+
+<Hint>
+
+Multiply a vector in $`Q`$ by a negative number.
+
+</Hint>
+
+<Solution>
+
+Two deliveries added together are still a valid stock, but $`(-1)\cdot(1, 1) = (-1, -1)`$ is not in $`Q`$. Real constraints like "no negative stock" usually break linearity, which is why optimisation with them is its own subject.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-audio-sub" difficulty="medium">
+
+Treat every one-second audio clip as a vector in $`\mathbb{R}^{44\,100}`$, one component per sample. Which set of clips is a subspace?
+
+<Choice why="A bounded set can't be a subspace: scaling by 10 pushes samples past 1.">Clips that never clip: every sample lies between $`-1`$ and $`1`$</Choice>
+<Choice correct>Clips with zero average, so no DC offset</Choice>
+<Choice why="The silent clip $\mathbf 0$ has first sample 0, so the set misses the zero vector.">Clips whose first sample is exactly 1</Choice>
+<Choice why="Excluding silence excludes the zero vector, which every subspace must contain.">Clips that are never completely silent</Choice>
+
+<Hint>
+
+Turn the volume up: what happens to each set when you multiply a clip by 10?
+
+</Hint>
+
+<Solution>
+
+Zero average is a linear condition: the average of $`c\mathbf{u} + d\mathbf{v}`$ is $`c\cdot 0 + d\cdot 0 = 0`$, and silence has average 0.
+
+Turning a non-clipping clip up by 10 makes it clip (scaling fails). "First sample 1" and "never silent" both exclude the silent clip $`\mathbf{0}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-xy-nonneg" difficulty="medium">
+
+Take $`S = \{(x, y) : xy \ge 0\}`$, the first and third quadrants together, including the axes. Which condition fails?
+
+<Choice correct>Closure under addition</Choice>
+<Choice why="Scaling multiplies $xy$ by $c^2$, which is never negative, so scaling stays inside.">Closure under scalar multiplication</Choice>
+<Choice why="$(0, 0)$ has $xy = 0$, which satisfies $xy \ge 0$.">It does not contain $`\mathbf{0}`$</Choice>
+<Choice why="Passing the zero and scaling tests isn't enough; try adding vectors from different quadrants.">Nothing fails: it is a subspace</Choice>
+
+<Hint>
+
+Scaling multiplies $`xy`$ by $`c^2 \ge 0`$, so try adding vectors on the axes.
+
+</Hint>
+
+<Solution>
+
+$`(cx)(cy) = c^2xy \ge 0`$, so scaling is fine. But $`(1, 0)`$ and $`(0, -1)`$ are in $`S`$ and their sum $`(1, -1)`$ has $`xy = -1 < 0`$.
+
+The first quadrant is the opposite case: closed under addition but not scaling. Either condition can fail on its own.
+
+</Solution>
+
+</Exercise>
+
+## Subspaces beyond arrows
+
+The test is the same in any vector space.
+
+<Callout type="example" title="Polynomials with a root at 1">
+
+Let $`W = \{p \in P_2 : p(1) = 0\}`$.
+
+1. The zero polynomial has $`0(1) = 0`$.
+2. If $`p(1) = 0`$ and $`q(1) = 0`$, then $`(p + q)(1) = p(1) + q(1) = 0`$.
+3. $`(cp)(1) = c\,p(1) = 0`$.
+
+So $`W`$ is a subspace of $`P_2`$, containing $`x - 1`$, $`x^2 - 1`$, $`x^2 - x`$ and all their combinations.
+
+</Callout>
+
+<Exercise id="vs-poly-sub" difficulty="medium">
+
+Which subset of $`P_2`$ is a subspace?
+
+<Choice why="The zero polynomial has $p(0) = 0$, so it isn't in the set.">Polynomials with $`p(0) = 1`$</Choice>
+<Choice correct>Polynomials with $`p(2) = p(-2)`$</Choice>
+<Choice why="An inequality survives addition but not scaling by $-1$.">Polynomials with $`p(0) \ge 0`$</Choice>
+<Choice why="Scalars are all real numbers, and multiplying by $\frac12$ breaks integer coefficients.">Polynomials with integer coefficients</Choice>
+
+<Hint>
+
+Run the three tests; for integer coefficients, try scaling by $`\tfrac12`$.
+
+</Hint>
+
+<Solution>
+
+$`p(2) = p(-2)`$ is a linear condition: it holds for $`0`$ and survives $`cp + dq`$. (These are the polynomials $`a + cx^2`$.)
+
+$`p(0) = 1`$ excludes zero, $`p(0) \ge 0`$ fails scaling by $`-1`$, and integer coefficients fail scaling by $`\tfrac12`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-matrix-sub" difficulty="medium">
+
+Which set of $`2\times2`$ matrices is a subspace of $`M_{2\times2}`$?
+
+<Choice correct>Symmetric matrices ($`A^{\mathsf T} = A`$)</Choice>
+<Choice why="The zero matrix isn't invertible, so the set misses the zero vector.">Invertible matrices</Choice>
+<Choice why="The determinant isn't additive: two singular matrices can add up to an invertible one.">Matrices with determinant 0</Choice>
+<Choice why="Scaling by $-1$ makes the entries negative.">Matrices with all entries $`\ge 0`$</Choice>
+
+<Hint>
+
+For determinant 0, try $`\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} + \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+$`(A + B)^{\mathsf T} = A^{\mathsf T} + B^{\mathsf T} = A + B`$, $`(cA)^{\mathsf T} = cA`$, and the zero matrix is symmetric.
+
+Invertible matrices miss zero. The two singular matrices in the hint add up to the identity. Non-negative entries fail scaling by $`-1`$.
+
+</Solution>
+
+</Exercise>
+
+## Superposition: why engineers care
+
+<Callout type="engineering" title="The superposition principle">
+
+The solutions of a homogeneous linear equation always form a vector space. If $`y_1`$ and $`y_2`$ solve the spring equation $`m y'' + k y = 0`$, so does $`c_1y_1 + c_2y_2`$:
+
+```math
+m(c_1y_1 + c_2y_2)'' + k(c_1y_1 + c_2y_2) = c_1(my_1'' + ky_1) + c_2(my_2'' + ky_2) = 0.
+```
+
+That is the *superposition principle*, and it's why two sound waves pass straight through each other. Find a few simple solutions and superposition builds the rest. It returns in [systems of linear ODEs](/learn/differential-equations/systems-of-linear-odes).
+
+</Callout>
+
+<Exercise id="vs-ode-inhom" difficulty="medium">
+
+A mass on a spring with a constant extra push, like gravity on a hanging weight, obeys $`y'' + y = 1`$. Is the set of all solutions of $`y'' + y = 1`$ a subspace of the space of functions?
+
+<Choice why="Linear isn't enough: the right-hand side must be 0 for solutions to add up to solutions.">Yes, because the equation is linear</Choice>
+<Choice correct>No, because the zero function is not a solution</Choice>
+<Choice why="It has plenty, for example the constant $y = 1$.">No, because it has no solutions</Choice>
+<Choice why="The interval doesn't matter: $y = 0$ fails the equation everywhere.">Yes, but only on a bounded interval</Choice>
+
+<Hint>
+
+Plug $`y = 0`$ into the equation.
+
+</Hint>
+
+<Solution>
+
+$`y = 0`$ gives $`0 \ne 1`$. Sums fail too: $`(y_1 + y_2)'' + (y_1 + y_2) = 2 \ne 1`$. The solutions $`y = 1 + c_1\cos t + c_2\sin t`$ form a shifted subspace, like the plane $`x + y - z = 2`$: the weight bobs about its new resting height $`y = 1`$, not about 0.
+
+</Solution>
+
+</Exercise>
+
+## Combining subspaces
+
+<Exercise id="vs-intersection" difficulty="medium">
+
+Prove that if $`U`$ and $`W`$ are subspaces of $`V`$, then their intersection $`U \cap W`$ (the vectors in both) is also a subspace.
+
+<Hint>
+
+Check each condition using that $`U`$ and $`W`$ both satisfy it.
+
+</Hint>
+
+<Solution>
+
+1. $`\mathbf{0}`$ is in $`U`$ and in $`W`$, so it's in $`U \cap W`$.
+2. If $`\mathbf{u}, \mathbf{v}`$ are in $`U \cap W`$, then $`\mathbf{u} + \mathbf{v}`$ is in $`U`$ and in $`W`$.
+3. Likewise $`c\mathbf{u}`$ is in $`U`$ and in $`W`$.
+
+Two planes through the origin in $`\mathbb{R}^3`$ meet in a line through the origin (or coincide).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vs-union" difficulty="hard">
+
+Show by example that the union of two subspaces (vectors in at least one of them) is usually not a subspace. When is it one?
+
+<Hint>
+
+Add a vector on the $`x`$-axis to one on the $`y`$-axis.
+
+</Hint>
+
+<Solution>
+
+The union of the two axes in $`\mathbb{R}^2`$ contains $`(1, 0)`$ and $`(0, 1)`$ but not $`(1, 1)`$.
+
+$`U \cup W`$ is a subspace only when one contains the other. Otherwise pick $`\mathbf{u}`$ in $`U`$ only and $`\mathbf{w}`$ in $`W`$ only; if $`\mathbf{u} + \mathbf{w}`$ were in $`U`$, then $`\mathbf{w} = (\mathbf{u} + \mathbf{w}) - \mathbf{u}`$ would be too, and the same argument rules out $`W`$. The smallest subspace containing both is the *sum* $`U + W = \{\mathbf{u} + \mathbf{w} : \mathbf{u} \in U,\ \mathbf{w} \in W\}`$, which is the span of the two together.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- A vector space is anything you can add and scale by the usual rules: arrows, matrices, polynomials, functions.
+- Subspace test: contains $`\mathbf{0}`$, closed under addition, closed under scaling.
+- In $`\mathbb{R}^2`$ and $`\mathbb{R}^3`$, subspaces are lines and planes through the origin (plus $`\{\mathbf{0}\}`$ and the whole space).
+- Solutions of $`A\mathbf{x} = \mathbf{0}`$ form a subspace; those of $`A\mathbf{x} = \mathbf{b}`$ with $`\mathbf{b} \ne \mathbf{0}`$ don't. That's superposition.
+
+Next: describing a subspace with a few building blocks, using [span, linear independence and bases](/learn/linear-algebra/span-independence-and-basis).

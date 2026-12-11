@@ -1,0 +1,520 @@
+---
+title: Mixed Problems
+description: Harder problems that mix tools from across the module, with no label saying which one to use.
+keywords: [mixed problems, review, practice, interleaving, modelling, tanks, circuits, springs, cooling, eigenvalues, stability]
+minutes: 60
+section: Mixed problems
+prerequisites: [differential-equations/first-order-linear-equations, differential-equations/nonhomogeneous-equations, differential-equations/systems-of-linear-odes]
+warmup: ['differential-equations/first-order-linear-equations#if-const', 'differential-equations/second-order-linear-homogeneous#ivp-complex', 'differential-equations/systems-of-linear-odes#sys-eigenvalues']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Steps, Step, P, M } from '#components';
+	import ConicalTank from '#lib/demos/differential-equations/ConicalTank.svelte';
+</script>
+
+Each problem here needs two or more ideas from different lessons, and nobody tells you which. Deciding is half the work.
+
+Have a real go before opening a hint. A wrong start you notice yourself teaches more than a right one you read.
+
+## First-order models
+
+<Exercise id="mix-1" params={{ c: { list: [0.1, 0.2, 0.25, 0.4, 0.5], value: 0.2 }, T: { list: [5, 10, 15, 20], value: 10 } }} answer="9.8/c*(T - (1 - e^(-c*T))/c)" unit="m" difficulty="medium"
+	mistakes={[{ answer: '9.8/c*T', why: 'That assumes it moves at top speed the whole time, but it starts from rest.' }]}
+	builds={['differential-equations/modelling-with-first-order-equations', 'differential-equations/first-order-linear-equations', 'calculus/fundamental-theorem']}>
+
+A velocity obeys <M t={String.raw`v' = 9.8 - {c}v`} /> ($`v`$ in m/s, $`t`$ in s), starting from $`v(0) = 0`$. How far does the object travel in the first <P e="T" /> seconds?
+
+<Steps>
+<Step answer="9.8/c" unit="m/s">What steady speed does $`v`$ approach?</Step>
+<Step answer="9.8/c*(1 - e^(-c*t))" vars={['t']}>What is $`v(t)`$?</Step>
+</Steps>
+
+<Hint>
+
+Distance needs the velocity as a function of time first.
+
+</Hint>
+
+<Hint>
+
+Once you have $`v(t)`$, distance is its integral from 0 to <P e="T" />.
+
+</Hint>
+
+<Solution>
+
+The equation is linear with steady value <M t={String.raw`9.8/{c} = {9.8/c}`} /> m/s, so <M t={String.raw`v = {9.8/c}(1 - e^{-{c}t})`} />. Then
+
+<M t={String.raw`\int_0^{T} {9.8/c}\left(1 - e^{-{c}t}\right)dt = {9.8/c}\left[t + {1/c}e^{-{c}t}\right]_0^{T} = {9.8/c}\left({T - 1/c} + {1/c}e^{-{c*T}}\right) \approx {9.8/c*(T - (1 - e^(-c*T))/c)} \text{ m}.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" params={{ r: { list: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8], value: 0.4 }, K: { list: [5000, 10000, 20000], value: 10000 } }} answer="r/2" unit="per year" difficulty="medium"
+	mistakes={[
+		{ answer: 'r', why: 'At that effort the equilibrium stock is zero, so there is nothing left to fell.' },
+		{ answer: 'K/2', why: 'That is the best stock size, not the logging effort.' }
+	]}
+	builds={['differential-equations/autonomous-equations-and-stability', 'differential-equations/modelling-with-first-order-equations', 'calculus/optimization']}>
+
+A forest's timber stock $`P`$ (in m³) is logged by felling a fixed fraction $`E`$ of it each year, so <M t={String.raw`P' = {r}P\left(1 - \dfrac{P}{K}\right) - EP`} />. The stock settles at its stable equilibrium, and the timber yield there is $`EP^*`$. Which logging effort $`E`$ gives the largest long-run yield?
+
+<Hint>
+
+Find the positive equilibrium $`P^*`$ in terms of $`E`$ first.
+
+</Hint>
+
+<Hint>
+
+The long-run yield is then a function of $`E`$ alone. Maximise it.
+
+</Hint>
+
+<Steps>
+<Step answer="K*(1 - E/r)" vars={['E']}>What is the positive equilibrium $`P^*`$, in terms of $`E`$?</Step>
+<Step answer="K*(E - E^2/r)" vars={['E']}>What is the long-run yield $`Y(E) = EP^*`$?</Step>
+</Steps>
+
+<Solution>
+
+Divide by $`P`$: <M t={String.raw`{r}(1 - P/{K}) = E`} />, so <M t={String.raw`P^* = {K}(1 - E/{r})`} />, stable for <M t={String.raw`0 < E < {r}`} />. The yield is
+
+<M t={String.raw`Y(E) = EP^* = {K}\left(E - \frac{E^2}{r}\right), \qquad Y'(E) = {K}\left(1 - {2/r}E\right) = 0 \Rightarrow E = {r/2}.`} display />
+
+That's half the growth rate, and the yield is <M t={String.raw`Y = {r*K/4}`} /> m³ per year, the same $`rK/4`$ as the best fixed quota, but without the cliff edge.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" params={{ V: { list: [6, 9, 12, 24], value: 12 }, C: { list: [500, 1000, 2000], value: 1000 }, R: { list: [50, 100, 200], value: 100 } }} answer="C*V^2/2000000" unit="J" difficulty="medium"
+	mistakes={[{ answer: 'C*V^2/1000000', why: 'That is all the energy the battery delivers. The heat is only part of it.' }]}
+	builds={['differential-equations/first-order-linear-equations', 'calculus/improper-integrals', 'calculus/physics-and-engineering-applications']}>
+
+A <P e="V" /> V battery charges an empty <P e="C" /> µF capacitor through a <P e="R" /> Ω resistor. How much energy is turned into heat in the resistor over the whole (infinitely long) charge?
+
+<Hint>
+
+Solve for the charge or voltage first, then differentiate to get the current.
+
+</Hint>
+
+<Hint>
+
+The resistor's power is $`i^2R`$. Integrate it from 0 to infinity.
+
+</Hint>
+
+<Steps>
+<Step answer="V/R" unit="A">What is the current at the moment the switch closes?</Step>
+<Step answer="R*C/1000000" unit="s">What is the time constant $`RC`$?</Step>
+</Steps>
+
+<Solution>
+
+With <M t={String.raw`RC = {R*C/1000000}`} /> s, the capacitor voltage is <M t={String.raw`{V}(1 - e^{-{1000000/(R*C)}t})`} />, so the current is <M t={String.raw`i = \tfrac{V}{R}e^{-{1000000/(R*C)}t}`} />. Then
+
+<M t={String.raw`\int_0^\infty i^2R\,dt = \frac{{V^2}}{R}\int_0^\infty e^{-{2000000/(R*C)}t}\,dt = \frac{{V^2/R}}{{2000000/(R*C)}} = {C*V^2/2000000} \text{ J}.`} display />
+
+In general this is $`\tfrac12CV^2`$, exactly the energy the capacitor ends up storing. Half the battery's energy is lost, whatever $`R`$ is.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" answer="4*(e^t - 1)/(2*e^t - 1)" vars={['t']} difficulty="hard" builds={['differential-equations/separable-equations', 'calculus/partial-fractions', 'differential-equations/autonomous-equations-and-stability']}>
+
+Solve $`x' = 0.5(4 - x)(2 - x)`$ with $`x(0) = 0`$.
+
+<Hint>
+
+The right side only involves $`x`$, so separate. The phase line tells you where $`x`$ heads, which is a check for later.
+
+</Hint>
+
+<Hint>
+
+Split $`\dfrac{1}{(4 - x)(2 - x)}`$ into two simple fractions before integrating.
+
+</Hint>
+
+<Steps>
+<Step answer="1/2">Write $`\dfrac{1}{(4 - x)(2 - x)} = \dfrac{A}{2 - x} + \dfrac{B}{4 - x}`$. What is $`A`$?</Step>
+<Step answer="2*e^t" vars={['t']}>After integrating and using $`x(0) = 0`$, what is $`\dfrac{4 - x}{2 - x}`$ as a function of $`t`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\frac{1}{(4 - x)(2 - x)} = \frac12\left(\frac{1}{2 - x} - \frac{1}{4 - x}\right),
+```
+
+so integrating both sides gives $`\tfrac12\ln\dfrac{4 - x}{2 - x} = 0.5t + C`$. At $`t = 0`$ the left side is $`\tfrac12\ln 2`$, so
+
+```math
+\frac{4 - x}{2 - x} = 2e^{t} \quad\Rightarrow\quad x(t) = \frac{4(e^t - 1)}{2e^t - 1}.
+```
+
+As $`t \to \infty`$, $`x \to 2`$: the stable equilibrium the phase line predicts.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-5" answer={4012} tol={0.003} unit="s" difficulty="hard" builds={['differential-equations/separable-equations', 'differential-equations/what-is-a-differential-equation', 'calculus/volumes']}>
+
+An inverted cone, point down, is 2 m tall with a top radius of 1 m. It starts full of water and empties through a 1 cm² hole at the bottom, with outflow $`a\sqrt{2gh}`$ (Torricelli), where $`a`$ is the hole area and $`g = 9.81`$ m/s². How long does it take to empty?
+
+<ConicalTank />
+
+<Hint>
+
+Write the volume, or the area of the water surface, as a function of the depth $`h`$.
+
+</Hint>
+
+<Hint>
+
+$`\dfrac{dV}{dt} = A(h)\dfrac{dh}{dt}`$. The resulting equation for $`h`$ separates.
+
+</Hint>
+
+<Steps>
+<Step answer="pi*h^2/4" vars={['h']} unit="m²">What is the area $`A(h)`$ of the water surface at depth $`h`$?</Step>
+<Step answer="(2/5)*2^(5/2)">After separating, you need $`\int_0^2 h^{3/2}\,dh`$. What is it?</Step>
+</Steps>
+
+<Solution>
+
+At depth $`h`$ the surface radius is $`h/2`$, so $`A(h) = \pi h^2/4`$. With $`a = 10^{-4}`$ m²:
+
+```math
+\frac{\pi h^2}{4}\,h' = -a\sqrt{2g}\,\sqrt h \quad\Rightarrow\quad \frac{\pi}{4}\int_0^{2} h^{3/2}\,dh = a\sqrt{2g}\;T.
+```
+
+The integral is $`\tfrac25 \cdot 2^{5/2} \approx 2.263`$, so
+
+```math
+T = \frac{\tfrac{\pi}{4} \cdot 2.263}{10^{-4}\sqrt{19.62}} \approx 4012 \text{ s},
+```
+
+about 67 minutes.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-6" answer={2.5} difficulty="hard" builds={['differential-equations/eulers-method', 'differential-equations/autonomous-equations-and-stability', 'differential-equations/modelling-with-first-order-equations']}>
+
+An ant colony (in hundreds of ants, $`t`$ in months) follows $`P' = 0.8P\left(1 - \dfrac{P}{50}\right)`$. You simulate it with Euler's method from $`P_0 = 10`$. Below which step size $`h`$, in months, do the Euler values still settle on 50?
+
+<Hint>
+
+Near $`P = 50`$, the equation behaves like a linear one. Which?
+
+</Hint>
+
+<Hint>
+
+Linearise $`f(P)`$ at the equilibrium, then use what you know about Euler on $`y' = -\lambda y`$.
+
+</Hint>
+
+<Steps>
+<Step answer={-0.8}>With $`f(P) = 0.8P\left(1 - \dfrac{P}{50}\right)`$, what is $`f'(50)`$?</Step>
+<Step answer="1 - 0.8h" vars={['h']}>Near 50, each Euler step multiplies the gap $`P - 50`$ by what factor?</Step>
+</Steps>
+
+<Solution>
+
+$`f(P) = 0.8P - 0.016P^2`$ has $`f'(50) = 0.8 - 1.6 = -0.8`$. Near 50, the gap $`u = P - 50`$ obeys $`u' \approx -0.8u`$, and Euler multiplies it by $`1 - 0.8h`$ each step. It shrinks when $`\lvert 1 - 0.8h\rvert < 1`$:
+
+```math
+h < \frac{2}{0.8} = 2.5.
+```
+
+Above that, the iterates overshoot and bounce around 50 for ever, even though the true solution settles smoothly.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" params={{ B0: { list: [100, 200, 300], value: 200 }, r: { list: [0.02, 0.04, 0.05], value: 0.04 }, S: { list: [10, 12, 15, 18, 20, 24], value: 12 } }} where="S > r*B0 + 1" answer="ln(S/(S - r*B0))/r" unit="years" difficulty="medium"
+	mistakes={[{ answer: 'B0/(S - r*B0)', why: 'That keeps the interest at its first-year level, but it shrinks as the balance falls.' }]}
+	builds={['differential-equations/first-order-linear-equations', 'differential-equations/autonomous-equations-and-stability', 'foundations/logarithms']}>
+
+A university endowment of €<P e="B0" money />,000 earns <P e="100*r" />% a year, compounded continuously, and pays out a steady €<P e="S" money />,000 a year for a scholarship, spread evenly. The fund obeys <M t={String.raw`B' = {r}B - {S}\,000`} />. How many years until it runs out? What would happen if the scholarship were only €<P e="r*B0 - 1" money />,000 a year?
+
+<Hint>
+
+Find the equilibrium balance first: there, the interest exactly pays the scholarship.
+
+</Hint>
+
+<Hint>
+
+The gap between $`B`$ and that equilibrium grows like <M t={String.raw`e^{{r}t}`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="1000*S/r" unit="€">What is the equilibrium balance $`B^*`$?</Step>
+<Step answer="S/(S - r*B0)">The fund runs out when <M t={String.raw`e^{{r}t}`} /> reaches what value?</Step>
+</Steps>
+
+<Solution>
+
+The equilibrium is <M t={String.raw`B^* = {S}\,000/{r} = {S/r}\,000`} />, and it is unstable. Since $`B(0)`$ is <P e="S/r - B0" />,000 below it,
+
+<M t={String.raw`B(t) = {S/r}\,000 - {S/r - B0}\,000\,e^{{r}t} = 0 \quad\Rightarrow\quad t = \frac{1}{{r}}\ln\frac{{S/r}}{{S/r - B0}}`} display />
+
+That is about <P e="ln(S/(S - r*B0))/r" digits={1} /> years.
+
+At €<P e="r*B0 - 1" money />,000 a year the equilibrium is <P e="B0 - 1/r" />,000, below the fund, so the fund grows for ever: the first year's interest alone is €<P e="r*B0" money />,000.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-13" params={{ m0: { list: [300, 400, 500, 600], value: 500 }, m1: { list: [100, 150, 200], value: 100 }, u: { list: [2500, 3000, 4500], value: 3000 } }} where="m0 >= 2*m1" answer="u*ln(m0/m1)" unit="m/s" difficulty="hard"
+	mistakes={[{ answer: 'u*ln(m1/m0)', why: 'A negative gain: check which way round your limits go as the mass falls.' }]}
+	builds={['differential-equations/separable-equations', 'differential-equations/modelling-with-first-order-equations', 'foundations/logarithms']}>
+
+A rocket stage in deep space burns from <P e="m0" /> t to <P e="m1" /> t, ejecting exhaust backwards at <P e="u/1000" /> km/s relative to the rocket. Momentum balance gives $`m\,\dfrac{dv}{dt} = -u\,\dfrac{dm}{dt}`$ with <M t={String.raw`u = {u}`} /> m/s. How much speed does the stage gain?
+
+<Hint>
+
+Cancel $`dt`$: you get an equation for $`dv/dm`$ that separates.
+
+</Hint>
+
+<Hint>
+
+$`m`$ decreases, so integrate from <P e="m0" /> t down to <P e="m1" /> t.
+
+</Hint>
+
+<Steps>
+<Step answer="-u/m" vars={['m']}>Cancel $`dt`$. What is $`\dfrac{dv}{dm}`$?</Step>
+<Step answer="m0/m1">The gain is $`u`$ times the natural log of what number?</Step>
+</Steps>
+
+<Solution>
+
+$`dv = -u\,\dfrac{dm}{m}`$, so
+
+<M t={String.raw`\Delta v = -u\int_{m0}^{m1}\frac{dm}{m} = {u}\ln\frac{m0}{m1} \approx {u*ln(m0/m1)} \text{ m/s}.`} digits={0} display />
+
+This is Tsiolkovsky's rocket equation. Speed grows only with the log of the mass ratio, which is why rockets are mostly fuel.
+
+</Solution>
+
+</Exercise>
+
+## Second order and systems
+
+<Exercise id="mix-7" answer="3/sqrt(10)*e^(-atan(3)/3)" unit="m" difficulty="hard" builds={['differential-equations/mechanical-and-electrical-vibrations', 'differential-equations/second-order-linear-homogeneous', 'calculus/extreme-values']}>
+
+A 1 kg bird feeder hangs from a spring with $`k = 10`$ N/m and damping $`c = 2`$ N·s/m. A squirrel leaping off it knocks it upwards at 3 m/s from rest at equilibrium. What is the highest it ever gets above equilibrium?
+
+<Hint>
+
+Solve the initial value problem first. Expect complex roots.
+
+</Hint>
+
+<Hint>
+
+Damping only shrinks the swings, so the first peak is the highest. Set $`y' = 0`$.
+
+</Hint>
+
+<Steps>
+<Step answer="e^(-t)*sin(3t)" vars={['t']} domain={[0, 2]}>With $`y`$ the height above equilibrium in m, what is $`y(t)`$?</Step>
+<Step answer="atan(3)/3" unit="s">When is the first peak?</Step>
+</Steps>
+
+<Solution>
+
+$`y'' + 2y' + 10y = 0`$ has roots $`-1 \pm 3i`$. With $`y(0) = 0`$, $`y'(0) = 3`$, the solution is $`y = e^{-t}\sin 3t`$. Then
+
+```math
+y' = e^{-t}(3\cos 3t - \sin 3t) = 0 \quad\Rightarrow\quad \tan 3t = 3 \quad\Rightarrow\quad t^* = \tfrac13\arctan 3 \approx 0.416 \text{ s}.
+```
+
+There $`\sin 3t^* = 3/\sqrt{10}`$, so
+
+```math
+y(t^*) = \frac{3}{\sqrt{10}}\,e^{-\arctan(3)/3} \approx 0.626 \text{ m}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-8" answer={0.2} unit="m" difficulty="hard" builds={['differential-equations/nonhomogeneous-equations', 'differential-equations/mechanical-and-electrical-vibrations', 'calculus/optimization']}>
+
+A 1 kg bird feeder on a spring ($`k = 10`$ N/m, $`c = 2`$ N·s/m) is shaken by gusts of wind acting like a force $`1.2\cos\omega t`$ N. Over all gust frequencies $`\omega`$, what is the largest steady-state amplitude it can reach?
+
+<Hint>
+
+Find the steady-state amplitude as a function of $`\omega`$, by undetermined coefficients or from the frequency response.
+
+</Hint>
+
+<Hint>
+
+Maximising the amplitude is the same as minimising what's under the square root.
+
+</Hint>
+
+<Steps>
+<Step answer="1.2/sqrt((10 - w^2)^2 + 4*w^2)" vars={['w']}>Writing $`w`$ for $`\omega`$, what is the steady-state amplitude $`X(w)`$?</Step>
+<Step answer={8}>With $`s = \omega^2`$, which $`s`$ minimises $`(10 - s)^2 + 4s`$?</Step>
+</Steps>
+
+<Solution>
+
+The steady-state amplitude is
+
+```math
+X(\omega) = \frac{1.2}{\sqrt{(10 - \omega^2)^2 + 4\omega^2}}.
+```
+
+Let $`s = \omega^2`$ and minimise $`g(s) = (10 - s)^2 + 4s`$: $`g'(s) = -2(10 - s) + 4 = 0`$ gives $`s = 8`$, so $`\omega = \sqrt8 \approx 2.83`$ rad/s, a bit below $`\omega_0 = \sqrt{10}`$. Then $`g(8) = 36`$ and
+
+```math
+X_{\max} = \frac{1.2}{6} = 0.2 \text{ m}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-9" answer="10*ln(2)/3" unit="min" difficulty="hard" builds={['differential-equations/systems-of-linear-odes', 'linear-algebra/eigenvalues-and-eigenvectors', 'differential-equations/first-order-linear-equations']}>
+
+Room A holds 100 m³ of air and room B holds 50 m³. A duct fan moves air from A to B at 10 m³/min and another moves it back at 10 m³/min, and each room is well mixed. 30 g of smoke is released in A, none in B. When does B first hold 5 g?
+
+<Hint>
+
+Write the smoke balance for each room as a $`2\times2`$ linear system.
+
+</Hint>
+
+<Hint>
+
+One eigenvalue is 0. What does that say about the total smoke, and what is the long-run split?
+
+</Hint>
+
+<Steps>
+<Step answer={[0, -0.3]} type="set">What are the eigenvalues of the system's matrix?</Step>
+<Step answer={10} unit="g">How much smoke does B hold in the long run?</Step>
+</Steps>
+
+<Solution>
+
+With $`x`$ and $`y`$ the smoke in A and B:
+
+```math
+\begin{pmatrix} x \\ y \end{pmatrix}' = \begin{pmatrix} -0.1 & 0.2 \\ 0.1 & -0.2 \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix}.
+```
+
+Trace $`-0.3`$, determinant 0, so the eigenvalues are 0 and $`-0.3`$. The zero eigenvalue is the conserved total, 30 g. In the long run the concentrations match, $`x/100 = y/50`$, so $`y \to 10`$ g. Hence
+
+```math
+y(t) = 10\left(1 - e^{-0.3t}\right) = 5 \quad\Rightarrow\quad t = \frac{\ln 2}{0.3} = \frac{10\ln 2}{3} \approx 2.31 \text{ min}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-10" difficulty="hard" builds={['differential-equations/nonlinear-systems', 'multivariable/partial-derivatives', 'differential-equations/systems-of-linear-odes']}>
+
+Prey $`x`$ and predators $`y`$ obey
+
+```math
+x' = x\left(1 - \frac{x}{4}\right) - xy, \qquad y' = \tfrac12 y(x - 2).
+```
+
+What happens near the coexistence equilibrium?
+
+<Choice why="A saddle needs a negative determinant of the Jacobian. Check its sign here.">Saddle: populations move away along one direction</Choice>
+<Choice why="That is pure Lotka-Volterra. The crowding term $x/4$ makes the trace nonzero, and linearisation can't promise a centre anyway.">Centre: endless cycles of the same size</Choice>
+<Choice correct>Stable spiral: damped oscillations into the equilibrium</Choice>
+<Choice why={'A node needs real eigenvalues, so check the sign of $(\\operatorname{tr})^2 - 4\\det$.'}>Stable node: both populations approach without oscillating</Choice>
+
+<Hint>
+
+Find the equilibrium with both $`x`$ and $`y`$ positive.
+
+</Hint>
+
+<Hint>
+
+Build the Jacobian there, then use its trace and determinant.
+
+</Hint>
+
+<Steps>
+<Step answer={[2, 0.5]} type="vector">What is the coexistence equilibrium $`(x, y)`$?</Step>
+<Step answer={-0.5}>What is the trace of the Jacobian there?</Step>
+<Step answer={0.5}>And its determinant?</Step>
+</Steps>
+
+<Solution>
+
+$`y' = 0`$ with $`y > 0`$ needs $`x = 2`$; then $`1 - \tfrac12 - y = 0`$ gives $`y = \tfrac12`$. The Jacobian at $`(2, \tfrac12)`$ is
+
+```math
+J = \begin{pmatrix} 1 - \tfrac{x}{2} - y & -x \\ \tfrac12 y & \tfrac12(x - 2) \end{pmatrix} = \begin{pmatrix} -\tfrac12 & -2 \\ \tfrac14 & 0 \end{pmatrix}.
+```
+
+Trace $`-\tfrac12`$, determinant $`\tfrac12`$, and $`(\operatorname{tr})^2 - 4\det = \tfrac14 - 2 < 0`$: complex eigenvalues $`-\tfrac14 \pm 0.66i`$ with negative real part, a stable spiral. Crowding among the prey damps the cycles that pure Lotka-Volterra would keep for ever.
+
+</Solution>
+
+</Exercise>
+
+## Beyond one variable
+
+<Exercise id="mix-11" answer="ln(40/pi)" difficulty="hard" builds={['differential-equations/partial-differential-equations-intro', 'calculus/infinite-series', 'differential-equations/separable-equations']}>
+
+A metal rod lifted out of boiling water has length $`\pi`$ in scaled units and obeys $`u_t = u_{xx}`$. It starts at 100°C throughout, and both ends are pushed into ice at 0°C from $`t = 0`$. Using the first term of the series solution, at what time is the centre at 10°C?
+
+<Hint>
+
+Expand the initial temperature in a sine series on $`[0, \pi]`$. You only need the first coefficient.
+
+</Hint>
+
+<Hint>
+
+Each mode $`\sin nx`$ decays like $`e^{-n^2t}`$. Evaluate the first mode at $`x = \pi/2`$.
+
+</Hint>
+
+<Steps>
+<Step answer="400/pi">What is the first sine coefficient $`b_1`$ of the initial temperature?</Step>
+<Step answer="400/pi*e^(-t)" vars={['t']}>Using only that mode, what is the centre temperature $`u(\pi/2, t)`$?</Step>
+</Steps>
+
+<Solution>
+
+$`b_1 = \dfrac{2}{\pi}\displaystyle\int_0^\pi 100\sin x\,dx = \dfrac{400}{\pi}`$. At the centre, the first mode gives
+
+```math
+\frac{400}{\pi}e^{-t} = 10 \quad\Rightarrow\quad t = \ln\frac{40}{\pi} \approx 2.54.
+```
+
+The next mode, $`\tfrac{400}{3\pi}e^{-9t}\sin 3x`$, is under $`10^{-8}`$ °C by then, so one term is plenty.
+
+</Solution>
+
+</Exercise>
+
+If one of these stalled you, the lesson in its "Builds on" list is the place to go back to.

@@ -1,0 +1,559 @@
+---
+title: Interpolation
+description: Drawing a function through data points, and why one big polynomial is usually a mistake.
+keywords: [interpolation, Lagrange polynomial, Newton divided differences, Runge phenomenon, Chebyshev nodes, cubic spline, natural spline, linear interpolation, lerp]
+minutes: 45
+section: Foundations
+prerequisites: [foundations/polynomials-and-rational-functions, foundations/linear-functions, linear-algebra/linear-systems-and-gaussian-elimination]
+warmup: ['foundations/linear-functions#line-two-points', 'foundations/polynomials-and-rational-functions#remainder', 'linear-algebra/linear-systems-and-gaussian-elimination#sys-parabola']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import InterpolationExplorer from '#lib/demos/numerical-methods/InterpolationExplorer.svelte';
+	import ChebyshevNodes from '#lib/demos/numerical-methods/ChebyshevNodes.svelte';
+</script>
+
+An animator poses a character's hand at frames 0, 12 and 30. The software has to invent every frame in between, and the hand mustn't jitter or fly off screen.
+
+That's *interpolation*: given values $`y_0, y_1, \ldots, y_n`$ at points $`x_0, x_1, \ldots, x_n`$ (the *nodes*), build a function $`p`$ with
+
+```math
+p(x_i) = y_i \quad \text{for } i = 0, 1, \ldots, n,
+```
+
+and use it between the nodes. Using it outside them is *extrapolation*, and much riskier. Interpolation also matters beyond itself: the next few lessons differentiate and integrate interpolating polynomials instead of the real function.
+
+## Linear interpolation
+
+Join neighbours with straight lines. Between $`(x_0, y_0)`$ and $`(x_1, y_1)`$,
+
+```math
+p(x) = y_0 + \frac{y_1 - y_0}{x_1 - x_0}(x - x_0).
+```
+
+Game programmers call it *lerp*: with $`t = (x - x_0)/(x_1 - x_0) \in [0, 1]`$, $`p = (1 - t)\,y_0 + t\,y_1`$.
+
+<Exercise id="lerp-temperature" params={{ T: { min: 10, max: 18, value: 14 }, d: { min: 2, max: 7, value: 3 } }} answer="T + d/2" unit="°C" difficulty="easy">
+
+A rock pool left by the tide warms in the morning sun: <P e="T" /> °C at 09:00 and <P e="T + d" /> °C at 12:00. Estimate its temperature at 10:30 by linear interpolation.
+
+<Hint>
+
+10:30 is halfway, so $`t = 0.5`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`p = {T} + \dfrac{{T + d} - {T}}{3} \times 1.5 = {T} + {d/2} = {T + d/2}`} /> °C.
+
+</Solution>
+
+</Exercise>
+
+Cheap and robust, but it has corners at the nodes and an error of order $`h^2`$, where $`h`$ is the spacing. For better, use curves.
+
+## Polynomial interpolation
+
+One line through two points, one parabola through three. The pattern holds.
+
+<Callout type="theorem" title="Existence and uniqueness">
+
+Given $`n + 1`$ points $`(x_i, y_i)`$ with **distinct** $`x_i`$, there is exactly one polynomial $`p`$ of degree at most $`n`$ with $`p(x_i) = y_i`$ for all $`i`$. It is called the *interpolating polynomial*.
+
+</Callout>
+
+Uniqueness is quick. If $`p`$ and $`q`$ both interpolate, $`p - q`$ has degree at most $`n`$ and $`n + 1`$ roots, so it's zero.
+
+You could write $`p(x) = c_0 + c_1 x + \cdots + c_n x^n`$ and solve for the $`c_i`$ (a *Vandermonde system*). Fine on paper, but that matrix is badly ill-conditioned beyond a handful of points. Two better ways write the same polynomial.
+
+### Lagrange form
+
+For each node, build a polynomial that is 1 there and 0 at every other node.
+
+<Callout type="definition" title="Lagrange interpolation">
+
+```math
+L_i(x) = \prod_{j \neq i} \frac{x - x_j}{x_i - x_j}, \qquad
+p(x) = \sum_{i=0}^{n} y_i\, L_i(x).
+```
+
+Each *Lagrange basis polynomial* $`L_i`$ has degree $`n`$, with $`L_i(x_i) = 1`$ and $`L_i(x_j) = 0`$ for $`j \neq i`$.
+
+</Callout>
+
+<Callout type="example" title="A parabola through three points">
+
+Find the polynomial through $`(0, 1)`$, $`(1, 3)`$, $`(2, 2)`$.
+
+```math
+\begin{aligned}
+L_0(x) &= \frac{(x-1)(x-2)}{(0-1)(0-2)} = \tfrac{1}{2}(x-1)(x-2), \\
+L_1(x) &= \frac{(x-0)(x-2)}{(1-0)(1-2)} = -x(x-2), \\
+L_2(x) &= \frac{(x-0)(x-1)}{(2-0)(2-1)} = \tfrac{1}{2}x(x-1).
+\end{aligned}
+```
+
+So $`p(x) = \tfrac{1}{2}(x-1)(x-2) - 3x(x-2) + x(x-1) = -\tfrac{3}{2}x^2 + \tfrac{7}{2}x + 1`$. Check: $`p(2) = -6 + 7 + 1 = 2`$.
+
+</Callout>
+
+<FadedExample title="The parabola through (0, 2), (1, 1), (2, 4)">
+<Line>Same nodes 0, 1, 2, so the same $`L_0, L_1, L_2`$ as above.</Line>
+<Line answer="(x-1)(x-2) - x(x-2) + 2x(x-1)" prompt="p(x) = 2·L0 + 1·L1 + 4·L2 =">$`p(x) = (x-1)(x-2) - x(x-2) + 2x(x-1)`$.</Line>
+<Line answer="2x^2 - 3x + 2" prompt="expanded, p(x) =">$`p(x) = 2x^2 - 3x + 2`$. Check: $`p(1) = 2 - 3 + 2 = 1`$.</Line>
+</FadedExample>
+
+Libraries, and the demo below, use a rearrangement called the *barycentric formula*, which is fast and numerically stable.
+
+<Exercise id="lagrange-eval" params={{ q: { list: [3, -1, 4, -2], value: 3 } }} answer="-1.5*q^2 + 3.5*q + 1" difficulty="easy">
+
+For the parabola through $`(0, 1)`$, $`(1, 3)`$, $`(2, 2)`$, what is <M t={String.raw`p({q})`} />? (That's extrapolation.)
+
+<Hint>
+
+Use $`p(x) = -\tfrac{3}{2}x^2 + \tfrac{7}{2}x + 1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`p({q}) = -\tfrac{3}{2}\cdot {q^2} + \tfrac{7}{2}\cdot({q}) + 1 = {-1.5*q^2} + {3.5*q} + 1 = {-1.5*q^2 + 3.5*q + 1}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lagrange-poly" params={{ y0: { min: -2, max: 5, value: 1 }, y1: { min: -2, max: 6, value: 4 }, y2: { min: -2, max: 6, value: 3 } }} where="y2 - 2*y1 + y0 != 0" answer="(y2 - 2*y1 + y0)/2*x^2 + (4*y1 - 3*y0 - y2)/2*x + y0" difficulty="medium"
+	mistakes={[{ answer: '(y2 - 2*y1 + y0)*x^2 + (y1 - y0 - (y2 - 2*y1 + y0))*x + y0', why: 'Check $p(2)$: the equation from $x = 2$ is $4a + 2b$, so halve it before subtracting.' }]}>
+
+Find the interpolating polynomial through <M t={String.raw`(0, {y0})`} />, <M t={String.raw`(1, {y1})`} />, <M t={String.raw`(2, {y2})`} /> yourself, either from the Lagrange form or by solving for $`a, b, c`$ in $`ax^2 + bx + c`$.
+
+<Hint>
+
+<M t={String.raw`p(0) = {y0}`} /> gives <M t={String.raw`c = {y0}`} />.
+
+</Hint>
+
+<Hint>
+
+Then <M t={String.raw`a + b = {y1 - y0}`} /> and <M t={String.raw`4a + 2b = {y2 - y0}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c = {y0}`} />, <M t={String.raw`a + b = {y1 - y0}`} />, <M t={String.raw`2a + b = {(y2 - y0)/2}`} />, so <M t={String.raw`a = {(y2 - 2*y1 + y0)/2}`} />, <M t={String.raw`b = {(4*y1 - 3*y0 - y2)/2}`} />:
+
+<M t={String.raw`p(x) = {(y2 - 2*y1 + y0)/2}x^2 + {(4*y1 - 3*y0 - y2)/2}x + {y0}.`} display />
+
+</Solution>
+
+</Exercise>
+
+### Newton form and divided differences
+
+Add a point to the Lagrange form and every basis polynomial changes. Newton's form grows one term at a time:
+
+```math
+p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1) + \cdots + c_n(x - x_0)\cdots(x - x_{n-1}).
+```
+
+<Callout type="definition" title="Divided differences">
+
+```math
+f[x_i] = y_i, \qquad
+f[x_i, \ldots, x_{i+k}] = \frac{f[x_{i+1}, \ldots, x_{i+k}] - f[x_i, \ldots, x_{i+k-1}]}{x_{i+k} - x_i},
+```
+
+and $`c_k = f[x_0, x_1, \ldots, x_k]`$, the top entry of column $`k`$ in the divided-difference table.
+
+</Callout>
+
+<Callout type="example" title="Estimating √5 from √1, √4, √9">
+
+Nodes $`x = 1, 4, 9`$ with $`y = 1, 2, 3`$.
+
+| $`x_i`$ | $`f[x_i]`$ | first differences | second difference |
+| --- | --- | --- | --- |
+| 1 | 1 | | |
+| | | $`\frac{2 - 1}{4 - 1} = \frac{1}{3}`$ | |
+| 4 | 2 | | $`\frac{1/5 - 1/3}{9 - 1} = -\frac{1}{60}`$ |
+| | | $`\frac{3 - 2}{9 - 4} = \frac{1}{5}`$ | |
+| 9 | 3 | | |
+
+So $`p(x) = 1 + \tfrac{1}{3}(x - 1) - \tfrac{1}{60}(x - 1)(x - 4)`$, and
+
+```math
+p(5) = 1 + \tfrac{4}{3} - \tfrac{1}{60}(4)(1) = 2.2667.
+```
+
+The truth is $`\sqrt{5} = 2.2361`$. Within 1.4%, from three far-apart points.
+
+</Callout>
+
+```python
+def divided_differences(xs, ys):
+    """Return Newton coefficients c[0..n] (top row of the table)."""
+    c = list(ys)
+    n = len(xs)
+    for k in range(1, n):
+        for i in range(n - 1, k - 1, -1):          # update in place, bottom-up
+            c[i] = (c[i] - c[i - 1]) / (xs[i] - xs[i - k])
+    return c
+
+def newton_eval(xs, c, x):
+    """Evaluate the Newton form with nested multiplication (Horner)."""
+    p = c[-1]
+    for k in range(len(c) - 2, -1, -1):
+        p = p * (x - xs[k]) + c[k]
+    return p
+
+xs = [1, 4, 9]
+c = divided_differences(xs, [1, 2, 3])   # [1, 0.333..., -0.01666...]
+print(newton_eval(xs, c, 5))             # 2.2666666666666666
+```
+
+<Exercise id="sqrt-five" params={{ q: { list: [6, 2, 3, 7, 8], value: 6 } }} answer="(q-4)*(q-9)/24 - 2*(q-1)*(q-9)/15 + 3*(q-1)*(q-4)/40" tol={0.001} difficulty="medium"
+	mistakes={[{ answer: 'sqrt(q)', why: 'That is the true square root. The question asks for the value of the interpolating polynomial.' }]}>
+
+Use the Lagrange form with nodes 1, 4, 9 and values 1, 2, 3 (so $`p(x) \approx \sqrt{x}`$) to compute <M t={String.raw`p({q})`} />. Uniqueness says you should match the Newton form.
+
+<Hint>
+
+<M t={String.raw`L_0({q}) = \dfrac{({q}-4)({q}-9)}{(1-4)(1-9)} = \dfrac{{(q-4)*(q-9)}}{24}`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`L_1({q}) = \dfrac{{(q-1)*(q-9)}}{-15}`} /> and <M t={String.raw`L_2({q}) = \dfrac{{(q-1)*(q-4)}}{40}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`p({q}) = 1 \cdot ({(q-4)*(q-9)/24}) + 2 \cdot ({-(q-1)*(q-9)/15}) + 3 \cdot ({(q-1)*(q-4)/40}) = {(q-4)*(q-9)/24 - 2*(q-1)*(q-9)/15 + 3*(q-1)*(q-4)/40}`} digits={4} display />
+
+The truth is <M t={String.raw`\sqrt{{q}} \approx {sqrt(q)}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="divided-degree" answer={2} difficulty="medium">
+
+Build the divided-difference table for $`(0, 1), (1, 2), (2, 5), (3, 10)`$. What is the actual degree of the interpolating polynomial?
+
+<Hint>
+
+First differences: $`1, 3, 5`$. Second: $`1, 1`$.
+
+</Hint>
+
+<Solution>
+
+| order | entries |
+| --- | --- |
+| 0 | 1, 2, 5, 10 |
+| 1 | 1, 3, 5 |
+| 2 | 1, 1 |
+| 3 | 0 |
+
+The third difference is 0, so $`p(x) = 1 + x + x(x-1) = x^2 + 1`$, degree **2**.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="stopping-distance" params={{ Y1: { min: 8, max: 16, value: 12 }, Y2: { min: 30, max: 40, value: 36 }, Y3: { min: 65, max: 80, value: 73 } }} answer="Y1 + 1.5*(Y2 - Y1) + 300*((Y3 - Y2)/20 - (Y2 - Y1)/20)/40" tol={0.002} unit="m" difficulty="medium"
+	mistakes={[{ answer: '(Y2 + Y3)/2', why: 'That is straight-line interpolation between the two nearest points. The quadratic adds a curvature term.' }]}>
+
+A length $`f(x)`$ is measured as <P e="Y1" /> m at $`x = 20`$, <P e="Y2" /> m at $`x = 40`$ and <P e="Y3" /> m at $`x = 60`$. Fit the quadratic through these three points and estimate $`f(50)`$.
+
+<Hint>
+
+Divided differences: <M t={String.raw`f[20, 40] = {(Y2 - Y1)/20}`} /> and <M t={String.raw`f[40, 60] = {(Y3 - Y2)/20}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f[20, 40, 60] = ({(Y3 - Y2)/20} - {(Y2 - Y1)/20})/40 = {((Y3 - Y2)/20 - (Y2 - Y1)/20)/40}`} />, so
+
+<M t={String.raw`p(50) = {Y1} + {(Y2 - Y1)/20}(50 - 20) + {((Y3 - Y2)/20 - (Y2 - Y1)/20)/40}(50 - 20)(50 - 40) = {Y1 + 1.5*(Y2 - Y1) + 300*((Y3 - Y2)/20 - (Y2 - Y1)/20)/40} \text{ m}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## How good is the fit?
+
+If the data come from a smooth $`f`$, the error has an exact formula.
+
+<Callout type="theorem" title="Interpolation error">
+
+If $`f`$ has $`n + 1`$ continuous derivatives and $`p`$ interpolates $`f`$ at $`x_0, \ldots, x_n`$, then for each $`x`$ there is a $`\xi`$ in the smallest interval containing $`x`$ and the nodes with
+
+```math
+f(x) - p(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\,(x - x_0)(x - x_1)\cdots(x - x_n).
+```
+
+</Callout>
+
+It looks like the Taylor remainder because Taylor is what you get when all the nodes merge. Two factors matter: how wiggly $`f`$ is, and the *node polynomial* $`\omega(x) = \prod (x - x_i)`$, which depends only on where you put the nodes.
+
+For linear interpolation on an interval of width $`h`$, $`\lvert(x - x_0)(x - x_1)\rvert \le h^2/4`$, so
+
+```math
+\lvert f(x) - p(x)\rvert \le \frac{h^2}{8} \max \lvert f''\rvert.
+```
+
+Halve the spacing, quarter the error.
+
+<Exercise id="linear-error-bound" params={{ h: { list: [0.1, 0.05, 0.2, 0.02, 0.01], value: 0.1 } }} answer="h^2/8" difficulty="medium"
+	mistakes={[{ answer: 'h/8', why: 'The bound has $h^2$: halving the spacing quarters the error.' }]}>
+
+A table stores $`\sin x`$ at spacing <M t={String.raw`h = {h}`} /> with linear interpolation between. Give the error bound $`\frac{h^2}{8}\max\lvert f''\rvert`$.
+
+<Hint>
+
+$`f''(x) = -\sin x`$, so $`\max \lvert f''\rvert = 1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{h^2}}{8} \times 1 = {h^2/8}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Runge's phenomenon
+
+More points, higher degree, better fit? In 1901 Carl Runge showed it can get much worse. Interpolate
+
+```math
+f(x) = \frac{1}{1 + 25x^2} \quad\text{on } [-1, 1]
+```
+
+at equally spaced nodes:
+
+| degree $`n`$ | max error, equally spaced nodes | max error, Chebyshev nodes |
+| --- | --- | --- |
+| 5 | 0.43 | 0.56 |
+| 10 | 1.92 | 0.11 |
+| 15 | 2.11 | 0.083 |
+| 20 | 59.8 | 0.015 |
+
+Pick **Runge's function** below and raise the degree. The polynomial hits every node and thrashes between them near the ends.
+
+<InterpolationExplorer />
+
+Blame $`\omega(x)`$. With equal spacing it's tiny in the middle and huge near the ends. Two cures.
+
+First, move the nodes. The *Chebyshev nodes* on $`[-1, 1]`$,
+
+```math
+x_i = \cos\!\left(\frac{(2i + 1)\pi}{2(n + 1)}\right), \qquad i = 0, \ldots, n,
+```
+
+are equally spaced points on a semicircle dropped onto the axis. They crowd the ends, which keeps $`\max\lvert\omega\rvert = 2^{-n}`$, the smallest possible. (On $`[a, b]`$, map with $`x \mapsto \frac{a+b}{2} + \frac{b-a}{2}x`$.) Click **Chebyshev** and push $`n`$ to 20.
+
+<ChebyshevNodes n={8} />
+
+Second, stop using one big polynomial. Glue small ones together.
+
+<Exercise id="chebyshev-nodes" params={{ n: { list: [2, 3, 4, 5], value: 2 } }} answer="cos(pi/(2*n + 2))" tol={0.002} difficulty="easy"
+	mistakes={[{ answer: '1', why: 'Chebyshev nodes never include the endpoints; they bunch towards them.' }]}>
+
+What is the largest of the <P e="n + 1" /> Chebyshev nodes for <M t={String.raw`n = {n}`} /> on $`[-1, 1]`$? (Give a decimal.)
+
+<Hint>
+
+$`i = 0`$ gives <M t={String.raw`\cos\left(\dfrac{\pi}{{2*n + 2}}\right)`} />.
+
+</Hint>
+
+<Solution>
+
+The nodes are <M t={String.raw`\cos\dfrac{(2i + 1)\pi}{{2*n + 2}}`} />, and the largest is <M t={String.raw`\cos(\pi/{2*n + 2}) \approx {cos(pi/(2*n + 2))}`} digits={3} />, a little in from the end.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="runge-cause" difficulty="medium">
+
+You fit a degree-29 polynomial through 30 equally spaced points, and it thrashes near the ends. Which change is **least** likely to help?
+
+<Choice why="Chebyshev nodes crowd the ends, exactly where equal spacing lets the polynomial thrash. It helps a lot.">Use Chebyshev nodes instead</Choice>
+<Choice why="A spline keeps the degree at 3 on each piece, so there is no high-degree wiggle to grow.">Use a cubic spline through the same 30 points</Choice>
+<Choice correct why="More equal-spaced points and a higher degree feed Runge's phenomenon.">Add 30 more equally spaced points and use a degree-59 polynomial</Choice>
+<Choice why="Degree 1 on each piece cannot oscillate; it is crude but stable.">Use piecewise linear interpolation</Choice>
+
+<Hint>
+
+Which option keeps both high degree and equal spacing?
+
+</Hint>
+
+<Solution>
+
+More equally spaced points and a higher degree make Runge's phenomenon worse. The others all avoid it.
+
+</Solution>
+
+</Exercise>
+
+## Cubic splines
+
+<Callout type="history" title="Where the word comes from">
+
+Shipbuilders drew hull curves with a *spline*: a thin, flexible strip of wood held down by weights at a few points. The strip bends to minimise its elastic energy, and between weights it takes very nearly the shape of a cubic.
+
+</Callout>
+
+<Callout type="definition" title="Cubic spline">
+
+A *cubic spline* through nodes $`x_0 < x_1 < \cdots < x_n`$ is a function $`S`$ such that
+
+1. on each interval $`[x_i, x_{i+1}]`$, $`S`$ is a cubic polynomial;
+2. $`S(x_i) = y_i`$ for all $`i`$;
+3. $`S`$, $`S'`$ and $`S''`$ are continuous at the interior nodes.
+
+A *natural* spline also has $`S''(x_0) = S''(x_n) = 0`$ (the strip is free at its ends).
+
+</Callout>
+
+Count: $`n`$ cubics have $`4n`$ coefficients. Matching the data gives $`2n`$ conditions, smooth $`S'`$ and $`S''`$ give $`2n - 2`$ more, and the two end conditions close the gap. Other common end conditions are *clamped* (given $`S'`$ at the ends) and *not-a-knot*, the SciPy and MATLAB default.
+
+### Computing a spline
+
+Let $`M_i = S''(x_i)`$ (the "moments") and $`h_i = x_{i+1} - x_i`$. $`S''`$ is linear on each piece; integrate twice and demand a continuous $`S'`$ to get, for $`i = 1, \ldots, n-1`$,
+
+```math
+h_{i-1} M_{i-1} + 2(h_{i-1} + h_i) M_i + h_i M_{i+1}
+= 6\left(\frac{y_{i+1} - y_i}{h_i} - \frac{y_i - y_{i-1}}{h_{i-1}}\right),
+```
+
+with $`M_0 = M_n = 0`$ for a natural spline. The system is *tridiagonal*, so it solves in $`O(n)`$ steps (the Thomas algorithm). A million points is no problem. On $`[x_i, x_{i+1}]`$ the spline is
+
+```math
+S(x) = M_i \frac{(x_{i+1} - x)^3}{6h_i} + M_{i+1}\frac{(x - x_i)^3}{6h_i}
++ \left(\frac{y_i}{h_i} - \frac{M_i h_i}{6}\right)(x_{i+1} - x)
++ \left(\frac{y_{i+1}}{h_i} - \frac{M_{i+1} h_i}{6}\right)(x - x_i).
+```
+
+In real life, call a library:
+
+```python
+import numpy as np
+from scipy.interpolate import CubicSpline
+
+x = np.linspace(-1, 1, 11)
+y = 1 / (1 + 25 * x**2)
+S = CubicSpline(x, y, bc_type="natural")
+print(S(0.95), 1 / (1 + 25 * 0.95**2))   # spline vs. true value
+```
+
+For smooth functions the spline's error falls like $`h^4`$, with clamped or not-a-knot ends. The natural spline's forced $`S'' = 0`$ costs accuracy near the ends (only $`h^2`$ there) unless $`f''`$ really is 0 at the ends. On Runge's function with 11 equally spaced nodes it's off by at most 0.022, against 1.92 for the degree-10 polynomial. In the demo's **Free** mode, drag a point: the red polynomial swings everywhere, the blue spline mostly moves nearby.
+
+<Callout type="key">
+
+A single polynomial is global: every point tugs on the whole curve. A spline is local: a change fades quickly with distance. That's why splines are the default for real data.
+
+</Callout>
+
+<Exercise id="spline-value" answer={0.6875} difficulty="hard">
+
+Find the natural cubic spline through $`(0, 0)`$, $`(1, 1)`$, $`(2, 0)`$, and evaluate it at $`x = 0.5`$.
+
+<Steps>
+<Step answer={-3}>What is the second derivative $`M_1 = S''(1)`$ at the middle node?</Step>
+<Step answer="1.5x - 0.5x^3">Write $`S(x)`$ on $`[0, 1]`$.</Step>
+</Steps>
+
+<Hint>
+
+Only $`M_1`$ is unknown; with $`h_0 = h_1 = 1`$ the equation is $`4M_1 = 6(-1 - 1)`$.
+
+</Hint>
+
+<Hint>
+
+$`M_1 = -3`$, and on $`[0, 1]`$, $`S(x) = M_1\dfrac{x^3}{6} + \left(1 - \dfrac{M_1}{6}\right)x`$.
+
+</Hint>
+
+<Solution>
+
+$`4M_1 = -12`$, so $`M_1 = -3`$. On $`[0, 1]`$:
+
+```math
+S(x) = -3\cdot\frac{x^3}{6} + \left(1 + \frac{3}{6}\right)x = 1.5x - 0.5x^3.
+```
+
+$`S(0.5) = 0.75 - 0.0625 = 0.6875`$. And $`S'(1) = 0`$: a smooth peak.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="spline-count" params={{ k: { min: 4, max: 12, value: 5 } }} answer="k - 1" difficulty="easy"
+	mistakes={[{ answer: 'k', why: 'Pieces join consecutive posts. Count the gaps, not the posts.' }]}>
+
+A roller-coaster designer fixes the track height at <P e="k" /> survey posts and joins them with a cubic spline. How many cubic pieces does the track have?
+
+<Hint>
+
+One piece per gap between consecutive nodes.
+
+</Hint>
+
+<Solution>
+
+<P e="k" /> posts make <P e="k - 1" /> gaps, so <P e="k - 1" /> cubics. Continuous $`S''`$ matters here: curvature jumps would be felt as jolts by the riders.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Car bodies">
+
+Car bodies, wings and hulls are designed with splines and their descendants, B-splines and NURBS. The CNC machine that cuts the die then follows a spline toolpath, because a continuous second derivative means no sudden jolts to the cutter.
+
+</Callout>
+
+<Exercise id="implement-interp" difficulty="hard">
+
+Implement polynomial interpolation and natural cubic splines, or use `numpy.polyfit` with full degree and `scipy.interpolate.CubicSpline`. Interpolate $`f(x) = \lvert x \rvert`$ on $`[-1, 1]`$ with $`n = 4, 8, 16, 32`$ equally spaced intervals and record each method's maximum error on a fine grid. What happens, and why is $`\lvert x \rvert`$ hard for both?
+
+<Hint>
+
+$`\lvert x\rvert`$ has a corner at 0, so the smooth error formulas don't apply there.
+
+</Hint>
+
+<Solution>
+
+| $`n`$ | polynomial max error | natural spline max error |
+| --- | --- | --- |
+| 4 | 0.147 | 0.086 |
+| 8 | 0.316 | 0.043 |
+| 16 | 11.1 | 0.021 |
+| 32 | $`1.1 \times 10^{5}`$ | 0.011 |
+
+The polynomial blows up near the ends, Runge-style. The spline converges, but only like $`h`$, not $`h^4`$. There is already a node at the kink, but $`S'`$ must be continuous there, so the spline rounds the corner. Piecewise linear interpolation, which may have a corner at a node, is exact here.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Through $`n + 1`$ points there's one polynomial of degree $`\le n`$; Lagrange and Newton are two ways to write it. With equally spaced nodes, high degree invites Runge's phenomenon. Chebyshev nodes fix that, and cubic splines sidestep it: local, smooth, $`O(h^4)`$ accurate for smooth data, and what you should reach for with real data.
+
+Next, interpolating polynomials give us derivatives from function values: [numerical differentiation](/learn/numerical-methods/numerical-differentiation).

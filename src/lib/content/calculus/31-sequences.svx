@@ -1,0 +1,526 @@
+---
+title: Sequences
+description: Endless lists of numbers, and what it means for one to settle down.
+keywords: [sequence, limit of a sequence, convergence, divergence, epsilon N, monotone, bounded, recursive sequence, squeeze theorem, Babylonian method]
+minutes: 35
+section: Sequences & series
+prerequisites: [calculus/limits-at-infinity, calculus/lhopitals-rule, foundations/sequences-and-summation]
+warmup: ['calculus/limits-at-infinity#hz-equal', 'calculus/lhopitals-rule#x2-over-ex', 'foundations/sequences-and-summation#geo-term']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SeriesSequenceBand from '#lib/demos/calculus/SeriesSequenceBand.svelte';
+</script>
+
+Your calculator can only add, subtract, multiply and divide. So how does it find $`\sqrt{2}`$, an endless decimal that never repeats? One answer is named the *Babylonian method*, after the scribes whose clay tablets give $`\sqrt 2`$ to six figures nearly 4000 years ago. Guess $`x_1 = 1`$, then keep replacing the guess by the average of $`x`$ and $`2/x`$:
+
+```math
+x_{n+1} = \frac{1}{2}\left(x_n + \frac{2}{x_n}\right).
+```
+
+| $`n`$ | $`x_n`$ | correct digits |
+| --- | --- | --- |
+| 1 | 1 | 1 |
+| 2 | 1.5 | 1 |
+| 3 | 1.416 666 666 … | 3 |
+| 4 | 1.414 215 686 … | 6 |
+| 5 | 1.414 213 562 374 … | 12 |
+
+Five steps, twelve digits of $`\sqrt 2 = 1.414\,213\,562\,373\ldots`$. Your calculator does something very like this.
+
+That list of guesses is a *sequence*. The only question worth asking about it is whether it settles down to one number, and which. Series, power series and Taylor series all hang on the answer.
+
+## What is a sequence?
+
+<Callout type="definition" title="Sequence">
+
+A *sequence* is an ordered, infinite list of numbers
+
+```math
+a_1,\ a_2,\ a_3,\ \ldots,\ a_n,\ \ldots
+```
+
+Formally it is a function whose inputs are the positive integers: $`a_n = f(n)`$. The number $`a_n`$ is the *$`n`$-th term*, and $`n`$ is its *index*. We write the whole sequence as $`(a_n)`$ or $`\{a_n\}_{n=1}^{\infty}`$.
+
+</Callout>
+
+You can give one by a formula, like $`a_n = \dfrac{n}{n+1}`$, which gives $`\tfrac12, \tfrac23, \tfrac34, \tfrac45, \ldots`$ Or you can give it recursively, building each term from earlier ones. The Babylonian method is recursive, and so is Fibonacci: $`F_1 = F_2 = 1`$ and $`F_{n+1} = F_n + F_{n-1}`$, giving $`1, 1, 2, 3, 5, 8, 13, \ldots`$
+
+Starting the index at 0 instead of 1 changes nothing that matters. The arithmetic ($`a_n = a + (n-1)d`$) and geometric ($`a_n = a r^{n-1}`$) families are in [sequences and summation](/learn/foundations/sequences-and-summation).
+
+The graph of a sequence is the points $`(n, a_n)`$: a row of separate dots, not a curve.
+
+<Exercise id="seq-term" params={{ k: { min: 3, max: 9, value: 4 } }} answer="(k^2 - 1)/k" difficulty="easy"
+	mistakes={[{ answer: 'k^2 - 1/k', why: 'The whole numerator $n^2 - 1$ is divided by $n$, not just the 1.' }]}>
+
+For $`a_n = \dfrac{n^2 - 1}{n}`$, what is <M t={String.raw`a_{{k}}`} />?
+
+<Hint>
+
+Put <M t={String.raw`n = {k}`} />: <M t={String.raw`\dfrac{{k^2} - 1}{{k}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`a_{{k}} = \dfrac{{k}^2 - 1}{{k}} = \dfrac{{k^2-1}}{{k}} \approx {(k^2-1)/k}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="seq-formula" answer="n/(n+1)" vars={['n']} domain={[1, 10]} difficulty="easy"
+	mistakes={[{ answer: '(n-1)/n', why: 'Check $n = 1$: the first term should be $\\frac12$.' }]}>
+
+Find a formula for the $`n`$-th term of $`\tfrac12, \tfrac23, \tfrac34, \tfrac45, \ldots`$ (starting with $`n = 1`$).
+
+<Hint>
+
+How do the top and bottom relate to the position $`n`$?
+
+</Hint>
+
+<Solution>
+
+Top is $`n`$, bottom is one more: $`a_n = \dfrac{n}{n+1}`$. Check: $`a_1 = \tfrac12`$, $`a_2 = \tfrac23`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="seq-recursive" params={{ k: { min: 4, max: 8, value: 5 } }} answer="2^k - 1" difficulty="easy"
+	mistakes={[{ answer: '2^(k-1) - 1', why: 'That is one disc short: you stopped a step early. Count from $a_1$.' }]}>
+
+In the Tower of Hanoi puzzle, moving a stack of $`n + 1`$ discs takes $`a_{n+1} = 2a_n + 1`$ moves: shift the top $`n`$ aside, move the biggest disc, put the $`n`$ back on top. One disc takes $`a_1 = 1`$ move. How many moves, <M t={String.raw`a_{{k}}`} />, does a <P e="k" />-disc tower need?
+
+<Hint>
+
+One step at a time: $`a_2 = 2 \cdot 1 + 1 = 3`$.
+
+</Hint>
+
+<Solution>
+
+$`a_1 = 1`$, $`a_2 = 3`$, $`a_3 = 7`$, $`a_4 = 15`$, and so on, doubling and adding 1, up to <M t={String.raw`a_{{k}} = {2^k - 1}`} />. In fact $`a_n = 2^n - 1`$, so 64 discs would take over $`10^{19}`$ moves.
+
+</Solution>
+
+</Exercise>
+
+## Convergence: settling down to a limit
+
+Some sequences home in on a number. $`\tfrac12, \tfrac23, \tfrac34, \ldots`$ creeps up towards 1. $`1 + \tfrac{(-1)^n}{n}`$, which runs $`0, \tfrac32, \tfrac23, \tfrac54, \tfrac45, \ldots`$, hops from side to side of 1 with shrinking hops.
+
+Others don't. $`1, 2, 3, 4, \ldots`$ runs off to infinity, and $`(-1)^n`$ flips between $`-1`$ and $`1`$ for ever.
+
+So what should "$`a_n`$ approaches $`L`$" mean? Not that the terms reach $`L`$, and not that each one is closer than the last: the hopping sequence isn't. The right idea is a game. Someone draws a band of half-width $`\varepsilon`$ (epsilon, any small positive tolerance) around $`L`$. You reply with a position $`N`$ after which every term stays inside. If you can always reply, however thin the band, the sequence converges.
+
+Play it below. Shrink $`\varepsilon`$ and $`N`$ moves out, but for a convergent sequence it always exists. For $`(-1)^n`$, no $`L`$ survives once $`\varepsilon`$ is 1 or less.
+
+<SeriesSequenceBand />
+
+<Callout type="definition" title="Limit of a sequence">
+
+The sequence $`(a_n)`$ *converges* to the limit $`L`$, written
+
+```math
+\lim_{n\to\infty} a_n = L \qquad\text{or}\qquad a_n \to L,
+```
+
+if for every $`\varepsilon > 0`$ there is an index $`N`$ such that
+
+```math
+\lvert a_n - L \rvert < \varepsilon \quad\text{for all } n \ge N.
+```
+
+If no such $`L`$ exists, the sequence *diverges*. If the terms eventually exceed any bound you name, it *diverges to infinity*: $`a_n \to \infty`$.
+
+</Callout>
+
+Only the tail counts. Change the first thousand terms and neither convergence nor the limit moves. And a sequence can't have two limits: shrink the band below half the gap between them and one must lose.
+
+<Callout type="example" title="Proving a limit from the definition">
+
+Show that $`a_n = \dfrac{2n+1}{n+3} \to 2`$.
+
+Measure the distance to 2:
+
+```math
+\lvert a_n - 2 \rvert = \left\lvert \frac{2n + 1 - 2(n+3)}{n+3} \right\rvert = \frac{5}{n+3}.
+```
+
+That's below $`\varepsilon`$ when $`n > 5/\varepsilon - 3`$, so pick any integer $`N`$ bigger than that. For $`\varepsilon = 0.2`$ you need $`n > 22`$, so $`N = 23`$, as the demo shows.
+
+</Callout>
+
+<FadedExample title="The same sequence with ε = 0.1">
+<Line answer="5/(n+3)" vars={['n']} prompt="|aₙ − 2| =">$`\lvert a_n - 2 \rvert = \dfrac{5}{n+3}`$.</Line>
+<Line answer="47" prompt="need n > ">$`\frac{5}{n+3} < 0.1 \iff n + 3 > 50 \iff n > 47`$.</Line>
+<Line>So $`N = 48`$ works.</Line>
+</FadedExample>
+
+<Exercise id="eps-n" params={{ m: { list: [100, 20, 50, 200], value: 100 } }} answer="m + 1" difficulty="easy"
+	mistakes={[{ answer: 'm', why: 'At that $n$, $\\frac1n$ equals $\\varepsilon$ exactly, and the inequality is strict.' }]}>
+
+For $`a_n = \dfrac1n`$ and <M t={String.raw`\varepsilon = {1/m}`} />, what is the smallest $`N`$ such that <M t={String.raw`\lvert a_n - 0 \rvert < {1/m}`} /> for every $`n \ge N`$?
+
+<Hint>
+
+You need <M t={String.raw`\dfrac1n < {1/m}`} />, and the inequality is strict.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac1n < {1/m} \iff n > {m}`} />. At <M t={String.raw`n = {m}`} /> you get exactly <P e="1/m" />, which isn't less than <P e="1/m" />, so <M t={String.raw`N = {m+1}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eps-proof" difficulty="hard">
+
+Use the $`\varepsilon`$–$`N`$ definition to prove that $`\dfrac{3n}{n+1} \to 3`$. Write it out.
+
+<Hint>
+
+Simplify $`\left\lvert \dfrac{3n}{n+1} - 3 \right\rvert`$ to a single fraction first.
+
+</Hint>
+
+<Solution>
+
+```math
+\left\lvert \frac{3n}{n+1} - 3 \right\rvert = \left\lvert \frac{3n - 3n - 3}{n+1} \right\rvert = \frac{3}{n+1}.
+```
+
+Given $`\varepsilon > 0`$, $`\frac{3}{n+1} < \varepsilon \iff n > \frac{3}{\varepsilon} - 1`$. Choose an integer $`N > \frac3\varepsilon - 1`$. Then every $`n \ge N`$ has $`\lvert a_n - 3\rvert < \varepsilon`$, so $`a_n \to 3`$. ∎
+
+</Solution>
+
+</Exercise>
+
+## Computing limits in practice
+
+Nobody hunts for $`N`$ every time. The toolkit from limits of functions carries straight over.
+
+<Callout type="theorem" title="Limit laws for sequences">
+
+If $`a_n \to A`$ and $`b_n \to B`$, then
+
+- $`a_n \pm b_n \to A \pm B`$, and $`c\,a_n \to cA`$ for any constant $`c`$,
+- $`a_n b_n \to AB`$,
+- $`a_n / b_n \to A/B`$, provided $`B \ne 0`$,
+- $`g(a_n) \to g(A)`$ for any function $`g`$ continuous at $`A`$ (for example $`\sqrt{a_n} \to \sqrt A`$).
+
+</Callout>
+
+For a fraction of polynomials, divide top and bottom by the highest power of $`n`$ in the denominator, as with [limits at infinity](/learn/calculus/limits-at-infinity):
+
+```math
+\lim_{n\to\infty} \frac{4n^2 - 3}{2n^2 + n} = \lim_{n\to\infty} \frac{4 - 3/n^2}{2 + 1/n} = \frac{4 - 0}{2 + 0} = 2.
+```
+
+If $`a_n = f(n)`$ and $`f(x) \to L`$ as $`x \to \infty`$, then $`a_n \to L`$ too: the sequence just samples $`f`$ at whole numbers. That's how you get [L'Hôpital's rule](/learn/calculus/lhopitals-rule) in, since you can't differentiate with respect to a whole number:
+
+```math
+\lim_{n\to\infty} \frac{\ln n}{n} = \lim_{x\to\infty} \frac{\ln x}{x} \overset{\text{L'H}}{=} \lim_{x\to\infty} \frac{1/x}{1} = 0.
+```
+
+<Callout type="warning">
+
+Not the other way round. $`\sin(\pi n) = 0`$ for every integer $`n`$, so the sequence tends to 0, but $`\sin(\pi x)`$ has no limit. Sampling at integers can hide the wiggles.
+
+</Callout>
+
+For sequences that wobble, use the *squeeze theorem*: if $`b_n \le a_n \le c_n`$ for large $`n`$ and both outer sequences tend to $`L`$, so does $`a_n`$.
+
+```math
+-\frac1n \le \frac{\sin n}{n} \le \frac1n \quad\text{and}\quad \pm\frac1n \to 0, \quad\text{so}\quad \frac{\sin n}{n} \to 0.
+```
+
+A handy special case: if $`\lvert a_n \rvert \to 0`$ then $`a_n \to 0`$. That settles $`\frac{(-1)^n}{n} \to 0`$ at once.
+
+<Exercise id="lim-rational" params={{ a: { min: 2, max: 9, value: 3 }, c: { min: 2, max: 9, value: 5 } }} where="a != c" answer="a/c" difficulty="easy"
+	mistakes={[{ answer: 0, why: 'Top and bottom both grow like $n^2$, so neither wins: compare the leading coefficients.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{n\to\infty} \frac{{a}n^2 - n}{{c}n^2 + 2}`} />.
+
+<Hint>
+
+Divide top and bottom by $`n^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{a}n^2 - n}{{c}n^2 + 2} = \frac{{a} - 1/n}{{c} + 2/n^2} \to \frac{{a}}{{c}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lim-squeeze" params={{ k: { min: 2, max: 6, value: 2 } }} answer="1/k" difficulty="medium">
+
+Find <M t={String.raw`\displaystyle\lim_{n\to\infty} \frac{n + \sin n}{{k}n}`} />.
+
+<Hint>
+
+Split it: <M t={String.raw`\dfrac{n}{{k}n} + \dfrac{\sin n}{{k}n}`} />.
+
+</Hint>
+
+<Hint>
+
+The second piece sits between <M t={String.raw`-\frac{1}{{k}n}`} /> and <M t={String.raw`\frac{1}{{k}n}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{n + \sin n}{{k}n} = \frac1{{k}} + \frac{\sin n}{{k}n}.`} display />
+
+The second term is squeezed to 0, so the limit is <M t={String.raw`\frac1{{k}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Limits worth knowing
+
+You'll meet these again and again.
+
+| Sequence | Limit | Why |
+| --- | --- | --- |
+| $`\dfrac{1}{n^p}`$, $`p > 0`$ | $`0`$ | powers of $`n`$ grow without bound |
+| $`r^n`$ | $`0`$ if $`\lvert r\rvert < 1`$; $`1`$ if $`r = 1`$; diverges otherwise | see below |
+| $`\sqrt[n]{n} = n^{1/n}`$ | $`1`$ | $`\ln(n^{1/n}) = \frac{\ln n}{n} \to 0`$ |
+| $`\sqrt[n]{c}`$, $`c > 0`$ | $`1`$ | $`\frac{\ln c}{n} \to 0`$ |
+| $`\left(1 + \frac{x}{n}\right)^n`$ | $`e^x`$ | the definition of $`e`$ as compound interest |
+| $`\dfrac{x^n}{n!}`$ | $`0`$ for every $`x`$ | factorials beat exponentials |
+| $`\dfrac{\ln n}{n^p}`$, $`p > 0`$ | $`0`$ | logs lose to every power |
+
+The geometric one, $`r^n`$, shows up in every lesson of this section, so learn it cold. With $`\lvert r \rvert < 1`$ it shrinks to 0, at $`r = 1`$ it sits at 1, at $`r = -1`$ it flips, and beyond that it blows up. So $`r^n`$ converges exactly when $`-1 < r \le 1`$.
+
+The table also hides a pecking order. For large $`n`$,
+
+```math
+\ln n \ \ll\ n^p \ \ll\ b^n \ \ll\ n! \ \ll\ n^n \qquad (p > 0,\ b > 1),
+```
+
+where $`\ll`$ means "grows much more slowly than": the ratio of left to right tends to 0.
+
+<Exercise id="lim-geometric-choice" difficulty="easy">
+
+For which $`r`$ does $`r^n`$ diverge?
+
+<Choice why="Close to 1 isn't 1: $0.99^n$ shrinks to 0, just slowly.">$`r = 0.99`$</Choice>
+<Choice why="The sign flips, but the size halves each time, so the terms close in on 0.">$`r = -0.5`$</Choice>
+<Choice why="$1^n = 1$ for every $n$: a constant sequence converges.">$`r = 1`$</Choice>
+<Choice correct>$`r = -1`$</Choice>
+
+<Hint>
+
+It depends on whether $`\lvert r\rvert`$ is below, at, or above 1.
+
+</Hint>
+
+<Hint>
+
+Two options have $`\lvert r\rvert = 1`$: write out their first few terms.
+
+</Hint>
+
+<Solution>
+
+$`(-1)^n`$ goes $`-1, 1, -1, 1, \ldots`$ and never settles. $`0.99^n`$ and $`(-0.5)^n`$ shrink to 0, and $`1^n = 1`$ stays put.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lim-compound" params={{ k: { min: 2, max: 5, value: 3 } }} answer="e^k" difficulty="medium"
+	mistakes={[{ answer: 1, why: 'The base tends to 1 but the power grows: $1^\\infty$ is indeterminate. Take logs.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{n\to\infty}\left(1 + \frac{{k}}{n}\right)^n`} />. An exact answer like `e^2` is fine.
+
+<Hint>
+
+Take logs, <M t={String.raw`\ln a_n = n \ln\left(1 + \frac{{k}}{n}\right)`} />, and treat $`n`$ as a continuous $`x`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`x\ln(1 + {k}/x) = \dfrac{\ln(1 + {k}/x)}{1/x}`} /> is $`\frac00`$, so substitute $`t = 1/x`$ and use L'Hôpital.
+
+</Hint>
+
+<Solution>
+
+With $`t = 1/x \to 0^+`$:
+
+<M t={String.raw`\ln a = \lim_{t\to 0^+} \frac{\ln(1 + {k}t)}{t} \overset{\text{L'H}}{=} \lim_{t\to 0^+}\frac{{k}/(1+{k}t)}{1} = {k}.`} display />
+
+So <M t={String.raw`a_n \to e^{{k}} \approx {e^k}`} digits={2} />, against <M t={String.raw`a_1 = {1+k}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lim-which-diverges" difficulty="medium">
+
+Which of these sequences diverges?
+
+<Choice why="It alternates, but its size $\frac1n$ goes to 0, so it is squeezed to 0.">$`\dfrac{(-1)^n}{n}`$</Choice>
+<Choice why={"It converges: $\\ln(n^{1/n}) = \\frac{\\ln n}{n} \\to 0$, so it tends to 1."}>$`n^{1/n}`$</Choice>
+<Choice correct>$`(-1)^n \dfrac{n}{n+1}`$</Choice>
+<Choice why="Both grow, but $n^n$ grows much faster: each factor $\frac kn$ is at most 1 and the first is $\frac1n$.">$`\dfrac{n!}{n^n}`$</Choice>
+
+<Hint>
+
+For the alternating ones, does the size $`\lvert a_n \rvert`$ go to 0?
+
+</Hint>
+
+<Solution>
+
+$`(-1)^n \frac{n}{n+1}`$: the size tends to 1, so even terms head for $`+1`$ and odd ones for $`-1`$. Two targets, no limit.
+
+The rest converge: $`\frac{(-1)^n}{n} \to 0`$, $`n^{1/n} \to 1`$, and $`\frac{n!}{n^n} = \frac{1}{n}\cdot\frac{2}{n}\cdots\frac{n}{n} \le \frac1n \to 0`$.
+
+</Solution>
+
+</Exercise>
+
+## Monotone and bounded sequences
+
+The Babylonian sequence has no formula, so none of the above applies. How do we know it converges at all? Two properties are enough.
+
+<Callout type="definition" title="Monotone, bounded">
+
+A sequence is *increasing* if $`a_{n+1} \ge a_n`$ for all $`n`$, and *decreasing* if $`a_{n+1} \le a_n`$ for all $`n`$. Either way it is *monotone*.
+
+It is *bounded above* if there's a number $`M`$ with $`a_n \le M`$ for all $`n`$, and *bounded below* if there's an $`m`$ with $`a_n \ge m`$ for all $`n`$.
+
+</Callout>
+
+<Callout type="theorem" title="Monotone Convergence Theorem">
+
+Every sequence that is increasing and bounded above converges. Every sequence that is decreasing and bounded below converges.
+
+</Callout>
+
+A sequence that only goes up, under a ceiling it can't pass, has to pile up somewhere. The theorem won't tell you where. Once you know a limit exists, though, you can usually find it by letting $`n \to \infty`$ in the recursion.
+
+<Callout type="example" title="The Babylonian method converges">
+
+Take $`x_1 = 2`$ and $`x_{n+1} = \frac12\left(x_n + \frac{2}{x_n}\right)`$.
+
+*Bounded below.* By AM–GM, the average of two positive numbers is at least the square root of their product: $`x_{n+1} \ge \sqrt{x_n \cdot \tfrac{2}{x_n}} = \sqrt 2`$.
+
+*Decreasing.* $`x_{n+1} - x_n = \frac{2 - x_n^2}{2x_n} \le 0`$, because $`x_n^2 \ge 2`$.
+
+So it converges to some $`L \ge \sqrt 2 > 0`$. (Starting from $`x_1 = 1`$ instead, the first step jumps up to 1.5, and from then on the same argument applies.) Let $`n \to \infty`$ on both sides:
+
+```math
+L = \frac12\left(L + \frac{2}{L}\right) \;\Longrightarrow\; 2L = L + \frac2L \;\Longrightarrow\; L^2 = 2 \;\Longrightarrow\; L = \sqrt 2.
+```
+
+</Callout>
+
+<Callout type="warning">
+
+Only take limits in the recursion after you know the limit exists. $`a_{n+1} = 2a_n`$ with $`a_1 = 1`$ "solves" to $`L = 2L`$, so $`L = 0`$. The actual sequence is $`1, 2, 4, 8, \ldots`$
+
+</Callout>
+
+<Callout type="engineering" title="When to stop iterating">
+
+The Babylonian method is a special case of [Newton's method](/learn/numerical-methods/root-finding), and plenty of numerical code works the same way: produce better and better approximations, and stop when two in a row differ by less than a tolerance. That tolerance is this lesson's $`\varepsilon`$.
+
+</Callout>
+
+<Exercise id="babylonian-10" params={{ S: { list: [10, 7, 8, 11, 12], value: 10 } }} answer="(9 + S)/6" difficulty="easy"
+	mistakes={[{ answer: '(9 + S)/3', why: 'You added the two numbers but forgot to halve: the method takes their average.' }]}>
+
+One step of the Babylonian method for <M t={String.raw`\sqrt{{S}}`} /> is <M t={String.raw`x_{n+1} = \frac12\left(x_n + \frac{{S}}{x_n}\right)`} />. Starting from $`x_1 = 3`$, what is $`x_2`$?
+
+<Hint>
+
+Average 3 with <M t={String.raw`\frac{{S}}{3}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_2 = \frac12\left(3 + \frac{{S}}{3}\right) = \frac12 \cdot \frac{{9+S}}{3} = \frac{{9+S}}{6} \approx {(9+S)/6}.`} digits={5} display />
+
+<M t={String.raw`\sqrt{{S}} = {sqrt(S)}\ldots`} digits={5} />, so a couple of correct digits after one step.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drug-steady-state" params={{ R: { min: 40, max: 150, step: 10, value: 100 } }} answer="2*R" unit="singers" difficulty="medium">
+
+A new choir recruits <P e="R" /> singers every autumn, and over each year half its members leave. Just after each recruitment drive it has <M t={String.raw`a_{n+1} = \tfrac12 a_n + {R}`} /> singers, with <M t={String.raw`a_1 = {R}`} />. The sequence is increasing and bounded above by <P e="2*R" />. What does it settle to?
+
+<Hint>
+
+The limit exists, so let $`n \to \infty`$ on both sides: <M t={String.raw`L = \tfrac12 L + {R}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L = \tfrac12 L + {R}`} /> gives <M t={String.raw`L = {2*R}`} /> singers. The terms run <P e="R" />, <P e="1.5*R" />, <P e="1.75*R" />, <P e="1.875*R" />, …: each year closes half the remaining gap to <P e="2*R" />, the steady state where leavers match recruits.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="nested-root" answer={2} difficulty="hard"
+	mistakes={[{ answer: -1, why: 'That root of the quadratic is negative, but every term is a positive square root.' }]}>
+
+Let $`a_1 = \sqrt 2`$ and $`a_{n+1} = \sqrt{2 + a_n}`$, so the terms are $`\sqrt2,\ \sqrt{2 + \sqrt 2},\ \sqrt{2 + \sqrt{2 + \sqrt 2}}, \ldots`$ It is increasing and bounded above by 2 (both by induction). What is its limit?
+
+<Hint>
+
+A limit $`L`$ exists, so let $`n \to \infty`$ in $`a_{n+1} = \sqrt{2 + a_n}`$.
+
+</Hint>
+
+<Hint>
+
+Square $`L = \sqrt{2 + L}`$ and throw out the negative root.
+
+</Hint>
+
+<Steps>
+<Step answer="2 + L" vars={['L']}>Let $`n \to \infty`$ in $`a_{n+1} = \sqrt{2 + a_n}`$ and square both sides. $`L^2`$ equals what, in terms of $`L`$?</Step>
+<Step answer={[-1, 2]} type="set">Which numbers solve that equation? (List both.)</Step>
+</Steps>
+
+<Solution>
+
+```math
+L = \sqrt{2 + L} \;\Longrightarrow\; L^2 - L - 2 = 0 \;\Longrightarrow\; (L - 2)(L + 1) = 0.
+```
+
+The terms are positive, so $`L = 2`$.
+
+*Induction.* Bounded: $`a_1 = \sqrt 2 < 2`$, and if $`a_n < 2`$ then $`a_{n+1} = \sqrt{2 + a_n} < \sqrt 4 = 2`$. Increasing: $`a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n) > 0`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`a_n \to L`$ means every band around $`L`$, however thin, eventually traps the whole tail. Compute limits with the usual laws, L'Hôpital via $`f(x)`$, or a squeeze.
+
+Know $`r^n \to 0`$ for $`\lvert r\rvert < 1`$ and the pecking order $`\ln n \ll n^p \ll b^n \ll n! \ll n^n`$. Monotone and bounded means convergent, and then the recursion gives you the limit.
+
+Next: can infinitely many numbers add up to something finite? That's [infinite series](/learn/calculus/infinite-series).

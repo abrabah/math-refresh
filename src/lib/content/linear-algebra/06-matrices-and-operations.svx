@@ -1,0 +1,520 @@
+---
+title: Matrices and Matrix Operations
+description: Adding, scaling and multiplying matrices, and two ways to read a matrix times a vector.
+keywords: [matrix, matrix addition, scalar multiple, transpose, symmetric matrix, identity matrix, matrix-vector product, Ax=b, linear combination of columns, matrix multiplication, row times column, non-commutative, matrix power]
+minutes: 40
+section: Vectors & systems
+prerequisites: [linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/dot-product, linear-algebra/vectors]
+warmup: ['linear-algebra/dot-product#dot-compute', 'linear-algebra/vectors#vec-2u-3v']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import MatrixTimesVectorColumns from '#lib/demos/linear-algebra/MatrixTimesVectorColumns.svelte';
+	import RowTimesColumnScheme from '#lib/demos/linear-algebra/RowTimesColumnScheme.svelte';
+	import ShearOrder from '#lib/demos/linear-algebra/ShearOrder.svelte';
+</script>
+
+Turn the camera in a video game and every corner of every object on screen gets multiplied by the same small grid of numbers, 60 times a second. That grid is a *matrix*. A graphics card is, more or less, a machine for multiplying them quickly.
+
+Last lesson matrices were bookkeeping. Now they get their own arithmetic. Most of it is what you'd guess. Multiplication isn't, and the reason it looks odd is the best part.
+
+## What is a matrix?
+
+<Callout type="definition" title="Matrix">
+
+An $`m \times n`$ **matrix** is a rectangular array of numbers with $`m`$ rows and $`n`$ columns. The **entry** in row $`i`$ and column $`j`$ is written $`a_{ij}`$:
+
+```math
+A = \begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{bmatrix}.
+```
+
+Rows first, then columns: a $`2 \times 3`$ matrix has 2 rows and 3 columns.
+
+</Callout>
+
+A vector in $`\mathbb R^n`$ is just an $`n \times 1`$ matrix. It often helps to see a matrix as a row of columns, $`A = [\,\mathbf a_1\ \ \mathbf a_2\ \cdots\ \mathbf a_n\,]`$, or as a stack of rows.
+
+A few shapes have names:
+
+- **Square:** $`m = n`$. The entries $`a_{11}, a_{22}, \dots`$ form the **main diagonal**.
+- **Zero matrix** $`O`$: every entry is 0.
+- **Identity matrix** $`I`$ (or $`I_n`$): square, 1s on the diagonal, 0s elsewhere, like $`I_3 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}`$.
+- **Diagonal:** square, zeros off the diagonal.
+- **Upper (lower) triangular:** square, zeros below (above) the diagonal. Square echelon forms are upper triangular.
+
+## Adding, scaling and transposing
+
+Same-size matrices add entry by entry, and a scalar multiplies every entry, just as with vectors:
+
+```math
+\begin{bmatrix} 1 & -2 \\ 0 & 3 \end{bmatrix} + \begin{bmatrix} 4 & 1 \\ 5 & -1 \end{bmatrix} = \begin{bmatrix} 5 & -1 \\ 5 & 2 \end{bmatrix},
+\qquad
+3\begin{bmatrix} 1 & -2 \\ 0 & 3 \end{bmatrix} = \begin{bmatrix} 3 & -6 \\ 0 & 9 \end{bmatrix}.
+```
+
+All the usual rules hold. Different sizes can't be added.
+
+The *transpose* $`A^T`$ turns rows into columns, so entry $`(i, j)`$ of $`A^T`$ is $`a_{ji}`$, and $`m \times n`$ becomes $`n \times m`$:
+
+```math
+\begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}^T = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix}.
+```
+
+If $`A^T = A`$, the matrix is *symmetric*, a mirror image across its diagonal. A table of driving distances between cities is one.
+
+<Exercise id="mat-add" answer={[['1 + 2*p', '2 + 2*q'], ['3 + 2*r', '4 + 2*s']]} difficulty="easy"
+	params={{ p: { min: -3, max: 3, value: 0 }, q: { min: -3, max: 3, value: -1 }, r: { min: -3, max: 3, value: 2 }, s: { min: -3, max: 3, value: 1 } }}
+	mistakes={[{ answer: [['1 + p', '2 + q'], ['3 + r', '4 + s']], why: "That's $A + B$: double every entry of $B$ before adding." }]}>
+
+Let $`A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}`$ and <M t={String.raw`B = \begin{bmatrix} {p} & {q} \\ {r} & {s} \end{bmatrix}`} />. Compute $`A + 2B`$. Type matrices row by row, with commas between entries and semicolons between rows, like `[1,2;3,4]`.
+
+<Hint>
+
+Double $`B`$ first, then add entry by entry.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A + 2B = \begin{bmatrix} 1 + {2*p} & 2 + {2*q} \\ 3 + {2*r} & 4 + {2*s} \end{bmatrix} = \begin{bmatrix} {1 + 2*p} & {2 + 2*q} \\ {3 + 2*r} & {4 + 2*s} \end{bmatrix}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Matrix times vector
+
+Everything else is built on this, and there are two ways to see it. Learn both.
+
+Row view: each entry of $`A\mathbf x`$ is a row of $`A`$ dotted with $`\mathbf x`$.
+
+```math
+\begin{bmatrix} 3 & 1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 2 \\ -1 \end{bmatrix}
+= \begin{bmatrix} (3)(2) + (1)(-1) \\ (-1)(2) + (2)(-1) \end{bmatrix}
+= \begin{bmatrix} 5 \\ -4 \end{bmatrix}.
+```
+
+Column view: $`A\mathbf x`$ is a linear combination of the columns of $`A`$, with the entries of $`\mathbf x`$ as weights.
+
+```math
+\begin{bmatrix} 3 & 1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 2 \\ -1 \end{bmatrix}
+= 2\begin{bmatrix} 3 \\ -1 \end{bmatrix} + (-1)\begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 5 \\ -4 \end{bmatrix}.
+```
+
+<Callout type="definition" title="Matrix–vector product">
+
+If $`A = [\,\mathbf a_1\ \cdots\ \mathbf a_n\,]`$ is $`m \times n`$ and $`\mathbf x`$ is in $`\mathbb R^n`$, then
+
+```math
+A\mathbf x = x_1\mathbf a_1 + x_2\mathbf a_2 + \cdots + x_n\mathbf a_n,
+```
+
+a vector in $`\mathbb R^m`$. Its $`i`$-th entry is (row $`i`$ of $`A`$) $`\cdot\ \mathbf x`$. The number of columns of $`A`$ must equal the number of entries of $`\mathbf x`$.
+
+</Callout>
+
+By hand, use rows. To understand what's going on, use columns. Drag $`\mathbf x`$ below: $`A\mathbf x`$ is $`x_1`$ steps along the first column, then $`x_2`$ along the second. The faint grid shows where $`A`$ sends the whole plane.
+
+<MatrixTimesVectorColumns />
+
+### Linear systems as one equation
+
+The column view ties straight back to [Gaussian elimination](/learn/linear-algebra/linear-systems-and-gaussian-elimination). The system
+
+```math
+\begin{aligned} 2x - y &= 1 \\ x + y &= 5 \end{aligned}
+\qquad\text{is the single vector equation}\qquad
+\underbrace{\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}}_{A}\underbrace{\begin{bmatrix} x \\ y \end{bmatrix}}_{\mathbf x} = \underbrace{\begin{bmatrix} 1 \\ 5 \end{bmatrix}}_{\mathbf b}.
+```
+
+Every linear system is $`A\mathbf x = \mathbf b`$. Solving it means finding weights that mix the columns of $`A`$ into $`\mathbf b`$, which is the [linear combination](/learn/linear-algebra/vectors) puzzle again. There's a solution exactly when $`\mathbf b`$ is reachable.
+
+The product is also *linear*, which is where the subject gets its name:
+
+```math
+A(\mathbf u + \mathbf v) = A\mathbf u + A\mathbf v, \qquad A(c\,\mathbf u) = c\,(A\mathbf u).
+```
+
+<Exercise id="mat-vec-row" answer={['2*x1 - x2', 'x1 + 3*x2 + 2*x3']} difficulty="easy"
+	params={{ x1: { min: -3, max: 3, value: 1 }, x2: { min: -3, max: 3, value: 2 }, x3: { min: -3, max: 3, value: -1 } }}
+	where="x1 != 0 and x2 != 0 and x3 != 0">
+
+Compute <M t={String.raw`\begin{bmatrix} 2 & -1 & 0 \\ 1 & 3 & 2 \end{bmatrix}\begin{bmatrix} {x1} \\ {x2} \\ {x3} \end{bmatrix}`} />. Type the result as `a, b`.
+
+<Hint>
+
+Two rows, so two entries, each a row dotted with <M t={'({x1}, {x2}, {x3})'} />.
+
+</Hint>
+
+<Solution>
+
+Row 1: <M t={'{2*x1} - {x2} + 0 = {2*x1 - x2}'} />. Row 2: <M t={'{x1} + {3*x2} + {2*x3} = {x1 + 3*x2 + 2*x3}'} />. So <M t={'({2*x1 - x2}, {x1 + 3*x2 + 2*x3})'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-vec-column" answer={['c1', 'c2']} difficulty="easy"
+	params={{ c1: { list: [-4, -3, -2, 2, 3, 4, 5], value: 3 }, c2: { list: [-4, -3, -2, 2, 3, 4, 5], value: -2 } }}
+	where="c1 != c2">
+
+The columns of a $`3 \times 2`$ matrix $`A`$ are $`\mathbf a_1`$ and $`\mathbf a_2`$. Which $`\mathbf x`$ gives <M t={String.raw`A\mathbf x = {c1}\mathbf a_1 + {c2}\mathbf a_2`} />? Type it as `x1, x2`.
+
+<Hint>
+
+In the column view, $`\mathbf x`$ holds the weights.
+
+</Hint>
+
+<Solution>
+
+$`A\mathbf x = x_1\mathbf a_1 + x_2\mathbf a_2`$, so <M t={String.raw`\mathbf x = ({c1}, {c2})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-vec-revenue" answer={['10*p1 + 5*p2 + 2*p3', '4*p1 + 8*p2 + 6*p3']} unit="€" difficulty="medium"
+	params={{ p1: { min: 1, max: 9, value: 3 }, p2: { min: 1, max: 9, value: 2 }, p3: { min: 1, max: 9, value: 5 } }}>
+
+Two shops sell three products. $`Q`$ holds quantities sold (rows: shops, columns: products) and $`\mathbf p`$ holds unit prices in euros:
+
+<M t={String.raw`Q = \begin{bmatrix} 10 & 5 & 2 \\ 4 & 8 & 6 \end{bmatrix}, \qquad \mathbf p = \begin{bmatrix} {p1} \\ {p2} \\ {p3} \end{bmatrix}.`} display />
+
+Compute $`Q\mathbf p`$ and say what it means. Type the result as `a, b`.
+
+<Hint>
+
+Each entry is a row of quantities dotted with the prices.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`Q\mathbf p = ({10*p1} + {5*p2} + {2*p3},\ \ {4*p1} + {8*p2} + {6*p3}) = ({10*p1 + 5*p2 + 2*p3}, {4*p1 + 8*p2 + 6*p3})`} />: each shop's revenue, €<P e="10*p1 + 5*p2 + 2*p3" money /> and €<P e="4*p1 + 8*p2 + 6*p3" money />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-vec-migration" answer={['0.9*c + 0.05*s', '0.1*c + 0.95*s']} difficulty="medium"
+	params={{ c: { min: 200, max: 900, step: 20, value: 600 }, s: { min: 200, max: 900, step: 20, value: 400 } }}
+	where="c != s"
+	mistakes={[{ answer: ['0.9*c + 0.1*s', '0.05*c + 0.95*s'], why: 'You multiplied along the columns of $M$ instead of its rows: each entry of $M\\mathbf x$ is a row of $M$ dotted with $\\mathbf x$.' }]}>
+
+Each year 10% of a city's residents move to the suburbs and 5% of suburban residents move into the city. With populations (city, suburbs) in thousands,
+
+<M t={String.raw`M = \begin{bmatrix} 0.90 & 0.05 \\ 0.10 & 0.95 \end{bmatrix}, \qquad \mathbf x = \begin{bmatrix} {c} \\ {s} \end{bmatrix},`} display />
+
+and next year's populations are $`M\mathbf x`$. Compute it. Type the result as `city, suburbs`.
+
+<Hint>
+
+Column view: <P e="c" /> thousand people split as column 1 says, <P e="s" /> thousand as column 2 says.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`M\mathbf x = {c}\begin{bmatrix} 0.90 \\ 0.10 \end{bmatrix} + {s}\begin{bmatrix} 0.05 \\ 0.95 \end{bmatrix} = \begin{bmatrix} {0.9*c} + {0.05*s} \\ {0.1*c} + {0.95*s} \end{bmatrix} = \begin{bmatrix} {0.9*c + 0.05*s} \\ {0.1*c + 0.95*s} \end{bmatrix}.`} display />
+
+The total stays <P e="c + s" /> thousand because each column adds up to 1: nobody leaves the region.
+
+</Solution>
+
+</Exercise>
+
+## Matrix multiplication
+
+Say $`B`$ turns $`\mathbf x`$ into $`B\mathbf x`$, and then $`A`$ turns that into $`A(B\mathbf x)`$. Is there one matrix that does both? Write $`B = [\,\mathbf b_1\ \cdots\ \mathbf b_p\,]`$ and use the column view with linearity:
+
+```math
+A(B\mathbf x) = A(x_1\mathbf b_1 + \cdots + x_p\mathbf b_p) = x_1(A\mathbf b_1) + \cdots + x_p(A\mathbf b_p) = [\,A\mathbf b_1\ \cdots\ A\mathbf b_p\,]\,\mathbf x.
+```
+
+The combined matrix has columns $`A\mathbf b_1, \dots, A\mathbf b_p`$. That's what $`AB`$ has to be.
+
+<Callout type="definition" title="Matrix product">
+
+If $`A`$ is $`m \times n`$ and $`B`$ is $`n \times p`$, then $`AB`$ is the $`m \times p`$ matrix
+
+```math
+AB = [\,A\mathbf b_1\ \ A\mathbf b_2\ \cdots\ A\mathbf b_p\,].
+```
+
+Equivalently, **entry $`(i, j)`$ of $`AB`$ is row $`i`$ of $`A`$ dotted with column $`j`$ of $`B`$**:
+
+```math
+(AB)_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \cdots + a_{in}b_{nj}.
+```
+
+The inner sizes must match: $`(m \times \boxed{n})(\boxed{n} \times p) = m \times p`$.
+
+</Callout>
+
+So multiplying matrices means doing one transformation after another: $`(AB)\mathbf x = A(B\mathbf x)`$, first $`B`$, then $`A`$. The matrix nearest $`\mathbf x`$ acts first, as in $`f(g(x))`$.
+
+<Callout type="example" title="Row times column">
+
+```math
+\begin{bmatrix} 1 & 2 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 3 & 1 & 0 \\ 2 & -1 & 4 \end{bmatrix}
+= \begin{bmatrix} 1\cdot3 + 2\cdot2 & 1\cdot1 + 2\cdot(-1) & 1\cdot0 + 2\cdot4 \\ 0\cdot3 + (-1)\cdot2 & 0\cdot1 + (-1)(-1) & 0\cdot0 + (-1)\cdot4 \end{bmatrix}
+= \begin{bmatrix} 7 & -1 & 8 \\ -2 & 1 & -4 \end{bmatrix}.
+```
+
+<RowTimesColumnScheme />
+
+$`(2 \times 2)(2 \times 3)`$ gives $`2 \times 3`$. The other order, $`(2 \times 3)(2 \times 2)`$, isn't even defined.
+
+</Callout>
+
+<FadedExample title="Your turn: a 2 × 2 product">
+<Line>Compute $`\begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}\begin{bmatrix} 1 & 4 \\ 2 & -1 \end{bmatrix}`$. Top-left: row 1 dotted with column 1, $`2\cdot1 + 1\cdot2 = 4`$.</Line>
+<Line answer="7" prompt="Top-right (row 1 · column 2) =">Top-right: $`2\cdot4 + 1\cdot(-1) = 7`$.</Line>
+<Line answer="6" prompt="Bottom-left (row 2 · column 1) =">Bottom-left: $`0\cdot1 + 3\cdot2 = 6`$.</Line>
+<Line>Bottom-right: $`0\cdot4 + 3\cdot(-1) = -3`$, so the product is $`\begin{bmatrix} 4 & 7 \\ 6 & -3 \end{bmatrix}`$.</Line>
+</FadedExample>
+
+<Exercise id="mat-size" difficulty="easy">
+
+$`A`$ is $`2 \times 3`$ and $`B`$ is $`3 \times 4`$. What can you say about $`AB`$ and $`BA`$?
+
+<Choice correct>$`AB`$ is $`2 \times 4`$; $`BA`$ is not defined</Choice>
+<Choice why="The matching inner sizes cancel; the result takes the outer ones, rows of the first and columns of the second.">$`AB`$ is $`3 \times 3`$; $`BA`$ is $`4 \times 2`$</Choice>
+<Choice why="Matrix multiplication isn't commutative, and here $BA$ has inner sizes 4 and 2, which don't match.">Both are defined and $`2 \times 4`$</Choice>
+<Choice why="$AB$ only needs the columns of $A$ to match the rows of $B$: 3 and 3.">Neither is defined</Choice>
+
+<Hint>
+
+The inner sizes must match, and the outer ones give the result.
+
+</Hint>
+
+<Solution>
+
+$`(2 \times 3)(3 \times 4)`$ works and gives $`2 \times 4`$. $`(3 \times 4)(2 \times 3)`$ has inner sizes 4 and 2, so no.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-mult-ab" answer={[['ee + 2*g', 'f + 2*h'], ['3*ee + 4*g', '3*f + 4*h']]} difficulty="easy"
+	params={{ ee: { min: -2, max: 3, value: 2 }, f: { min: -2, max: 3, value: 0 }, g: { min: -2, max: 3, value: 1 }, h: { min: -2, max: 3, value: -1 } }}
+	where="2*g != 3*f or 2*h - 2*ee != 3*f"
+	mistakes={[{ answer: [['ee + 3*f', '2*ee + 4*f'], ['g + 3*h', '2*g + 4*h']], why: "That's $BA$: in $AB$ the rows come from $A$ and the columns from $B$." }, { answer: [['ee', '2*f'], ['3*g', '4*h']], why: 'Matrices are not multiplied entry by entry: each entry is a row of $A$ dotted with a column of $B$.' }]}>
+
+Compute $`AB`$ for $`A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}`$ and <M t={String.raw`B = \\begin{bmatrix} {ee} & {f} \\\\ {g} & {h} \\end{bmatrix}`} />. Type it like `[1,2;3,4]`.
+
+<Hint>
+
+Top-left is <M t={String.raw`(1, 2)\cdot({ee}, {g})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`AB = \begin{bmatrix} 1\cdot{ee} + 2\cdot{g} & 1\cdot{f} + 2\cdot{h} \\ 3\cdot{ee} + 4\cdot{g} & 3\cdot{f} + 4\cdot{h} \end{bmatrix} = \begin{bmatrix} {ee + 2*g} & {f + 2*h} \\ {3*ee + 4*g} & {3*f + 4*h} \end{bmatrix}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-mult-ba" answer={[['ee + 3*f', '2*ee + 4*f'], ['g + 3*h', '2*g + 4*h']]} difficulty="easy"
+	params={{ ee: { min: -2, max: 3, value: 2 }, f: { min: -2, max: 3, value: 0 }, g: { min: -2, max: 3, value: 1 }, h: { min: -2, max: 3, value: -1 } }}
+	where="2*g != 3*f or 2*h - 2*ee != 3*f"
+	mistakes={[{ answer: [['ee + 2*g', 'f + 2*h'], ['3*ee + 4*g', '3*f + 4*h']], why: "That's $AB$: in $BA$ the rows come from $B$ and the columns from $A$." }]}>
+
+For $`A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}`$ and <M t={String.raw`B = \\begin{bmatrix} {ee} & {f} \\\\ {g} & {h} \\end{bmatrix}`} />, compute $`BA`$ and compare with <M t={String.raw`AB = \begin{bmatrix} {ee + 2*g} & {f + 2*h} \\ {3*ee + 4*g} & {3*f + 4*h} \end{bmatrix}`} />. Type it like `[1,2;3,4]`.
+
+<Hint>
+
+Rows from $`B`$ now; top-left is <M t={String.raw`({ee}, {f})\cdot(1, 3)`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`BA = \begin{bmatrix} {ee}\cdot1 + {f}\cdot3 & {ee}\cdot2 + {f}\cdot4 \\ {g}\cdot1 + {h}\cdot3 & {g}\cdot2 + {h}\cdot4 \end{bmatrix} = \begin{bmatrix} {ee + 3*f} & {2*ee + 4*f} \\ {g + 3*h} & {2*g + 4*h} \end{bmatrix}.`} display />
+
+Nothing like $`AB`$. Order matters.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-mult-rect" answer={[['b1 + 2*b5', 'b2 + 2*b6'], ['-b1 + 3*b3 + b5', '-b2 + 3*b4 + b6']]} difficulty="medium"
+	params={{ b1: { min: -2, max: 4, value: 3 }, b2: { min: -2, max: 4, value: 1 }, b3: { min: -2, max: 4, value: 2 }, b4: { min: -2, max: 4, value: 1 }, b5: { min: -2, max: 4, value: 1 }, b6: { min: -2, max: 4, value: 0 } }}>
+
+Compute <M t={String.raw`\begin{bmatrix} 1 & 0 & 2 \\ -1 & 3 & 1 \end{bmatrix}\begin{bmatrix} {b1} & {b2} \\ {b3} & {b4} \\ {b5} & {b6} \end{bmatrix}`} />. Type it like `[1,2;3,4]`.
+
+<Hint>
+
+The result is $`2 \times 2`$, and each entry is a dot product of length 3.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{bmatrix} {b1} + 0 + {2*b5} & {b2} + 0 + {2*b6} \\ {-b1} + {3*b3} + {b5} & {-b2} + {3*b4} + {b6} \end{bmatrix} = \begin{bmatrix} {b1 + 2*b5} & {b2 + 2*b6} \\ {-b1 + 3*b3 + b5} & {-b2 + 3*b4 + b6} \end{bmatrix}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-mult-bakery" answer={[['0.5*l1 + 0.3*k1', '0.2*k1'], ['0.5*l2 + 0.3*k2', '0.2*k2']]} difficulty="medium"
+	params={{ l1: { min: 10, max: 40, step: 2, value: 20 }, k1: { min: 0, max: 20, step: 5, value: 10 }, l2: { min: 10, max: 40, step: 2, value: 30 }, k2: { min: 0, max: 20, step: 5, value: 0 } }}
+	where="k1 + k2 > 0">
+
+A bakery's orders $`O`$ (rows: Saturday, Sunday; columns: loaves, cakes) and recipes $`R`$ (rows: loaf, cake; columns: kg of flour, kg of sugar) are
+
+<M t={String.raw`O = \begin{bmatrix} {l1} & {k1} \\ {l2} & {k2} \end{bmatrix}, \qquad R = \begin{bmatrix} 0.5 & 0 \\ 0.3 & 0.2 \end{bmatrix}.`} display />
+
+Compute $`OR`$, the kg of flour and sugar needed each day. Type it like `[1,2;3,4]`.
+
+<Hint>
+
+Entry $`(i, j)`$ is day $`i`$'s orders dotted with ingredient $`j`$'s column of amounts.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`OR = \begin{bmatrix} {l1}(0.5) + {k1}(0.3) & {l1}(0) + {k1}(0.2) \\ {l2}(0.5) + {k2}(0.3) & {l2}(0) + {k2}(0.2) \end{bmatrix} = \begin{bmatrix} {0.5*l1 + 0.3*k1} & {0.2*k1} \\ {0.5*l2 + 0.3*k2} & {0.2*k2} \end{bmatrix}.`} display />
+
+Saturday needs <P e="0.5*l1 + 0.3*k1" /> kg of flour and <P e="0.2*k1" /> kg of sugar, Sunday <P e="0.5*l2 + 0.3*k2" /> kg of flour and <P e="0.2*k2" /> kg of sugar. The inner sizes match because "products" is the shared middle label.
+
+</Solution>
+
+</Exercise>
+
+## The rules, and the surprises
+
+<Callout type="key" title="Properties of matrix multiplication">
+
+Whenever the sizes make sense:
+
+- Associative: $`(AB)C = A(BC)`$, so we can write $`ABC`$.
+- Distributive: $`A(B + C) = AB + AC`$ and $`(A + B)C = AC + BC`$.
+- Identity: $`AI = IA = A`$. $`I`$ plays the part of 1.
+- Scalars move freely: $`(cA)B = c(AB) = A(cB)`$.
+- Transpose reverses order: $`(AB)^T = B^TA^T`$.
+
+But, unlike numbers:
+
+- Not commutative: usually $`AB \ne BA`$.
+- $`AB = O`$ is possible with $`A \ne O`$ and $`B \ne O`$.
+- No cancelling: $`AB = AC`$ does not imply $`B = C`$.
+
+</Callout>
+
+Commutativity fails for a physical reason. Take the sideways shear $`A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}`$ and the upward shear $`B = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}`$:
+
+```math
+AB = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}, \qquad BA = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}.
+```
+
+<ShearOrder />
+
+Sideways then up isn't up then sideways. Order matters, just as "open the door, then walk through" goes badly the other way round.
+
+For a square matrix, *powers* work as you'd expect: $`A^2 = AA`$, $`A^3 = AAA`$, and $`A^0 = I`$.
+
+<Exercise id="mat-zero-divisor" difficulty="medium">
+
+True or false: if $`AB = O`$ (the zero matrix), then $`A = O`$ or $`B = O`$.
+
+<Choice why="For numbers, yes, but matrix entries can cancel: a nonzero $A$ can send every column of a nonzero $B$ to zero.">True, just as for numbers</Choice>
+<Choice correct>False</Choice>
+
+<Hint>
+
+Try $`A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}`$ and $`B = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+False. Every entry of that $`AB`$ is $`1 - 1 = 0`$, yet neither factor is zero. Each column of $`B`$ mixes the columns of $`A`$ so they cancel.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-power" answer={[[1, 3], [0, 1]]} difficulty="medium"
+	mistakes={[{ answer: [[1, 1], [0, 1]], why: 'Cubing each entry is not a matrix power: $A^3$ means $AAA$, row times column.' }]}>
+
+Let $`A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}`$. Compute $`A^3`$. Can you guess $`A^{n}`$?
+
+<Hint>
+
+$`A^2 = AA`$ first, then $`A^3 = A^2 A`$.
+
+</Hint>
+
+<Solution>
+
+$`A^2 = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}`$ and $`A^3 = \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}`$. In general $`A^n = \begin{bmatrix} 1 & n \\ 0 & 1 \end{bmatrix}`$: shear $`n`$ times, go $`n`$ times as far.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-rotation" answer={[[-1, 0], [0, -1]]} difficulty="medium"
+	mistakes={[{ answer: [[0, 1], [1, 0]], why: 'Squaring each entry is not $R^2$: multiply $R$ by itself, row times column.' }]}>
+
+$`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`$ rotates every vector by 90° anticlockwise (check: $`R\,(1, 0) = (0, 1)`$). Compute $`R^2`$ and explain the result geometrically.
+
+<Hint>
+
+What do two quarter-turns make?
+
+</Hint>
+
+<Solution>
+
+```math
+R^2 = \begin{bmatrix} 0\cdot0 + (-1)\cdot1 & 0\cdot(-1) + (-1)\cdot0 \\ 1\cdot0 + 0\cdot1 & 1\cdot(-1) + 0\cdot0 \end{bmatrix} = \begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix} = -I.
+```
+
+A half-turn sends $`\mathbf x`$ to $`-\mathbf x`$. A matrix that squares to $`-I`$ is a close cousin of $`i^2 = -1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mat-square-binomial" difficulty="hard">
+
+For square matrices of the same size, expand $`(A + B)^2`$. When does it equal $`A^2 + 2AB + B^2`$?
+
+<Hint>
+
+Expand $`(A + B)(A + B)`$, keeping every product in its order.
+
+</Hint>
+
+<Solution>
+
+```math
+(A + B)^2 = (A + B)(A + B) = A^2 + AB + BA + B^2.
+```
+
+That's $`A^2 + 2AB + B^2`$ exactly when $`BA = AB`$, when the matrices *commute*. School formulas quietly assume this.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="One matrix per frame">
+
+A game takes each object through a chain of transformations: model to world, world to camera, camera to screen. Associativity means it can multiply those matrices once into a single 4 × 4 matrix, then apply that one matrix to every vertex. One multiplication per vertex instead of three.
+
+</Callout>
+
+## What to remember
+
+$`A\mathbf x`$ mixes the columns of $`A`$ with weights from $`\mathbf x`$, and every linear system is $`A\mathbf x = \mathbf b`$. $`AB`$ means "do $`B`$, then $`A`$", and entry $`(i, j)`$ is row $`i`$ dotted with column $`j`$.
+
+Associative, yes. Commutative, no. Next: when can you undo a matrix, the way you divide by a number?

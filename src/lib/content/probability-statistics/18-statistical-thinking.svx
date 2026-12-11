@@ -1,0 +1,522 @@
+---
+title: Statistical Thinking
+description: How data mislead you, and how good design protects you.
+keywords: [experimental design, randomised controlled trial, observational study, confounding, placebo, blinding, sampling bias, survivorship bias, p-hacking, multiple comparisons, Bonferroni, effect size, Cohen's d, replication crisis, Simpson's paradox, false discovery]
+minutes: 45
+section: Inference
+prerequisites: [probability-statistics/hypothesis-testing, probability-statistics/conditional-probability-and-bayes, probability-statistics/t-tests-and-comparing-groups]
+warmup: ['probability-statistics/hypothesis-testing#many-tests', 'probability-statistics/conditional-probability-and-bayes#bayes-screening']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import SimpsonsParadox from '#lib/demos/probability-statistics/SimpsonsParadox.svelte';
+	import PHackingSimulator from '#lib/demos/probability-statistics/PHackingSimulator.svelte';
+	import ConfounderDiagram from '#lib/demos/probability-statistics/ConfounderDiagram.svelte';
+	import RandomisedTrialDesign from '#lib/demos/probability-statistics/RandomisedTrialDesign.svelte';
+	import FalseDiscoveryTree from '#lib/demos/probability-statistics/FalseDiscoveryTree.svelte';
+</script>
+
+In the 1980s and 1990s, large observational studies found that women taking hormone replacement therapy (HRT) after menopause had fewer heart attacks, and doctors prescribed it widely. In 2002 a big randomised trial, the Women's Health Initiative, found HRT didn't protect the heart at all and slightly raised the risk of heart disease, stroke and breast cancer. That arm of the trial was stopped early.
+
+The arithmetic in the early studies was fine. The women who chose HRT were, on average, wealthier and more health-conscious, and that explained their hearts.
+
+You have the tools: [confidence intervals](/learn/probability-statistics/confidence-intervals), [tests](/learn/probability-statistics/hypothesis-testing), [t-tests](/learn/probability-statistics/t-tests-and-comparing-groups), [regression](/learn/probability-statistics/linear-regression). Now, how not to be fooled.
+
+## Observational studies and experiments
+
+<Callout type="definition" title="Observational study vs experiment">
+
+- In an *observational study*, researchers record what people already do, without intervening: compare coffee drinkers' hearts with everyone else's.
+- In an *experiment*, researchers assign the treatment themselves: randomly assign volunteers to drink coffee or not for six months.
+
+</Callout>
+
+Observational data are cheap, and sometimes all you can ethically get. But only experiments show causation.
+
+### Confounding
+
+<Callout type="definition" title="Confounder">
+
+A *confounder* influences both the supposed cause and the outcome, creating an association that isn't (or isn't only) causal.
+
+</Callout>
+
+<ConfounderDiagram confounder="Health-conscious, wealthier" cause="Takes HRT" outcome="Fewer heart attacks" caption="The early HRT studies: health and wealth pushed both, so HRT looked protective." />
+
+| Observed association | Likely confounder |
+| --- | --- |
+| Stork pairs and births, across European countries | Size of the country |
+| HRT and fewer heart attacks | Health-consciousness, wealth |
+| Number of firefighters at a fire and damage done | Size of the fire |
+| Children's shoe size and reading ability | Age |
+| Hospital visits and death rate | Being ill in the first place |
+
+You can adjust for the confounders you know about. You can never be sure you've got them all.
+
+<Exercise id="obs-or-exp" difficulty="easy">
+
+A school district wants to know whether a new school-lunch menu raises afternoon test scores. Which design lets it conclude the menu causes any difference?
+
+<Choice why="Terms differ in topics, timing and teachers, so the menu is mixed up with everything else that changed.">Compare this term's scores (new menu) with last term's (old menu)</Choice>
+<Choice why="Schools that choose to switch may differ from the rest in ways that also affect scores: self-selection.">Let each school choose whether to switch menus and compare scores</Choice>
+<Choice correct>Randomly assign each school the old or the new menu and compare scores</Choice>
+<Choice why="A survey records what pupils believe, not what happens to their scores.">Survey pupils and ask whether the menu helped them concentrate</Choice>
+
+<Hint>
+
+Where does chance decide who gets which menu?
+
+</Hint>
+
+<Solution>
+
+Only the randomised comparison makes the groups alike apart from the menu. Terms differ in topics and exam timing; schools that choose to switch differ from those that don't; surveys record what people say, not what happens.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="confounder" difficulty="easy">
+
+People who carry a lighter are much more likely to develop lung cancer. What is the most plausible confounder?
+
+<Choice why="Age raises cancer risk, but it doesn't make people carry lighters.">Age</Choice>
+<Choice correct>Smoking</Choice>
+<Choice why="Income has no clear link to carrying a lighter; look for what drives both.">Income</Choice>
+<Choice why="Association alone can't show cause; something drives both the lighter and the cancer.">There is no confounder: lighters cause cancer</Choice>
+
+<Hint>
+
+What makes people both carry a lighter and get lung cancer?
+
+</Hint>
+
+<Solution>
+
+Smokers carry lighters, and smoking causes lung cancer. The lighter is a marker, not a cause.
+
+</Solution>
+
+</Exercise>
+
+## Designing a good experiment
+
+Three principles, largely due to Ronald Fisher in the 1920s and 30s:
+
+1. **Control.** Compare against a *control group* treated identically apart from the treatment, because people recover by themselves.
+2. **Randomisation.** Assign by chance. This balances every confounder on average, including ones nobody thought of, leaving only the treatment and chance.
+3. **Replication.** Enough units that chance differences are small, and repeated studies.
+
+With people, add a *placebo*, a dummy that looks identical, and *blinding*: in a *double-blind* trial neither patients nor assessors know who got what. That's a *randomised controlled trial* (RCT).
+
+<RandomisedTrialDesign />
+
+<Exercise id="why-randomise" difficulty="medium">
+
+A headteacher trialling a new maths app wants to pick the classes that will "benefit most" herself, which in practice means the keenest ones. Explain what could go wrong and how randomisation fixes it.
+
+<Hint>
+
+Would the classes she picks improve more anyway?
+
+</Hint>
+
+<Hint>
+
+With random assignment, what happens to the mix of classes in each group?
+
+</Hint>
+
+<Solution>
+
+Keen classes would likely do better anyway, with or without the app: *selection bias*. With random assignment a coin decides, so both groups get a similar mix, and a systematic difference can be put down to the app.
+
+</Solution>
+
+</Exercise>
+
+## Bias in who you measure
+
+A perfect analysis of unrepresentative data is still wrong. In 1948 the big US polls used quota sampling and stopped polling weeks before the vote. They all had Thomas Dewey beating Harry Truman. Truman won, and the *Chicago Daily Tribune*'s early headline "Dewey Defeats Truman" became a byword for polling failure.
+
+<Callout type="key" title="Bigger is not better if it's biased">
+
+The [standard error](/learn/probability-statistics/sampling-and-estimation) shrinks like $`1/\sqrt n`$. Bias doesn't shrink at all. A modest random sample beats a huge biased one.
+
+</Callout>
+
+*Survivorship bias* means you only see what got through a filter. In the Second World War, the statistician Abraham Wald was shown where returning bombers had bullet holes. He advised armouring where they *didn't*: planes hit there were the ones that never came back.
+
+<Exercise id="survivorship" difficulty="medium">
+
+A magazine studies 50 highly successful start-up founders and finds 70% dropped out of university. It concludes dropping out helps. What is the main flaw?
+
+<Choice why="A bigger sample of successes alone would have the same flaw.">The sample of 50 is too small for a percentage</Choice>
+<Choice correct>It only looks at successes; we don't know how many dropouts started companies that failed</Choice>
+<Choice why="Dropping out is the supposed cause here, not a third variable driving both.">Dropping out is a confounder</Choice>
+<Choice why="With no comparison group there is nothing to test; the problem is who was studied.">The result is not statistically significant</Choice>
+
+<Hint>
+
+What would you need to compare?
+
+</Hint>
+
+<Solution>
+
+Survivorship bias. You'd need success rates among all dropout founders and all graduate founders, failures included.
+
+</Solution>
+
+</Exercise>
+
+## Simpson's paradox
+
+A 1986 study compared two kidney-stone treatments, open surgery (A) and a newer keyhole procedure (B), on 350 patients each.
+
+| | Treatment A | Treatment B |
+| --- | --- | --- |
+| Small stones | 81 / 87 = **93%** | 234 / 270 = 87% |
+| Large stones | 192 / 263 = **73%** | 55 / 80 = 69% |
+| All patients | 273 / 350 = 78% | 289 / 350 = **83%** |
+
+A wins for small stones and for large stones. B wins overall. Read that twice.
+
+Doctors used open surgery on the hard cases: 263 of A's 350 patients had large stones, against 80 of B's. Stone size drives both the choice and the outcome.
+
+Move the slider to change what share of A's patients had large stones, with each subgroup's success rates fixed.
+
+<SimpsonsParadox />
+
+<Callout type="definition" title="Simpson's paradox">
+
+*Simpson's paradox* is when a trend in every subgroup disappears or reverses once the groups are combined. It happens when a confounder is related to both the grouping and the outcome, so the groups being compared contain very different mixes of the subgroups.
+
+</Callout>
+
+There's no contradiction. Each pooled rate is a weighted average of subgroup rates, with different weights:
+
+```math
+\begin{aligned}
+\text{A overall} &= \tfrac{87}{350}(0.931) + \tfrac{263}{350}(0.730) = 0.780, \\
+\text{B overall} &= \tfrac{270}{350}(0.867) + \tfrac{80}{350}(0.688) = 0.826.
+\end{aligned}
+```
+
+A puts 75% of its weight on the hard group; B only 23%.
+
+Here compare within subgroups, since a patient knows their stone size. If the subgroup variable were a consequence of the treatment, pooling might be right. The numbers alone can't tell you which.
+
+<Exercise id="kidney-pooled" answer={0.78} difficulty="easy">
+
+From the table, compute treatment A's overall success rate as a decimal.
+
+<Hint>
+
+Total successes over all 350 patients.
+
+</Hint>
+
+<Solution>
+
+$`(81 + 192)/(87 + 263) = 273/350 = 0.78`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simpson-hiring" answer={0.63} difficulty="medium">
+
+A company has two departments. Last year's job offers:
+
+| | Women | Men |
+| --- | --- | --- |
+| Department X | 40 offers / 50 applicants | 120 / 160 |
+| Department Y | 30 / 150 | 6 / 40 |
+
+What is the overall offer rate for men, as a decimal?
+
+<Hint>
+
+Add men's offers and men's applicants across departments.
+
+</Hint>
+
+<Solution>
+
+Men: $`(120 + 6)/(160 + 40) = 126/200 = 0.63`$.
+
+Women: $`(40 + 30)/(50 + 150) = 70/200 = 0.35`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simpson-hiring-why" difficulty="medium">
+
+A company has two hiring departments. Women's offer rates are 80% in X (40 of 50 applicants) and 20% in Y (30 of 150); men's are 75% in X (120 of 160) and 15% in Y (6 of 40). Overall, men get offers at 63% and women at 35%. Which interpretation is best supported?
+
+<Choice why="Within each department women's offer rate is higher than men's.">The company discriminates against women in both departments</Choice>
+<Choice correct>Within each department women do slightly better; the overall gap arises because most women applied to the more selective department Y</Choice>
+<Choice why="Pooled rates are weighted averages with different weights, so a reversal is entirely possible: Simpson's paradox.">The numbers must contain an error, since this is impossible</Choice>
+<Choice why="The data say nothing about qualifications; the gap is explained by where people applied.">Men are better qualified overall</Choice>
+
+<Hint>
+
+Where did each group mostly apply, and how selective is it?
+
+</Hint>
+
+<Solution>
+
+150 of 200 women applied to Y, which takes 15 to 20%; 160 of 200 men applied to X, which takes 75 to 80%. Within each department women do better, as in the 1973 UC Berkeley admissions data.
+
+</Solution>
+
+</Exercise>
+
+## Multiple comparisons and p-hacking
+
+A test at $`\alpha = 0.05`$ raises a false alarm 5% of the time when nothing is going on. One test, one 5% risk. Run more and the risks pile up.
+
+<Callout type="key" title="The multiple-testing arithmetic">
+
+With $`m`$ independent tests and every null hypothesis true, the chance of at least one false positive is
+
+```math
+1 - (1 - \alpha)^m.
+```
+
+At $`\alpha = 0.05`$: about 23% for 5 tests, 40% for 10, 64% for 20. The expected number of false positives is $`m\alpha`$.
+
+</Callout>
+
+Try many outcomes or subgroups, or stop collecting at the first $`p < 0.05`$, then report what "worked": that's *p-hacking*, and it's usually well-meant.
+
+The simulator runs 1,000 studies of a treatment that does nothing. Each compares two groups of 20 on $`m`$ outcomes and reports the smallest p-value. Slide $`m`$ from 1 up to 20.
+
+<PHackingSimulator />
+
+At 20 outcomes, about two-thirds of these useless treatments yield a publishable "finding". Tick *Bonferroni correction* to see the simplest fix.
+
+<Callout type="definition" title="Bonferroni correction">
+
+When running $`m`$ tests, use the stricter threshold $`\alpha / m`$ for each. The chance of any false positive is then at most $`\alpha`$.
+
+</Callout>
+
+Bonferroni costs power, and gentler methods exist, such as controlling the *false discovery rate*. The best protection is *pre-registration*: write down the hypothesis, primary outcome and analysis before seeing the data.
+
+<Exercise id="expected-fp" params={{ m: { min: 40, max: 400, step: 20, value: 100 }, alpha: { list: [0.01, 0.05], value: 0.05 } }} where="m*alpha >= 2" answer="m*alpha" difficulty="easy">
+
+A lab tests <P e="m" /> genes for association with a disease, each at <M t={String.raw`\alpha = {alpha}`} />, and none is actually related. How many "significant" genes should it expect?
+
+<Hint>
+
+Expected count of a binomial: $`m\alpha`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`m\alpha = {m} \times {alpha} = {m*alpha}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fwer-20" params={{ m: { min: 5, max: 30, value: 20 } }} answer="1 - 0.95^m" tol={0.005} difficulty="medium"
+	mistakes={[
+		{ answer: '0.05*m', why: 'Adding the 5% risks counts the cases with two or more false positives more than once.' },
+		{ answer: '0.95^m', why: 'That is the probability that none of them is significant.' }
+	]}>
+
+A study tests a diet against <P e="m" /> health outcomes, each at $`\alpha = 0.05`$, and the diet affects none of them. Assuming independent tests, what is the probability at least one comes out significant?
+
+<Hint>
+
+All <P e="m" /> not significant: <M t={'0.95^{m}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P(\text{at least one}) = 1 - 0.95^{m} = 1 - {0.95^m} = {1 - 0.95^m}`} digits={4} display />
+
+About <P e="round(100*(1 - 0.95^m))" />% chance of a headline, from a diet that does nothing.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bonferroni" params={{ m: { list: [5, 8, 10, 20, 25, 50], value: 20 } }} answer="0.05/m" difficulty="easy"
+	mistakes={[{ answer: '0.05*m', why: 'Bonferroni makes each test stricter, so the threshold goes down, not up.' }]}>
+
+A study runs <P e="m" /> tests and wants an overall $`\alpha = 0.05`$. With the Bonferroni correction, what threshold should each test use?
+
+<Hint>
+
+Divide $`\alpha`$ by the number of tests.
+
+</Hint>
+
+<Solution>
+
+<M t={'0.05 / {m} = {0.05/m}'} />. Then <M t={String.raw`1 - (1 - {0.05/m})^{m} \approx {1 - (1 - 0.05/m)^m}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Statistical significance is not practical significance
+
+A p-value asks whether there's some effect, not whether it's big enough to matter. The standard error shrinks like $`1/\sqrt n`$, so with enough data tiny effects become highly significant.
+
+A supplement tested on 50,000 people gives 0.3 kg extra weight loss, $`p < 0.001`$: real, and useless. Report the *effect size* with an interval, in natural units or standardised, such as *Cohen's d* for two means:
+
+```math
+d = \frac{\bar x_1 - \bar x_2}{s},
+```
+
+with $`s`$ the pooled standard deviation. Roughly, 0.2 is small, 0.5 medium, 0.8 large, but context decides what matters.
+
+<Exercise id="cohens-d" params={{ gap: { min: 2, max: 8, value: 4 }, sd: { list: [10, 12, 16, 20, 25], value: 16 } }} where="gap/sd >= 0.15 and gap/sd <= 0.35" answer="gap/sd" difficulty="easy">
+
+In a trial, shoppers who heard background music spent €<P e="gap" money /> more on average than shoppers in silence. The SD of spend within each group is €<P e="sd" money />. What is Cohen's d?
+
+<Hint>
+
+Difference in means over the SD.
+
+</Hint>
+
+<Solution>
+
+<M t={'d = {gap}/{sd} = {gap/sd}'} digits={3} />: small. Across millions of shoppers, though, €<P e="gap" money /> each adds up.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="practical-sig" difficulty="medium">
+
+A tax office randomly sends 30 million taxpayers either its old reminder letter or a reworded one. The share who file early rises from 3.00% to 3.02%, $`p = 0.001`$. Switching would mean redoing a lot of printed forms and systems. What is the best conclusion?
+
+<Choice why="Significance says the effect is probably real, not that it is big; with 30 million people tiny effects are significant.">The new letter is a big success, since the result is highly significant</Choice>
+<Choice why="A small p-value is evidence of a real effect, not a sign of a meaningless one.">The result is meaningless because the p-value is so small</Choice>
+<Choice correct>The effect is probably real but tiny; whether to switch depends on whether 0.02 percentage points is worth the cost</Choice>
+<Choice why="Repeating until a threshold is hit is p-hacking, and it says nothing about whether the effect is worth the cost.">The test should be repeated until the p-value is below 0.0001</Choice>
+
+<Hint>
+
+Is it real, and is it big enough to matter?
+
+</Hint>
+
+<Solution>
+
+Real, almost certainly. But 0.02 points (a 0.7% relative lift) is what the decision turns on, weighed against the cost.
+
+</Solution>
+
+</Exercise>
+
+## Base rates, false discoveries and the replication crisis
+
+[Bayes](/learn/probability-statistics/conditional-probability-and-bayes) again, applied to science. A significant result is like a positive medical test: whether it's true depends on the *base rate* of true hypotheses.
+
+<Callout type="example" title="How many published findings are false?">
+
+A field tests 1,000 hypotheses, of which 10% (100) are true. Power is 0.8 and $`\alpha = 0.05`$.
+
+- True hypotheses detected: $`100 \times 0.8 = 80`$.
+- False hypotheses that come out significant anyway: $`900 \times 0.05 = 45`$.
+
+<FalseDiscoveryTree />
+
+Of $`80 + 45 = 125`$ significant results, 45 are false: 36%, with every test done correctly.
+
+</Callout>
+
+Add p-hacking and *publication bias* (journals prefer positive results) and you get the *replication crisis*. In 2015 the Open Science Collaboration repeated 100 published psychology experiments; about 36% of the repeats came out significant.
+
+<Exercise id="false-discovery" params={{ pct: { list: [5, 10, 20, 25], value: 10 }, pw: { list: [0.5, 0.6, 0.8, 0.9], value: 0.8 } }} answer="(1000 - 10*pct)*0.05/((1000 - 10*pct)*0.05 + 10*pct*pw)" tol={0.01} difficulty="hard"
+	mistakes={[{ answer: '0.05', why: 'That is the false-positive rate among the false hypotheses. The question asks about the significant results.' }]}>
+
+1,000 hypotheses are tested; <P e="pct" />% are true. Each study has power <P e="pw" /> and uses $`\alpha = 0.05`$. What fraction of the significant results are false positives?
+
+<Steps>
+<Step answer="10*pct*pw">How many true hypotheses come out significant?</Step>
+<Step answer="(1000 - 10*pct)*0.05">How many false hypotheses come out significant?</Step>
+</Steps>
+
+<Hint>
+
+True positives are true hypotheses times power; false positives are false hypotheses times $`\alpha`$.
+
+</Hint>
+
+<Hint>
+
+True positives: <P e="10*pct*pw" />. False positives: <P e="(1000 - 10*pct)*0.05" />.
+
+</Hint>
+
+<Solution>
+
+True positives: <M t={String.raw`{10*pct} \times {pw} = {10*pct*pw}`} />. False positives: <M t={String.raw`{1000 - 10*pct} \times 0.05 = {(1000 - 10*pct)*0.05}`} />.
+
+<M t={String.raw`\frac{{(1000 - 10*pct)*0.05}}{{10*pct*pw} + {(1000 - 10*pct)*0.05}} = {(1000 - 10*pct)*0.05/((1000 - 10*pct)*0.05 + 10*pct*pw)}`} digits={3} display />
+
+One significant study is promising, not proven.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="A checklist for reading any statistical claim">
+
+1. **Where did the data come from?** Random or convenient? Experiment or observation?
+2. **What else could explain it?** Name the confounders.
+3. **How big is the effect?** An effect size with an interval, in units you understand.
+4. **How many things were tested?** One pre-registered hypothesis, or the best of many?
+5. **Has it been replicated?** One study is a clue.
+6. **Would splitting or pooling change the story?** Simpson's paradox.
+
+</Callout>
+
+<Exercise id="design-ab" difficulty="hard">
+
+A streaming service thinks a new recommendation algorithm makes people watch more. Design a study to test this. Cover the units, assignment, control, primary outcome, how you'd avoid p-hacking, and what you'd report.
+
+<Hint>
+
+Start with users and how to split them into comparable groups.
+
+</Hint>
+
+<Hint>
+
+Fix one primary outcome, the sample size and the stopping rule in advance.
+
+</Hint>
+
+<Solution>
+
+- **Assignment:** users randomly assigned to the old algorithm (control) or the new one, without being told which.
+- **Primary outcome:** average viewing hours per user over 4 weeks, pre-registered with the sample size (from a power calculation), the test and the stopping rule.
+- **No peeking:** run the full 4 weeks.
+- **Report:** the difference with a 95% CI, the p-value, and whether it's worth the change. Then replicate.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Only randomisation rules out confounders you haven't thought of. A bigger biased sample doesn't help, and pooled data can reverse what every subgroup says.
+
+Test many things and something will come up significant, so pre-register and correct. A significant result isn't necessarily a big one, and a single study isn't proof.
+
+That's the module. You can now read a statistical claim and know which questions to ask.

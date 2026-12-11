@@ -1,0 +1,498 @@
+---
+title: Tangent Planes and the Chain Rule
+description: Smooth surfaces look flat up close, and that flatness does a lot of work.
+keywords: [tangent plane, linearisation, linearization, linear approximation, differentiable, total differential, error propagation, chain rule, tree diagram, implicit differentiation]
+minutes: 40
+section: Differential calculus
+prerequisites: [multivariable/partial-derivatives, calculus/linear-approximation, calculus/chain-rule]
+warmup: ['multivariable/partial-derivatives#fx-basic', 'calculus/linear-approximation#la-linearise-sqrt', 'calculus/linear-approximation#la-dy']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import TangentPlane from '#lib/demos/multivariable/TangentPlane.svelte';
+	import ChainRuleTree from '#lib/demos/multivariable/ChainRuleTree.svelte';
+</script>
+
+The Earth is round, but nobody levels a house foundation with spherical geometry. A small enough patch of any smooth surface is practically flat.
+
+In one variable that idea gave the tangent line and [linear approximation](/learn/calculus/linear-approximation). In two it gives the *tangent plane*, and with it error estimates and a chain rule.
+
+## The tangent plane
+
+The [partial derivatives](/learn/multivariable/partial-derivatives) at $`(a, b)`$ give two tangent lines through $`P = (a, b, f(a, b))`$:
+
+- along the slice $`y = b`$, a line with slope $`f_x(a, b)`$ in the $`x`$-direction;
+- along the slice $`x = a`$, a line with slope $`f_y(a, b)`$ in the $`y`$-direction.
+
+Two lines through a point fix a plane. A plane $`z = f(a, b) + A(x - a) + B(y - b)`$ contains both exactly when $`A = f_x(a, b)`$ and $`B = f_y(a, b)`$.
+
+<Callout type="definition" title="Tangent plane">
+
+The **tangent plane** to the surface $`z = f(x, y)`$ at the point $`(a, b, f(a, b))`$ is
+
+```math
+z = f(a, b) + f_x(a, b)\,(x - a) + f_y(a, b)\,(y - b).
+```
+
+</Callout>
+
+Move the point, then shrink the window. On smooth surfaces the gap between surface and plane vanishes much faster than the window. Now try the pinched saddle at $`(0, 0)`$. It is zero along both axes, so both partials are 0 and its "tangent plane" is flat, but no zoom ever flattens the crease through the origin.
+
+<TangentPlane />
+
+<Callout type="example" title="Finding a tangent plane">
+
+Tangent plane to $`z = 2x^2 + y^2`$ at $`(1, 1)`$:
+
+1. Height: $`f(1, 1) = 2 + 1 = 3`$.
+2. Partials: $`f_x = 4x`$ and $`f_y = 2y`$, so $`f_x(1, 1) = 4`$ and $`f_y(1, 1) = 2`$.
+3. Plane: $`z = 3 + 4(x - 1) + 2(y - 1)`$, which simplifies to $`z = 4x + 2y - 3`$.
+
+</Callout>
+
+<FadedExample title="Tangent plane to z = x² + 3y² at (2, 1)">
+<Line>Height: $`f(2, 1) = 4 + 3 = 7`$.</Line>
+<Line answer="4" prompt="f_x(2, 1) =">$`f_x = 2x`$, so $`f_x(2, 1) = 4`$.</Line>
+<Line answer="6" prompt="f_y(2, 1) =">$`f_y = 6y`$, so $`f_y(2, 1) = 6`$.</Line>
+<Line>Plane: $`z = 7 + 4(x - 2) + 6(y - 1) = 4x + 6y - 7`$.</Line>
+</FadedExample>
+
+<Exercise id="tangent-paraboloid" params={{ a: { min: -2, max: 3, value: 1 }, b: { min: -2, max: 3, value: 2 } }} where="a != 0 and b != 0" answer="2*a*x + 2*b*y - a^2 - b^2" type="expr" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: '2*a*(x - a) + 2*b*(y - b)', why: 'The plane must pass through the point, so it starts from the height $f(a, b)$.' }]}>
+
+Find the tangent plane to $`z = x^2 + y^2`$ at <M t={'({a}, {b}, {a^2 + b^2})'} />, as $`z = \ldots`$.
+
+<Hint>
+
+Evaluate $`f_x = 2x`$ and $`f_y = 2y`$ at <M t={'({a}, {b})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`z = {a^2 + b^2} + {2*a}(x - {a}) + {2*b}(y - {b}) = {2*a}x + {2*b}y - {a^2 + b^2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tangent-exp" answer="1 + x" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: 'x', why: 'The plane passes through the surface at the origin, where $f(0, 0) = 1$.' }]}>
+
+Find the tangent plane to $`z = e^x \cos y`$ at $`(0, 0)`$.
+
+<Hint>
+
+$`f = 1`$ there; evaluate $`f_x = e^x\cos y`$ and $`f_y = -e^x \sin y`$ too.
+
+</Hint>
+
+<Solution>
+
+$`f_x(0, 0) = 1`$, $`f_y(0, 0) = 0`$, so $`z = 1 + x`$. Tilted in $`x`$, flat in $`y`$.
+
+</Solution>
+
+</Exercise>
+
+## Differentiability
+
+The pinched saddle has partials at the origin and still doesn't look like a plane there. So the real definition asks for exactly that: the plane's error must shrink faster than the distance.
+
+<Callout type="definition" title="Differentiable">
+
+$`f`$ is **differentiable** at $`(a, b)`$ if
+
+```math
+f(a + h, b + k) = f(a, b) + f_x(a, b)\,h + f_y(a, b)\,k + \varepsilon(h, k)
+\quad\text{with}\quad
+\frac{\varepsilon(h, k)}{\sqrt{h^2 + k^2}} \to 0 \text{ as } (h, k) \to (0, 0).
+```
+
+</Callout>
+
+Nobody checks that by hand. Use this instead:
+
+<Callout type="theorem" title="A sufficient condition">
+
+If $`f_x`$ and $`f_y`$ exist near $`(a, b)`$ and are **continuous** at $`(a, b)`$, then $`f`$ is differentiable at $`(a, b)`$. A differentiable function is also continuous.
+
+</Callout>
+
+Polynomials, exponentials, sines and their combinations pass wherever they're defined. Trouble lives at tips, corners and divisions by zero.
+
+## Linear approximation
+
+Near $`(a, b)`$ the plane stands in for the surface. The function
+
+```math
+L(x, y) = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)
+```
+
+is the *linearisation* of $`f`$ at $`(a, b)`$, and $`f \approx L`$ is the *linear approximation*.
+
+<Callout type="example" title="Estimating a value">
+
+Estimate $`f(1.1, -0.1)`$ for $`f(x, y) = x e^{xy}`$, using the easy point $`(1, 0)`$ where $`f = 1`$:
+
+```math
+f_x = e^{xy} + xy\,e^{xy} \Rightarrow f_x(1, 0) = 1, \qquad f_y = x^2 e^{xy} \Rightarrow f_y(1, 0) = 1.
+```
+
+So $`L = x + y`$ and $`f(1.1, -0.1) \approx 1.0`$. The true value is $`1.1\,e^{-0.11} \approx 0.985`$, off by 1.5 %.
+
+</Callout>
+
+<Exercise id="linear-approx" params={{ dx: { list: [-0.2, -0.1, 0.1, 0.2], value: 0.1 }, dy: { list: [-0.2, -0.1, 0.1, 0.2], value: -0.1 } }} where="dx != dy" answer="5 + 0.6*dx + 0.8*dy" unit="km" difficulty="medium"
+	mistakes={[{ answer: '0.6*dx + 0.8*dy', why: 'That is the change in distance. Add it to the starting distance.' }, { answer: '5 + 0.8*dx + 0.6*dy', why: 'Check which partial goes with which change: $f_x$ multiplies $\\Delta x$.' }]}>
+
+A buoy sits at $`(3, 4)`$ km from the harbour mouth, so its distance is $`f(x, y) = \sqrt{x^2 + y^2} = 5`$ km. In a storm it drifts to <M t={'({3 + dx}, {4 + dy})'} />. Use the linearisation of $`f`$ at $`(3, 4)`$ to estimate its new distance.
+
+<Hint>
+
+$`f(3, 4) = 5`$, $`f_x = x/f`$ and $`f_y = y/f`$.
+
+</Hint>
+
+<Hint>
+
+$`f_x(3, 4) = 0.6`$, $`f_y(3, 4) = 0.8`$, with <M t={String.raw`\Delta x = {dx}`} /> and <M t={String.raw`\Delta y = {dy}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L({3 + dx}, {4 + dy}) = 5 + 0.6({dx}) + 0.8({dy}) = {5 + 0.6*dx + 0.8*dy}.`} display />
+
+The true value is about <P e="sqrt((3 + dx)^2 + (4 + dy)^2)" digits={3} /> km, so the estimate is good to <P e="abs(sqrt((3 + dx)^2 + (4 + dy)^2) - 5 - 0.6*dx - 0.8*dy)*1000" digits={0} /> metres.
+
+</Solution>
+
+</Exercise>
+
+## Differentials and error propagation
+
+Write $`dx`$ and $`dy`$ for small input changes. The change along the tangent plane is the *total differential*
+
+```math
+dz = f_x\,dx + f_y\,dy,
+```
+
+and $`\Delta z \approx dz`$. With more variables, add more terms: each input's change times its sensitivity.
+
+<Callout type="example" title="How accurate is a computed volume?">
+
+A stockpot measures $`r = 10`$ cm and $`h = 25`$ cm, each to within $`0.1`$ cm. How far off can $`V = \pi r^2 h`$ be?
+
+```math
+dV = \frac{\partial V}{\partial r}dr + \frac{\partial V}{\partial h}dh = 2\pi r h\,dr + \pi r^2\,dh.
+```
+
+Worst case, both errors push the same way:
+
+```math
+dV = 2\pi(10)(25)(0.1) + \pi(10)^2(0.1) = 50\pi + 10\pi = 60\pi \approx 188 \text{ cm}^3.
+```
+
+About 2.4 % of $`V \approx 7854`$ cm³. The radius contributes five times as much as the height, so that's where a better ruler pays off.
+
+</Callout>
+
+Divide by $`V`$ and you get a rule worth remembering: $`\frac{dV}{V} = 2\frac{dr}{r} + \frac{dh}{h}`$. Relative errors add, weighted by the exponents.
+
+<Exercise id="differential-value" params={{ dx: { list: [-0.1, 0.05, 0.1, 0.2], value: 0.1 }, dy: { list: [-0.1, -0.05, 0.05, 0.1], value: -0.05 } }} where="dx != dy and 16*dx + 12*dy != 0" answer="16*dx + 12*dy" difficulty="medium"
+	mistakes={[{ answer: '12*dx + 16*dy', why: 'Check which partial goes with which change: $f_x$ multiplies $dx$.' }]}>
+
+For $`z = x^2 y^3`$, compute $`dz`$ at $`(1, 2)`$ with <M t={'dx = {dx}'} /> and <M t={'dy = {dy}'} />.
+
+<Hint>
+
+$`dz = 2xy^3\,dx + 3x^2y^2\,dy`$.
+
+</Hint>
+
+<Solution>
+
+At $`(1, 2)`$ the coefficients are $`2xy^3 = 16`$ and $`3x^2y^2 = 12`$: <M t={'dz = 16({dx}) + 12({dy}) = {16*dx} + {12*dy} = {16*dx + 12*dy}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="area-error" params={{ w: { min: 10, max: 40, step: 5, value: 20 }, l: { min: 15, max: 60, step: 5, value: 30 }, d: { list: [0.05, 0.1, 0.2], value: 0.1 } }} where="w < l" answer="(w + l)*d" unit="cm²" difficulty="medium"
+	mistakes={[{ answer: 'w*l*d', why: 'Each side error is multiplied by the other side, then the two terms are added.' }]}>
+
+A plate measures <P e="w" /> cm by <P e="l" /> cm, each side to within <P e="d" /> cm. Estimate the largest error in $`A = xy`$ with differentials.
+
+<Hint>
+
+$`dA = y\,dx + x\,dy`$ with <M t={'dx = dy = {d}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'dA = {l}({d}) + {w}({d}) = {(w + l)*d}'} /> cm². The exact worst case is <P e="(w + l)*d + d^2" />; the missing $`dx\,dy`$ is tiny.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="relative-error" difficulty="easy">
+
+A forester estimates the timber in a log as a cylinder, $`V = \pi r^2 h`$, measuring its radius and length each with a 1 % relative error. Roughly what is the largest relative error in the volume?
+
+<Choice why="Errors in two inputs add up; they don't stay at the size of one.">1 %</Choice>
+<Choice why="That counts each input once, but the radius is squared, so its error counts twice.">2 %</Choice>
+<Choice correct>3 %</Choice>
+<Choice why="Only the radius is squared. The length enters to the first power, so its error counts once.">4 %</Choice>
+
+<Hint>
+
+$`\frac{dV}{V} = 2\frac{dr}{r} + \frac{dh}{h}`$.
+
+</Hint>
+
+<Solution>
+
+$`2(1\%) + 1\% = 3\%`$. The radius counts twice because it's squared, so the tape round the trunk matters more than the one along it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dose-error" params={{ pm: { min: 2, max: 8, value: 4 }, ph: { min: 1, max: 3, value: 1 } }} where="pm != ph" answer="(pm + ph)/2" unit="%" difficulty="medium"
+	mistakes={[{ answer: 'pm + ph', why: 'Both inputs sit under a square root, so each relative error is weighted by its exponent.' }]}>
+
+Some chemotherapy doses are scaled by body surface area, often estimated with the Mosteller formula $`S = \sqrt{hm/3600}`$ (height $`h`$ in cm, mass $`m`$ in kg). If the mass is off by <P e="pm" /> % and the height by <P e="ph" /> %, roughly what is the largest relative error in $`S`$, and so in the dose?
+
+<Hint>
+
+$`S = \tfrac{1}{60} h^{1/2} m^{1/2}`$: relative errors add, weighted by the exponents.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dS}{S} = \tfrac12\frac{dh}{h} + \tfrac12\frac{dm}{m} = \tfrac12({ph}\%) + \tfrac12({pm}\%) = {(pm + ph)/2}\%`} />. The square root halves every input error.
+
+</Solution>
+
+</Exercise>
+
+## The chain rule
+
+You swim across a lake where the water temperature is $`z = f(x, y)`$. Your position $`(x(t), y(t))`$ changes with time, so the temperature you feel is $`z = f(x(t), y(t))`$. How fast is it changing?
+
+In time $`dt`$ you move $`dx = x'(t)\,dt`$ and $`dy = y'(t)\,dt`$, so $`dz = f_x\,dx + f_y\,dy`$. Divide by $`dt`$:
+
+<Callout type="theorem" title="Chain rule (one parameter)">
+
+If $`f`$ is differentiable and $`x = x(t)`$, $`y = y(t)`$ are differentiable, then $`z = f(x(t), y(t))`$ is differentiable and
+
+```math
+\frac{dz}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} + \frac{\partial f}{\partial y}\frac{dy}{dt}.
+```
+
+</Callout>
+
+A *tree diagram* keeps the bookkeeping straight: $`z`$ on top, branches to $`x`$ and $`y`$, branches from those down to $`t`$. Multiply along each path, add the paths.
+
+<ChainRuleTree />
+
+<Callout type="example" title="Temperature along a circular swim">
+
+A swimmer follows $`x = \cos t`$, $`y = \sin t`$ through water at temperature $`z = 3 + x^2 y`$ °C. At $`t = \pi/4`$:
+
+```math
+\frac{dz}{dt} = (2xy)(-\sin t) + (x^2)(\cos t).
+```
+
+With $`x = y = \sin t = \cos t = \tfrac{\sqrt2}{2}`$:
+
+```math
+\frac{dz}{dt} = 2\cdot\tfrac12\cdot\left(-\tfrac{\sqrt2}{2}\right) + \tfrac12\cdot\tfrac{\sqrt2}{2} = -\tfrac{\sqrt2}{2} + \tfrac{\sqrt2}{4} = -\tfrac{\sqrt2}{4} \approx -0.354.
+```
+
+The water around her is getting colder.
+
+</Callout>
+
+<Exercise id="chain-t" params={{ n: { min: 2, max: 5, value: 3 } }} answer="(4 + n)*t^(3 + n)" type="expr" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: '4*t^(3 + n)', why: 'There are two paths from $z$ down to $t$, through $x$ and through $y$. Add both.' }]}>
+
+Let $`z = x^2 y`$ with $`x = t^2`$ and <M t={'y = t^{n}'} />. Find $`\dfrac{dz}{dt}`$ in terms of $`t`$ with the chain rule, then check by substituting first.
+
+<Hint>
+
+<M t={String.raw`\frac{dz}{dt} = 2xy\cdot 2t + x^2 \cdot {n}t^{n - 1}`} />, then write everything in $`t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dz}{dt} = 2(t^2)(t^{n})(2t) + (t^2)^2({n}t^{n - 1}) = 4t^{n + 3} + {n}t^{n + 3} = {n + 4}t^{n + 3}.`} display />
+
+Check: <M t={'z = t^{n + 4}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="chain-cylinder" params={{ vr: { list: [0.1, 0.2, 0.3], value: 0.2 }, vh: { list: [0.2, 0.5, 1], value: 0.5 }, rad: { min: 3, max: 8, value: 5 }, ht: { min: 6, max: 15, value: 10 } }} where="2*ht*vr > rad*vh" answer="pi*(2*rad*ht*vr - rad^2*vh)" unit="cm³/s" difficulty="medium"
+	mistakes={[{ answer: 'pi*(2*rad*ht*vr + rad^2*vh)', why: 'The height is shrinking, so $dh/dt$ is negative.' }]}>
+
+A cylinder's radius grows at <P e="vr" /> cm/s while its height shrinks at <P e="vh" /> cm/s. How fast is $`V = \pi r^2 h`$ changing when <M t={'r = {rad}'} /> cm and <M t={'h = {ht}'} /> cm?
+
+<Hint>
+
+$`\frac{dV}{dt} = 2\pi r h \frac{dr}{dt} + \pi r^2 \frac{dh}{dt}`$, with <M t={String.raw`\frac{dh}{dt} = -{vh}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dV}{dt} = 2\pi({rad})({ht})({vr}) + \pi({rad^2})(-{vh}) = {2*rad*ht*vr}\pi - {rad^2*vh}\pi = {2*rad*ht*vr - rad^2*vh}\pi \approx {pi*(2*rad*ht*vr - rad^2*vh)} \text{ cm}^3/\text{s}.`} digits={1} display />
+
+The radius wins.
+
+</Solution>
+
+</Exercise>
+
+### Two or more parameters
+
+If $`x`$ and $`y`$ depend on $`s`$ and $`t`$, each partial of $`z`$ is the sum over paths in the tree that end at that variable.
+
+<ChainRuleTree params={['s', 't']} />
+
+<Callout type="theorem" title="Chain rule (general form)">
+
+If $`z = f(x, y)`$ with $`x = x(s, t)`$ and $`y = y(s, t)`$, then
+
+```math
+\frac{\partial z}{\partial s} = \frac{\partial z}{\partial x}\frac{\partial x}{\partial s} + \frac{\partial z}{\partial y}\frac{\partial y}{\partial s},
+\qquad
+\frac{\partial z}{\partial t} = \frac{\partial z}{\partial x}\frac{\partial x}{\partial t} + \frac{\partial z}{\partial y}\frac{\partial y}{\partial t}.
+```
+
+The same rule holds for any number of variables: one term per intermediate variable.
+
+</Callout>
+
+<Callout type="example" title="Converting to polar coordinates">
+
+With $`x = r\cos\theta`$, $`y = r\sin\theta`$:
+
+```math
+\frac{\partial z}{\partial r} = f_x\cos\theta + f_y\sin\theta,
+\qquad
+\frac{\partial z}{\partial \theta} = -f_x\,r\sin\theta + f_y\,r\cos\theta.
+```
+
+For $`f = x^2 + y^2`$: $`z_r = 2r\cos^2\theta + 2r\sin^2\theta = 2r`$, as it must, since $`z = r^2`$.
+
+</Callout>
+
+<Exercise id="chain-st" answer="e^(s*t)*(t*sin(s+t) + cos(s+t))" vars={['s', 't']} difficulty="hard"
+	mistakes={[{ answer: 'e^(s*t)*(sin(s+t) + cos(s+t))', why: 'Along the path through $x$, multiply by $\\partial x/\\partial s$, which is not 1.' }]}>
+
+Let $`z = e^x \sin y`$ with $`x = st`$ and $`y = s + t`$. Find $`\dfrac{\partial z}{\partial s}`$ in terms of $`s`$ and $`t`$.
+
+<Steps>
+<Step answer="t*e^(s*t)*sin(s+t)" vars={['s', 't']}>The path through $`x`$: $`\dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s}`$, in terms of $`s`$ and $`t`$?</Step>
+<Step answer="e^(s*t)*cos(s+t)" vars={['s', 't']}>The path through $`y`$: $`\dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s}`$?</Step>
+</Steps>
+
+<Hint>
+
+$`z_x = e^x\sin y`$, $`z_y = e^x\cos y`$, $`x_s = t`$, $`y_s = 1`$.
+
+</Hint>
+
+<Hint>
+
+Combine, then substitute for $`x`$ and $`y`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{\partial z}{\partial s} = e^x \sin y\cdot t + e^x\cos y\cdot 1 = e^{st}\big(t\sin(s + t) + \cos(s + t)\big).
+```
+
+</Solution>
+
+</Exercise>
+
+## Implicit differentiation, made easy
+
+If $`F(x, y) = 0`$ is locally the graph of $`y(x)`$, then $`F(x, y(x)) = 0`$. Differentiate with the chain rule:
+
+```math
+F_x \cdot 1 + F_y\cdot \frac{dy}{dx} = 0
+\quad\Longrightarrow\quad
+\boxed{\frac{dy}{dx} = -\frac{F_x}{F_y}} \quad (F_y \ne 0).
+```
+
+One dimension up, if $`F(x, y, z) = 0`$ defines $`z(x, y)`$, then $`\frac{\partial z}{\partial x} = -\frac{F_x}{F_z}`$ and $`\frac{\partial z}{\partial y} = -\frac{F_y}{F_z}`$.
+
+<Callout type="example" title="The folium of Descartes">
+
+Slope of $`x^3 + y^3 = 6xy`$ at $`(3, 3)`$: with $`F = x^3 + y^3 - 6xy`$, $`F_x = 27 - 18 = 9`$ and $`F_y = 27 - 18 = 9`$, so $`\frac{dy}{dx} = -1`$.
+
+Same answer as single-variable [implicit differentiation](/learn/calculus/implicit-differentiation), with far less bookkeeping.
+
+</Callout>
+
+<Exercise id="implicit" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 2 } }} answer="-2*a*b/(a^2 + 3*b^2)" difficulty="medium"
+	mistakes={[{ answer: '2*a*b/(a^2 + 3*b^2)', why: 'The formula is $dy/dx = -F_x/F_y$, with a minus sign.' }, { answer: '-(a^2 + 3*b^2)/(2*a*b)', why: 'The fraction is upside down: $F_x$ goes on top.' }]}>
+
+The curve <M t={'x^2 y + y^3 = {a^2*b + b^3}'} /> passes through <M t={'({a}, {b})'} />. Find $`\dfrac{dy}{dx}`$ there.
+
+<Hint>
+
+<M t={'F = x^2 y + y^3 - {a^2*b + b^3}'} />; get $`F_x`$ and $`F_y`$ at <M t={'({a}, {b})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`F_x = 2xy = {2*a*b}`} />, <M t={String.raw`F_y = x^2 + 3y^2 = {a^2 + 3*b^2}`} />, so <M t={String.raw`\frac{dy}{dx} = -\frac{{2*a*b}}{{a^2 + 3*b^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="implicit-sphere" params={{ p: { min: 1, max: 3, value: 1 }, q: { min: 1, max: 3, value: 2 }, s: { min: 1, max: 4, value: 2 } }} where="p != s" answer="-p/s" difficulty="medium"
+	mistakes={[{ answer: '-s/p', why: 'The fraction is upside down: $F_x$ goes on top.' }, { answer: 'p/s', why: 'The formula is $-F_x/F_z$, with a minus sign.' }]}>
+
+<M t={'({p}, {q}, {s})'} /> lies on the sphere <M t={'x^2 + y^2 + z^2 = {p^2 + q^2 + s^2}'} />, which is locally a graph $`z(x, y)`$. Find $`\dfrac{\partial z}{\partial x}`$ there.
+
+<Hint>
+
+$`\frac{\partial z}{\partial x} = -\frac{F_x}{F_z}`$ with <M t={'F = x^2 + y^2 + z^2 - {p^2 + q^2 + s^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'F_x = 2x = {2*p}'} />, <M t={'F_z = 2z = {2*s}'} />, so <M t={String.raw`\frac{\partial z}{\partial x} = -\frac{{2*p}}{{2*s}} = {-p/s}`} digits={3} />. Step east and you go downhill.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Error bars in the lab">
+
+When a lab reports a computed result with an uncertainty, it usually comes from this lesson: $`\delta f \approx \lvert f_x\rvert\,\delta x + \lvert f_y\rvert\,\delta y`$, or its statistical cousin, the root-sum-square of the same terms.
+
+</Callout>
+
+## What to remember
+
+Up close, a differentiable surface is its tangent plane, $`z = f(a,b) + f_x(a,b)(x - a) + f_y(a,b)(y - b)`$. That gives you $`dz = f_x\,dx + f_y\,dy`$ for error estimates and the chain rule, one term per path. For implicit curves, $`\frac{dy}{dx} = -F_x/F_y`$.
+
+$`f_x\frac{dx}{dt} + f_y\frac{dy}{dt}`$ looks a lot like a dot product of $`(f_x, f_y)`$ with the velocity. That vector is [the gradient](/learn/multivariable/gradient-and-directional-derivatives), next.

@@ -1,0 +1,437 @@
+---
+title: The Law of Large Numbers and the Central Limit Theorem
+description: Why averages settle down, how fast, and why the bell curve keeps turning up.
+keywords: [law of large numbers, central limit theorem, CLT, LLN, sample mean, standard error, sigma over root n, normal approximation, gambler's fallacy, Chebyshev]
+minutes: 40
+section: Inference
+prerequisites: [probability-statistics/joint-distributions-and-correlation, probability-statistics/normal-distribution]
+warmup: ['probability-statistics/joint-distributions-and-correlation#var-difference', 'probability-statistics/normal-distribution#z-score', 'probability-statistics/normal-distribution#phi-1-5']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SampleMeanVsSingleBottle from '#lib/demos/probability-statistics/SampleMeanVsSingleBottle.svelte';
+	import RunningAverageLLN from '#lib/demos/probability-statistics/RunningAverageLLN.svelte';
+	import CLTSampleMeans from '#lib/demos/probability-statistics/CLTSampleMeans.svelte';
+</script>
+
+A casino has no idea whether you'll win tonight. It can still tell its shareholders, quite precisely, what it will earn this year.
+
+Individual randomness adds up to collective near-certainty. Two theorems say how: the *law of large numbers* says averages settle on the expected value, and the *central limit theorem* says the scatter on the way there is bell-shaped, with a width that shrinks like $`1/\sqrt{n}`$.
+
+## The sample mean and its spread
+
+Let $`X_1, X_2, \dots, X_n`$ be *independent and identically distributed* (*i.i.d.*): independent draws from one distribution with mean $`\mu`$ and standard deviation $`\sigma`$. Think of $`n`$ die rolls. Their *sample mean* is
+
+```math
+\bar X_n = \frac{X_1 + X_2 + \cdots + X_n}{n}.
+```
+
+Repeat the experiment and you get a different average, so $`\bar X_n`$ is a random variable too. Linearity and the fact that [independent variances add](/learn/probability-statistics/joint-distributions-and-correlation) give
+
+```math
+\begin{aligned}
+E[\bar X_n] &= \frac{1}{n}\big(E[X_1] + \cdots + E[X_n]\big) = \frac{n\mu}{n} = \mu, \\
+\operatorname{Var}(\bar X_n) &= \frac{1}{n^2}\big(\operatorname{Var}(X_1) + \cdots + \operatorname{Var}(X_n)\big) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}.
+\end{aligned}
+```
+
+<Callout type="key" title="The square-root law">
+
+The sample mean is centred on $`\mu`$, with standard deviation
+
+```math
+\operatorname{SD}(\bar X_n) = \frac{\sigma}{\sqrt n}.
+```
+
+To halve the noise you need four times the data. To cut it tenfold, a hundred times. This is the one formula in the lesson worth tattooing somewhere.
+
+</Callout>
+
+<Exercise id="sd-of-mean" params={{ s: { min: 6, max: 30, value: 12 }, n: { list: [4, 9, 16, 25, 36, 49, 64, 100], value: 36 } }}
+	answer="s/sqrt(n)" difficulty="easy"
+	mistakes={[{ answer: 's/n', why: 'The SD of a mean shrinks with the square root of the sample size, not the sample size itself.' }]}>
+
+A barista's time to make a drink has <M t={'\\sigma = {s}'} /> seconds. What is the standard deviation of the average time for a random sample of <P e="n" /> drinks?
+
+<Hint>
+
+Use $`\sigma / \sqrt n`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{SD}(\\bar X) = {s} / \\sqrt{n} = {s} / {sqrt(n)} = {s/sqrt(n)}'} digits={3} /> seconds.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quadruple" params={{ k: { min: 5, max: 50, step: 5, value: 25 } }} answer="4*k" difficulty="easy"
+	mistakes={[{ answer: '2*k', why: 'Doubling the number of timers only divides the SD by $\\sqrt 2$.' }]}>
+
+At a swimming gala, <P e="k" /> people with stopwatches each time the same 100 m race, and the result is the average of their times. How many timers would it take to halve the standard deviation of that average?
+
+<Hint>
+
+What must happen to $`\sqrt n`$ to halve $`\sigma/\sqrt n`$?
+
+</Hint>
+
+<Solution>
+
+Double $`\sqrt n`$, so multiply $`n`$ by 4: <M t={'n = 4 \\times {k} = {4*k}'} /> timers. Precision is expensive: twice as good costs four times the waiting.
+
+</Solution>
+
+</Exercise>
+
+## The law of large numbers
+
+The average is centred on $`\mu`$ and its spread shrinks to zero, so it has nowhere else to go. Each line below is one person rolling a fair die thousands of times and tracking the running average.
+
+<RunningAverageLLN />
+
+After ten rolls the lines disagree wildly. After 10,000 they're all within a few hundredths of 3.5.
+
+<Callout type="theorem" title="Law of large numbers">
+
+If $`X_1, X_2, \dots`$ are i.i.d. with mean $`\mu`$, then for any margin $`\varepsilon > 0`$, however small,
+
+```math
+P\big(|\bar X_n - \mu| \ge \varepsilon\big) \to 0 \quad \text{as } n \to \infty.
+```
+
+</Callout>
+
+This is what lets us read probability as long-run frequency. The fraction of heads is the mean of 0/1 variables, so it converges to $`P(\text{heads})`$.
+
+### A guaranteed bound: Chebyshev's inequality
+
+For a given $`n`$, how sure can you be? *Chebyshev's inequality* gives an answer that always holds: $`P(|X - \mu| \ge k) \le \sigma^2/k^2`$ for any random variable. For the sample mean,
+
+```math
+P\big(|\bar X_n - \mu| \ge \varepsilon\big) \le \frac{\sigma^2}{n\varepsilon^2}.
+```
+
+The right side goes to 0, which proves the law. It's also very pessimistic; the CLT does much better.
+
+<Exercise id="chebyshev" params={{ n: { list: [1000, 400, 500, 2000, 5000], value: 1000 }, ep: { list: [0.05, 0.02, 0.03, 0.04, 0.1], value: 0.05 } }}
+	where="0.25/(n*ep^2) < 0.8 and 0.25/(n*ep^2) > 0.005" answer="0.25/(n*ep^2)" difficulty="medium"
+	mistakes={[{ answer: '0.5/(n*ep^2)', why: 'Chebyshev uses the variance, $\\sigma^2 = 0.25$, not the SD 0.5.' }]}>
+
+You flip a fair coin <P e="n" /> times. Use Chebyshev to bound the probability that the fraction of heads is <P e="ep" /> or more away from 0.5.
+
+<Hint>
+
+Each flip is 0/1 with $`\mu = 0.5`$ and $`\sigma^2 = 0.5 \times 0.5 = 0.25`$.
+
+</Hint>
+
+<Hint>
+
+Use $`\sigma^2/(n\varepsilon^2)`$ with <M t={'n = {n}'} /> and <M t={'\\varepsilon = {ep}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'P\\big(|\\bar X - 0.5| \\ge {ep}\\big) \\le \\frac{0.25}{n * ep^2} = {0.25/(n*ep^2)}.'} digits={4} display />
+
+The true probability is far smaller. Chebyshev is safe, not sharp.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="The gambler's fallacy">
+
+Black has come up eight times running. Red is not "due": the wheel has no memory. The law works by dilution, not compensation. The excess of blacks typically keeps growing (like $`\sqrt n`$); it's only the proportion that settles.
+
+</Callout>
+
+<Exercise id="gamblers-fallacy" difficulty="easy">
+
+A fair coin has come up heads 7 times in a row. What is the probability that the next flip is heads?
+
+<Choice why="The coin has no memory. The law of large numbers works by dilution, not by tails catching up.">Less than 0.5, because tails is due</Choice>
+<Choice correct>Exactly 0.5</Choice>
+<Choice why="A fair coin has no streaks to ride: each flip is independent of the ones before.">More than 0.5, because the coin is on a streak</Choice>
+<Choice why="That is the chance of 8 heads before any flips. The first 7 have already happened.">$`(0.5)^8 \approx 0.004`$</Choice>
+
+<Hint>
+
+Does the coin know what happened before?
+
+</Hint>
+
+<Solution>
+
+Flips are independent, so it's 0.5. $`(0.5)^8`$ is the chance of 8 heads computed before any flips; after 7, only the last one is uncertain.
+
+</Solution>
+
+</Exercise>
+
+## The central limit theorem
+
+The law of large numbers says where the average ends up. The *central limit theorem* (CLT) gives the shape of its scatter, and the answer is a surprise: nearly always normal, whatever the data look like.
+
+Start with the exponential population, which is badly skewed: mostly short waits, now and then a very long one. At $`n = 1`$ the histogram is just the population. Now raise $`n`$.
+
+<CLTSampleMeans />
+
+By $`n = 30`$ the exponential has melted into the red curve, and two dice already make a triangle. The very skewed population still looks lumpy at 30. In every case, *SD of means* matches $`\sigma/\sqrt n`$.
+
+<Callout type="theorem" title="Central limit theorem">
+
+If $`X_1, \dots, X_n`$ are i.i.d. with mean $`\mu`$ and finite standard deviation $`\sigma`$, then for large $`n`$ the sample mean is approximately normal:
+
+```math
+\bar X_n \approx N\!\left(\mu,\ \frac{\sigma^2}{n}\right), \quad\text{equivalently}\quad Z = \frac{\bar X_n - \mu}{\sigma/\sqrt n} \approx N(0, 1).
+```
+
+The same holds for the sum: $`X_1 + \cdots + X_n \approx N(n\mu,\ n\sigma^2)`$.
+
+</Callout>
+
+The CLT is about the averages, not the data. Your data stay as skewed as they were.
+
+How large is large? The usual rule is $`n \ge 30`$. For symmetric populations 10 often does; for incomes or insurance claims you may need hundreds.
+
+<Callout type="history">
+
+Abraham de Moivre found the bell curve in 1733 as an approximation to coin-tossing probabilities. Laplace generalised it around 1810, and full proofs came in the early 20th century. George Pólya named it in 1920: *central* because of its central place in probability.
+
+</Callout>
+
+<Exercise id="clt-what" difficulty="medium">
+
+Online shop spending is strongly right-skewed. An analyst takes many random samples of 200 customers and records each sample's average. What does the CLT say?
+
+<Choice why="The CLT is about averages. Individual amounts stay as skewed as the population, however many you collect.">The individual amounts become normally distributed when the sample is large</Choice>
+<Choice correct>The sample averages are approximately normally distributed, centred on the population mean</Choice>
+<Choice why="Averaging washes the skew out; with 200 customers per sample, little of it is left.">The sample averages are skewed in the same way as the individual amounts</Choice>
+<Choice why="The CLT needs only a finite SD, not a normal population. That's what makes it so useful.">Nothing, because the CLT requires the population to be normal</Choice>
+
+<Hint>
+
+The CLT is about $`\bar X`$, not the individual $`X_i`$.
+
+</Hint>
+
+<Solution>
+
+$`\bar X`$ is approximately $`N(\mu, \sigma^2/200)`$. The individual amounts stay skewed, and the population needn't be normal.
+
+</Solution>
+
+</Exercise>
+
+## Using the CLT to compute probabilities
+
+Find the mean and SD of the average (or sum), convert to a $`z`$-score, and look it up in the [standard normal](/learn/probability-statistics/normal-distribution).
+
+<Callout type="example" title="Is the bottling machine underfilling?">
+
+A machine fills bottles with mean 500 ml and standard deviation 6 ml. An inspector measures 36. If the machine is fine, how likely is an average below 498 ml?
+
+**Step 1.** $`\bar X \approx N(500, \sigma^2/n)`$ with $`\operatorname{SD} = 6/\sqrt{36} = 1`$ ml.
+
+**Step 2.** $`z = (498 - 500)/1 = -2`$.
+
+**Step 3.** $`P(\bar X < 498) = P(Z < -2) = \Phi(-2) \approx 0.023`$.
+
+So an average below 498 ml is decent evidence of drift. [Hypothesis testing](/learn/probability-statistics/hypothesis-testing) makes this reasoning formal.
+
+</Callout>
+
+<FadedExample title="Light bags of coffee">
+<Line>Coffee bags have mean 250 g and SD 8 g. A shop weighs 16 bags. How likely is an average below 246 g?</Line>
+<Line answer={2} prompt="SD of the average =">$`\operatorname{SD}(\bar X) = 8/\sqrt{16} = 2`$ g.</Line>
+<Line answer={-2} prompt="z =">$`z = (246 - 250)/2 = -2`$.</Line>
+<Line>$`P(\bar X < 246) = \Phi(-2) \approx 0.023`$.</Line>
+</FadedExample>
+
+One bottle at 498 ml would be unremarkable ($`z = -1/3`$). It's the average of 36 that surprises.
+
+<SampleMeanVsSingleBottle />
+
+<Exercise id="elevator" params={{ n: { list: [9, 16, 25], value: 16 }, mu: { min: 70, max: 85, step: 5, value: 80 }, sd: { min: 10, max: 20, step: 5, value: 15 }, z: { list: [1, 1.5, 2], value: 2 } }}
+	answer="1 - (1 + erf(z/sqrt(2)))/2" tol={0.02} difficulty="medium"
+	mistakes={[{ answer: '1 - (1 + erf(z/sqrt(n)/sqrt(2)))/2', why: 'You added the SDs. For independent weights the variances add, so the SD of the total is $\\sigma\\sqrt{n}$.' }]}>
+
+An elevator's limit is <P e="n*mu + z*sd*sqrt(n)" /> kg. Adult weights have mean <P e="mu" /> kg and standard deviation <P e="sd" /> kg. If <P e="n" /> random adults get in, what is the probability their total exceeds the limit? (Use <M t={'\\Phi({z}) = {(1 + erf(z/sqrt(2)))/2}'} digits={4} />.)
+
+<Hint>
+
+<M t={'\\text{The total } T \\text{ has mean } {n} \\times {mu} \\text{ and variance } {n} \\times {sd}^2.'} />
+
+</Hint>
+
+<Hint>
+
+<M t={'\\operatorname{SD}(T) = \\sqrt{n} \\times {sd} = {sd*sqrt(n)}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[T] = {n} \\times {mu} = {n*mu}'} /> kg, <M t={'\\operatorname{SD}(T) = {sd}\\sqrt{n} = {sd*sqrt(n)}'} /> kg. Then
+
+<M t={'P(T > {n*mu + z*sd*sqrt(n)}) = P\\!\\left(Z > \\frac{{n*mu + z*sd*sqrt(n)} - {n*mu}}{sd*sqrt(n)}\\right) = P(Z > {z}) = 1 - {(1 + erf(z/sqrt(2)))/2} = {1 - (1 + erf(z/sqrt(2)))/2}.'} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dice-sum-sd" params={{ n: { list: [100, 30, 50, 60, 80, 120, 200], value: 100 } }}
+	answer="sqrt(n*35/12)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: 'n*sqrt(35/12)', why: 'You added the SDs. For independent dice the variances add; take the square root at the end.' }]}>
+
+You roll <P e="n" /> fair dice and add them. One die has mean 3.5 and variance $`35/12`$. What is the standard deviation of the total?
+
+<Hint>
+
+Independent variances add.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{Var}(T) = {n} \\times \\tfrac{35}{12} \\approx {n*35/12}, \\qquad \\operatorname{SD}(T) \\approx {sqrt(n*35/12)}.'} digits={2} display />
+
+So the total lands between about <P e="3.5*n - 2*sqrt(n*35/12)" digits={0} /> and <P e="3.5*n + 2*sqrt(n*35/12)" digits={0} /> roughly 95% of the time.
+
+</Solution>
+
+</Exercise>
+
+### Proportions are averages too
+
+A proportion is the mean of 0/1 variables, each with mean $`p`$ and variance $`p(1 - p)`$. So
+
+```math
+\hat p \approx N\!\left(p,\ \frac{p(1 - p)}{n}\right) \quad\text{when } np \text{ and } n(1-p) \text{ are both at least about 10.}
+```
+
+This is the normal approximation to the [binomial](/learn/probability-statistics/discrete-distributions). The fraction of points a tennis player wins is one such average: each point is a 0 or a 1.
+
+<Exercise id="poll-wrong-side" answer={0.103} tol={0.03} difficulty="hard">
+
+A tennis player wins each point with probability 0.52, independently. Over her next 1,000 points, what is the probability she wins under 50% of them? (Use $`\Phi(-1.27) \approx 0.102`$.)
+
+<Steps>
+<Step answer="sqrt(0.52*0.48/1000)" tol={0.01}>What is the standard deviation of her proportion of points won, $`\hat p`$?</Step>
+<Step answer={-1.27} tol={0.01}>What is the z-score of a proportion of 0.50?</Step>
+</Steps>
+
+<Hint>
+
+The SD of $`\hat p`$ is $`\sqrt{0.52 \times 0.48 / 1000}`$.
+
+</Hint>
+
+<Hint>
+
+That's about 0.0158; now find $`z`$.
+
+</Hint>
+
+<Solution>
+
+$`\operatorname{SD}(\hat p) = \sqrt{0.2496/1000} \approx 0.0158`$. Then
+
+```math
+P(\hat p < 0.50) = P\!\left(Z < \frac{0.50 - 0.52}{0.0158}\right) = P(Z < -1.27) \approx 0.10.
+```
+
+About one stretch of 1,000 points in ten, the better player comes out behind. A small edge needs a lot of points to show.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Control charts">
+
+Factories plot the averages of small batches against limits at $`\mu \pm 3\sigma/\sqrt n`$. An average outside them says the machine has probably drifted.
+
+</Callout>
+
+<Exercise id="roulette" params={{ m: { list: [1, 0.5, 2, 3, 5], value: 1 }, st: { list: [10, 5, 20, 25], value: 10 } }}
+	answer="m*1e6*st/37" tol={0.002} unit="€" difficulty="medium"
+	mistakes={[{ answer: '-m*1e6*st/37', why: "That is the players' expected result. The casino gains what they lose." }]}>
+
+An even-money casino bet wins with probability $`18/37`$ (you gain the stake) and loses with probability $`19/37`$. Players place <P e="m" /> million €<P e="st" money /> bets of this kind in a year. What is the casino's expected profit, to the nearest euro?
+
+<Hint>
+
+A €1 bet gains the player $`\tfrac{18}{37}(+1) + \tfrac{19}{37}(-1)`$ on average.
+
+</Hint>
+
+<Hint>
+
+The casino gains what players lose; multiply by the total staked.
+
+</Hint>
+
+<Solution>
+
+The player's expected gain per €1 is $`(18 - 19)/37 = -1/37 \approx -0.027`$. Total staked: €<P e="m*st" money /> million. The casino's expected profit is that divided by 37, about €<P e="m*1e6*st/37" money />.
+
+A player making 10,000 €1 bets has mean $`-270`$ and SD about $`\sqrt{10^4} \approx 100`$, so finishes ahead with probability about 0.3%.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="skew-needs-n" difficulty="medium">
+
+For which population would sample means need the largest $`n`$ to look normal?
+
+<Choice why="A symmetric population already looks close to normal, so even small samples give normal-looking means.">Heights of adult women (roughly symmetric)</Choice>
+<Choice why="A die is flat but symmetric: in the demo, even two dice already give a triangle.">Rolls of a fair die</Choice>
+<Choice correct>Insurance claim amounts (most zero, a few enormous)</Choice>
+<Choice why="Measurement errors are typically symmetric and near normal already.">Measurement errors of a calibrated scale</Choice>
+
+<Hint>
+
+Compare the very skewed population with the die in the demo.
+
+</Hint>
+
+<Solution>
+
+The more skewed the population, the longer averaging takes to wash out the asymmetry. Claims are extremely skewed; the others are already symmetric.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="excess-heads" difficulty="hard">
+
+Flip a fair coin $`n`$ times. Explain, using standard deviations, why the proportion of heads gets closer to 0.5 while the number of heads typically drifts further from $`n/2`$.
+
+<Hint>
+
+The number of heads $`H`$ is binomial with variance $`n \cdot \tfrac12 \cdot \tfrac12`$; the proportion is $`H/n`$.
+
+</Hint>
+
+<Solution>
+
+$`H`$ has SD $`\sqrt{n/4} = \tfrac12\sqrt n`$, which grows: about 5 after 100 flips, 500 after a million.
+
+$`H/n`$ has SD $`\tfrac12\sqrt n / n = 1/(2\sqrt n)`$, which shrinks: 0.05, then 0.0005. The excess grows like $`\sqrt n`$ but $`n`$ grows faster. Dilution, not compensation.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+The average of $`n`$ i.i.d. values has mean $`\mu`$ and SD $`\sigma/\sqrt n`$. It converges to $`\mu`$, by dilution. For large $`n`$ it is roughly normal, whatever the population, though skewed ones need more data.
+
+So far we knew $`\mu`$ and asked about the sample. Real statistics runs the other way, and that starts next lesson.

@@ -1,0 +1,556 @@
+---
+title: Convergence Tests
+description: How to tell whether a series converges when you can't find its sum.
+keywords: [convergence test, integral test, p-series, comparison test, limit comparison, ratio test, root test, alternating series, absolute convergence, conditional convergence, error bound]
+minutes: 45
+section: Sequences & series
+prerequisites: [calculus/infinite-series, calculus/improper-integrals]
+warmup: ['calculus/infinite-series#geom-basic', 'calculus/infinite-series#div-test-apply', 'calculus/improper-integrals#imp-x3']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SeriesIntegralTest from '#lib/demos/calculus/SeriesIntegralTest.svelte';
+	import SeriesRatioTestExplorer from '#lib/demos/calculus/SeriesRatioTestExplorer.svelte';
+	import AlternatingPartialSums from '#lib/demos/calculus/AlternatingPartialSums.svelte';
+</script>
+
+In 1650 Pietro Mengoli asked an innocent question. What is
+
+```math
+1 + \frac14 + \frac19 + \frac1{16} + \cdots = \sum_{n=1}^{\infty} \frac{1}{n^2}\ ?
+```
+
+Jakob Bernoulli tried and failed. The *Basel problem* stood until Euler found the answer in 1734: $`\frac{\pi^2}{6}`$. Add up reciprocal squares and out pops $`\pi`$.
+
+So finding a sum is usually hard. Luckily you rarely need it. You need to know whether the series converges, and how many terms buy the accuracy you want. That's what *convergence tests* are for.
+
+Before any of them, run the [divergence test](/learn/calculus/infinite-series): if $`a_n \not\to 0`$, you're done. Everything below is for terms that do go to 0.
+
+## The integral test
+
+A sum of positive, decreasing terms is a row of boxes of width 1 and height $`a_n = f(n)`$. Stand them to the right of $`x = n`$ (blue) and they sit above the curve $`y = f(x)`$. Shift them one left (orange) and they sit below it. Sum and integral are trapped together: if one is finite, so is the other.
+
+<SeriesIntegralTest />
+
+At $`p = 1`$ the integral $`\int_1^{N+1} \frac{dx}{x} = \ln(N+1)`$ grows for ever and drags the bigger sum with it. At $`p = 2`$ the orange boxes stay under a finite area.
+
+<Callout type="theorem" title="Integral test">
+
+Suppose $`f`$ is continuous, positive and decreasing on $`[1, \infty)`$, and $`a_n = f(n)`$. Then
+
+```math
+\sum_{n=1}^{\infty} a_n \quad\text{and}\quad \int_1^{\infty} f(x)\,dx
+```
+
+either both converge or both diverge.
+
+</Callout>
+
+It says nothing about the value: $`\sum \frac{1}{n^2} = \frac{\pi^2}{6}`$, but $`\int_1^\infty \frac{dx}{x^2} = 1`$. Apply it to $`f(x) = x^{-p}`$ and the [improper integrals](/learn/calculus/improper-integrals) you know, and you get the benchmark series you'll compare everything else with.
+
+<Callout type="theorem" title="p-series">
+
+```math
+\sum_{n=1}^{\infty} \frac{1}{n^p} \quad \text{converges if } p > 1 \text{ and diverges if } p \le 1.
+```
+
+</Callout>
+
+The line at $`p = 1`$ is razor sharp: $`\sum \frac{1}{n^{1.001}}`$ converges and $`\sum \frac{1}{n^{0.999}}`$ doesn't.
+
+The same picture bounds the *remainder* $`R_N = \sum_{n=N+1}^{\infty} a_n`$, the error from stopping after $`N`$ terms:
+
+```math
+\int_{N+1}^{\infty} f(x)\,dx \;\le\; R_N \;\le\; \int_{N}^{\infty} f(x)\,dx.
+```
+
+<Exercise id="p-series-choice" difficulty="easy">
+
+Which of these series converges?
+
+<Choice why="A square root is the power 1/2, which is below 1.">$`\displaystyle\sum \frac{1}{\sqrt n}`$</Choice>
+<Choice why="Close to 1 is not enough: the p-series needs p strictly above 1.">$`\displaystyle\sum \frac{1}{n^{0.99}}`$</Choice>
+<Choice correct>$`\displaystyle\sum \frac{1}{n^{1.5}}`$</Choice>
+<Choice why="That is the harmonic series, p = 1, which diverges.">$`\displaystyle\sum \frac{1}{n}`$</Choice>
+
+<Hint>
+
+Read off $`p`$ in each and compare it with 1.
+
+</Hint>
+
+<Solution>
+
+Only $`p = 1.5`$ is above 1. The others have $`p = \frac12`$, $`0.99`$ and $`1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="integral-nlogn" difficulty="medium">
+
+Does $`\displaystyle\sum_{n=2}^{\infty} \frac{1}{n \ln n}`$ converge?
+
+<Choice why="Faster than 1/n is not enough: it has to be as fast as some 1/n^p with p > 1.">Yes: the terms go to 0 faster than $`\frac1n`$</Choice>
+<Choice correct>No: $`\int_2^\infty \frac{dx}{x\ln x}`$ diverges</Choice>
+<Choice why="Substitute u = ln x: the integral becomes the integral of 1/u, which grows without bound.">Yes: $`\int_2^\infty \frac{dx}{x \ln x}`$ converges</Choice>
+<Choice why="1/(x ln x) is continuous, positive and decreasing for x ≥ 2, which is all the test needs.">The integral test does not apply</Choice>
+
+<Hint>
+
+Integrate $`\frac{1}{x\ln x}`$ with $`u = \ln x`$.
+
+</Hint>
+
+<Solution>
+
+With $`u = \ln x`$, $`du = \frac{dx}{x}`$:
+
+```math
+\int_2^{b} \frac{dx}{x\ln x} = \int_{\ln 2}^{\ln b} \frac{du}{u} = \ln(\ln b) - \ln(\ln 2) \to \infty.
+```
+
+So the series diverges, with partial sums growing like $`\ln(\ln N)`$. Shrinking a little faster than $`\frac1n`$ isn't enough.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="integral-remainder" params={{ N: { min: 5, max: 50, value: 10 } }} answer="1/N" difficulty="medium"
+	mistakes={[{ answer: '1/(N+1)', why: 'That integral starts at ${N+1}$ and gives the lower bound. The upper bound starts at ${N}$.' }]}>
+
+You approximate $`\sum_{n=1}^{\infty} \frac{1}{n^2}`$ by its first <P e="N" /> terms. Use the integral bound to find an upper bound for the error <M t={String.raw`R_{{N}}`} />.
+
+<Hint>
+
+<M t={String.raw`R_{{N}} \le \int_{{N}}^{\infty} \frac{dx}{x^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R_{{N}} \le \int_{{N}}^{\infty} \frac{dx}{x^2} = \left[-\frac1x\right]_{{N}}^{\infty} = \frac{1}{{N}}.`} display />
+
+The true error lies between this and the lower bound <M t={String.raw`\int_{{N+1}}^\infty \frac{dx}{x^2} = \frac1{{N+1}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Comparison tests
+
+Most integrals you can't compute. Usually it's easier to compare a messy series with a clean one you know, a geometric series or a p-series.
+
+<Callout type="theorem" title="Direct comparison test">
+
+Suppose $`0 \le a_n \le b_n`$ for all $`n`$ (or all large $`n`$).
+
+- If $`\sum b_n`$ converges, then $`\sum a_n`$ converges.
+- If $`\sum a_n`$ diverges, then $`\sum b_n`$ diverges.
+
+</Callout>
+
+Smaller than finite is finite; bigger than infinite is infinite. So $`\frac{1}{n^2 + 5} \le \frac{1}{n^2}`$ means $`\sum \frac{1}{n^2+5}`$ converges, and $`\frac{1}{2^n + n} \le \frac{1}{2^n}`$ settles that one too.
+
+The catch is the direction. $`\frac{1}{n^2 - 5}`$ is bigger than $`\frac1{n^2}`$, so direct comparison proves nothing, though the series plainly behaves like $`\sum \frac1{n^2}`$. The limit version fixes this.
+
+<Callout type="theorem" title="Limit comparison test">
+
+Suppose $`a_n > 0`$ and $`b_n > 0`$, and
+
+```math
+\lim_{n\to\infty} \frac{a_n}{b_n} = c \quad\text{with}\quad 0 < c < \infty.
+```
+
+Then $`\sum a_n`$ and $`\sum b_n`$ either both converge or both diverge.
+
+</Callout>
+
+In practice, keep the dominant terms on top and bottom to guess $`b_n`$, then confirm with the limit.
+
+<Callout type="example" title="Limit comparison">
+
+Does $`\displaystyle\sum_{n=1}^{\infty} \frac{2n^2 + 3n}{\sqrt{n^7 + 1}}`$ converge?
+
+Far out it looks like $`\frac{2n^2}{n^{7/2}} = \frac{2}{n^{3/2}}`$, so take $`b_n = \frac{1}{n^{3/2}}`$:
+
+```math
+\frac{a_n}{b_n} = \frac{(2n^2 + 3n)\,n^{3/2}}{\sqrt{n^7 + 1}} = \frac{2n^{7/2} + 3n^{5/2}}{n^{7/2}\sqrt{1 + n^{-7}}} = \frac{2 + 3/n}{\sqrt{1 + n^{-7}}} \to 2.
+```
+
+A positive finite limit, and $`\sum \frac{1}{n^{3/2}}`$ converges, so the series does too.
+
+</Callout>
+
+<Exercise id="comparison-logn" difficulty="medium">
+
+What can you conclude about $`\displaystyle\sum_{n=3}^{\infty} \frac{\ln n}{n}`$?
+
+<Choice correct>It diverges, because $`\frac{\ln n}{n} \ge \frac1n`$ for $`n \ge 3`$</Choice>
+<Choice why="Terms going to 0 never prove convergence: the harmonic series is the counterexample.">It converges, because $`\frac{\ln n}{n} \to 0`$</Choice>
+<Choice why="The inequality is backwards: ln n/n is far bigger than 1/n², since n ln n > 1.">It converges, because $`\frac{\ln n}{n} \le \frac{1}{n^2}`$</Choice>
+<Choice why="The terms are positive, so comparison works: you just need the right benchmark.">Comparison tests cannot be used here</Choice>
+
+<Hint>
+
+For $`n \ge 3`$, $`\ln n > \ln e = 1`$.
+
+</Hint>
+
+<Solution>
+
+For $`n \ge 3`$, $`\ln n > 1`$, so $`\frac{\ln n}{n} > \frac1n`$. Bigger than the harmonic series, so it diverges.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="limit-comparison" answer={1} difficulty="medium">
+
+To test $`\displaystyle\sum_{n=1}^{\infty} \frac{n + 1}{n^3 + 2}`$, compare it with $`b_n = \frac{1}{n^2}`$. Compute $`\displaystyle\lim_{n\to\infty} \frac{a_n}{b_n}`$.
+
+<Hint>
+
+Divide top and bottom of $`\dfrac{a_n}{b_n} = \dfrac{(n+1)n^2}{n^3 + 2}`$ by $`n^3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{a_n}{b_n} = \frac{n^3 + n^2}{n^3 + 2} = \frac{1 + 1/n}{1 + 2/n^3} \to 1.
+```
+
+$`\sum \frac{1}{n^2}`$ converges, so this one does too.
+
+</Solution>
+
+</Exercise>
+
+## The ratio test
+
+Comparison needs you to pick a benchmark. The ratio test picks one for you. In a geometric series each term is $`r`$ times the last. In many series the ratio isn't constant but settles to a limit $`L`$, and far out the series behaves like a geometric one with ratio $`L`$.
+
+<Callout type="theorem" title="Ratio test">
+
+Let
+
+```math
+L = \lim_{n\to\infty} \left\lvert \frac{a_{n+1}}{a_n} \right\rvert.
+```
+
+- If $`L < 1`$, the series $`\sum a_n`$ converges (absolutely).
+- If $`L > 1`$ (or $`L = \infty`$), the series diverges.
+- If $`L = 1`$, the test is inconclusive.
+
+</Callout>
+
+Reach for it when you see $`n!`$, $`2^n`$ or $`n^n`$, whose ratios collapse: $`\frac{(n+1)!}{n!} = n + 1`$ and $`\frac{2^{n+1}}{2^n} = 2`$.
+
+<Callout type="example" title="The ratio test at work">
+
+(a) $`\displaystyle\sum_{n=1}^\infty \frac{n}{2^n}`$:
+
+```math
+\frac{a_{n+1}}{a_n} = \frac{n+1}{2^{n+1}} \cdot \frac{2^n}{n} = \frac{n+1}{2n} \to \frac12 < 1. \quad \text{Converges.}
+```
+
+(b) $`\displaystyle\sum_{n=1}^\infty \frac{n!}{n^n}`$:
+
+```math
+\frac{a_{n+1}}{a_n} = \frac{(n+1)!}{(n+1)^{n+1}} \cdot \frac{n^n}{n!} = \frac{(n+1)\,n^n}{(n+1)^{n+1}} = \left(\frac{n}{n+1}\right)^n = \frac{1}{\left(1 + \frac1n\right)^n} \to \frac1e < 1. \quad\text{Converges.}
+```
+
+(c) $`\sum \frac1n`$ and $`\sum \frac1{n^2}`$ both give $`L = 1`$, and one diverges while the other converges. The ratio test is blind to p-series.
+
+</Callout>
+
+Below, the blue dots are the ratios $`a_{n+1}/a_n`$: watch where they settle against the red line at 1. The purple dots belong to the root test, next.
+
+<SeriesRatioTestExplorer />
+
+<FadedExample title="Ratio test for the sum of n/3ⁿ">
+<Line>Take $`a_n = \dfrac{n}{3^n}`$.</Line>
+<Line answer="(n+1)/(3n)" vars={['n']} domain={[1, 10]} prompt="a(n+1)/a(n) =">$`\dfrac{a_{n+1}}{a_n} = \dfrac{n+1}{3^{n+1}}\cdot\dfrac{3^n}{n} = \dfrac{n+1}{3n}`$.</Line>
+<Line answer="1/3" prompt="L =">$`L = \lim \dfrac{n+1}{3n} = \dfrac13`$.</Line>
+<Line>$`L < 1`$, so the series converges.</Line>
+</FadedExample>
+
+<Exercise id="ratio-compute" params={{ b: { min: 2, max: 9, value: 2 } }} answer="1/b" difficulty="easy"
+	mistakes={[{ answer: 'b', why: 'You divided $a_n$ by $a_{n+1}$. The ratio test uses $a_{n+1}/a_n$.' }]}>
+
+For <M t={String.raw`\displaystyle\sum_{n=1}^{\infty} \frac{n^2}{{b}^n}`} />, compute the ratio test limit $`L`$.
+
+<Hint>
+
+<M t={String.raw`\dfrac{a_{n+1}}{a_n} = \dfrac{(n+1)^2}{{b}^{n+1}}\cdot\dfrac{{b}^n}{n^2} = \dfrac1{{b}}\left(\dfrac{n+1}{n}\right)^2`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L = \lim_{n\to\infty} \frac1{{b}} \left(1 + \frac1n\right)^2 = \frac1{{b}}.`} display />
+
+Since $`L < 1`$, the series converges.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ratio-factorial" difficulty="medium">
+
+What does the ratio test say about $`\displaystyle\sum_{n=1}^{\infty} \frac{n!}{10^n}`$?
+
+<Choice why="The ratio of the factorials is n + 1, not 1. Don't drop it.">Converges, since $`L = \frac{1}{10}`$</Choice>
+<Choice correct>Diverges, since $`L = \infty`$</Choice>
+<Choice why="The ratio is (n + 1)/10, which grows with n instead of settling at 1.">Inconclusive, since $`L = 1`$</Choice>
+<Choice why="n! eventually grows faster than any power 10ⁿ.">Converges, since $`10^n`$ grows very fast</Choice>
+
+<Hint>
+
+$`\dfrac{a_{n+1}}{a_n} = \dfrac{(n+1)!}{n!}\cdot\dfrac{10^n}{10^{n+1}}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{a_{n+1}}{a_n} = \frac{n+1}{10} \to \infty.
+```
+
+The terms shrink for a while, then the factorial wins and they grow without bound. The divergence test catches it too.
+
+</Solution>
+
+</Exercise>
+
+## The root test
+
+A cousin of the ratio test: if the terms behave like $`L^n`$, their $`n`$-th roots behave like $`L`$.
+
+<Callout type="theorem" title="Root test">
+
+Let $`L = \displaystyle\lim_{n\to\infty} \sqrt[n]{\lvert a_n\rvert}`$. If $`L < 1`$ the series converges (absolutely); if $`L > 1`$ it diverges; if $`L = 1`$ the test is inconclusive.
+
+</Callout>
+
+Use it when the whole term is raised to the $`n`$-th power. For $`\sum \left(\frac{n}{3n + 1}\right)^n`$ the root is $`\frac{n}{3n+1} \to \frac13 < 1`$, so it converges. In the explorer the purple dots settle where the blue ones do: when the ratio limit exists, the root limit equals it.
+
+<Exercise id="root-test" params={{ a: { min: 2, max: 6, value: 2 }, b: { min: 1, max: 5, value: 3 }, c: { min: 2, max: 7, value: 3 }, d: { min: 1, max: 5, value: 1 } }} where="a < c"
+	answer="a/c" difficulty="medium"
+	mistakes={[{ answer: '(a+b)/(c+d)', why: 'That is the value at $n = 1$. The root test needs the limit as $n \\to \\infty$.' }]}>
+
+Find the root-test limit $`L`$ for <M t={String.raw`\displaystyle\sum_{n=1}^{\infty} \left(\frac{{a}n + {b}}{{c}n + {d}}\right)^n`} />.
+
+<Hint>
+
+The $`n`$-th root of $`a_n`$ is just <M t={String.raw`\dfrac{{a}n+{b}}{{c}n+{d}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt[n]{a_n} = \frac{{a}n + {b}}{{c}n + {d}} = \frac{{a} + {b}/n}{{c} + {d}/n} \to \frac{{a}}{{c}}.`} display />
+
+<M t={String.raw`L = \frac{{a}}{{c}}`} /> < 1, so it converges.
+
+</Solution>
+
+</Exercise>
+
+## Alternating series
+
+An *alternating series* flips sign every term:
+
+```math
+\sum_{n=1}^{\infty} (-1)^{n+1} b_n = b_1 - b_2 + b_3 - b_4 + \cdots, \qquad b_n > 0.
+```
+
+The partial sums zig-zag: up $`b_1`$, down $`b_2`$, up $`b_3`$. If the steps shrink, they close in on a limit from both sides. Pick the alternating harmonic series in the [partial sums demo](/learn/calculus/infinite-series) to see it.
+
+<AlternatingPartialSums />
+
+<Callout type="theorem" title="Alternating series test (Leibniz)">
+
+If $`b_n`$ is decreasing and $`b_n \to 0`$, then $`\sum (-1)^{n+1} b_n`$ converges. The error from stopping after $`N`$ terms is at most the first omitted term:
+
+```math
+\lvert S - S_N \rvert \le b_{N+1}.
+```
+
+</Callout>
+
+So the *alternating harmonic series* $`1 - \frac12 + \frac13 - \frac14 + \cdots`$ converges, to $`\ln 2`$ as power series will show, though the harmonic series doesn't. The cancelling does all the work.
+
+And the error bound tells you in advance how many terms you need. That's rare, and handy.
+
+<Exercise id="alt-error" params={{ N: { min: 3, max: 12, value: 5 } }} answer="1/(N+1)^2" difficulty="easy"
+	mistakes={[{ answer: '1/N^2', why: 'That is the last term you kept. The bound is the first term you left out.' }]}>
+
+You approximate $`\displaystyle\sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n^2}`$ by its first <P e="N" /> terms. What upper bound does the alternating series test give for the error?
+
+<Hint>
+
+The bound is the first term you left out.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lvert S - S_{{N}}\rvert \le b_{{N+1}} = \frac{1}{{(N+1)^2}} \approx {1/(N+1)^2}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="alt-terms-needed" params={{ k: { list: [2, 3, 4], value: 3 } }} answer="10^k - 1" tol={0.00001} difficulty="hard"
+	mistakes={[{ answer: '10^k', why: 'The bound is the first omitted term, $b_{N+1}$, not $b_N$.' }]}>
+
+How many terms of the alternating harmonic series $`1 - \frac12 + \frac13 - \cdots`$ does the alternating series bound say you need so that the error is at most <P e="10^(-k)" />? Give the smallest such $`N`$.
+
+<Hint>
+
+You need <M t={String.raw`b_{N+1} = \frac{1}{N+1} \le {10^(-k)}`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="1/(N+1)" vars={['N']} domain={[1, 10]}>Which term bounds the error after $`N`$ terms? Write it in terms of $`N`$.</Step>
+<Step answer="10^k">So $`N + 1`$ must be at least what?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\frac{1}{N+1} \le {10^(-k)} \iff N + 1 \ge {10^k} \iff N \ge {10^k - 1}`} />. Terms like $`\frac1n`$ are far too slow to compute with.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="alt-leibniz-pi" params={{ eps: { list: [0.01, 0.001, 0.0001], value: 0.001 } }} answer="2/eps" tol={0.00001} difficulty="medium"
+	mistakes={[
+		{ answer: '2/eps - 1', why: 'The inequality gives $N$ at least something ending in .5: round up, not down.' },
+		{ answer: '1/(2*eps)', why: 'The error in $\\pi$ is 4 times the error of the series in brackets.' }
+	]}>
+
+Take Leibniz's formula $`\pi = 4\left(1 - \frac13 + \frac15 - \frac17 + \cdots\right)`$. How many terms does the alternating series bound say you need to be sure of $`\pi`$ to within <P e="eps" />? Give the smallest such $`N`$.
+
+<Hint>
+
+The $`(N+1)`$-th term inside the brackets is $`\frac{1}{2N+1}`$, and the error in $`\pi`$ is 4 times the error inside.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{4}{2N + 1} \le {eps} \iff 2N + 1 \ge {4/eps} \iff N \ge {(4/eps - 1)/2}`} />, so <M t={String.raw`N = {2/eps}`} /> terms. That's why no real software computes $`\pi`$ this way.
+
+</Solution>
+
+</Exercise>
+
+## Absolute and conditional convergence
+
+With mixed signs, look at the absolute values $`\sum \lvert a_n \rvert`$.
+
+<Callout type="definition" title="Absolute and conditional convergence">
+
+- $`\sum a_n`$ *converges absolutely* if $`\sum \lvert a_n \rvert`$ converges.
+- $`\sum a_n`$ *converges conditionally* if it converges but $`\sum \lvert a_n \rvert`$ diverges.
+
+</Callout>
+
+<Callout type="theorem" title="Absolute convergence implies convergence">
+
+If $`\sum \lvert a_n \rvert`$ converges, then $`\sum a_n`$ converges.
+
+</Callout>
+
+So $`\sum \frac{(-1)^n}{n^2}`$ and $`\sum \frac{\sin n}{n^2}`$ converge absolutely (compare with $`\sum \frac{1}{n^2}`$). The alternating harmonic series converges only conditionally.
+
+Why care? Absolutely convergent series behave like finite sums: shuffle the terms and the sum stays put. Conditionally convergent ones don't. *Riemann's rearrangement theorem* says you can reorder them to add up to any number you like, or to diverge. Take the alternating harmonic series two positives at a time, then one negative,
+
+```math
+1 + \frac13 - \frac12 + \frac15 + \frac17 - \frac14 + \cdots
+```
+
+and the sum becomes $`\frac32 \ln 2`$ instead of $`\ln 2`$. Same terms, different answer.
+
+<Exercise id="abs-cond" difficulty="medium">
+
+Classify $`\displaystyle\sum_{n=1}^{\infty} \frac{(-1)^n}{\sqrt n}`$.
+
+<Choice why="The absolute values give the p-series with p = 1/2, which diverges.">Absolutely convergent</Choice>
+<Choice correct>Conditionally convergent</Choice>
+<Choice why="The terms 1/√n decrease to 0, so the alternating series test says it converges.">Divergent</Choice>
+
+<Hint>
+
+Check $`\sum \frac{1}{\sqrt n}`$ first, then the alternating series test.
+
+</Hint>
+
+<Solution>
+
+$`\sum \left\lvert \frac{(-1)^n}{\sqrt n} \right\rvert = \sum \frac{1}{\sqrt n}`$ diverges ($`p = \frac12`$). But $`\frac{1}{\sqrt n}`$ decreases to 0, so the alternating series converges: conditionally.
+
+</Solution>
+
+</Exercise>
+
+## Choosing a test
+
+No test always works. This is a sensible order of attack.
+
+| Look at the terms | Try |
+| --- | --- |
+| Do they fail to go to 0? | Divergence test (always first) |
+| $`ar^n`$ or $`\frac{1}{n^p}`$ | Known: geometric ($`\lvert r\rvert < 1`$) or p-series ($`p > 1`$) |
+| Rational or algebraic in $`n`$ (powers, roots) | Limit comparison with $`\frac{1}{n^p}`$, keeping dominant terms |
+| Contains $`n!`$, $`c^n`$ or $`n^n`$ | Ratio test |
+| Whole term to the $`n`$-th power | Root test |
+| Signs alternate | Alternating series test; also check $`\sum \lvert a_n\rvert`$ |
+| $`f(n)`$ with an easy antiderivative (e.g. $`\frac{1}{n \ln n}`$) | Integral test |
+
+<Callout type="engineering" title="How many terms?">
+
+Code that evaluates a function by a series has to know when to stop, and the tests give the bounds: the integral bound, the alternating bound, or a geometric one (if the ratios stay below $`L < 1`$, the tail is at most the next term times $`\frac{1}{1 - L}`$). A series that needs a million terms for six digits converges, and is still useless.
+
+</Callout>
+
+<Exercise id="strategy-mix" difficulty="hard">
+
+Decide whether each series converges or diverges, and name the test. Then check.
+
+1. $`\displaystyle\sum \frac{3^n}{n^3}`$
+2. $`\displaystyle\sum \frac{\sqrt{n}}{n^2 + 1}`$
+3. $`\displaystyle\sum \frac{(-1)^n n}{n + 4}`$
+4. $`\displaystyle\sum \frac{2^n}{n!}`$
+5. $`\displaystyle\sum \frac{\cos^2 n}{n^2}`$
+
+<Hint>
+
+Match each to a row of the table.
+
+</Hint>
+
+<Solution>
+
+1. Diverges. Ratio test: $`\frac{3^{n+1}}{(n+1)^3}\cdot\frac{n^3}{3^n} = 3\left(\frac{n}{n+1}\right)^3 \to 3 > 1`$.
+2. Converges. Limit comparison with $`\frac{\sqrt n}{n^2} = \frac{1}{n^{3/2}}`$: the ratio tends to 1, and $`p = \frac32 > 1`$.
+3. Diverges. Divergence test: $`\frac{n}{n+4} \to 1`$, so the terms approach $`\pm 1`$, not 0.
+4. Converges. Ratio test: $`\frac{2}{n+1} \to 0 < 1`$. Starting at $`n = 1`$, the sum is $`e^2 - 1`$, as Taylor series will show.
+5. Converges. Direct comparison: $`0 \le \frac{\cos^2 n}{n^2} \le \frac{1}{n^2}`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Divergence test first. Then compare with a p-series ($`p > 1`$ converges) or a geometric series, and use the ratio test when you see factorials or exponentials. $`L = 1`$ means try something else.
+
+Alternating series with shrinking terms converge, and the error is at most the next term. Absolute convergence is the safe kind; conditional convergence can be shuffled into any sum.
+
+Next, the terms get an $`x`$ in them: $`\sum c_n x^n`$. These [power series](/learn/calculus/power-series) are infinite polynomials, and the ratio test says exactly where they converge.

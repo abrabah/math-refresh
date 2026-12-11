@@ -1,0 +1,492 @@
+---
+title: Lines and Planes
+description: Lines and planes in 2D and 3D, written with vectors, and where they meet.
+keywords: [vector equation, parametric equations, line, plane, normal vector, direction vector, point-normal form, intersection, skew lines, distance to a plane, ray tracing]
+minutes: 40
+section: Vectors & systems
+prerequisites: [linear-algebra/cross-product, linear-algebra/dot-product, foundations/linear-functions]
+warmup: ['linear-algebra/cross-product#cross-compute', 'linear-algebra/vectors#vec-pq']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ParametricLine2D from '#lib/demos/linear-algebra/ParametricLine2D.svelte';
+	import PlaneNormal3D from '#lib/demos/linear-algebra/PlaneNormal3D.svelte';
+	import SkewLines from '#lib/demos/linear-algebra/SkewLines.svelte';
+	import RayHitsPlanes from '#lib/demos/linear-algebra/RayHitsPlanes.svelte';
+	import PointPlaneDistance from '#lib/demos/linear-algebra/PointPlaneDistance.svelte';
+</script>
+
+A ray-traced image is made by firing a ray from the camera through every pixel and asking which surface it hits first. Millions of rays per frame, and each question is a line meeting a plane.
+
+You probably learnt lines as $`y = mx + b`$. That can't even draw a vertical line, and it has no 3D version. Vectors do much better.
+
+## Lines as start plus direction
+
+A line needs a point on it, $`\mathbf p`$, and a direction $`\mathbf d \ne \mathbf 0`$. Start at the point and move any multiple of the direction:
+
+<Callout type="definition" title="Vector equation of a line">
+
+```math
+\mathbf r(t) = \mathbf p + t\,\mathbf d, \qquad t \in \mathbb R.
+```
+
+The number $`t`$ is a **parameter**. Each $`t`$ gives one point: $`t = 0`$ gives $`\mathbf p`$, $`t = 1`$ gives $`\mathbf p + \mathbf d`$, and negative $`t`$ goes backwards.
+
+</Callout>
+
+Read $`t`$ as time and $`\mathbf d`$ as a constant velocity. Drag the base point and direction, then slide $`t`$ to move the green point.
+
+<ParametricLine2D />
+
+One component at a time, these are the *parametric equations*. In the plane:
+
+```math
+x = p_1 + t\,d_1, \qquad y = p_2 + t\,d_2.
+```
+
+The description isn't unique. Any point on the line will do as $`\mathbf p`$, and any nonzero multiple of $`\mathbf d`$ as the direction.
+
+<Callout type="example" title="The line through two points">
+
+Through $`A = (1, 3)`$ and $`B = (4, -1)`$, take $`\mathbf p = A`$ and $`\mathbf d = B - A = (3, -4)`$:
+
+```math
+\mathbf r(t) = (1, 3) + t\,(3, -4), \qquad\text{i.e.}\quad x = 1 + 3t,\ \ y = 3 - 4t.
+```
+
+$`t = 0`$ is $`A`$, $`t = 1`$ is $`B`$, and $`t = \tfrac12`$ is the midpoint $`(2.5, 1)`$.
+
+</Callout>
+
+<Exercise id="line-point-at-t" answer={['p1 + h*d1', 'p2 + h*d2']} difficulty="easy"
+	params={{ p1: { min: -3, max: 3, value: 1 }, p2: { min: -3, max: 3, value: -2 }, d1: { min: 1, max: 4, value: 3 }, d2: { min: 1, max: 3, value: 1 }, h: { min: 2, max: 5, value: 2 } }}
+	where="p1 != 0 or p2 != 0"
+	mistakes={[{ answer: ['h*d1', 'h*d2'], why: 'That is how far it moved; its position also needs the starting point.' }]}>
+
+A ferry leaves <M t={'({p1}, {p2})'} /> on a km chart and holds a velocity of <M t={'({d1}, {d2})'} /> km/h, so its position after $`t`$ hours is <M t={String.raw`\mathbf r(t) = ({p1}, {p2}) + t\,({d1}, {d2})`} />. Where is it after <P e="h" /> hours? Type it as `x, y`.
+
+<Hint>
+
+Compute <M t={String.raw`({p1}, {p2}) + {h}\,({d1}, {d2})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'({p1}, {p2}) + ({h*d1}, {h*d2}) = ({p1 + h*d1}, {p2 + h*d2})'} />: <P e="h*d1" /> km east and <P e="h*d2" /> km north of where it started.
+
+</Solution>
+
+</Exercise>
+
+### From parametric form to an equation
+
+In 2D you can get rid of $`t`$. The neat way is a *normal vector* $`\mathbf n`$, perpendicular to the line. A point $`\mathbf x`$ is on the line exactly when $`\mathbf x - \mathbf p`$ runs along it, which means it's perpendicular to $`\mathbf n`$:
+
+```math
+\mathbf n\cdot(\mathbf x - \mathbf p) = 0 \quad\Longleftrightarrow\quad ax + by = c, \quad\text{where } \mathbf n = (a, b),\ c = \mathbf n\cdot\mathbf p.
+```
+
+From $`\mathbf d = (d_1, d_2)`$, the normal $`(-d_2, d_1)`$ works. It's worth reading this backwards too: in $`ax + by = c`$, the coefficients $`(a, b)`$ are a normal.
+
+<Exercise id="line-to-equation" answer="(p1 + k*p2 - x)/k" vars={['x']} difficulty="medium"
+	params={{ p1: { min: -2, max: 4, value: 1 }, p2: { min: -2, max: 4, value: 2 }, k: { min: 2, max: 5, value: 3 } }}
+	where="p1 + k*p2 != 0"
+	mistakes={[{ answer: '(x - p1 - k*p2)/k', why: 'Check the slope sign: along the direction, $y$ goes down by 1 while $x$ goes up by {k}.' }]}>
+
+Write <M t={String.raw`\mathbf r(t) = ({p1}, {p2}) + t\,({k}, -1)`} /> as $`y = \ldots`$ (enter just the right-hand side, in terms of $`x`$).
+
+<Hint>
+
+A normal is <M t={'(1, {k})'} />, so the line is <M t={'x + {k}y = c'} />; the point <M t={'({p1}, {p2})'} /> gives $`c`$.
+
+</Hint>
+
+<Hint>
+
+Or solve <M t={'x = {p1} + {k}t'} /> for $`t`$ and substitute into <M t={'y = {p2} - t'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'x + {k}y = {p1} + {k*p2} = {p1 + k*p2}'} />, so <M t={String.raw`y = \dfrac{{p1 + k*p2} - x}{{k}}`} />. Eliminating $`t`$ gives the same.
+
+</Solution>
+
+</Exercise>
+
+## Lines in space
+
+The vector equation works unchanged in 3D, now with three parametric equations:
+
+```math
+x = p_1 + t\,d_1, \qquad y = p_2 + t\,d_2, \qquad z = p_3 + t\,d_3.
+```
+
+What doesn't survive is the single equation. In space, $`ax + by + cz = d`$ is a plane, not a line. A 3D line needs two equations (two planes crossing), which is why the parametric form is the natural one here.
+
+<Callout type="example" title="Is a point on the line?">
+
+Is $`Q = (7, -1, 8)`$ on $`\mathbf r(t) = (1, 2, 2) + t\,(2, -1, 2)`$?
+
+Each component asks for its own $`t`$: $`1 + 2t = 7`$, $`2 - t = -1`$, $`2 + 2t = 8`$. All three say $`t = 3`$, so yes. One disagreement and it would be off the line.
+
+</Callout>
+
+<Exercise id="line-on-line" difficulty="easy">
+
+Is the point $`(5, 0, 4)`$ on the line $`\mathbf r(t) = (1, 2, 0) + t\,(2, -1, 2)`$?
+
+<Choice correct why="All three components agree on the same $t$, which is what being on the line means.">Yes, at $`t = 2`$</Choice>
+<Choice why="That's the change in $x$, not the parameter: the direction's first component is 2, so divide by it.">Yes, at $`t = 4`$</Choice>
+<Choice why="Solve each component for $t$ carefully, including the minus sign in $2 - t$; they do agree.">No, the components need different values of $`t`$</Choice>
+
+<Hint>
+
+Solve each component for $`t`$ and compare.
+
+</Hint>
+
+<Solution>
+
+$`1 + 2t = 5`$, $`2 - t = 0`$ and $`2t = 4`$ all give $`t = 2`$.
+
+</Solution>
+
+</Exercise>
+
+### How two lines can sit in space
+
+In the plane, two lines cross, run parallel, or coincide. Space adds a fourth option:
+
+1. **intersecting**: one shared point;
+2. **parallel**: directions are multiples, but they never meet;
+3. **identical**: the same line written twice;
+4. **skew**: not parallel, and still never meet. A motorway and the road on the bridge above it.
+
+<SkewLines />
+
+To tell which, compare directions first. If they aren't parallel, try to solve $`\mathbf p_1 + t\,\mathbf d_1 = \mathbf p_2 + s\,\mathbf d_2`$: three equations, two unknowns. A solution means they meet; none means skew.
+
+<Exercise id="line-skew" difficulty="medium">
+
+Under a street, a water main runs along $`L_1: \mathbf r(t) = (0, 0, 0) + t\,(1, 0, 0)`$ and a gas pipe along $`L_2: \mathbf r(s) = (0, 1, 1) + s\,(0, 1, 0)`$, in metres. How do the two lines sit?
+
+<Choice why="Non-parallel lines in space don't have to meet; check whether any point has the same $z$ on both.">Intersecting</Choice>
+<Choice why="Parallel needs one direction to be a multiple of the other, and $(1, 0, 0)$ and $(0, 1, 0)$ aren't.">Parallel</Choice>
+<Choice correct why="Different directions and different heights, so they pass over each other.">Skew</Choice>
+<Choice why="Identical lines share every point, but these two never share any.">Identical</Choice>
+
+<Hint>
+
+Compare the directions, then look at the $`z`$-coordinates on each line.
+
+</Hint>
+
+<Solution>
+
+The directions aren't parallel. $`L_1`$ always has $`z = 0`$ and $`L_2`$ always has $`z = 1`$, so they never meet: skew. The pipes cross over each other with a metre to spare, which is how utility plans avoid clashes.
+
+</Solution>
+
+</Exercise>
+
+## Planes
+
+A plane is pinned down by a point $`\mathbf p`$ and a *normal* $`\mathbf n`$ sticking straight out of it, like a nail out of a tabletop. Same logic as the 2D line: $`\mathbf x`$ is on the plane when $`\mathbf x - \mathbf p`$ is perpendicular to $`\mathbf n`$.
+
+<Callout type="definition" title="Equation of a plane">
+
+The plane through $`\mathbf p`$ with normal vector $`\mathbf n = (a, b, c) \ne \mathbf 0`$ is
+
+```math
+\mathbf n\cdot(\mathbf x - \mathbf p) = 0 \quad\Longleftrightarrow\quad ax + by + cz = d, \quad\text{where } d = \mathbf n\cdot\mathbf p.
+```
+
+Conversely, every equation $`ax + by + cz = d`$ (with $`a, b, c`$ not all zero) is a plane with normal $`(a, b, c)`$.
+
+</Callout>
+
+Change $`a, b, c`$ and the plane tilts. Change only $`d`$ and it slides along its normal, staying parallel to itself.
+
+<PlaneNormal3D />
+
+<Callout type="example" title="Point and normal">
+
+Through $`(2, -1, 3)`$ with normal $`(4, 1, -2)`$:
+
+```math
+4(x - 2) + 1(y + 1) - 2(z - 3) = 0 \quad\Longleftrightarrow\quad 4x + y - 2z = 1.
+```
+
+</Callout>
+
+<Exercise id="plane-d" answer="2*p - q + 3*r" difficulty="easy"
+	params={{ p: { min: -2, max: 4, value: 1 }, q: { min: -2, max: 4, value: 2 }, r: { min: -3, max: 3, value: -1 } }}
+	where="q != 0 and 2*p - q + 3*r != 0"
+	mistakes={[{ answer: '2*p + q + 3*r', why: 'The $y$ term carries a minus sign: $-y$ at $y = {q}$.' }]}>
+
+The plane through <M t={'({p}, {q}, {r})'} /> with normal $`(2, -1, 3)`$ is $`2x - y + 3z = d`$. Find $`d`$.
+
+<Hint>
+
+Plug the point in.
+
+</Hint>
+
+<Solution>
+
+<M t={'d = 2({p}) - ({q}) + 3({r}) = {2*p - q + 3*r}'} />.
+
+</Solution>
+
+</Exercise>
+
+### A plane through three points
+
+Three points $`P, Q, R`$ not on one line fix a plane. $`Q - P`$ and $`R - P`$ lie in it, so their cross product is a normal. This is what the cross product is for.
+
+<Callout type="example" title="Plane through three points">
+
+Take $`P = (1, 1, 0)`$, $`Q = (2, 0, 1)`$, $`R = (0, 2, 2)`$. Then $`Q - P = (1, -1, 1)`$ and $`R - P = (-1, 1, 2)`$:
+
+```math
+\mathbf n = (1, -1, 1)\times(-1, 1, 2) = \big((-1)(2) - (1)(1),\ (1)(-1) - (1)(2),\ (1)(1) - (-1)(-1)\big) = (-3, -3, 0).
+```
+
+Scale to $`(1, 1, 0)`$, and the plane is $`x + y = 2`$. No $`z`$ at all, so it's a vertical wall.
+
+</Callout>
+
+<FadedExample title="The plane through (1, 0, 1), (2, 1, 1) and (1, 2, 3)">
+<Line>Edges from the first point: $`Q - P = (1, 1, 0)`$ and $`R - P = (0, 2, 2)`$.</Line>
+<Line answer={[2, -2, 2]} prompt="n = (1, 1, 0) × (0, 2, 2) =">$`\mathbf n = \big((1)(2) - (0)(2),\ (0)(0) - (1)(2),\ (1)(2) - (1)(0)\big) = (2, -2, 2)`$, or $`(1, -1, 1)`$ scaled.</Line>
+<Line answer="2" prompt="With n = (1, −1, 1), d = n · (1, 0, 1) =">$`d = 1 - 0 + 1 = 2`$.</Line>
+<Line>The plane is $`x - y + z = 2`$. Check $`(1, 2, 3)`$: $`1 - 2 + 3 = 2`$.</Line>
+</FadedExample>
+
+<Exercise id="plane-three-points" answer={['q*r', 'p*r', 'p*q']} difficulty="medium"
+	params={{ p: { min: 1, max: 5, value: 1 }, q: { min: 1, max: 5, value: 2 }, r: { min: 1, max: 5, value: 3 } }}
+	where="p < q and q < r"
+	mistakes={[{ answer: ['p', 'q', 'r'], why: 'Those are where the plane cuts the axes, not the coefficients; get a normal from a cross product.' }]}>
+
+Find the plane through <M t={'({p}, 0, 0)'} />, <M t={'(0, {q}, 0)'} /> and <M t={'(0, 0, {r})'} /> in the form <M t={'ax + by + cz = {p*q*r}'} />. Enter $`a, b, c`$ separated by commas.
+
+<Hint>
+
+Cross <M t={'({-p}, {q}, 0)'} /> with <M t={'({-p}, 0, {r})'} />.
+
+</Hint>
+
+<Hint>
+
+Check your normal: it must dot to zero with both edge vectors.
+
+</Hint>
+
+<Solution>
+
+Normal <M t={'({q*r}, {p*r}, {p*q})'} />, and <M t={String.raw`d = ({q*r}, {p*r}, {p*q})\cdot({p}, 0, 0) = {p*q*r}`} />, so <M t={'{q*r}x + {p*r}y + {p*q}z = {p*q*r}'} />.
+
+Divide by <P e="p*q*r" /> to get <M t={String.raw`\frac{x}{{p}} + \frac{y}{{q}} + \frac{z}{{r}} = 1`} />, which shows where it cuts each axis.
+
+</Solution>
+
+</Exercise>
+
+A plane also has a parametric form, with two directions instead of one: $`\mathbf x = \mathbf p + s\,\mathbf u + t\,\mathbf v`$ for non-parallel $`\mathbf u, \mathbf v`$ in the plane. It's the [linear combinations](/learn/linear-algebra/vectors) of $`\mathbf u`$ and $`\mathbf v`$, shifted to start at $`\mathbf p`$.
+
+## Intersections
+
+### A line meets a plane
+
+The ray-tracing question. Put the line's parametric equations into the plane's equation, solve the one equation in $`t`$, and plug back.
+
+<Callout type="example" title="Where does the ray hit?">
+
+A ray leaves the camera at $`(0, 0, 10)`$ in direction $`(1, 2, -2)`$, so it's $`(t,\ 2t,\ 10 - 2t)`$.
+
+Floor $`z = 0`$: $`10 - 2t = 0`$, $`t = 5`$, at $`(5, 10, 0)`$. Roof $`x + y + z = 12`$: $`t + 2t + 10 - 2t = 12`$, $`t = 2`$, at $`(2, 4, 6)`$. The roof has the smaller $`t`$, so that's what the pixel shows.
+
+<RayHitsPlanes />
+
+If you get something like $`0 = 5`$, the line is parallel and misses. If you get $`0 = 0`$, it lies in the plane.
+
+</Callout>
+
+<Exercise id="plane-line-intersect" answer={['1 + (w - 3)/2', '(w - 3)/2', '2 - (w - 3)/2']} difficulty="medium"
+	params={{ w: { min: 6, max: 16, value: 10 } }}
+	mistakes={[{ answer: ['(w - 3)/2', '(w - 3)/2', '(w - 3)/2'], why: 'You need the point, not just the parameter: put $t$ back into the ray.' }]}>
+
+In a ray tracer, a ray $`\mathbf r(t) = (1, 0, 2) + t\,(1, 1, -1)`$ is tested against a wall lying in the plane <M t={'x + 2y + z = {w}'} />. Where does it hit? Type the point as `x, y, z`.
+
+<Hint>
+
+Substitute $`x = 1 + t`$, $`y = t`$, $`z = 2 - t`$.
+
+</Hint>
+
+<Hint>
+
+You should reach <M t={'3 + 2t = {w}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'3 + 2t = {w}'} /> gives <M t={'t = {(w - 3)/2}'} /> and the point <M t={'({1 + (w - 3)/2}, {(w - 3)/2}, {2 - (w - 3)/2})'} />. Check: <M t={'{1 + (w - 3)/2} + {w - 3} + ({2 - (w - 3)/2}) = {w}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="line-through-points-xy" answer={['1 + 3/(3 - b3)*(b1 - 1)', '2 + 3/(3 - b3)*(b2 - 2)', 0]} difficulty="medium"
+	params={{ b1: { min: 1, max: 5, value: 3 }, b2: { min: 0, max: 5, value: 3 }, b3: { min: 1, max: 2, value: 1 } }}
+	where="b1 != 1 or b2 != 2"
+	mistakes={[{ answer: ['b1', 'b2', 0], why: 'The beam doesn\'t stop dropping at the pinhole; keep going along $B - A$ until $z = 0$.' }]}>
+
+A laser at $`A = (1, 2, 3)`$ shines through a pinhole at <M t={'B = ({b1}, {b2}, {b3})'} /> (metres, floor at $`z = 0`$). Where does its dot land on the floor?
+
+<Hint>
+
+Use $`\mathbf d = B - A`$ and set the $`z`$-component of $`A + t\,\mathbf d`$ to zero.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathbf d = ({b1 - 1}, {b2 - 2}, {b3 - 3})`} />, so the line is <M t={String.raw`(1 + {b1 - 1}t,\ 2 + {b2 - 2}t,\ 3 - {3 - b3}t)`} />. <M t={'t = {3/(3 - b3)}'} digits={3} /> gives the dot at <M t={'({1 + 3/(3 - b3)*(b1 - 1)}, {2 + 3/(3 - b3)*(b2 - 2)}, 0)'} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+### Two planes meet in a line
+
+Two non-parallel planes cross along a line that lies in both. So its direction is perpendicular to both normals: $`\mathbf n_1\times\mathbf n_2`$. For a point on it, set one variable to 0 and solve the other two.
+
+The angle between two planes is the angle between their normals (take the acute one, using $`\lvert\mathbf n_1\cdot\mathbf n_2\rvert`$).
+
+<Exercise id="two-planes-direction" difficulty="medium">
+
+Which vector is a direction of the line where $`x + y + z = 1`$ and $`x - y + 2z = 0`$ meet?
+
+<Choice why="That's the first plane's normal, which sticks out of the plane instead of lying in it.">$`(1, 1, 1)`$</Choice>
+<Choice correct why="It is $\mathbf n_1\times\mathbf n_2$, perpendicular to both normals, so it lies in both planes.">$`(3, -1, -2)`$</Choice>
+<Choice why="That's the sum of the normals; the line's direction must be perpendicular to both, and this isn't.">$`(2, 0, 3)`$</Choice>
+<Choice why="That's the second plane's normal, which sticks out of the plane instead of lying in it.">$`(1, -1, 2)`$</Choice>
+
+<Hint>
+
+It must be perpendicular to both normals, $`(1, 1, 1)`$ and $`(1, -1, 2)`$.
+
+</Hint>
+
+<Solution>
+
+$`(1, 1, 1)\times(1, -1, 2) = (3, -1, -2)`$, and it dots to zero with both normals. Two of the other options are the normals themselves.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="planes-angle" answer={60} unit="°" difficulty="medium"
+	mistakes={[{ answer: 0.5, why: "That's $\\cos\\theta$; the question asks for the angle itself." }]}>
+
+Find the angle between the planes $`x + y = 1`$ and $`y + z = 2`$, in degrees.
+
+<Hint>
+
+Use the normals $`(1, 1, 0)`$ and $`(0, 1, 1)`$.
+
+</Hint>
+
+<Solution>
+
+$`\cos\theta = \dfrac{1}{\sqrt2\,\sqrt2} = \dfrac12`$, so $`\theta = 60°`$.
+
+</Solution>
+
+</Exercise>
+
+## Distance from a point to a plane
+
+The shortest way from $`Q`$ to a plane goes straight along the normal. So take any point $`P`$ on the plane and measure how much of $`Q - P`$ points along $`\mathbf n`$. Since $`\mathbf n\cdot P = d`$:
+
+```math
+\text{distance} = \frac{\lvert\mathbf n\cdot(Q - P)\rvert}{\lVert\mathbf n\rVert} = \frac{\lvert a q_1 + b q_2 + c q_3 - d\rvert}{\sqrt{a^2 + b^2 + c^2}}.
+```
+
+<PointPlaneDistance />
+
+In practice: plug the point into the left side, subtract $`d`$, divide by the normal's length. The plane demo earlier shows the origin's distance, $`\lvert d\rvert/\lVert\mathbf n\rVert`$.
+
+<Exercise id="plane-distance" answer="abs(2*p - q + 2*r - 1)/3" difficulty="medium"
+	params={{ p: { min: 0, max: 4, value: 2 }, q: { min: -2, max: 3, value: 1 }, r: { min: 1, max: 5, value: 3 } }}
+	where="2*p - q + 2*r - 1 > 0"
+	mistakes={[{ answer: 'abs(2*p - q + 2*r)/3', why: 'You forgot to subtract the plane\'s right-hand side, $d = 1$.' }, { answer: 'abs(2*p - q + 2*r - 1)', why: 'The normal $(2, -1, 2)$ isn\'t a unit vector: divide by its length.' }]}>
+
+A paraglider is at <M t={'({p}, {q}, {r})'} /> above a hillside that is close to the plane $`2x - y + 2z = 1`$ (units of 10 m). How far is it from the slope, in those units?
+
+<Hint>
+
+The left side gives <P e="2*p - q + 2*r" />; subtract 1 and divide by $`\lVert(2, -1, 2)\rVert`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{\lvert {2*p} - {q} + {2*r} - 1\rvert}{\sqrt{4 + 1 + 4}} = \frac{{2*p - q + 2*r - 1}}{3} \approx {abs(2*p - q + 2*r - 1)/3},`} digits={2} display />
+
+about <P e="10*abs(2*p - q + 2*r - 1)/3" digits={0} /> m. Its height above the point directly below would be larger, since the slope tilts away.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="plane-closest-point" answer={['c/3', 'c/3', 'c/3']} difficulty="hard"
+	params={{ c: { min: 2, max: 9, value: 3 } }}
+	mistakes={[{ answer: ['c', 0, 0], why: 'That point is on the plane, but not the closest; the shortest route runs along the normal.' }]}>
+
+Find the point of the plane <M t={'x + y + z = {c}'} /> closest to the origin.
+
+<Steps>
+<Step answer="c/3">The line from the origin along the normal is $`t\,(1, 1, 1)`$. At what $`t`$ does it meet the plane?</Step>
+<Step answer={['c/3', 'c/3', 'c/3']}>So which point is it?</Step>
+</Steps>
+
+<Hint>
+
+Walk from the origin along the normal: $`\mathbf r(t) = t\,(1, 1, 1)`$.
+
+</Hint>
+
+<Hint>
+
+Find where that line meets the plane.
+
+</Hint>
+
+<Solution>
+
+<M t={'3t = {c}'} />, so <M t={'t = {c/3}'} digits={3} /> and the point is <M t={'({c/3}, {c/3}, {c/3})'} digits={3} />. Its distance <M t={String.raw`\sqrt3 \cdot {c/3}`} digits={3} /> matches <M t={String.raw`{c}/\sqrt3`} /> from the formula.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Seeing in 3D with two cameras">
+
+Every pixel of a camera corresponds to a ray into the world. A stereo rig sees the same point from two cameras, giving two rays, and intersecting them recovers where the point is in 3D. Real rays never quite meet because of noise, so in practice you take the spot where they come closest.
+
+</Callout>
+
+## What to remember
+
+A line is $`\mathbf p + t\,\mathbf d`$, in any dimension. In 3D, $`ax + by + cz = d`$ is a plane with normal $`(a, b, c)`$, and three points give a normal by a cross product.
+
+To intersect, substitute the line into the plane. Two planes meet along $`\mathbf n_1\times\mathbf n_2`$. Point to plane: plug in, subtract $`d`$, divide by $`\lVert\mathbf n\rVert`$.
+
+Three planes, or ten equations in ten unknowns, need a system. That's Gaussian elimination, next.

@@ -1,0 +1,411 @@
+---
+title: The Derivative
+description: How fast is something changing right now? Making sense of speed at an instant.
+keywords: [derivative, slope, tangent line, rate of change, difference quotient, instantaneous velocity, differentiable]
+minutes: 25
+section: Derivatives
+prerequisites: [calculus/computing-limits, calculus/limits-intuitively, foundations/linear-functions]
+warmup: ['calculus/computing-limits#factor-1', 'foundations/algebraic-expressions#expand-square', 'foundations/linear-functions#slope-two-points']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, P, M } from '#components';
+	import SecantToTangent from '#lib/demos/calculus/SecantToTangent.svelte';
+</script>
+
+The screen above the carriage door on your train says 58 km/h. But nobody timed the train over an hour, and the screen claims to know its speed at this very instant. In an instant you cover no distance in no time. Zero divided by zero, apparently, equals 58.
+
+Making sense of that is what the *derivative* is for.
+
+## Average speed is easy
+
+If $`f(x)`$ goes from $`f(a)`$ to $`f(b)`$ while $`x`$ goes from $`a`$ to $`b`$, the average rate of change is
+
+```math
+\frac{f(b) - f(a)}{b - a}.
+```
+
+On the graph, that's the slope of the line through the two points, called a *secant line*.
+
+<Callout type="example" title="A dropped ball">
+
+A dropped ball has fallen $`s(t) = 4.9t^2`$ metres after $`t`$ seconds. Between $`t = 1`$ and $`t = 3`$:
+
+```math
+\frac{s(3) - s(1)}{3 - 1} = \frac{44.1 - 4.9}{2} = 19.6 \text{ m/s}.
+```
+
+True, but not very useful: the ball was much slower at the start and much faster at the end.
+
+</Callout>
+
+## Shrink the interval
+
+Start at $`t = 1`$ and end a small step $`h`$ later:
+
+| $`h`$ | interval | average speed $`\frac{s(1+h) - s(1)}{h}`$ |
+| --- | --- | --- |
+| 1 | [1, 2] | 14.7 m/s |
+| 0.1 | [1, 1.1] | 10.29 m/s |
+| 0.01 | [1, 1.01] | 9.849 m/s |
+| 0.001 | [1, 1.001] | 9.8049 m/s |
+
+The averages head for 9.8 m/s. We never divided by zero, only by small numbers, and watched where the answers went. That destination is a *limit*, and it is the speed at $`t = 1`$.
+
+Drag $`h`$ towards zero below. The secant through $`P`$ and $`Q`$ settles onto the *tangent line*, which just grazes the curve at $`P`$.
+
+<SecantToTangent />
+
+## The definition
+
+<Callout type="definition" title="Derivative">
+
+The *derivative* of $`f`$ at $`a`$ is
+
+```math
+f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h},
+```
+
+if the limit exists. Then $`f`$ is *differentiable* at $`a`$.
+
+</Callout>
+
+Three ways to read $`f'(a)`$, all the same number:
+
+1. **Slope** of the tangent line at $`a`$.
+2. **Rate** of change of $`f`$ at $`a`$.
+3. **Exchange rate:** nudge the input by $`h`$ and the output moves by about $`f'(a)\,h`$.
+
+The third looks dullest and is the one engineers use most.
+
+<Callout type="example" title="By hand">
+
+Find $`f'(3)`$ for $`f(x) = x^2`$.
+
+```math
+\begin{aligned}
+f'(3) &= \lim_{h\to 0} \frac{(3+h)^2 - 3^2}{h}
+       = \lim_{h\to 0} \frac{6h + h^2}{h} \\
+      &= \lim_{h\to 0} (6 + h) = 6.
+\end{aligned}
+```
+
+Cancel $`h`$ while it's still non-zero, then let it shrink. Expand, simplify, cancel, limit: you'll do this a lot.
+
+</Callout>
+
+<FadedExample title="Find f'(1) for f(x) = x² + x">
+<Line>Write the quotient: $`\dfrac{f(1+h) - f(1)}{h} = \dfrac{(1+h)^2 + (1+h) - 2}{h}`$.</Line>
+<Line answer="3h + h^2" vars={['h']} prompt="Expanded and simplified, the top is">The top is $`1 + 2h + h^2 + 1 + h - 2 = 3h + h^2`$.</Line>
+<Line>Cancel $`h`$: the quotient is $`3 + h`$.</Line>
+<Line answer={3} prompt="Let h → 0: f'(1) =">So $`f'(1) = 3`$.</Line>
+</FadedExample>
+
+<Exercise id="def-at-point" params={{ a: [2, 7] }} answer="2*a" difficulty="easy">
+
+Use the definition to find <M t={"f'({a})"} /> for $`f(x) = x^2`$.
+
+<Hint>
+
+Expand <M t={String.raw`({a}+h)^2`} /> in <M t={String.raw`\dfrac{({a}+h)^2 - {a^2}}{h}`} />.
+
+</Hint>
+
+<Hint>
+
+You should reach <M t={'{2*a} + h'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f'({a}) = \lim_{h\to 0}\frac{{2*a}h + h^2}{h} = \lim_{h\to 0}({2*a} + h) = {2*a}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ball-speed" params={{ T: { list: [3, 4, 5], value: 3 } }} answer="9.8*T" unit="m/s" difficulty="easy"
+	mistakes={[
+		{ answer: '4.9*T^2', why: 'That is how far the ball has fallen by then, not how fast it is going.' },
+		{ answer: '4.9*T', why: 'That is the average speed since it was let go; the ball is speeding up, so the speed at the end is more.' }
+	]}>
+
+How fast is the ball, $`s(t) = 4.9t^2`$, falling at <M t={'t = {T}'} /> s?
+
+<Hint>
+
+Same steps as the example, with <M t={String.raw`\dfrac{4.9({T}+h)^2 - {4.9*T^2}}{h}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{4.9({2*T}h + h^2)}{h} = 4.9({2*T} + h) \to {9.8*T} \text{ m/s}.`} display />
+
+About <P e="9.8*T*3.6" digits={0} /> km/h, <P e="T" /> seconds after letting go.
+
+</Solution>
+
+</Exercise>
+
+## The derivative as a function
+
+Leave the point as $`x`$ instead of fixing it:
+
+```math
+f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}.
+```
+
+Now $`f'`$ is a function that gives the slope anywhere. For $`f(x) = x^2`$:
+
+```math
+f'(x) = \lim_{h\to 0} \frac{2xh + h^2}{h} = 2x.
+```
+
+Downhill on the left, flat at the bottom, steeper and steeper on the right. Move $`a`$ and watch: where the curve is steep, the dashed slope line is far from zero.
+
+<FunctionPlot
+	fns={[{ fn: 'a*x^2', label: 'f(x) = a·x²' }, { fn: '2*a*x', label: "f'(x) = 2a·x", dash: true }]}
+	params={{ a: { min: -2, max: 2, value: 0.5, step: 0.1 } }}
+	bbox={[-4, 6, 4, -6]}
+	caption="A function (solid) and its derivative (dashed)."
+/>
+
+<Callout type="key">
+
+$`f' > 0`$: going up. $`f' < 0`$: going down. $`f' = 0`$: flat, as at the top of a hill or the bottom of a valley. That's how calculus finds maxima and minima.
+
+</Callout>
+
+<Exercise id="deriv-linear" params={{ m: { min: 2, max: 9, value: 3 }, c: { min: 1, max: 9, value: 5 } }} where="m != c" answer="m" difficulty="easy"
+	mistakes={[{ answer: 'c', why: 'That is where the line crosses the y-axis, not how steep it is.' }]}>
+
+Find $`f'(x)`$ for <M t={'f(x) = {m}x + {c}'} />. Guess first, then check with the definition.
+
+<Hint>
+
+It's a straight line. What's its slope?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{m}(x+h) + {c} - ({m}x + {c})}{h} = \frac{{m}h}{h} = {m}.`} display />
+
+A line is its own tangent, so its derivative is its slope.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="deriv-cube" answer="3x^2" difficulty="medium">
+
+Use the definition to find $`f'(x)`$ for $`f(x) = x^3`$.
+
+<Hint>
+
+$`(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3`$.
+
+</Hint>
+
+<Hint>
+
+After cancelling you should have $`3x^2 + 3xh + h^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{3x^2h + 3xh^2 + h^3}{h} = 3x^2 + 3xh + h^2 \xrightarrow{h\to 0} 3x^2.
+```
+
+Compare with $`x^2 \to 2x`$. Spot the pattern? It's the next lesson.
+
+</Solution>
+
+</Exercise>
+
+## Notation
+
+Calculus was invented twice, by Newton and Leibniz, so it has several notations:
+
+| Notation | Say it as | Used in |
+| --- | --- | --- |
+| $`f'(x)`$ | "f prime of x" | maths |
+| $`\dfrac{dy}{dx}`$ | "dee y by dee x" | science and engineering |
+| $`\dot{x}`$ | "x dot" | physics, rates in time |
+| $`D_x f`$ | "D x of f" | operator notation |
+
+Get comfortable with $`\frac{dy}{dx}`$: a tiny change in $`y`$ over the tiny change in $`x`$ that caused it. It isn't really a fraction, but it usually behaves like one.
+
+<Callout type="history" title="Who got there first?">
+
+Newton had his calculus in the 1660s but didn't publish. Leibniz published his own in 1684. In 1712 a Royal Society committee ruled for Newton. Its report was largely written by Newton, the Society's president. Leibniz's notation won anyway.
+
+</Callout>
+
+## When there is no derivative
+
+You need one sensible, non-vertical tangent. Three ways to fail:
+
+- **Corner:** $`|x|`$ at 0. Slope $`-1`$ on the left, $`+1`$ on the right.
+- **Vertical tangent:** $`\sqrt[3]{x}`$ at 0. The secant slopes blow up.
+- **Jump:** no tangent at all.
+
+<FunctionPlot fns={[{ fn: 'abs(x)', label: '|x|' }, { fn: 'nthRoot(x, 3)', label: '∛x' }]} bbox={[-3, 3, 3, -2]} caption="|x| has a corner at 0; ∛x has a vertical tangent at 0." />
+
+<Callout type="theorem" title="Differentiable implies continuous">
+
+If $`f`$ is differentiable at $`a`$, it is continuous there. Not the other way round: $`|x|`$ is continuous at 0 but has no derivative.
+
+</Callout>
+
+<Exercise id="not-differentiable" difficulty="medium">
+
+Where does $`g(x) = |x - 2|`$ have no derivative?
+
+<Choice why="The corner of $|x|$ is at 0, but here it has moved with the shift.">$`x = 0`$</Choice>
+<Choice correct>$`x = 2`$</Choice>
+<Choice why="Replacing $x$ by $x - 2$ shifts the graph right, not left.">$`x = -2`$</Choice>
+<Choice why="Continuous everywhere, yes, but the graph has a corner where $x - 2 = 0$.">It is differentiable everywhere</Choice>
+
+<Hint>
+
+It's $`|x|`$ shifted sideways. Where did the corner go?
+
+</Hint>
+
+<Solution>
+
+$`|x|`$ moved 2 to the right, so the corner is at $`x = 2`$.
+
+</Solution>
+
+</Exercise>
+
+## In the real world
+
+Velocity is the derivative of position. In business, the cost of making one more croissant, the *marginal cost*, is the derivative of total cost.
+
+<Callout type="engineering" title="Inside a capacitor">
+
+A capacitor's current is $`i = C\,\dfrac{dv}{dt}`$: it depends on how fast the voltage changes, not on the voltage. Steady voltage, no current. Sudden change, a big spike. That's how a defibrillator pushes its stored charge through a patient's chest in a few milliseconds.
+
+</Callout>
+
+<Exercise id="sign-of-derivative" difficulty="easy">
+
+The sun comes out after a snowfall, and the depth of snow on a lawn, $`V(t)`$ (in cm), is going down at $`t = 5`$ min. What do you know about $`V'(5)`$?
+
+<Choice why="A positive rate means the depth is growing.">$`V'(5) > 0`$</Choice>
+<Choice correct>$`V'(5) < 0`$</Choice>
+<Choice why="A zero rate means the depth is momentarily not changing, but it is going down.">$`V'(5) = 0`$</Choice>
+<Choice why="Knowing whether something is rising or falling already gives the sign of its rate.">Nothing, without a formula for $`V`$</Choice>
+
+<Hint>
+
+What sign does a rate have when something is shrinking?
+
+</Hint>
+
+<Solution>
+
+Going down means a negative rate: $`V'(5) < 0`$, in cm per minute.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="marginal-croissant" params={{ b: { list: [0.5, 0.4, 0.6], value: 0.5 }, q: { list: [100, 150, 200, 250, 300], value: 100 } }} answer="b + 0.002*q" unit="€" difficulty="medium"
+	mistakes={[{ answer: '(200 + b*q + 0.001*q^2)/q', why: 'That is the average cost per croissant so far, not the cost of one more.' }]}>
+
+A bakery's cost of making $`x`$ croissants a day is <M t={'C(x) = 200 + {b}x + 0.001x^2'} /> euros. Use the definition to find <M t={"C'({q})"} />, the marginal cost: roughly what the <P e="q + 1" />st croissant costs to make.
+
+<Hint>
+
+<M t={String.raw`C({q} + h) - C({q}) = {b}h + 0.001({2*q}h + h^2)`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{C({q}+h) - C({q})}{h} = {b} + {0.002*q} + 0.001h \xrightarrow{h\to0} {b + 0.002*q}.`} display />
+
+About €<P e="b + 0.002*q" money />. The $`x^2`$ term (overtime, a second oven) makes each extra croissant a little dearer than the last.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pizza-nudge" params={{ R: { min: 12, max: 20, value: 15 }, d: { list: [0.5, 0.2], value: 0.5 } }} answer="2*pi*R*d" unit="cm²" difficulty="medium"
+	mistakes={[
+		{ answer: '2*pi*R', why: "That is the rate, in cm² per cm of radius; multiply it by the nudge $h$." },
+		{ answer: 'pi*((R+d)^2 - R^2)', why: 'That is the exact difference; the question asks for the estimate from the derivative.' }
+	]}>
+
+A pizza of radius $`r`$ cm has area $`A(r) = \pi r^2`$, and <M t={String.raw`A'({R}) = {2*R}\pi`} />. Using "output moves by about $`f'(a)\,h`$", about how much more pizza is a <P e="R + d" /> cm radius than a <P e="R" /> cm one? Exact, or to 3 significant figures.
+
+<Hint>
+
+Here <M t={'h = {d}'} /> cm.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A'({R}) \cdot {d} = {2*R}\pi \cdot {d} = {2*R*d}\pi \approx {2*pi*R*d}`} digits={1} /> cm². The exact difference is <M t={String.raw`\pi({R+d}^2 - {R}^2) \approx {pi*((R+d)^2 - R^2)}`} digits={1} /> cm², so the estimate is within <P e="100*d/(2*R + d)" digits={0} />%. It's the length of the crust, $`2\pi r`$, times the extra half-centimetre.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tangent-line" params={{ a: { min: 1, max: 5, value: 2 } }} answer="2*a*x - a^2" difficulty="medium"
+	mistakes={[{ answer: '2*x', why: "That is the slope function $f'(x)$. A tangent line has one fixed slope, $f'(a)$ at the point." }]}>
+
+Find the tangent line to $`y = x^2`$ at <M t={'({a}, {a^2})'} />. Type $`y = \ldots`$ or just the right-hand side.
+
+<Hint>
+
+The slope is <M t={"f'({a})"} /> for $`f(x) = x^2`$, which you can get from the definition.
+
+</Hint>
+
+<Hint>
+
+Use $`y = y_0 + m(x - x_0)`$.
+
+</Hint>
+
+<Solution>
+
+Slope <P e="2*a" />, so <M t={'y = {a^2} + {2*a}(x - {a}) = {2*a}x - {a^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-derivative" difficulty="medium">
+
+Why can't you just put $`h = 0`$ in the difference quotient? Explain in two sentences.
+
+<Hint>
+
+Try it. What do you get on top and on the bottom?
+
+</Hint>
+
+<Solution>
+
+$`h = 0`$ gives $`\frac{0}{0}`$, which means nothing. Instead we keep $`h`$ small but non-zero, cancel it, and ask what the result approaches.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+The derivative is the limit of average rates over shrinking intervals: the slope of the tangent, and how much the output moves per nudge of the input. Its sign says up or down. It doesn't exist at corners, vertical tangents and jumps.
+
+Next lesson, the patterns you've spotted become rules, and $`x^7 - 3x^2 + 5`$ takes ten seconds instead of ten lines.

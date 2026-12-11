@@ -1,0 +1,571 @@
+---
+title: Linear Regression
+description: The best straight line through data, how well it fits, and whether the trend is real.
+keywords: [linear regression, least squares, regression line, slope, intercept, residual, residual plot, R squared, coefficient of determination, prediction, extrapolation, standard error of slope, regression to the mean]
+minutes: 45
+section: Inference
+prerequisites: [probability-statistics/joint-distributions-and-correlation, probability-statistics/t-tests-and-comparing-groups, probability-statistics/hypothesis-testing]
+warmup: ['probability-statistics/joint-distributions-and-correlation#corr-sample', 'probability-statistics/t-tests-and-comparing-groups#one-sample-t']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import RegressionDraggable from '#lib/demos/probability-statistics/RegressionDraggable.svelte';
+	import RegressionResidualPatterns from '#lib/demos/probability-statistics/RegressionResidualPatterns.svelte';
+	import TotalVsResidualSquares from '#lib/demos/probability-statistics/TotalVsResidualSquares.svelte';
+</script>
+
+A start-up varies its weekly ad spend and counts sign-ups. The marketing lead wants to know three things: how many sign-ups €4,000 will buy, what each extra €1,000 is worth, and whether the pattern is real or a few lucky weeks.
+
+[Correlation](/learn/probability-statistics/joint-distributions-and-correlation) only says how strongly two things move together. *Linear regression* gives an equation for the trend, so you can predict, put a number on the effect, and attach uncertainty to it.
+
+## The idea: a line through a cloud
+
+Five weeks of ad spend $`x`$ (thousand €) and sign-ups $`y`$ (hundreds):
+
+| week | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| ad spend $`x`$ | 1 | 2 | 3 | 4 | 5 |
+| sign-ups $`y`$ | 5 | 8 | 8 | 11 | 13 |
+
+No straight line hits every point. We want the line $`\hat y = a + bx`$ that fits best, where the hat means "predicted".
+
+The vertical gap between a point and the line is its *residual*:
+
+```math
+e_i = y_i - \hat y_i = y_i - (a + b x_i).
+```
+
+Positive means above the line. Adding residuals is useless, since they cancel, so we add their squares.
+
+The red line below is always the best in that sense. Drag points and watch it respond. Then tick *try your own line* and try to beat its SSE.
+
+<RegressionDraggable />
+
+Drag one point far up at the right edge: a single point can tilt the whole line. And however you set your own line, you won't get below the red one.
+
+## Least squares
+
+<Callout type="definition" title="Least-squares regression line">
+
+The *least-squares line* $`\hat y = a + bx`$ minimises the *sum of squared errors*
+
+```math
+\text{SSE} = \sum_{i=1}^n \big(y_i - a - b x_i\big)^2.
+```
+
+Its slope and intercept are
+
+```math
+b = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2} = r\,\frac{s_y}{s_x}, \qquad a = \bar y - b\,\bar x.
+```
+
+</Callout>
+
+Set both [partial derivatives](/learn/multivariable/partial-derivatives) of SSE to zero. $`\partial\,\text{SSE}/\partial a = -2\sum (y_i - a - bx_i) = 0`$ gives $`a = \bar y - b\bar x`$, and $`\partial\,\text{SSE}/\partial b = 0`$ then gives $`b`$. So the line always passes through $`(\bar x, \bar y)`$, and the residuals always sum to zero.
+
+$`b = r\,s_y/s_x`$ is the link to correlation: the slope is $`r`$ converted into units of $`y`$ per unit of $`x`$. In z-scores, the slope is $`r`$.
+
+<Callout type="example" title="Fitting the ad-spend line by hand">
+
+**Means.** $`\bar x = 3`$, $`\bar y = 45/5 = 9`$.
+
+**Deviations.** $`x_i - \bar x`$: $`-2, -1, 0, 1, 2`$. $`y_i - \bar y`$: $`-4, -1, -1, 2, 4`$.
+
+**Sums.**
+
+```math
+\begin{aligned}
+S_{xy} &= \textstyle\sum (x_i - \bar x)(y_i - \bar y) = 8 + 1 + 0 + 2 + 8 = 19, \\
+S_{xx} &= \textstyle\sum (x_i - \bar x)^2 = 4 + 1 + 0 + 1 + 4 = 10.
+\end{aligned}
+```
+
+**Slope and intercept.** $`b = 19/10 = 1.9`$ and $`a = 9 - 1.9 \times 3 = 3.3`$.
+
+```math
+\hat y = 3.3 + 1.9\,x.
+```
+
+Each extra €1,000 goes with about 190 more sign-ups. At €4,000, $`\hat y(4) = 3.3 + 7.6 = 10.9`$: about 1,090.
+
+</Callout>
+
+<FadedExample title="Fit a line to x = 0, 1, 2, 3, 4 and y = 1, 3, 4, 6, 6">
+<Line>Means: $`\bar x = 2`$, $`\bar y = 20/5 = 4`$.</Line>
+<Line>Deviations: $`x_i - \bar x = -2, -1, 0, 1, 2`$ and $`y_i - \bar y = -3, -1, 0, 2, 2`$.</Line>
+<Line answer="13" prompt="S_xy =">$`S_{xy} = 6 + 1 + 0 + 2 + 4 = 13`$, and $`S_{xx} = 10`$.</Line>
+<Line answer="1.3" prompt="b =">$`b = 13/10 = 1.3`$.</Line>
+<Line answer="1.4" prompt="a =">$`a = 4 - 1.3 \times 2 = 1.4`$, so $`\hat y = 1.4 + 1.3x`$.</Line>
+</FadedExample>
+
+<Exercise id="slope-from-r" params={{ r: { list: [0.4, 0.5, 0.6, 0.7, 0.8], value: 0.6 }, sx: { min: 2, max: 8, value: 5 }, sy: { min: 5, max: 20, step: 5, value: 10 } }} where="sx != sy" answer="r*sy/sx" difficulty="easy"
+	mistakes={[{ answer: 'r*sx/sy', why: 'The ratio is upside down: the slope is in units of $y$ per unit of $x$.' }]}>
+
+At a beach café, daily hours of sunshine $`x`$ have <M t={'s_x = {sx}'} />, daily sales $`y`$ (in tens of euros) have <M t={'s_y = {sy}'} />, and <M t={'r = {r}'} />. What is the slope of the least-squares line for predicting sales from sunshine?
+
+<Hint>
+
+$`b = r\,s_y/s_x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`b = {r} \times {sy} / {sx} = {r*sy/sx}`} digits={4} /> tens of euros per hour of sunshine, i.e. about €<P e="10*r*sy/sx" money />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="intercept" params={{ xbar: { min: 15, max: 30, value: 20 }, ybar: { min: 40, max: 80, step: 5, value: 50 }, b: { list: [0.8, 1.2, 1.5], value: 1.2 } }} where="ybar - b*xbar > 5" answer="ybar - b*xbar" difficulty="easy"
+	mistakes={[{ answer: 'ybar + b*xbar', why: 'Sign slip: from $\\bar y = a + b\\bar x$, you subtract $b\\bar x$ to get $a$.' }]}>
+
+For a sample of small bird species, wingspan $`x`$ averages <M t={String.raw`\bar x = {xbar}`} /> cm and body mass $`y`$ averages <M t={String.raw`\bar y = {ybar}`} /> g. The least-squares slope is <M t={'b = {b}'} /> g per cm. Find the intercept $`a`$.
+
+<Hint>
+
+The line passes through $`(\bar x, \bar y)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`a = {ybar} - {b} \times {xbar} = {ybar} - {b*xbar} = {ybar - b*xbar}`} />, so <M t={String.raw`\hat y = {ybar - b*xbar} + {b}x`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="hand-fit" answer="0.5 + 1.4x" difficulty="medium"
+	mistakes={[{ answer: '1.4 + 0.5x', why: 'Slope and intercept have swapped places: the slope multiplies $x$.' }]}>
+
+A sensor is tested at $`x`$ = 1, 2, 3, 4 (tens of °C) and reads $`y`$ = 2, 3, 5, 6 (volts). Find the least-squares line $`\hat y = a + bx`$. Enter the right-hand side.
+
+<Hint>
+
+$`\bar x = 2.5`$, $`\bar y = 4`$; deviations $`-1.5, -0.5, 0.5, 1.5`$ and $`-2, -1, 1, 2`$.
+
+</Hint>
+
+<Hint>
+
+$`S_{xy} = 7`$ and $`S_{xx} = 5`$.
+
+</Hint>
+
+<Solution>
+
+$`S_{xy} = 3 + 0.5 + 0.5 + 3 = 7`$ and $`S_{xx} = 2.25 + 0.25 + 0.25 + 2.25 = 5`$, so $`b = 7/5 = 1.4`$ and $`a = 4 - 1.4 \times 2.5 = 0.5`$:
+
+```math
+\hat y = 0.5 + 1.4x.
+```
+
+That's a calibration line: solve for $`x`$ to turn a reading into a temperature.
+
+</Solution>
+
+</Exercise>
+
+## Prediction, residuals and extrapolation
+
+Predicting is substitution. For the ad data:
+
+| $`x`$ | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| observed $`y`$ | 5 | 8 | 8 | 11 | 13 |
+| fitted $`\hat y = 3.3 + 1.9x`$ | 5.2 | 7.1 | 9.0 | 10.9 | 12.8 |
+| residual $`y - \hat y`$ | −0.2 | 0.9 | −1.0 | 0.1 | 0.2 |
+
+The residuals sum to 0, and $`\text{SSE} = 0.04 + 0.81 + 1 + 0.01 + 0.04 = 1.9`$.
+
+<Exercise id="predict-residual" params={{ age: { min: 15, max: 40, step: 5, value: 25 }, d: { min: -6, max: 6, value: 4 } }} where="d != 0" answer="d" difficulty="easy"
+	mistakes={[{ answer: '-d', why: 'That is predicted minus observed. A residual is observed minus predicted.' }]}>
+
+A model predicts a tree's girth (cm) from its age $`x`$ (years) as $`\hat y = 26 + 1.2x`$. A <P e="age" />-year-old tree has a girth of <P e="26 + 1.2*age + d" /> cm. What is the residual, in cm?
+
+<Hint>
+
+Predict first, then observed minus predicted.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\hat y = 26 + {1.2*age} = {26 + 1.2*age}`} />, so the residual is <M t={'{26 + 1.2*age + d} - {26 + 1.2*age} = {d}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="interpret-slope" difficulty="easy">
+
+A used-car study fits $`\widehat{\text{price}} = 21{,}000 - 1{,}500 \times \text{age}`$ (euros, years). Which is the best interpretation of the slope?
+
+<Choice why="The price at age 0 is the intercept, €21,000, not the slope.">A new car costs €1,500</Choice>
+<Choice correct>On average, each extra year of age is associated with a price about €1,500 lower</Choice>
+<Choice why="The line describes the average trend; individual cars scatter around it.">Every car loses exactly €1,500 per year</Choice>
+<Choice why="The slope is in euros per year, not a percentage, and an observational fit doesn't show cause.">Ageing a car by a year causes it to lose 1,500% of its value</Choice>
+
+<Hint>
+
+The slope is the change in predicted $`y`$ per unit of $`x`$.
+
+</Hint>
+
+<Solution>
+
+Cars a year apart differ by €1,500 on average. Individual cars scatter around the line, and the price at age 0 is the intercept.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="Don't extrapolate">
+
+The line is only trustworthy over the $`x`$ values you had. The ad data run from €1,000 to €5,000 a week. At €50,000 the market will have saturated long before the line notices.
+
+</Callout>
+
+<Exercise id="extrapolation" difficulty="medium">
+
+A child's height grew roughly linearly from age 3 to 10, with $`\widehat{\text{height}} = 85 + 6 \times \text{age}`$ (cm). What is the main problem with predicting height at 40?
+
+<Choice why="Children do grow, so a positive slope is right over ages 3 to 10.">The slope should be negative</Choice>
+<Choice why="Rounding can't turn a real height into 325 cm; the line itself is being used where it doesn't hold.">The prediction of 325 cm is just a rounding error</Choice>
+<Choice correct>Age 40 is far outside the data range, and growth stops in the late teens, so the linear trend doesn't continue</Choice>
+<Choice why="Over ages 3 to 10 they are strongly correlated; the trouble is the age you plug in.">Height and age are not correlated</Choice>
+
+<Hint>
+
+Plug in 40, then compare with the ages used for the fit.
+
+</Hint>
+
+<Solution>
+
+The line says $`85 + 240 = 325`$ cm. It was fitted on ages 3 to 10, and growth stops.
+
+</Solution>
+
+</Exercise>
+
+## How good is the fit? R²
+
+Compare two sums of squares. The *total variation* $`\text{SST} = \sum (y_i - \bar y)^2`$ is the error from predicting everyone with $`\bar y`$. The *unexplained variation* $`\text{SSE} = \sum (y_i - \hat y_i)^2`$ is what's left after using the line.
+
+<Callout type="definition" title="Coefficient of determination">
+
+```math
+R^2 = 1 - \frac{\text{SSE}}{\text{SST}}.
+```
+
+$`R^2`$ is the fraction of the variation in $`y`$ explained by the linear relationship with $`x`$: 0 means no better than the mean, 1 means a perfect line. With one $`x`$, $`R^2 = r^2`$.
+
+</Callout>
+
+For the ad data, $`\text{SST} = 16 + 1 + 1 + 4 + 16 = 38`$ and $`\text{SSE} = 1.9`$, so
+
+```math
+R^2 = 1 - \frac{1.9}{38} = 0.95, \qquad r = +\sqrt{0.95} \approx 0.975.
+```
+
+<TotalVsResidualSquares />
+
+The sign of $`r`$ is the sign of the slope.
+
+<Callout type="tip" title="What is a good R²?">
+
+Depends on the field. A physics calibration line under 0.999 is suspect; in medicine, 0.2 can be a real finding. A high $`R^2`$ doesn't mean the model is right, as you're about to see.
+
+</Callout>
+
+<Exercise id="r-from-sse" params={{ sst: { min: 100, max: 400, step: 50, value: 200 }, sse: { min: 20, max: 150, step: 10, value: 50 } }} where="sse <= 0.8*sst and sse >= 0.1*sst" answer="-sqrt(1 - sse/sst)" tol={0.002} difficulty="medium"
+	mistakes={[
+		{ answer: 'sqrt(1 - sse/sst)', why: 'Right size, wrong sign: $r$ takes the sign of the slope.' },
+		{ answer: '-(1 - sse/sst)', why: 'That is $R^2$ with a minus sign. $r$ is its square root.' }
+	]}>
+
+Regressing fuel economy (km per litre) on car weight gives <M t={String.raw`\text{SST} = {sst}`} /> and <M t={String.raw`\text{SSE} = {sse}`} />, with a negative slope. What is $`r`$?
+
+<Hint>
+
+$`R^2 = 1 - \text{SSE}/\text{SST}`$.
+
+</Hint>
+
+<Hint>
+
+$`r = \pm\sqrt{R^2}`$, with the slope's sign.
+
+</Hint>
+
+<Solution>
+
+<M t={'R^2 = 1 - {sse}/{sst} = {1 - sse/sst}'} digits={4} />, so <M t={String.raw`|r| \approx {sqrt(1 - sse/sst)}`} digits={3} /> and <M t={String.raw`r \approx -{sqrt(1 - sse/sst)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Residual plots: checking the straight-line assumption
+
+You can fit a line to anything. A *residual plot*, residuals against $`x`$, tells you whether you should have. If the line is right, you see a shapeless band around zero.
+
+<RegressionResidualPatterns />
+
+The curved case gives a U of residuals with $`R^2`$ still around 0.90, so a high $`R^2`$ proves nothing about linearity. The fan shape means the scatter grows with $`x`$, which breaks the inference below; taking logs of $`y`$ often fixes it.
+
+<Exercise id="residual-shape" difficulty="medium">
+
+An analyst regresses diamond price on weight in carats and gets $`R^2 = 0.94`$. The residuals are positive for small and large stones and negative in the middle. What should she conclude?
+
+<Choice why="A high $R^2$ can hide a curve; the residual pattern is what shows it.">The fit is excellent because $`R^2`$ is above 0.9</Choice>
+<Choice correct>The relationship is curved; a straight line is the wrong model even though $`R^2`$ is high</Choice>
+<Choice why="Growing spread shows as a fan, not a U of signs.">The spread of prices increases with weight</Choice>
+<Choice why="One outlier is a single point; here a whole range of stones sits below the line.">There is an outlier among the medium stones</Choice>
+
+<Hint>
+
+A U means the line is too high in the middle and too low at the ends.
+
+</Hint>
+
+<Solution>
+
+The data curve away from the line. Jewellers agree: price per carat rises with size, so a big stone costs far more than two small ones. Fit a curve, or regress log price instead.
+
+</Solution>
+
+</Exercise>
+
+## The regression model and inference for the slope
+
+Five different weeks would give a different line. To ask whether the effect is real, we need a model of how the data arise.
+
+<Callout type="definition" title="Simple linear regression model">
+
+```math
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad \varepsilon_i \sim N(0, \sigma^2) \text{ independent.}
+```
+
+$`\beta_0`$ and $`\beta_1`$ are the unknown true intercept and slope; the errors $`\varepsilon_i`$ are the scatter around the true line. The least-squares $`a`$ and $`b`$ estimate them.
+
+</Callout>
+
+The assumptions spell **LINE**:
+
+- **L**inear: the mean of $`y`$ is a straight-line function of $`x`$ (no curve in the residual plot).
+- **I**ndependent errors (watch out for data collected over time).
+- **N**ormal errors, which matters less for large $`n`$ thanks to the [CLT](/learn/probability-statistics/law-of-large-numbers-and-clt).
+- **E**qual variance for all $`x`$ (no fan).
+
+### Standard error of the slope
+
+Estimate $`\sigma`$ from the residuals with the *residual standard error*
+
+```math
+s = \sqrt{\frac{\text{SSE}}{n - 2}}.
+```
+
+It's $`n - 2`$ because $`a`$ and $`b`$ used up two degrees of freedom. Then
+
+```math
+\operatorname{SE}(b) = \frac{s}{\sqrt{\sum (x_i - \bar x)^2}}.
+```
+
+Less scatter, more data, or a wider spread of $`x`$ all shrink it. That last one is a design tip: to pin down a slope, test over a wide range.
+
+### Testing and estimating the slope
+
+Does $`x`$ have any linear effect? That's a [hypothesis test](/learn/probability-statistics/hypothesis-testing) of $`H_0: \beta_1 = 0`$ against $`H_a: \beta_1 \neq 0`$. Under the model,
+
+```math
+t = \frac{b - 0}{\operatorname{SE}(b)}
+```
+
+follows a [t distribution](/learn/probability-statistics/t-tests-and-comparing-groups) with $`n - 2`$ df when $`H_0`$ is true. The [confidence interval](/learn/probability-statistics/confidence-intervals) is
+
+```math
+b \pm t^*\,\operatorname{SE}(b), \qquad t^* \text{ from the } t_{n-2} \text{ distribution.}
+```
+
+<Callout type="example" title="Is the ad effect real?">
+
+$`n = 5`$, $`\text{SSE} = 1.9`$, $`S_{xx} = 10`$, $`b = 1.9`$.
+
+**Residual standard error.** $`s = \sqrt{1.9/3} = \sqrt{0.633} \approx 0.796`$.
+
+**Standard error of the slope.** $`\operatorname{SE}(b) = 0.796/\sqrt{10} \approx 0.252`$.
+
+**Test statistic.** $`t = 1.9/0.252 \approx 7.55`$ on 3 df, two-sided $`p \approx 0.005`$.
+
+**95% confidence interval.** With $`t^* = 3.182`$:
+
+```math
+1.9 \pm 3.182 \times 0.252 = 1.9 \pm 0.80 = (1.10,\ 2.70).
+```
+
+Between 110 and 270 extra sign-ups per €1,000. Wide, because five weeks isn't much.
+
+</Callout>
+
+<Exercise id="slope-t" params={{ b: { min: 1.5, max: 4, step: 0.5, value: 2.5 }, se: { list: [0.5, 0.6, 0.8, 1], value: 0.8 } }} where="b/se > 2.2" answer="b/se" difficulty="medium">
+
+A workshop regresses 3D-printing time (minutes) on part mass (g) for 20 print jobs: <M t={'b = {b}'} /> min/g, <M t={String.raw`\operatorname{SE}(b) = {se}`} />. Compute $`t`$ for $`H_0: \beta_1 = 0`$.
+
+<Hint>
+
+$`t = b/\operatorname{SE}(b)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'t = {b}/{se} = {b/se}'} digits={3} /> on 18 df. Past 2.101, so reject at 5%.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="slope-ci" params={{ b: { min: 1.5, max: 4, step: 0.5, value: 2.5 }, se: { list: [0.5, 0.6, 0.8, 1], value: 0.8 } }} where="b - 2.101*se > 0.2" answer="b - 2.101*se" tol={0.003} difficulty="hard"
+	mistakes={[
+		{ answer: 'b - 1.96*se', why: 'That uses the normal $z^* = 1.96$; with 18 df the t value is wider.' },
+		{ answer: 'b + 2.101*se', why: 'That is the upper end of the interval.' }
+	]}>
+
+A workshop regresses 3D-printing time (minutes) on part mass (g) for 20 print jobs: <M t={'b = {b}'} /> min/g, <M t={String.raw`\operatorname{SE}(b) = {se}`} />. Find the lower end of a 95% confidence interval for the true slope, with $`t^* = 2.101`$ for 18 df.
+
+<Steps>
+<Step answer="2.101*se" tol={0.003}>What is the margin of error?</Step>
+<Step answer="b + 2.101*se" tol={0.003}>And the upper end of the interval?</Step>
+</Steps>
+
+<Hint>
+
+$`b \pm t^*\,\operatorname{SE}(b)`$.
+
+</Hint>
+
+<Hint>
+
+The margin is <M t={String.raw`2.101 \times {se}`} />.
+
+</Hint>
+
+<Solution>
+
+Margin: <M t={String.raw`2.101 \times {se} = {2.101*se}`} digits={3} />. Interval: <M t={String.raw`{b} \pm {2.101*se} = ({b - 2.101*se},\ {b + 2.101*se})`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="A significant slope is not a causal effect">
+
+A small p-value says the association probably isn't a fluke, not that $`x`$ causes $`y`$. Maybe the start-up spent more before holidays, when people sign up anyway. Unless $`x`$ was randomised, suspect confounders: see [statistical thinking](/learn/probability-statistics/statistical-thinking).
+
+</Callout>
+
+<Callout type="engineering" title="The expanding universe">
+
+In 1929 Edwin Hubble plotted galaxies' recession speeds against their distances and found a straight line. Its slope is the Hubble constant.
+
+</Callout>
+
+<Exercise id="hubble-age" params={{ H: { list: [67, 68, 70, 72, 73], value: 70 } }} answer="3.086e19/H/3.156e7/1e9" tol={0.01} difficulty="hard">
+
+Regressing galaxies' recession speed $`v`$ (km/s) on distance $`d`$ (megaparsecs) gives a line through the origin with slope <M t={'H_0 = {H}'} /> km/s per Mpc. If every galaxy had always moved at its present speed, how long ago was everything in one place? Answer in billions of years. (1 Mpc = $`3.086 \times 10^{19}`$ km, 1 year = $`3.156 \times 10^{7}`$ s.)
+
+<Hint>
+
+Time is distance over speed, and $`d/v = 1/H_0`$ for every galaxy on the line.
+
+</Hint>
+
+<Hint>
+
+Convert $`1/H_0`$ to seconds by writing 1 Mpc in km.
+
+</Hint>
+
+<Steps>
+<Step answer="3.086e19/H" tol={0.01}>What is $`1/H_0`$ in seconds?</Step>
+<Step answer="3.086e19/H/3.156e7" tol={0.01}>And in years?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\frac{1}{H_0} = \frac{3.086 \times 10^{19}\ \text{km}}{{H}\ \text{km/s}} = {3.086e2/H} \times 10^{17}\ \text{s} = \frac{{3.086e2/H} \times 10^{17}}{3.156 \times 10^{7}}\ \text{years} \approx {3.086e19/H/3.156e7/1e9} \text{ billion years}.`} digits={2} display />
+
+A regression slope gives a first estimate of the age of the universe, close to the accepted 13.8 billion years.
+
+</Solution>
+
+</Exercise>
+
+## Regression to the mean
+
+In the 1880s Francis Galton regressed sons' heights on fathers' and found that very tall fathers had tall sons, but on average less tall than themselves. Short fathers' sons were less short. He called it "regression towards mediocrity", which is where the word comes from.
+
+In standard units, the prediction is
+
+```math
+\hat z_y = r\, z_x.
+```
+
+Unless $`|r| = 1`$, the prediction is always fewer SDs from average than $`x`$ is. Nothing pulls the sons back. An extreme father is partly genes, which his son shares, and partly luck, which he doesn't.
+
+<Exercise id="regress-mean" params={{ z: { min: 1, max: 3, step: 0.5, value: 2 } }} answer="0.5*z" unit="SD" difficulty="medium"
+	mistakes={[{ answer: 'z', why: 'That assumes the son is exactly as unusual as his father; the prediction is pulled towards the mean.' }]}>
+
+Fathers' and sons' heights correlate at about 0.5. A father is <P e="z" /> standard deviations above average. How many SDs above average is his son predicted to be?
+
+<Hint>
+
+$`\hat z_y = r\,z_x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\hat z_y = 0.5 \times {z} = {0.5*z}`} />: still tall, half as unusual.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="regress-mean-explain" difficulty="hard">
+
+Israeli air force flight instructors told Daniel Kahneman that praising a cadet after an excellent landing backfired, since the next one was usually worse, while shouting after a terrible landing worked. Explain what's really going on, and how you could test whether feedback matters.
+
+<Hint>
+
+Think of each landing as skill plus luck.
+
+</Hint>
+
+<Hint>
+
+You need a comparison group; how would you choose who gets which feedback?
+
+</Hint>
+
+<Solution>
+
+An excellent landing is usually skill plus good luck. The luck doesn't carry over, so the next landing tends to be worse. A terrible one is skill plus bad luck, so the next tends to be better. That's regression to the mean, and it happens whatever the instructor says.
+
+To test feedback, randomly assign cadets after extreme landings to praise, criticism or silence, and compare the next landings. Without a control group, criticism will always look effective.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+The least-squares line has slope $`b = S_{xy}/S_{xx} = r\,s_y/s_x`$ and passes through $`(\bar x, \bar y)`$. $`R^2`$ is the fraction of variation explained. Check the residual plot, because a high $`R^2`$ proves neither linearity nor causation.
+
+Test the slope with $`t = b/\operatorname{SE}(b)`$ on $`n - 2`$ df. Don't extrapolate, and expect extremes to be followed by something more ordinary.
+
+Every method here depends on how the data were collected, and that's the last lesson.

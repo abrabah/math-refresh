@@ -1,0 +1,442 @@
+---
+title: Systems of Linear ODEs
+description: Several quantities changing together, one matrix equation, and eigenvectors to untangle it.
+keywords: [system of ODEs, matrix form, state vector, eigenvalue method, eigenvector, phase plane, phase portrait, saddle, node, spiral, centre, trace-determinant plane, coupled tanks, generalised eigenvector, state space]
+minutes: 50
+section: Systems & beyond
+prerequisites: [linear-algebra/eigenvalues-and-eigenvectors, differential-equations/second-order-linear-homogeneous]
+warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/eigenvalues-and-eigenvectors#ev-vec', 'differential-equations/second-order-linear-homogeneous#char-roots']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import PhasePortrait from '#lib/demos/differential-equations/PhasePortrait.svelte';
+	import LinkedTanks from '#lib/demos/differential-equations/LinkedTanks.svelte';
+</script>
+
+Two brine tanks are joined by pipes, and salt flows back and forth between them. How fast tank 1 changes depends on tank 2, and the other way round. You can't write an equation for either tank on its own.
+
+That needs a *system* of equations. For linear ones, the tools you want are from linear algebra: matrices, eigenvalues and eigenvectors.
+
+## Matrix form
+
+Two coupled first-order linear equations,
+
+```math
+\begin{aligned}
+x_1' &= a\,x_1 + b\,x_2, \\
+x_2' &= c\,x_1 + d\,x_2,
+\end{aligned}
+```
+
+become one equation for a *state vector* $`\mathbf{x} = (x_1, x_2)^T`$:
+
+```math
+\mathbf{x}' = A\mathbf{x}, \qquad A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}.
+```
+
+It's $`y' = ky`$ with a matrix in place of a number. The initial condition is a vector, $`\mathbf{x}(0) = \mathbf{x}_0`$.
+
+<Callout type="key" title="Every higher-order equation is a system">
+
+Any $`n`$-th order equation is $`n`$ first-order ones. For $`y'' + py' + qy = 0`$, let $`x_1 = y`$ (position) and $`x_2 = y'`$ (velocity):
+
+```math
+x_1' = x_2, \qquad x_2' = -q\,x_1 - p\,x_2, \qquad\text{i.e.}\qquad \mathbf{x}' = \begin{pmatrix} 0 & 1 \\ -q & -p \end{pmatrix}\mathbf{x}.
+```
+
+Numerical solvers only ever see first-order systems, and engineers call this *state-space form*.
+
+</Callout>
+
+<Exercise id="to-system" params={{ p: { min: 1, max: 6, value: 3 }, q: { min: 1, max: 8, value: 2 } }} where="p != q" answer={[[0, 1], ['-q', '-p']]} type="matrix" difficulty="easy"
+	mistakes={[
+		{ answer: [[0, 1], ['q', 'p']], why: "Check the signs: $y''$ equals minus the other terms." },
+		{ answer: [[0, 1], ['-p', '-q']], why: 'The first column multiplies $x_1 = y$ and the second $x_2 = y\'$; the entries are swapped.' }
+	]}>
+
+Write <M t={String.raw`y'' + {p}y' + {q}y = 0`} /> as $`\mathbf{x}' = A\mathbf{x}`$ with $`x_1 = y`$, $`x_2 = y'`$. Enter $`A`$ as `[[a, b], [c, d]]`.
+
+<Hint>
+
+<M t={String.raw`x_2' = y'' = -{q}y - {p}y'`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A = \begin{pmatrix} 0 & 1 \\ -{q} & -{p} \end{pmatrix}.`} display />
+
+Its characteristic polynomial, <M t={String.raw`\lambda^2 + {p}\lambda + {q}`} />, is the original equation's. It always is.
+
+</Solution>
+
+</Exercise>
+
+## The eigenvalue method
+
+Guess a solution that keeps one direction $`\mathbf{v}`$ and just grows or shrinks:
+
+```math
+\mathbf{x}(t) = \mathbf{v}\,e^{\lambda t}.
+```
+
+Then $`\mathbf{x}' = \lambda\mathbf{v}e^{\lambda t}`$ must equal $`A\mathbf{v}\,e^{\lambda t}`$, so
+
+```math
+A\mathbf{v} = \lambda\mathbf{v}.
+```
+
+$`\lambda`$ is an *eigenvalue* and $`\mathbf{v}`$ an *eigenvector* (refresher: [eigenvalues and eigenvectors](/learn/linear-algebra/eigenvalues-and-eigenvectors)). The eigenvalues solve
+
+```math
+\det(A - \lambda I) = \lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0.
+```
+
+<Callout type="theorem" title="Solution with distinct real eigenvalues">
+
+If $`A`$ has real eigenvalues $`\lambda_1 \neq \lambda_2`$ with eigenvectors $`\mathbf{v}_1, \mathbf{v}_2`$, the general solution of $`\mathbf{x}' = A\mathbf{x}`$ is
+
+```math
+\mathbf{x}(t) = c_1\mathbf{v}_1e^{\lambda_1t} + c_2\mathbf{v}_2e^{\lambda_2t}.
+```
+
+The constants come from $`\mathbf{x}(0) = c_1\mathbf{v}_1 + c_2\mathbf{v}_2`$: write the initial state in the eigenvector basis.
+
+</Callout>
+
+Along each eigenvector the system is a plain exponential. Any other start is a mix of the two, each part growing or shrinking at its own rate. Eigenvectors untangle the coupling.
+
+<Callout type="example" title="A saddle">
+
+Solve $`\mathbf{x}' = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}\mathbf{x}`$.
+
+**Eigenvalues.** $`(1 - \lambda)^2 - 4 = 0`$, so $`\lambda_1 = 3`$, $`\lambda_2 = -1`$.
+
+**Eigenvectors.** For 3: $`\begin{pmatrix} -2 & 1 \\ 4 & -2 \end{pmatrix}\mathbf{v} = \mathbf{0}`$ gives $`\mathbf{v}_1 = (1, 2)^T`$. For $`-1`$: $`\begin{pmatrix} 2 & 1 \\ 4 & 2 \end{pmatrix}\mathbf{v} = \mathbf{0}`$ gives $`\mathbf{v}_2 = (1, -2)^T`$.
+
+**Solution.**
+
+```math
+\mathbf{x}(t) = c_1\begin{pmatrix} 1 \\ 2 \end{pmatrix}e^{3t} + c_2\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-t}.
+```
+
+Start exactly on the $`(1, -2)`$ line and you slide into the origin. Start anywhere else and you're flung out along $`(1, 2)`$. The origin is a *saddle*.
+
+</Callout>
+
+<FadedExample title="Solve x′ = Ax with A = [[2, 1], [1, 2]]">
+<Line>$`\det(A - \lambda I) = (2 - \lambda)^2 - 1 = 0`$.</Line>
+<Line answer="3" prompt="The larger eigenvalue λ₁ =">So $`\lambda_1 = 3`$ and $`\lambda_2 = 1`$.</Line>
+<Line answer="1" prompt="Eigenvector for λ₁ = 3 is (1, ?). ? =">$`\begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}\mathbf{v} = \mathbf{0}`$ gives $`\mathbf{v}_1 = (1, 1)^T`$; likewise $`\mathbf{v}_2 = (1, -1)^T`$.</Line>
+<Line>$`\mathbf{x}(t) = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{3t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{t}`$: both positive, an unstable node.</Line>
+</FadedExample>
+
+<Exercise id="sys-eigenvalues" params={{ a: { min: -1, max: 2, value: 1 }, s: { min: 2, max: 4, value: 2 } }} where="a != s and a != -s and a != 0" answer={['a + s', 'a - s']} type="set" difficulty="easy"
+	mistakes={[{ answer: ['-(a + s)', '-(a - s)'], why: 'Check the sign of the trace term: the polynomial is $\\lambda^2 - (\\operatorname{tr}A)\\lambda + \\det A$.' }]}>
+
+Without looking, find the eigenvalues of <M t={String.raw`\begin{pmatrix} {a} & 1 \\ {s^2} & {a} \end{pmatrix}`} />.
+
+<Hint>
+
+<M t={String.raw`\lambda^2 - (\operatorname{tr}A)\lambda + \det A = \lambda^2 - {2*a}\lambda + {a^2 - s^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(\lambda - {a + s})(\lambda - {a - s}) = 0`} />: <P e="a + s" /> and <P e="a - s" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-eigenvector" params={{ a: { min: -1, max: 2, value: 1 }, s: { min: 2, max: 4, value: 2 } }} where="a != s and a != -s and a != 0" answer={[1, 's']} difficulty="easy"
+	mistakes={[{ answer: [1, '-s'], why: 'That is the eigenvector for the other eigenvalue.' }]}>
+
+Find the eigenvector of <M t={String.raw`\begin{pmatrix} {a} & 1 \\ {s^2} & {a} \end{pmatrix}`} /> for <M t={String.raw`\lambda = {a + s}`} />, with first component 1. Enter it as `[v1, v2]`.
+
+<Hint>
+
+The first row of <M t={String.raw`(A - {a + s}I)\mathbf{v} = \mathbf{0}`} /> says <M t={String.raw`-{s}v_1 + v_2 = 0`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathbf{v} = (1, {s})`} />. Check: <M t={String.raw`A\mathbf{v} = ({a + s}, {s*(a + s)}) = {a + s}\mathbf{v}`} />. ✓
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-ivp" params={{ a: { min: -1, max: 2, value: 1 }, s: { min: 2, max: 4, value: 2 } }} where="a != s and a != -s and a != 0" answer="e^((a + s)*t) + e^((a - s)*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: '2*e^((a + s)*t)', why: 'The start $(2, 0)$ is not an eigenvector, so it needs both modes.' }]}>
+
+Solve <M t={String.raw`\mathbf{x}' = \begin{pmatrix} {a} & 1 \\ {s^2} & {a} \end{pmatrix}\mathbf{x}`} /> with $`\mathbf{x}(0) = (2, 0)^T`$. Enter $`x_1(t)`$.
+
+<Hint>
+
+Eigenvalues <P e="a + s" /> and <P e="a - s" />, eigenvectors <M t={String.raw`(1, {s})`} /> and <M t={String.raw`(1, -{s})`} />. Solve <M t={String.raw`c_1(1, {s}) + c_2(1, -{s}) = (2, 0)`} />.
+
+</Hint>
+
+<Solution>
+
+$`c_1 = c_2 = 1`$, so
+
+<M t={String.raw`x_1(t) = e^{{a + s}t} + e^{{a - s}t}, \qquad x_2(t) = {s}e^{{a + s}t} - {s}e^{{a - s}t}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Phase portraits
+
+Instead of plotting $`x_1`$ and $`x_2`$ against time, plot the path of $`(x_1(t), x_2(t))`$ in the *phase plane*. At each point, $`A\mathbf{x}`$ says which way the state moves, giving a direction field much like a slope field. A handful of typical paths is a *phase portrait*.
+
+For a linear system the origin is always an equilibrium, and the eigenvalues fix the whole picture. Try the presets, then drag the matrix entries and watch one type morph into another. Click to add a trajectory.
+
+<PhasePortrait />
+
+<Callout type="key" title="Classification of the origin">
+
+| Eigenvalues | Name | Picture |
+| --- | --- | --- |
+| real, both negative | **stable node** (sink) | all trajectories flow in, tangent to the slower eigenvector |
+| real, both positive | **unstable node** (source) | all trajectories flow out |
+| real, opposite signs | **saddle** | in along one eigenvector, out along the other; unstable |
+| complex, $`\alpha \pm i\beta`$ with $`\alpha < 0`$ | **stable spiral** | trajectories spiral in |
+| complex with $`\alpha > 0`$ | **unstable spiral** | trajectories spiral out |
+| purely imaginary, $`\pm i\beta`$ | **centre** | closed ellipses, periodic motion |
+
+The trace and determinant are enough (right-hand panel). $`\det A < 0`$: saddle. Otherwise $`\operatorname{tr}A < 0`$ is stable and $`> 0`$ unstable, with spirals above the parabola $`\det A = (\operatorname{tr}A)^2/4`$ and nodes below. Centres sit on the positive $`\det`$-axis.
+
+</Callout>
+
+<Exercise id="classify-node" difficulty="easy">
+
+Two adjoining rooms cool after the heating goes off. Each loses heat outdoors and swaps heat with the other through the shared wall, so their temperatures above outdoors obey $`\mathbf{x}' = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mathbf{x}`$. Classify the origin.
+
+<Choice correct>stable node</Choice>
+<Choice why="Both eigenvalues are negative, so trajectories flow in, not out.">unstable node</Choice>
+<Choice why="A saddle needs eigenvalues of opposite signs, $\det A < 0$; here $\det A = 3$.">saddle</Choice>
+<Choice why="A symmetric matrix has real eigenvalues, so there is no rotation.">stable spiral</Choice>
+
+<Hint>
+
+$`(\lambda + 2)^2 = 1`$.
+
+</Hint>
+
+<Solution>
+
+$`\lambda = -1, -3`$: real and negative, a stable node. The slow mode $`(1, 1)`$ is both rooms cooling together; the fast mode $`(1, -1)`$ is their difference evening out through the wall.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="spiral-threshold" params={{ b: { min: 1, max: 4, value: 1 } }} answer="b^2/4" difficulty="medium"
+	mistakes={[{ answer: 'b^2', why: 'Spirals need $(\\operatorname{tr}A)^2 < 4\\det A$: keep the 4.' }]}>
+
+In scaled units, a branch of stiffness $`k`$ that a bird has just landed on obeys <M t={String.raw`y'' + {b}y' + ky = 0`} />, which becomes <M t={String.raw`\mathbf{x}' = \begin{pmatrix} 0 & 1 \\ -k & -{b} \end{pmatrix}\mathbf{x}`} />. Above what value of $`k`$ is the origin a spiral, so that the branch bobs up and down?
+
+<Hint>
+
+Spirals need $`(\operatorname{tr}A)^2 - 4\det A < 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{b^2} - 4k < 0`} />, so <M t={String.raw`k > {b^2/4}`} />. Underdamped motion is a spiral in the phase plane; overdamped is a node.
+
+</Solution>
+
+</Exercise>
+
+## Complex eigenvalues
+
+If $`A`$ is real with eigenvalues $`\alpha \pm i\beta`$, the eigenvectors are complex too, $`\mathbf{v} = \mathbf{a} \pm i\mathbf{b}`$. The real and imaginary parts of $`\mathbf{v}e^{\lambda t}`$ are two real solutions. Euler's formula gives
+
+```math
+\mathbf{v}e^{\lambda t} = e^{\alpha t}(\mathbf{a} + i\mathbf{b})(\cos\beta t + i\sin\beta t),
+```
+
+so
+
+```math
+\mathbf{x}(t) = c_1e^{\alpha t}\left(\mathbf{a}\cos\beta t - \mathbf{b}\sin\beta t\right) + c_2e^{\alpha t}\left(\mathbf{a}\sin\beta t + \mathbf{b}\cos\beta t\right).
+```
+
+The state turns at angular frequency $`\beta`$ while its size scales like $`e^{\alpha t}`$.
+
+<Callout type="example" title="A spiral sink">
+
+Solve $`\mathbf{x}' = \begin{pmatrix} -1 & 2 \\ -2 & -1 \end{pmatrix}\mathbf{x}`$ with $`\mathbf{x}(0) = (1, 0)^T`$.
+
+$`(\lambda + 1)^2 + 4 = 0`$, so $`\lambda = -1 \pm 2i`$. For $`-1 + 2i`$: $`\begin{pmatrix} -2i & 2 \\ -2 & -2i \end{pmatrix}\mathbf{v} = \mathbf{0}`$ gives $`\mathbf{v} = (1, i)^T`$, so $`\mathbf{a} = (1, 0)^T`$ and $`\mathbf{b} = (0, 1)^T`$:
+
+```math
+\mathbf{x}(t) = c_1e^{-t}\begin{pmatrix} \cos 2t \\ -\sin 2t \end{pmatrix} + c_2e^{-t}\begin{pmatrix} \sin 2t \\ \cos 2t \end{pmatrix}.
+```
+
+$`(c_1, c_2) = (1, 0)`$, so $`x_1 = e^{-t}\cos 2t`$, $`x_2 = -e^{-t}\sin 2t`$: a clockwise spiral inwards.
+
+</Callout>
+
+<Exercise id="spiral-x2" params={{ a: { min: 1, max: 3, value: 1 }, w: { min: 3, max: 5, value: 3 } }} answer="-e^(-a*t)*sin(w*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(-a*t)*sin(w*t)', why: "Check the sign when you differentiate $\\cos$: it becomes $-\\sin$." }]}>
+
+The system <M t={String.raw`\mathbf{x}' = \begin{pmatrix} -{a} & {w} \\ -{w} & -{a} \end{pmatrix}\mathbf{x}`} /> with $`\mathbf{x}(0) = (1, 0)^T`$ has <M t={String.raw`x_1(t) = e^{-{a}t}\cos {w}t`} />. What is $`x_2(t)`$? Check it satisfies <M t={String.raw`x_2' = -{w}x_1 - {a}x_2`} />.
+
+<Hint>
+
+Differentiate <M t={String.raw`x_1 = e^{-{a}t}\cos {w}t`} /> and solve <M t={String.raw`x_1' = -{a}x_1 + {w}x_2`} /> for $`x_2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{w}x_2 = x_1' + {a}x_1 = -{w}e^{-{a}t}\sin {w}t`} />, so
+
+<M t={String.raw`x_2 = -e^{-{a}t}\sin {w}t.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="classify-centre" difficulty="medium">
+
+What does the phase portrait of $`\mathbf{x}' = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}\mathbf{x}`$ look like?
+
+<Choice why="Spiralling in needs a negative real part; the trace here is 0, so nothing decays.">spirals into the origin</Choice>
+<Choice correct>closed ellipses around the origin</Choice>
+<Choice why="A saddle needs $\det A < 0$; here $\det A = 4$.">a saddle</Choice>
+<Choice why="Straight-line paths come from real eigenvalues; these are $\pm 2i$.">straight lines into the origin</Choice>
+
+<Hint>
+
+It's $`y'' + 4y = 0`$ in disguise.
+
+</Hint>
+
+<Solution>
+
+$`\lambda = \pm 2i`$, a centre. In fact $`x_1^2 + x_2^2/4`$ stays constant, so the paths are ellipses.
+
+</Solution>
+
+</Exercise>
+
+## Repeated eigenvalues
+
+If $`\lambda`$ is a double eigenvalue with only one eigenvector $`\mathbf{v}`$, the second solution is
+
+```math
+\mathbf{x}_2(t) = (t\mathbf{v} + \mathbf{w})\,e^{\lambda t}, \qquad \text{where } (A - \lambda I)\mathbf{w} = \mathbf{v}.
+```
+
+$`\mathbf{w}`$ is a *generalised eigenvector*, and the portrait is a *degenerate node*: every path ends up tangent to the one eigenvector line. The next exercise has one, simple enough to solve equation by equation.
+
+<Exercise id="coupled-tanks" params={{ S: { min: 6, max: 20, step: 2, value: 10 } }} answer="S/e" tol={0.003} unit="kg" difficulty="hard"
+	mistakes={[{ answer: 'S', why: 'Salt keeps leaving tank 2 while it arrives, so it never holds all of it at once.' }]}>
+
+Two 50 L tanks are in series. Pure water enters tank 1 at 10 L/min, flows from tank 1 to tank 2 at 10 L/min, and leaves tank 2 at 10 L/min. Tank 1 starts with <P e="S" /> kg of salt, tank 2 with none. What is the largest amount of salt tank 2 ever holds?
+
+<LinkedTanks />
+
+<Steps>
+<Step answer="S*e^(-t/5)" vars={['t']}>What is $`x_1(t)`$, the salt in tank 1 ($`t`$ in minutes)?</Step>
+<Step answer="S*t*e^(-t/5)/5" vars={['t']}>Solve $`x_2' + \tfrac15x_2 = \tfrac15x_1`$ with $`x_2(0) = 0`$. What is $`x_2(t)`$?</Step>
+<Step answer={5} unit="min">At what time is $`x_2`$ largest?</Step>
+</Steps>
+
+<Hint>
+
+$`x_1' = -x_1/5`$ and $`x_2' = x_1/5 - x_2/5`$.
+
+</Hint>
+
+<Hint>
+
+With <M t={String.raw`x_1 = {S}e^{-t/5}`} />, solve <M t={String.raw`x_2' + \tfrac15x_2 = {S/5}e^{-t/5}`} /> with an integrating factor.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(e^{t/5}x_2)' = {S/5}`} />, so <M t={String.raw`x_2 = {S/5}te^{-t/5}`} />. Its maximum is at $`t = 5`$ min:
+
+<M t={String.raw`x_2(5) = {S}e^{-1} \approx {S/e} \text{ kg}.`} digits={3} display />
+
+That factor $`t`$ is the repeated eigenvalue $`-1/5`$ showing itself.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drug-peak" params={{ k1: { list: [0.5, 1, 1.5, 2], value: 1 }, k2: { list: [0.1, 0.2, 0.25], value: 0.2 } }} answer="ln(k1/k2)/(k1 - k2)" unit="h" difficulty="hard"
+	mistakes={[{ answer: 'ln(k1/k2)/(k1 + k2)', why: 'At the peak the exponentials combine as $e^{(k_1 - k_2)t}$: their rates subtract.' }]}>
+
+In a radioactive decay chain, a parent isotope ($`x_1`$) decays into a daughter ($`x_2`$) at rate <M t={String.raw`{k1}\,x_1`} /> per hour, and the daughter decays at rate <M t={String.raw`{k2}\,x_2`} /> per hour, so <M t={String.raw`x_1' = -{k1}x_1`} />, <M t={String.raw`x_2' = {k1}x_1 - {k2}\,x_2`} />. Starting from pure parent, $`\mathbf{x}(0) = (D, 0)`$, after how many hours is the amount of daughter highest?
+
+<Steps>
+<Step answer="k1/(k1 - k2)">With $`x_2 = c\left(e^{-k_2t} - e^{-k_1t}\right)`$, the rates <M t={String.raw`k_1 = {k1}`} />, <M t={String.raw`k_2 = {k2}`} />, what is $`c/D`$?</Step>
+<Step answer="k1/k2">Setting $`x_2' = 0`$, what does $`e^{(k_1 - k_2)t}`$ equal at the peak?</Step>
+</Steps>
+
+<Hint>
+
+The matrix is triangular, so its eigenvalues are <P e="-k1" /> and <P e="-k2" />, and <M t={String.raw`x_2 = c\left(e^{-{k2}t} - e^{-{k1}t}\right)`} />.
+
+</Hint>
+
+<Hint>
+
+Set $`x_2' = 0`$: <M t={String.raw`{k2}e^{-{k2}t} = {k1}e^{-{k1}t}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_2 = \tfrac{{k1}}{{k1 - k2}}D\left(e^{-{k2}t} - e^{-{k1}t}\right)`} />. Its peak is where <M t={String.raw`e^{{k1 - k2}t} = {k1/k2}`} />:
+
+<M t={String.raw`t = \frac{\ln {k1/k2}}{{k1 - k2}} \approx {log(k1/k2)/(k1 - k2)} \text{ h}.`} digits={2} display />
+
+After that the slow eigenvalue <P e="-k2" /> takes over, and the daughter halves every <M t={String.raw`\ln 2/{k2} \approx {log(2)/k2}`} digits={1} /> hours.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="saddle-explain" difficulty="medium">
+
+In a saddle, solutions that start on the stable line do reach the origin. Why is a saddle still called unstable? Answer in a few sentences.
+
+<Hint>
+
+Stability is about every starting point nearby, not just the ones on a special line.
+
+</Hint>
+
+<Solution>
+
+Stable means every start close enough stays close. Start a hair off the stable line and the tiny component along the unstable eigenvector grows like $`e^{\lambda_1t}`$. It's a pencil balanced on its tip: possible on paper, never seen in practice.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="State space">
+
+Control engineers write a satellite's attitude as $`\mathbf{x}' = A\mathbf{x} + B\mathbf{u}`$, with $`\mathbf{u}`$ the commands to its reaction wheels. Feedback $`\mathbf{u} = -K\mathbf{x}`$ turns $`A`$ into $`A - BK`$, and choosing $`K`$ to put its eigenvalues in good places, *pole placement*, is the core of the design. Behind it all is the matrix exponential: $`\mathbf{x}(t) = e^{At}\mathbf{x}_0`$.
+
+</Callout>
+
+## What to remember
+
+Write coupled equations as $`\mathbf{x}' = A\mathbf{x}`$. Eigenvalues are the growth rates, eigenvectors the directions that don't mix: $`\mathbf{x} = c_1\mathbf{v}_1e^{\lambda_1t} + c_2\mathbf{v}_2e^{\lambda_2t}`$. Complex eigenvalues rotate. The trace and determinant tell you node, saddle, spiral or centre at a glance.
+
+Next: nonlinear systems, with several equilibria and stranger behaviour, which linearisation lets us read one point at a time.

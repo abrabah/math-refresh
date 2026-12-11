@@ -1,0 +1,442 @@
+---
+title: Arc Length and Surface Area
+description: The length of a curve and the area of a spun surface, from tiny straight pieces.
+keywords: [arc length, length of a curve, sqrt(1 + f'(x)^2), polygon approximation, catenary, surface area of revolution, sphere, cone, frustum, cable length]
+minutes: 35
+section: Applications of integrals
+prerequisites: [calculus/substitution, calculus/fundamental-theorem]
+warmup: ['calculus/fundamental-theorem#ftc-root', 'calculus/substitution#sub-root', 'calculus/substitution#def-sub-1']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ArcLengthPolygon from '#lib/demos/calculus/ArcLengthPolygon.svelte';
+	import ArcLengthPiece from '#lib/demos/calculus/ArcLengthPiece.svelte';
+	import CatenaryCable from '#lib/demos/calculus/CatenaryCable.svelte';
+	import SurfaceBand from '#lib/demos/calculus/SurfaceBand.svelte';
+	import SphereCapAndBand from '#lib/demos/calculus/SphereCapAndBand.svelte';
+</script>
+
+A power line hangs between two pylons 200 m apart and sags under its own weight. How much cable do you order? More than 200 m, obviously. But order too little and it won't reach; too much and it sags towards the ground.
+
+A ruler is straight and the cable isn't. So, as usual, chop the curve into pieces small enough to be nearly straight.
+
+## From polygons to arc length
+
+Mark $`n + 1`$ points on the graph of $`y = f(x)`$ and join them with straight segments. Pythagoras gives the polygon's length, and as $`n`$ grows the polygon hugs the curve. Push $`n`$ up and watch the length settle.
+
+<ArcLengthPolygon />
+
+One segment, from $`x`$ to $`x + \Delta x`$, rises by $`\Delta y = f(x + \Delta x) - f(x)`$, so its length is
+
+```math
+\sqrt{(\Delta x)^2 + (\Delta y)^2} = \sqrt{1 + \left(\frac{\Delta y}{\Delta x}\right)^2}\;\Delta x.
+```
+
+<ArcLengthPiece />
+
+As $`\Delta x\to 0`$ the segment's slope becomes $`f'(x)`$. (The Mean Value Theorem makes this exact: each slope equals $`f'`$ somewhere inside its segment.) So the polygon length is a Riemann sum, and its limit is an integral.
+
+<Callout type="definition" title="Arc length">
+
+If $`f'`$ is continuous on $`[a, b]`$, the length of $`y = f(x)`$ from $`x = a`$ to $`x = b`$ is
+
+```math
+L = \int_a^b\sqrt{1 + \big[f'(x)\big]^2}\,dx.
+```
+
+</Callout>
+
+To remember it: a tiny piece of curve has length $`ds = \sqrt{dx^2 + dy^2}`$, Pythagoras for infinitesimals. Pull a $`dx`$ out of the root and there's the formula.
+
+<Callout type="example" title="A straight line, as a sanity check">
+
+For $`y = 2x + 1`$ from 0 to 3, $`f'(x) = 2`$:
+
+```math
+L = \int_0^3\sqrt{1 + 4}\,dx = 3\sqrt5 \approx 6.71.
+```
+
+The line goes 3 across and 6 up, and $`\sqrt{9 + 36} = 3\sqrt5`$. ✓
+
+</Callout>
+
+<Callout type="example" title="y = x^(3/2) from 0 to 4">
+
+$`f'(x) = \frac32x^{1/2}`$, so $`1 + (f')^2 = 1 + \frac94x`$. With $`u = 1 + \frac94x`$:
+
+```math
+L = \int_0^4\sqrt{1 + \tfrac94x}\,dx = \frac49\int_1^{10}u^{1/2}\,du = \frac49\cdot\frac23\Big[u^{3/2}\Big]_1^{10} = \frac{8}{27}\left(10\sqrt{10} - 1\right) \approx 9.073.
+```
+
+Compare with the third curve in the demo.
+
+</Callout>
+
+<FadedExample title="Length of y = x^(3/2) from 0 to 4/3">
+<Line answer="(3/2)sqrt(x)" prompt="f′(x) =">$`f'(x) = \frac32x^{1/2}`$.</Line>
+<Line answer="1 + 9x/4" prompt="1 + f′(x)² =">$`1 + (f')^2 = 1 + \frac94x`$, which runs from 1 to 4.</Line>
+<Line>With $`u = 1 + \frac94x`$: $`L = \frac49\cdot\frac23\Big[u^{3/2}\Big]_1^{4} = \frac{8}{27}(8 - 1) = \frac{56}{27}`$.</Line>
+</FadedExample>
+
+<Exercise id="arc-line" params={{ m: { min: 2, max: 4, value: 2 }, b: { min: 2, max: 5, value: 3 } }} answer="b*sqrt(1 + m^2)" difficulty="easy"
+	mistakes={[{ answer: 'b*sqrt(1 + m)', why: 'The formula squares the derivative: it is $1 + (f\'(x))^2$.' }]}>
+
+Use the arc length formula to find the length of <M t={String.raw`y = 1 - {m}x`} /> from $`x = 0`$ to <M t={String.raw`x = {b}`} />. Give an exact answer or three significant figures.
+
+<Hint>
+
+<M t={String.raw`f'(x) = -{m}`} />, and it gets squared.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L = \int_0^{{b}}\sqrt{1 + {m^2}}\,dx = {b}\sqrt{{1+m^2}} \approx {b*sqrt(1+m^2)}`} digits={3} />. The sign of the slope doesn't matter.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arc-power" params={{ b: { list: [3, 8, 15, 24], value: 3 } }} answer="2/3*((1 + b)^(3/2) - 1)" difficulty="medium"
+	mistakes={[{ answer: '2/3*(1 + b)^(3/2)', why: 'At the lower limit $x = 0$ the antiderivative is not zero: $(1 + 0)^{3/2} = 1$.' }]}>
+
+Find the length of $`y = \frac23x^{3/2}`$ from $`x = 0`$ to <M t={String.raw`x = {b}`} />.
+
+<Hint>
+
+$`1 + (f')^2 = 1 + x`$.
+
+</Hint>
+
+<Hint>
+
+$`\int\sqrt{1 + x}\,dx = \frac23(1 + x)^{3/2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L = \int_0^{{b}}\sqrt{1 + x}\,dx = \frac23\Big[(1 + x)^{3/2}\Big]_0^{{b}} = \frac23({(1+b)^(3/2)} - 1) = \frac{{2*((1+b)^(3/2)-1)}}{3}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Why arc length is hard
+
+That square root ruins almost everything. Innocent curves like $`y = x^2`$ need clever substitutions, and $`y = \sin x`$ or an ellipse have no elementary antiderivative at all. The ellipse's perimeter gave its name to a whole family, the *elliptic integrals*.
+
+The textbook examples that come out exactly were built so that $`1 + (f')^2`$ is a perfect square. In real work you set up the integral and let a computer do it, as the demo does.
+
+<Exercise id="arc-sin-setup" difficulty="easy">
+
+Which integral gives the length of one arch of $`y = \sin x`$, for $`0 \le x \le \pi`$?
+
+<Choice why="That squares the function. The formula needs the derivative, $\cos x$.">$`\displaystyle\int_0^{\pi}\sqrt{1 + \sin^2 x}\,dx`$</Choice>
+<Choice correct>$`\displaystyle\int_0^{\pi}\sqrt{1 + \cos^2 x}\,dx`$</Choice>
+<Choice why={"The square root doesn't cancel the square here: $\\sqrt{1 + a^2}$ is not $1 + a$."}>$`\displaystyle\int_0^{\pi}\left(1 + \cos x\right)dx`$</Choice>
+<Choice why="The derivative must be squared under the root.">$`\displaystyle\int_0^{\pi}\sqrt{1 + \cos x}\,dx`$</Choice>
+
+<Hint>
+
+The formula squares the derivative, not the function.
+
+</Hint>
+
+<Solution>
+
+$`f'(x) = \cos x`$, so $`L = \int_0^\pi\sqrt{1 + \cos^2 x}\,dx`$. No elementary antiderivative; it has to be done numerically.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arc-sin-value" answer={3.8202} tol={0.003} unit="cm" difficulty="medium">
+
+Corrugated roofing is pressed from flat sheet into the profile $`y = \sin x`$ (in cm). How much flat sheet goes into one arch, $`0 \le x \le \pi`$? Estimate it to three decimal places, using the polygon demo in this lesson with a large $`n`$ or any numerical method.
+
+<Hint>
+
+In the demo, pick the $`\sin x`$ curve and push $`n`$ to the maximum.
+
+</Hint>
+
+<Solution>
+
+$`L = \int_0^\pi\sqrt{1 + \cos^2 x}\,dx \approx 3.820`$ cm, about 22 % longer than the straight distance $`\pi`$. So a roof needs about 22 % more steel than its flat width, and gains a lot of stiffness in return.
+
+</Solution>
+
+</Exercise>
+
+## The perfect-square trick
+
+When $`1 + (f')^2`$ is a perfect square, the root vanishes.
+
+<Callout type="example" title="The catenary y = cosh x">
+
+$`\cosh x = \frac{e^x + e^{-x}}{2}`$ has derivative $`\sinh x = \frac{e^x - e^{-x}}{2}`$, and $`\cosh^2 x - \sinh^2 x = 1`$. So
+
+```math
+1 + \sinh^2 x = \cosh^2 x \quad\Longrightarrow\quad L = \int_a^b\cosh x\,dx = \sinh b - \sinh a.
+```
+
+</Callout>
+
+<Callout type="example" title="y = x²/4 − (ln x)/2 from 1 to e">
+
+$`f'(x) = \frac x2 - \frac{1}{2x}`$, so
+
+```math
+1 + (f')^2 = 1 + \frac{x^2}{4} - \frac12 + \frac{1}{4x^2} = \frac{x^2}{4} + \frac12 + \frac{1}{4x^2} = \left(\frac x2 + \frac{1}{2x}\right)^2.
+```
+
+Adding 1 flipped the sign of the middle term. That's the whole trick.
+
+```math
+L = \int_1^e\left(\frac x2 + \frac{1}{2x}\right)dx = \Big[\frac{x^2}{4} + \frac{\ln x}{2}\Big]_1^e = \frac{e^2}{4} + \frac12 - \frac14 = \frac{e^2 + 1}{4} \approx 2.097.
+```
+
+</Callout>
+
+<Exercise id="arc-catenary" params={{ d: { min: 1, max: 3, value: 1 } }} answer="2*sinh(d)" difficulty="medium"
+	mistakes={[{ answer: 0, why: '$\\sinh$ is odd, so subtracting $\\sinh(-{d})$ adds $\\sinh {d}$ rather than cancelling it.' }]}>
+
+Find the length of the catenary $`y = \cosh x`$ from <M t={String.raw`x = -{d}`} /> to <M t={String.raw`x = {d}`} />. Give an exact answer (you may type `sinh(1)`) or three significant figures.
+
+<Hint>
+
+$`\sinh`$ is an odd function.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L = \Big[\sinh x\Big]_{-{d}}^{{d}} = 2\sinh {d} = e^{{d}} - e^{-{d}} \approx {2*sinh(d)}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arc-perfect-square" answer="3/8 + log(2)" difficulty="hard"
+	mistakes={[{ answer: '3/8 - log(2)', why: 'Adding 1 flips the sign of the middle term, so the root is $\\frac x4 + \\frac1x$, not $\\frac x4 - \\frac1x$.' }]}>
+
+Find the length of $`y = \frac{x^2}{8} - \ln x`$ from $`x = 1`$ to $`x = 2`$. Give an exact answer or three significant figures.
+
+<Hint>
+
+Expand $`1 + \left(\frac x4 - \frac1x\right)^2`$ and look for a perfect square.
+
+</Hint>
+
+<Hint>
+
+It's $`\left(\frac x4 + \frac1x\right)^2`$.
+
+</Hint>
+
+<Steps>
+<Step answer="x/4 - 1/x" vars={['x']}>What is $`f'(x)`$?</Step>
+<Step answer="x/4 + 1/x" vars={['x']}>Simplify $`\sqrt{1 + f'(x)^2}`$ for $`1 \le x \le 2`$.</Step>
+</Steps>
+
+<Solution>
+
+$`\left(\frac x4 - \frac1x\right)^2 = \frac{x^2}{16} - \frac12 + \frac{1}{x^2}`$, and adding 1 gives $`\left(\frac x4 + \frac1x\right)^2`$. So
+
+```math
+L = \int_1^2\left(\frac x4 + \frac1x\right)dx = \Big[\frac{x^2}{8} + \ln x\Big]_1^2 = \frac48 - \frac18 + \ln 2 = \frac38 + \ln 2 \approx 1.068.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arc-lncos" answer="log(sqrt(2) + 1)" difficulty="hard">
+
+Find the length of $`y = \ln(\cos x)`$ from $`x = 0`$ to $`x = \frac\pi4`$. Give an exact answer or three significant figures.
+
+<Hint>
+
+$`f'(x) = -\tan x`$, and $`1 + \tan^2 x = \sec^2 x`$.
+
+</Hint>
+
+<Hint>
+
+$`\int\sec x\,dx = \ln\lvert\sec x + \tan x\rvert`$, from [trigonometric integrals](/learn/calculus/trigonometric-integrals).
+
+</Hint>
+
+<Steps>
+<Step answer="-tan(x)" vars={['x']} domain={[0.1, 0.7]}>What is $`f'(x)`$?</Step>
+<Step answer="1/cos(x)" vars={['x']} domain={[0.1, 0.7]}>Simplify $`\sqrt{1 + f'(x)^2}`$ on $`0 \le x \le \frac\pi4`$.</Step>
+</Steps>
+
+<Solution>
+
+```math
+L = \int_0^{\pi/4}\sqrt{1 + \tan^2 x}\,dx = \int_0^{\pi/4}\sec x\,dx = \Big[\ln(\sec x + \tan x)\Big]_0^{\pi/4} = \ln(\sqrt2 + 1) - \ln 1 \approx 0.8814.
+```
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="How much cable?">
+
+A uniform cable hanging under its own weight is a *catenary*, $`y = a\cosh\frac xa`$, where $`a`$ (in metres) is the horizontal tension divided by the weight per metre. Pull tighter and $`a`$ grows, so the curve flattens. Between $`x = -d`$ and $`x = d`$ its length is
+
+```math
+L = \int_{-d}^{d}\cosh\frac xa\,dx = 2a\sinh\frac da,
+```
+
+and it sags $`a\left(\cosh\frac da - 1\right)`$ below the supports.
+
+</Callout>
+
+<Exercise id="arc-cable" answer="400*sinh(0.5)" unit="m" difficulty="medium">
+
+Pylons are 200 m apart, and the cable between them is $`y = 200\cosh\frac{x}{200}`$ for $`-100 \le x \le 100`$. How long is the cable?
+
+<CatenaryCable />
+
+<Hint>
+
+$`L = 2a\sinh\frac da`$ with $`a = 200`$, $`d = 100`$.
+
+</Hint>
+
+<Solution>
+
+$`L = 400\sinh(0.5) \approx 208.4`$ m: 4 % more than the span, for a sag of $`200(\cosh 0.5 - 1) \approx 25.5`$ m.
+
+</Solution>
+
+</Exercise>
+
+## Surface area of revolution
+
+Spin $`y = f(x) \ge 0`$, $`a \le x \le b`$, round the $`x`$-axis and you get a surface like a vase. Spin one little piece of length $`ds`$ and it sweeps out a band: a ribbon $`2\pi f(x)`$ long and $`ds`$ wide.
+
+<Callout type="definition" title="Surface area of revolution">
+
+Rotating $`y = f(x) \ge 0`$, $`a \le x \le b`$, about the $`x`$-axis gives a surface of area
+
+```math
+S = \int_a^b 2\pi f(x)\sqrt{1 + \big[f'(x)\big]^2}\,dx = \int 2\pi\,(\text{radius})\,ds.
+```
+
+About the $`y`$-axis, the radius is $`x`$: $`S = \int_a^b 2\pi x\sqrt{1 + [f'(x)]^2}\,dx`$.
+
+</Callout>
+
+<SurfaceBand />
+
+<Callout type="warning" title="Don't drop the ds">
+
+Using $`2\pi f(x)\,dx`$, as if each band were a cylinder, is wrong wherever the curve slopes: a band on a steep stretch is wider than $`dx`$. Volumes get away with $`dx`$ because the error is smaller order; areas don't. Each band is really a slice of a cone, with area $`2\pi\cdot(\text{average radius})\cdot(\text{slant length})`$.
+
+</Callout>
+
+<Callout type="example" title="The area of a sphere">
+
+Spin $`f(x) = \sqrt{r^2 - x^2}`$, $`-r \le x \le r`$. Then $`f'(x) = \frac{-x}{\sqrt{r^2 - x^2}}`$ and
+
+```math
+f(x)\sqrt{1 + f'(x)^2} = \sqrt{r^2 - x^2}\cdot\sqrt{\frac{r^2 - x^2 + x^2}{r^2 - x^2}} = r.
+```
+
+So $`S = \int_{-r}^{r}2\pi r\,dx = 4\pi r^2`$. The surprise is that the integrand is constant: every band of the same width $`dx`$ has the same area, wherever it sits.
+
+</Callout>
+
+<FunctionPlot
+	fns={[{ fn: 'sqrt(1 - x^2)', label: 'f(x) = √(1 − x²)' }, { fn: '2*pi*sqrt(1 - x^2)*sqrt(1 + x^2/(1 - x^2))', label: '2π f · √(1 + f′²)', dash: true }]}
+	bbox={[-1.3, 7, 1.3, -0.5]}
+	caption="For the unit sphere the surface-area integrand (dashed) is the constant 2π, so equal-width bands have equal area."
+/>
+
+<Exercise id="surf-cone" params={{ R: { min: 2.5, max: 4, step: 0.5, value: 3 }, H: { min: 4, max: 12, value: 4 } }} answer="pi*R*sqrt(R^2 + H^2)" unit="cm²" difficulty="medium"
+	mistakes={[{ answer: 'pi*R*H', why: 'You used $dx$ instead of $ds$. The cone wall slopes, so each band is wider than $dx$.' }]}>
+
+A wafer ice-cream cone has rim radius <P e="R" /> cm, height <P e="H" /> cm and slant length <P e="sqrt(R^2 + H^2)" digits={2} /> cm: it's <M t={String.raw`y = \frac{{R}}{{H}}x`} />, <M t={String.raw`0 \le x \le {H}`} />, rotated about the $`x`$-axis. How much wafer does its curved surface take? Give an exact answer or three significant figures.
+
+<Hint>
+
+<M t={String.raw`\sqrt{1 + (f')^2} = \sqrt{1 + \frac{{R^2}}{{H^2}}} = \frac{\ell}{{H}}`} />, where $`\ell`$ is the slant length.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`S = \int_0^{{H}} 2\pi\cdot\frac{{R}}{{H}}x\cdot\frac{\ell}{{H}}\,dx = \frac{2\pi\cdot {R}\,\ell}{{H^2}}\cdot\frac{{H^2}}{2} = \pi\cdot {R}\cdot\ell \approx {pi*R*sqrt(R^2+H^2)} \text{ cm}^2.`} digits={1} display />
+
+That's $`\pi r\ell`$, the formula sheet-metal workers use to cut a flat pattern for a cone.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="surf-cubic" answer="pi/27*(10*sqrt(10) - 1)" difficulty="hard"
+	mistakes={[{ answer: 'pi/2', why: 'That uses $dx$ instead of $ds$: the factor $\\sqrt{1 + (f\'(x))^2}$ is missing.' }]}>
+
+Find the area of the surface obtained by rotating $`y = x^3`$, $`0 \le x \le 1`$, about the $`x`$-axis. Give an exact answer or three significant figures.
+
+<Hint>
+
+In $`\int_0^1 2\pi x^3\sqrt{1 + 9x^4}\,dx`$, the $`x^3`$ is begging for a substitution.
+
+</Hint>
+
+<Hint>
+
+$`u = 1 + 9x^4`$, $`du = 36x^3\,dx`$, from 1 to 10.
+
+</Hint>
+
+<Steps>
+<Step answer="2*pi*x^3*sqrt(1 + 9x^4)" vars={['x']}>What is the integrand $`2\pi f(x)\sqrt{1 + f'(x)^2}`$?</Step>
+<Step answer="pi/18*sqrt(u)" vars={['u']} domain={[1, 10]}>With $`u = 1 + 9x^4`$, the integral becomes $`\int_1^{10} g(u)\,du`$. What is $`g(u)`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+S = 2\pi\int_0^1 x^3\sqrt{1 + 9x^4}\,dx = \frac{2\pi}{36}\int_1^{10}u^{1/2}\,du = \frac{\pi}{18}\cdot\frac23\Big[u^{3/2}\Big]_1^{10} = \frac{\pi}{27}\left(10\sqrt{10} - 1\right) \approx 3.563.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="surf-sphere-cap" difficulty="hard">
+
+A spherical dome of radius $`r`$ has height $`h`$ (the part of the sphere with $`r - h \le x \le r`$, rotated about the $`x`$-axis). Show that its curved area is $`2\pi rh`$. Then explain why, on a spherical tank of radius 20 m, a 5 m tall cap at the top needs exactly as much paint as a 5 m tall band round the equator.
+
+<SphereCapAndBand />
+
+<Hint>
+
+The integrand is the constant $`2\pi r`$; integrate it over an interval of length $`h`$.
+
+</Hint>
+
+<Solution>
+
+```math
+S = \int_{r-h}^{r}2\pi r\,dx = 2\pi rh.
+```
+
+Only the height matters, not the position. Any 5 m band has area $`2\pi\cdot20\cdot5 = 200\pi \approx 628`$ m², cap or equator, so the paint is the same.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Arc length is $`\int\sqrt{1 + (f')^2}\,dx`$, from $`ds = \sqrt{dx^2 + dy^2}`$. It's usually done numerically; the exact cases are rigged so the root is a perfect square. Surface area is $`\int 2\pi(\text{radius})\,ds`$, never $`dx`$. On a sphere, a band of height $`h`$ has area $`2\pi rh`$ wherever it is.
+
+Next, [physics and engineering applications](/learn/calculus/physics-and-engineering-applications): work, averages, centres of mass and the push of water on a dam.

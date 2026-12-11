@@ -1,0 +1,492 @@
+---
+title: Improper Integrals
+description: Integrals over endless intervals or across infinite spikes, and when the area is still finite.
+keywords: [improper integral, convergence, divergence, infinite interval, vertical asymptote, p-test, comparison test, escape velocity, Laplace transform, probability density]
+minutes: 35
+section: Integration techniques
+prerequisites: [calculus/fundamental-theorem, calculus/limits-at-infinity]
+warmup: ['calculus/fundamental-theorem#ftc-exp', 'calculus/limits-at-infinity#hz-bottom']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ImproperTailArea from '#lib/demos/calculus/ImproperTailArea.svelte';
+</script>
+
+Can a region that goes on forever have finite area? Instinct says no. Sometimes instinct is right, sometimes it is badly wrong, and this lesson is about telling which.
+
+An integral whose interval is infinite, or whose integrand blows up, is called *improper*. We handle it with a tool you already own: the limit.
+
+## Type 1: infinite intervals
+
+Take $`y = 1/x^2`$ and $`y = 1/x`$ from 1 onwards. Both sink towards zero and look almost the same. Integrate up to $`b`$, then let $`b`$ run off:
+
+```math
+\int_1^b\frac{dx}{x^2} = \Big[-\frac1x\Big]_1^b = 1 - \frac1b \xrightarrow{\;b\to\infty\;} 1, \qquad \int_1^b\frac{dx}{x} = \ln b \xrightarrow{\;b\to\infty\;} \infty.
+```
+
+An endless region with area 1, and its near-twin with infinite area. In the demo, set $`p = 2`$ and drag the upper limit out: the area levels off at 1. At $`p = 1`$ it keeps climbing, slowly but for ever.
+
+<ImproperTailArea />
+
+<Callout type="definition" title="Improper integral over an infinite interval">
+
+If $`f`$ is continuous on $`[a, \infty)`$, define
+
+```math
+\int_a^{\infty}f(x)\,dx = \lim_{b\to\infty}\int_a^b f(x)\,dx.
+```
+
+If the limit is a finite number the integral *converges*; otherwise it *diverges*. Likewise $`\int_{-\infty}^b f\,dx = \lim_{a\to-\infty}\int_a^b f\,dx`$.
+
+For $`\int_{-\infty}^{\infty}`$, split at any point $`c`$. Both halves must converge:
+
+```math
+\int_{-\infty}^{\infty}f(x)\,dx = \int_{-\infty}^{c}f(x)\,dx + \int_{c}^{\infty}f(x)\,dx.
+```
+
+</Callout>
+
+People write $`\big[F(x)\big]_a^{\infty}`$ for $`\lim_{b\to\infty}F(b) - F(a)`$. Fine, as long as you remember the limit is in there.
+
+<Callout type="example" title="∫₀^∞ e^(−x) dx">
+
+```math
+\int_0^{\infty}e^{-x}\,dx = \lim_{b\to\infty}\Big[-e^{-x}\Big]_0^b = \lim_{b\to\infty}\left(1 - e^{-b}\right) = 1.
+```
+
+The exponential dies so fast that its endless tail adds up to 1.
+
+</Callout>
+
+<FadedExample title="∫₁^∞ dx / x⁴">
+<Line>Integrate up to $`b`$ first: $`\int_1^b x^{-4}\,dx`$.</Line>
+<Line answer="-1/(3x^3)" type="antiderivative" prompt="An antiderivative of x⁻⁴ is">$`-\frac{1}{3x^3}`$.</Line>
+<Line>So $`\int_1^b x^{-4}\,dx = \frac13 - \frac{1}{3b^3}`$.</Line>
+<Line answer="1/3" prompt="Limit as b → ∞:">$`\frac{1}{3b^3}\to 0`$, so the integral converges to $`\frac13`$.</Line>
+</FadedExample>
+
+<Exercise id="imp-x3" params={{ n: { min: 3, max: 7, value: 3 } }} answer="1/(n - 1)" difficulty="easy"
+	mistakes={[{ answer: '1/(n + 1)', why: 'For a negative power the exponent goes up towards zero: $x^{-n}$ integrates to $\\frac{x^{1-n}}{1-n}$.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_1^{\infty}\frac{dx}{x^{{n}}}`} />.
+
+<Hint>
+
+<M t={String.raw`-\frac{1}{{n-1}x^{{n-1}}}`} /> is an antiderivative; where does it go as $`x\to\infty`$?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_1^{\infty}x^{-{n}}\,dx = \lim_{b\to\infty}\Big[-\frac{1}{{n-1}x^{{n-1}}}\Big]_1^b = \lim_{b\to\infty}\left(\frac{1}{{n-1}} - \frac{1}{{n-1}b^{{n-1}}}\right) = \frac{1}{{n-1}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-e2x" params={{ k: { list: [2, 4, 5, 2.5], value: 2 } }} answer="1/k" unit="m³" difficulty="easy"
+	mistakes={[{ answer: 'k', why: 'Differentiate your antiderivative to check: integrating $e^{-kt}$ divides by $k$.' }]}>
+
+The rain stops, and a gutter downpipe keeps draining at <M t={String.raw`e^{-{k}t}`} /> m³ per hour, $`t`$ hours later. In principle it never quite stops. How much water does it drain in total, <M t={String.raw`\displaystyle\int_0^{\infty}e^{-{k}t}\,dt`} />?
+
+<Hint>
+
+<M t={String.raw`-\frac{1}{{k}} e^{-{k}t}`} /> is an antiderivative, and it tends to 0.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{\infty}e^{-{k}t}\,dt = \lim_{b\to\infty}\Big[-\frac{1}{{k}} e^{-{k}t}\Big]_0^b = 0 - \left(-\frac{1}{{k}}\right) = {1/k} \text{ m}^3.`} display />
+
+An endless trickle, but only <P e="1000/k" /> litres.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-perpetuity" params={{ R: { min: 500, max: 3000, step: 100, value: 1000 }, p: { list: [4, 2, 2.5, 5, 8], value: 4 } }} answer="100*R/p" unit="€" difficulty="medium"
+	mistakes={[
+		{ answer: 'R*p/100', why: 'Integrating $e^{-rt}$ divides by the rate; it doesn\'t multiply by it.' },
+		{ answer: 'R/p', why: 'Write the rate as a decimal: a percentage has to be divided by 100 first.' }
+	]}>
+
+A plot of land earns €<P e="R" money /> a year in rent, for ever. With money discounted continuously at <P e="p" /> % a year, €1 received $`t`$ years from now is worth <M t={String.raw`e^{-{p/100}t}`} /> euros today. So the rent is worth <M t={String.raw`\displaystyle\int_0^{\infty}{R}\,e^{-{p/100}t}\,dt`} /> today. Evaluate it.
+
+<Hint>
+
+An antiderivative is <M t={String.raw`-{100*R/p}\,e^{-{p/100}t}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{\infty}{R}\,e^{-{p/100}t}\,dt = \lim_{b\to\infty}\Big[-{100*R/p}\,e^{-{p/100}t}\Big]_0^b = {100*R/p}.`} display />
+
+An infinite stream of payments, worth a finite €<P e="100*R/p" money />: the rent divided by the rate. Far-off payments are discounted to almost nothing.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-arctan" answer="pi" difficulty="medium"
+	mistakes={[{ answer: 'pi/2', why: 'That is only the half from 0 to $\\infty$. The interval runs from $-\\infty$ too.' }]}>
+
+Evaluate $`\displaystyle\int_{-\infty}^{\infty}\frac{dx}{1 + x^2}`$.
+
+<Hint>
+
+Split at 0 and use the limits of $`\arctan x`$ as $`x\to\pm\infty`$.
+
+</Hint>
+
+<Solution>
+
+$`\arctan x \to \pm\frac\pi2`$ as $`x\to\pm\infty`$, so
+
+```math
+\int_0^{\infty}\frac{dx}{1 + x^2} = \frac\pi2 - 0, \qquad \int_{-\infty}^0\frac{dx}{1 + x^2} = 0 - \left(-\frac\pi2\right),
+```
+
+and the total is $`\pi`$. An infinitely wide bump with area exactly $`\pi`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-xex" answer={1} difficulty="medium">
+
+Evaluate $`\displaystyle\int_0^{\infty}x\,e^{-x}\,dx`$. (It's the mean lifetime, in units of $`1/\lambda`$, of a radioactive nucleus with decay constant $`\lambda`$.)
+
+<Hint>
+
+[Integration by parts](/learn/calculus/integration-by-parts) gives $`-(x + 1)e^{-x}`$.
+
+</Hint>
+
+<Hint>
+
+$`(b + 1)e^{-b}\to 0`$, because exponentials beat polynomials ([L'Hôpital's rule](/learn/calculus/lhopitals-rule) confirms it).
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^{\infty}x e^{-x}\,dx = \lim_{b\to\infty}\Big[-(x + 1)e^{-x}\Big]_0^b = \lim_{b\to\infty}\left(1 - (b + 1)e^{-b}\right) = 1.
+```
+
+</Solution>
+
+</Exercise>
+
+## The p-test
+
+Everything else gets measured against $`1/x^p`$, so learn exactly when its tail is finite. For $`p \ne 1`$:
+
+```math
+\int_1^b\frac{dx}{x^p} = \Big[\frac{x^{1-p}}{1 - p}\Big]_1^b = \frac{b^{1-p} - 1}{1 - p}.
+```
+
+If $`p > 1`$ the exponent is negative, $`b^{1-p}\to 0`$, and the answer is $`\frac{1}{p - 1}`$. If $`p < 1`$, $`b^{1-p}\to\infty`$. And $`p = 1`$ is the $`\ln b`$ we already saw.
+
+<Callout type="theorem" title="The p-test for infinite intervals">
+
+```math
+\int_1^{\infty}\frac{dx}{x^p}\ \text{converges (to } \tfrac{1}{p-1}\text{) if } p > 1, \quad\text{and diverges if } p \le 1.
+```
+
+</Callout>
+
+So $`1/x`$ is the borderline. Shrinking to zero isn't enough; a tail has to shrink faster than $`1/x`$.
+
+<Exercise id="imp-which-diverges" difficulty="easy">
+
+Which of these integrals diverges?
+
+<Choice why="Barely, but $p = 1.01 > 1$, so it converges (to 100).">$`\displaystyle\int_1^{\infty}\frac{dx}{x^{1.01}}`$</Choice>
+<Choice correct>$`\displaystyle\int_1^{\infty}\frac{dx}{\sqrt x}`$</Choice>
+<Choice why="Here $p = 2 > 1$: the tail shrinks fast enough, and the area is 1.">$`\displaystyle\int_1^{\infty}\frac{dx}{x^2}`$</Choice>
+<Choice why="An exponential tail dies faster than any power; this one adds up to 1.">$`\displaystyle\int_0^{\infty}e^{-x}\,dx`$</Choice>
+
+<Hint>
+
+Write each as $`x^{-p}`$ and compare $`p`$ with 1.
+
+</Hint>
+
+<Solution>
+
+$`\frac{1}{\sqrt x} = x^{-1/2}`$, and $`p = \frac12 \le 1`$: $`\int_1^b x^{-1/2}dx = 2\sqrt b - 2\to\infty`$. The others converge, to 100, 1 and 1.
+
+</Solution>
+
+</Exercise>
+
+## Type 2: infinite integrands
+
+The other kind of improper integral has a function that shoots to infinity, like $`1/\sqrt x`$ at 0. Same trick: cut off the bad bit, integrate, take a limit.
+
+<Callout type="definition" title="Improper integral with a discontinuous integrand">
+
+If $`f`$ is continuous on $`(a, b]`$ but unbounded near $`a`$:
+
+```math
+\int_a^b f(x)\,dx = \lim_{\varepsilon\to 0^+}\int_{a + \varepsilon}^{b}f(x)\,dx.
+```
+
+Likewise at the right end. If the blow-up is at an interior point $`c`$, split at $`c`$; both pieces must converge.
+
+</Callout>
+
+Switch the demo to infinite spike mode. The p-test flips: the spike at 0 has finite area when $`p < 1`$ and infinite area when $`p \ge 1`$.
+
+<Callout type="theorem" title="The p-test near zero">
+
+```math
+\int_0^{1}\frac{dx}{x^p}\ \text{converges (to } \tfrac{1}{1-p}\text{) if } p < 1, \quad\text{and diverges if } p \ge 1.
+```
+
+</Callout>
+
+For $`p > 1`$, $`1/x^p`$ is thin at infinity and fat at 0; for $`p < 1`$ it's the reverse. At $`p = 1`$ both ends diverge, so $`\int_0^{\infty}\frac{dx}{x}`$ is infinite twice over.
+
+<Exercise id="imp-sqrt" params={{ c: { list: [1, 4, 9, 16, 25], value: 1 } }} answer="2*sqrt(c)" difficulty="easy"
+	mistakes={[{ answer: 'sqrt(c)/2', why: 'The power rule divides by the new exponent $\\frac12$, which doubles.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_0^{{c}}\frac{dx}{\sqrt x}`} />.
+
+<Hint>
+
+The antiderivative $`2\sqrt x`$ behaves perfectly at 0.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{{c}} x^{-1/2}\,dx = \lim_{\varepsilon\to 0^+}\Big[2\sqrt x\Big]_{\varepsilon}^{{c}} = \lim_{\varepsilon\to0^+}\left({2*sqrt(c)} - 2\sqrt\varepsilon\right) = {2*sqrt(c)}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-lnx" answer={-1} difficulty="medium"
+	mistakes={[{ answer: 1, why: 'Check the sign: $\\ln x$ is negative on $(0, 1)$, so the region lies below the axis.' }]}>
+
+Evaluate $`\displaystyle\int_0^1\ln x\,dx`$.
+
+<Hint>
+
+Use $`x\ln x - x`$; $`\ln x\to -\infty`$ at 0, so take a limit.
+
+</Hint>
+
+<Hint>
+
+$`\lim_{\varepsilon\to0^+}\varepsilon\ln\varepsilon = 0`$ (L'Hôpital on $`\frac{\ln\varepsilon}{1/\varepsilon}`$).
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^1\ln x\,dx = \lim_{\varepsilon\to0^+}\Big[x\ln x - x\Big]_{\varepsilon}^1 = (0 - 1) - \lim_{\varepsilon\to0^+}(\varepsilon\ln\varepsilon - \varepsilon) = -1 - 0 = -1.
+```
+
+Negative, because the region is below the axis.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="Hidden infinities">
+
+Look for asymptotes inside the interval before you reach for the Fundamental Theorem. Done blindly,
+
+```math
+\int_{-1}^{1}\frac{dx}{x^2} = \Big[-\frac1x\Big]_{-1}^{1} = -1 - 1 = -2,
+```
+
+a negative area for a positive function. The FTC needs continuity, and $`1/x^2`$ blows up at 0. Split there: $`\int_0^1\frac{dx}{x^2}`$ diverges, so the whole thing does.
+
+</Callout>
+
+<FunctionPlot fns={[{ fn: '1/x^2', label: 'y = 1/x²' }]} bbox={[-1.5, 8, 1.5, -1]} caption="1/x² on [−1, 1]: the area near 0 is infinite, not −2." />
+
+<Exercise id="imp-hidden" difficulty="medium">
+
+What is $`\displaystyle\int_{-1}^{1}\frac{dx}{x^2}`$?
+
+<Choice why="A positive function can't have a negative integral. That comes from using the FTC across the blow-up at 0.">$`-2`$</Choice>
+<Choice why={'Symmetry cancels only for odd functions. $1/x^2$ is even and positive, so the halves add.'}>$`0`$, by symmetry</Choice>
+<Choice why="Fixing the sign of $-2$ doesn't help: the FTC doesn't apply across the asymptote at 0.">$`2`$</Choice>
+<Choice correct>It diverges</Choice>
+
+<Hint>
+
+Where is the integrand undefined?
+
+</Hint>
+
+<Solution>
+
+It blows up at 0, inside the interval. $`\int_0^1 x^{-2}\,dx = \lim_{\varepsilon\to0^+}\left(\frac1\varepsilon - 1\right) = \infty`$, so it diverges. The $`-2`$ comes from using the FTC across a discontinuity.
+
+</Solution>
+
+</Exercise>
+
+## Comparison: convergence without computing
+
+Most improper integrals have no closed form: think of $`\int_0^{\infty}e^{-x^2}dx`$ or $`\int_1^{\infty}\frac{\sin^2 x}{x^2}dx`$. Often you only need to know whether they're finite, and for that you compare with something you understand.
+
+<Callout type="theorem" title="Comparison test">
+
+Suppose $`0 \le f(x) \le g(x)`$ for $`x \ge a`$.
+
+- If $`\int_a^{\infty}g\,dx`$ converges, so does $`\int_a^{\infty}f\,dx`$. Smaller than finite is finite.
+- If $`\int_a^{\infty}f\,dx`$ diverges, so does $`\int_a^{\infty}g\,dx`$. Bigger than infinite is infinite.
+
+</Callout>
+
+<Callout type="example" title="The bell curve has finite area">
+
+For $`x \ge 1`$, $`x^2 \ge x`$, so $`e^{-x^2} \le e^{-x}`$. Since $`\int_1^{\infty}e^{-x}dx = e^{-1}`$, the tail of $`e^{-x^2}`$ converges, and $`0`$ to $`1`$ is an ordinary integral. So $`\int_0^{\infty}e^{-x^2}dx`$ is finite. Its exact value, $`\frac{\sqrt\pi}{2}`$, needs [polar coordinates in double integrals](/learn/multivariable/polar-coordinates-in-integrals).
+
+</Callout>
+
+The *limit comparison test* is often handier: if $`f, g > 0`$ and $`f(x)/g(x)`$ tends to a positive finite limit, then $`\int^{\infty}f`$ and $`\int^{\infty}g`$ converge or diverge together. So $`\frac{1}{x^2 + 5x}`$, which behaves like $`\frac{1}{x^2}`$ far out, has a convergent tail.
+
+<Exercise id="imp-comparison" difficulty="medium">
+
+Does $`\displaystyle\int_1^{\infty}\frac{\sin^2 x}{x^2}\,dx`$ converge?
+
+<Choice correct>Yes, because $`0 \le \frac{\sin^2 x}{x^2} \le \frac{1}{x^2}`$ and $`\int_1^\infty\frac{dx}{x^2}`$ converges</Choice>
+<Choice why="What matters is the whole integrand. Divided by $x^2$, it does tend to 0, fast enough.">No, because $`\sin^2 x`$ doesn't tend to 0</Choice>
+<Choice why="The inequality is backwards, and being above a convergent integral proves nothing anyway.">Yes, because $`\frac{\sin^2 x}{x^2} \ge \frac{1}{x^2}`$</Choice>
+<Choice why="A comparison settles convergence without finding the value.">We can't tell without computing it</Choice>
+
+<Hint>
+
+$`\sin^2 x`$ always lies between 0 and 1.
+
+</Hint>
+
+<Solution>
+
+$`0 \le \frac{\sin^2 x}{x^2} \le \frac{1}{x^2}`$ and $`\int_1^\infty x^{-2}dx = 1`$, so it converges, to at most 1. Option 3 is wrong twice: the inequality is false, and being above a convergent integral proves nothing.
+
+</Solution>
+
+</Exercise>
+
+## Improper integrals at work
+
+<Callout type="engineering">
+
+Gravity weakens like $`1/r^2`$ but never switches off, so to throw something away for good you must push it all the way to infinity. The work from the surface, radius $`R`$, is $`\int_R^{\infty}\frac{GMm}{r^2}dr = \frac{GMm}{R}`$: finite. Set $`\frac12mv^2`$ equal to it and you get $`v = \sqrt{2GM/R}`$, the escape velocity. The same kind of integral defines probability densities and the Laplace transform $`\int_0^{\infty}f(t)e^{-st}\,dt`$ (see [partial fractions](/learn/calculus/partial-fractions)).
+
+</Callout>
+
+<Exercise id="imp-escape" answer="sqrt(2*9.81*6371000)/1000" tol={0.01} unit="km/s" difficulty="medium"
+	mistakes={[
+		{ answer: 'sqrt(2*9.81*6371)/1000', why: 'Convert $R$ to metres before using $g$ in m/s².' },
+		{ answer: 'sqrt(9.81*6371000)/1000', why: 'That is $\\sqrt{gR}$. Setting $\\frac12 mv^2 = mgR$ leaves a factor 2 under the root.' }
+	]}>
+
+Use $`GM = gR^2`$ (so $`v = \sqrt{2gR}`$) with $`g = 9.81\text{ m/s}^2`$ and $`R = 6371\text{ km}`$. What is Earth's escape velocity in km/s?
+
+<Hint>
+
+$`\frac12 m v^2 = \int_R^\infty\frac{GMm}{r^2}dr = \frac{GMm}{R} = mgR`$.
+
+</Hint>
+
+<Hint>
+
+Work in metres, $`R = 6.371\times10^6`$ m, then divide by 1000.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_R^\infty\frac{GMm}{r^2}\,dr = \lim_{b\to\infty}\Big[-\frac{GMm}{r}\Big]_R^b = \frac{GMm}{R} = mgR.
+```
+
+So $`v = \sqrt{2gR} = \sqrt{2\cdot 9.81\cdot 6.371\times 10^6} \approx 11\,180`$ m/s $`\approx 11.2`$ km/s. For 1 kg that's $`gR \approx 6.25\times10^7`$ J.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-laplace" answer="1/s^2" difficulty="hard"
+	mistakes={[{ answer: '1/s', why: 'That is the transform of 1. Integration by parts leaves an extra factor in front of it.' }]}>
+
+For $`s > 0`$, compute the Laplace transform of $`f(t) = t`$: $`\displaystyle\int_0^{\infty}t\,e^{-st}\,dt`$. Give your answer in terms of $`s`$.
+
+<Hint>
+
+By parts with $`u = t`$, $`dv = e^{-st}dt`$, so $`v = -\frac1s e^{-st}`$.
+
+</Hint>
+
+<Hint>
+
+The boundary term vanishes at both ends, leaving $`\frac1s\int_0^\infty e^{-st}dt`$.
+
+</Hint>
+
+<Steps>
+<Step answer={0}>With $`u = t`$, $`v = -\frac1s e^{-st}`$, what is the boundary term $`\Big[-\frac{t}{s}e^{-st}\Big]_0^{\infty}`$?</Step>
+<Step answer="1/s" vars={['s']}>What is $`\displaystyle\int_0^{\infty}e^{-st}\,dt`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\int_0^{\infty}t e^{-st}\,dt = \Big[-\frac{t}{s}e^{-st}\Big]_0^{\infty} + \frac1s\int_0^{\infty}e^{-st}\,dt = 0 + \frac1s\cdot\frac1s = \frac{1}{s^2}.
+```
+
+That's the $`\mathcal L\{t\} = 1/s^2`$ entry in every Laplace table.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="imp-ptest-proof" difficulty="medium">
+
+Without looking back, show that $`\int_1^{\infty}x^{-p}\,dx`$ converges exactly when $`p > 1`$. Treat $`p > 1`$, $`p < 1`$ and $`p = 1`$ separately.
+
+<Hint>
+
+For $`p \ne 1`$, use $`\frac{x^{1-p}}{1-p}`$ and ask what $`b^{1-p}`$ does for each sign of the exponent.
+
+</Hint>
+
+<Solution>
+
+For $`p \ne 1`$: $`\int_1^b x^{-p}dx = \frac{b^{1-p} - 1}{1 - p}`$.
+
+- $`p > 1`$: $`b^{1-p} = 1/b^{p-1}\to 0`$, so the integral tends to $`\frac{1}{p - 1}`$. Converges.
+- $`p < 1`$: $`b^{1-p}\to\infty`$. Diverges.
+- $`p = 1`$: $`\int_1^b\frac{dx}{x} = \ln b\to\infty`$. Diverges.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history" title="Gabriel's horn">
+
+Spin $`y = 1/x`$, $`x \ge 1`$, round the $`x`$-axis. The horn has finite volume, $`\pi\int_1^\infty x^{-2}dx = \pi`$, but infinite surface area, which behaves like $`\int_1^\infty\frac{dx}{x}`$. You could fill it with paint but never paint it. Torricelli found this in the 1640s, to his contemporaries' dismay. You can check both claims after [volumes](/learn/calculus/volumes) and [surface area](/learn/calculus/arc-length-and-surface-area).
+
+</Callout>
+
+## What to remember
+
+An improper integral is a limit of ordinary ones; finite limit, it converges. Split at every infinity, and every piece must converge.
+
+$`\int_1^\infty x^{-p}`$ is finite for $`p > 1`$; $`\int_0^1 x^{-p}`$ for $`p < 1`$. Compare with these when you can't compute. And check for asymptotes inside the interval.
+
+That completes the toolkit. Next we put it to work, starting with the [area between two curves](/learn/calculus/area-between-curves).

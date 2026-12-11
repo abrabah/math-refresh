@@ -1,0 +1,470 @@
+---
+title: Diagonalisation
+description: In a basis of eigenvectors a matrix only stretches, so its powers come almost free.
+keywords: [diagonalization, diagonalisation, eigenbasis, PDP^-1, matrix powers, Markov chain, stochastic matrix, steady state, stationary distribution, Fibonacci, golden ratio, spectral theorem]
+minutes: 45
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/eigenvalues-and-eigenvectors, linear-algebra/matrix-inverse]
+warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/eigenvalues-and-eigenvectors#ev-vec', 'linear-algebra/matrix-inverse#inv-2x2']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import EigenPowers from '#lib/demos/linear-algebra/EigenPowers.svelte';
+	import MarkovChainEvolution from '#lib/demos/linear-algebra/MarkovChainEvolution.svelte';
+	import MarkovStateDiagram from '#lib/demos/linear-algebra/MarkovStateDiagram.svelte';
+</script>
+
+A bike-share scheme has three stations. Each day, 80% of the bikes at A stay put, 10% ride to B and 10% to C, and B and C have habits of their own. Where will the bikes be in a year?
+
+If $`\mathbf{x}_k`$ holds the fractions at each station on day $`k`$, then $`\mathbf{x}_{k+1} = P\mathbf{x}_k`$ and $`\mathbf{x}_{365} = P^{365}\mathbf{x}_0`$. You could grind out 364 products. Eigenvectors give the answer in a few lines, and tell you why it looks the way it does.
+
+## The idea: stretch along the eigenvectors
+
+Suppose $`A`$ has eigenvectors $`\mathbf{v}_1, \mathbf{v}_2`$ forming a basis, with eigenvalues $`\lambda_1, \lambda_2`$. Write $`\mathbf{x}_0 = c_1\mathbf{v}_1 + c_2\mathbf{v}_2`$. Each piece just gets multiplied by its eigenvalue:
+
+```math
+A\mathbf{x}_0 = c_1\lambda_1\mathbf{v}_1 + c_2\lambda_2\mathbf{v}_2,
+\qquad
+A^k\mathbf{x}_0 = c_1\lambda_1^k\mathbf{v}_1 + c_2\lambda_2^k\mathbf{v}_2.
+```
+
+No matrix products, only powers of numbers. The two lines below are the eigen-directions; drag $`\mathbf{x}_0`$ and step forward.
+
+<EigenPowers />
+
+With $`\lambda_1 = 1.1`$ and $`\lambda_2 = 0.6`$, the $`\mathbf{v}_2`$ part dies and the iterates swing onto the $`\mathbf{v}_1`$ line: the largest $`\lvert\lambda\rvert`$ wins. If both $`\lvert\lambda\rvert < 1`$ everything shrinks to $`\mathbf{0}`$, and a negative eigenvalue makes the path zigzag.
+
+## Diagonalisation as a matrix factorisation
+
+Put the eigenvectors in the columns of $`P`$ and the eigenvalues on the diagonal of $`D`$:
+
+```math
+P = \begin{bmatrix} | & | \\ \mathbf{v}_1 & \mathbf{v}_2 \\ | & | \end{bmatrix}, \qquad D = \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix}.
+```
+
+Then $`AP = \begin{bmatrix} A\mathbf{v}_1 & A\mathbf{v}_2 \end{bmatrix} = \begin{bmatrix} \lambda_1\mathbf{v}_1 & \lambda_2\mathbf{v}_2 \end{bmatrix} = PD`$. If the eigenvectors are a basis, $`P`$ is invertible and we can solve for $`A`$.
+
+<Callout type="theorem" title="Diagonalisation">
+
+An $`n\times n`$ matrix $`A`$ is *diagonalisable* if it can be written as
+
+```math
+A = PDP^{-1}
+```
+
+with $`D`$ diagonal. This is possible if and only if $`A`$ has $`n`$ linearly independent eigenvectors. Then the columns of $`P`$ are the eigenvectors, and the diagonal of $`D`$ holds the matching eigenvalues, in the same order.
+
+</Callout>
+
+Read $`PDP^{-1}`$ right to left: $`P^{-1}`$ converts to eigen-coordinates, $`D`$ stretches each one, $`P`$ converts back. A diagonalisable matrix is a diagonal matrix wearing a different basis.
+
+<Callout type="example" title="Diagonalising a 2×2 matrix">
+
+$`A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}`$ has $`\lambda = 5`$ with $`(1, 1)`$ and $`\lambda = 2`$ with $`(1, -2)`$. So
+
+```math
+P = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix}, \quad D = \begin{bmatrix} 5 & 0 \\ 0 & 2 \end{bmatrix}, \quad P^{-1} = \frac{1}{-3}\begin{bmatrix} -2 & -1 \\ -1 & 1 \end{bmatrix} = \begin{bmatrix} 2/3 & 1/3 \\ 1/3 & -1/3 \end{bmatrix}.
+```
+
+Check: $`PD = \begin{bmatrix} 5 & 2 \\ 5 & -4 \end{bmatrix}`$, and
+
+```math
+PDP^{-1} = \begin{bmatrix} 5 & 2 \\ 5 & -4 \end{bmatrix}\begin{bmatrix} 2/3 & 1/3 \\ 1/3 & -1/3 \end{bmatrix} = \begin{bmatrix} 12/3 & 3/3 \\ 6/3 & 9/3 \end{bmatrix} = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}. \checkmark
+```
+
+</Callout>
+
+<FadedExample title="Diagonalise A = [2 1; 1 2]">
+<Line>$`A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}`$ has $`\lambda = 3`$ with $`(1, 1)`$ and $`\lambda = 1`$ with $`(1, -1)`$.</Line>
+<Line answer={[[1, 1], [1, -1]]} prompt="P (eigenvectors as columns, λ = 3 first) =">$`P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}`$.</Line>
+<Line answer={[[3, 0], [0, 1]]} prompt="D =">$`D = \begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}`$, eigenvalues in the same order as the columns of $`P`$.</Line>
+<Line>$`P^{-1} = \tfrac12\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}`$, and $`PDP^{-1} = \tfrac12\begin{bmatrix} 3 & 1 \\ 3 & -1 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}`$. ✓</Line>
+</FadedExample>
+
+<Exercise id="dg-build" answer={[['a', 'b - a'], [0, 'b']]} difficulty="easy"
+	params={{ a: { min: -3, max: 5, value: 2 }, b: { min: -3, max: 5, value: 3 } }}
+	where="a != b and a != 0 and b != 0"
+	mistakes={[{ answer: [['a', 0], [0, 'b']], why: "That's $D$, the matrix in eigen-coordinates; convert back with $P$ and $P^{-1}$." }]}>
+
+A matrix has eigenvector $`(1, 0)`$ with eigenvalue <P e="a" /> and eigenvector $`(1, 1)`$ with eigenvalue <P e="b" />. Find $`A = PDP^{-1}`$.
+
+<Hint>
+
+<M t={String.raw`P = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix},\ D = \begin{bmatrix} {a} & 0 \\ 0 & {b} \end{bmatrix},\ P^{-1} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`PD = \begin{bmatrix} {a} & {b} \\ 0 & {b} \end{bmatrix}`} />, and <M t={String.raw`PDP^{-1} = \begin{bmatrix} {a} & {b - a} \\ 0 & {b} \end{bmatrix}`} />.
+
+Check: <M t={'A(1, 1) = ({b}, {b})'} />. ✓
+
+</Solution>
+
+</Exercise>
+
+### Which matrices can be diagonalised?
+
+Distinct eigenvalues are enough, since their eigenvectors are independent (last lesson).
+
+Repeated eigenvalues may or may not cause trouble. $`2I`$ is fine; the shear $`\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}`$ has one line of eigenvectors and can't be diagonalised. The test: each eigenspace must have dimension equal to its eigenvalue's algebraic multiplicity.
+
+Symmetric matrices ($`A^{\mathsf T} = A`$) always can, with real eigenvalues and perpendicular eigenvectors. That's the *spectral theorem*, and it comes back in [orthogonality](/learn/linear-algebra/orthogonality-and-gram-schmidt) and [SVD and PCA](/learn/linear-algebra/svd-and-pca). Rotations need complex numbers.
+
+<Exercise id="dg-not-diag" difficulty="medium">
+
+Which matrix is not diagonalisable?
+
+<Choice why="A diagonal matrix is already diagonal: take $P = I$.">$`\begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}`$</Choice>
+<Choice why="Symmetric matrices are always diagonalisable (the spectral theorem).">$`\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}`$</Choice>
+<Choice why="Being triangular doesn't stop it: the eigenvalues 1 and 2 are distinct, so their eigenvectors are independent.">$`\begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}`$</Choice>
+<Choice correct why="The double eigenvalue 2 has only a line of eigenvectors, one short of a basis.">$`\begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}`$</Choice>
+
+<Hint>
+
+Rule out the diagonal, symmetric and distinct-eigenvalue ones, then check the last eigenspace.
+
+</Hint>
+
+<Solution>
+
+The first is diagonal, the second symmetric, the third has eigenvalues 1 and 2. The last has a double eigenvalue 2, but $`A - 2I = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}`$ has a one-dimensional null space.
+
+</Solution>
+
+</Exercise>
+
+## Matrix powers
+
+Here's the payoff. The inner $`P^{-1}P`$ pairs cancel:
+
+```math
+A^k = (PDP^{-1})(PDP^{-1})\cdots(PDP^{-1}) = PD^kP^{-1},
+```
+
+and a diagonal matrix is powered entry by entry:
+
+```math
+D^k = \begin{bmatrix} \lambda_1^k & 0 \\ 0 & \lambda_2^k \end{bmatrix}.
+```
+
+<Callout type="example" title="A closed formula for every power">
+
+For $`A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}`$:
+
+```math
+A^k = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix}\begin{bmatrix} 5^k & 0 \\ 0 & 2^k \end{bmatrix}\begin{bmatrix} 2/3 & 1/3 \\ 1/3 & -1/3 \end{bmatrix}
+= \frac13\begin{bmatrix} 2\cdot5^k + 2^k & 5^k - 2^k \\ 2\cdot5^k - 2\cdot2^k & 5^k + 2\cdot2^k \end{bmatrix}.
+```
+
+For large $`k`$ the $`5^k`$ terms take over: $`A^k \approx \tfrac{5^k}{3}\begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}`$, with every column along $`(1, 1)`$.
+
+</Callout>
+
+<Exercise id="dg-dpow" answer={[['p^n', 0], [0, 'pow(q, n)']]} difficulty="easy"
+	params={{ p: { list: [2, 3], value: 2 }, q: { list: [-1, -2], value: -1 }, n: { min: 3, max: 5, value: 5 } }}
+	mistakes={[{ answer: [['p*n', 0], [0, 'q*n']], why: 'A power means repeated multiplication, not multiplying each entry by the exponent.' }]}>
+
+Compute <M t={'D^{n}'} /> for <M t={String.raw`D = \begin{bmatrix} {p} & 0 \\ 0 & {q} \end{bmatrix}`} />.
+
+<Hint>
+
+Power each diagonal entry.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{p}^{n} = {p^n}`} /> and <M t={String.raw`({q})^{n} = {q^n}`} />, so <M t={String.raw`D^{n} = \begin{bmatrix} {p^n} & 0 \\ 0 & {q^n} \end{bmatrix}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-a3" answer={[['(2*5^k + 2^k)/3', '(5^k - 2^k)/3'], ['(2*5^k - 2*2^k)/3', '(5^k + 2*2^k)/3']]} difficulty="medium"
+	params={{ k: { min: 2, max: 4, value: 3 } }}
+	mistakes={[{ answer: [['4^k', 1], ['2^k', '3^k']], why: 'Powering entry by entry only works for diagonal matrices; that is why you go through $D$.' }]}>
+
+$`A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}`$ has eigenvalue 5 with eigenvector $`(1, 1)`$ and eigenvalue 2 with eigenvector $`(1, -2)`$. Use $`A^k = PD^kP^{-1}`$ to compute <M t={'A^{k}'} />.
+
+<Hint>
+
+$`P^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}`$, which gives $`A^k = \tfrac13\begin{bmatrix} 2\cdot5^k + 2^k & 5^k - 2^k \\ 2\cdot5^k - 2\cdot2^k & 5^k + 2\cdot2^k \end{bmatrix}`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`5^{k} = {5^k}`} /> and <M t={String.raw`2^{k} = {2^k}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A^{k} = \frac13\begin{bmatrix} {2*5^k} + {2^k} & {5^k} - {2^k} \\ {2*5^k} - {2*2^k} & {5^k} + {2*2^k} \end{bmatrix} = \begin{bmatrix} {(2*5^k + 2^k)/3} & {(5^k - 2^k)/3} \\ {(2*5^k - 2*2^k)/3} & {(5^k + 2*2^k)/3} \end{bmatrix}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-a10" answer="(2*5^k + 2^k)/3" difficulty="medium"
+	params={{ k: { min: 6, max: 12, value: 10 } }}
+	mistakes={[{ answer: '4^k', why: 'Powering the entry 4 only works for a diagonal matrix; use the formula from the eigenvalues.' }]}>
+
+What is the top-left entry of <M t={'A^{k}'} /> for $`A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}`$? Its eigenvalues are 5 and 2, and the top-left entry of $`A^k`$ is $`(2\cdot5^k + 2^k)/3`$.
+
+<Hint>
+
+<M t={String.raw`5^{k} = {5^k}`} /> and <M t={String.raw`2^{k} = {2^k}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{2\cdot {5^k} + {2^k}}{3} = \frac{{2*5^k + 2^k}}{3} = {(2*5^k + 2^k)/3}.`} display />
+
+Two powers of numbers instead of nine matrix products.
+
+</Solution>
+
+</Exercise>
+
+### The Fibonacci numbers
+
+$`0, 1, 1, 2, 3, 5, 8, 13, \ldots`$ follows $`F_{k+1} = F_k + F_{k-1}`$, which is a matrix recurrence:
+
+```math
+\begin{bmatrix} F_{k+1} \\ F_k \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} F_k \\ F_{k-1} \end{bmatrix}.
+```
+
+The eigenvalues are $`\varphi = \tfrac{1 + \sqrt5}{2} \approx 1.618`$, the *golden ratio*, and $`\psi = \tfrac{1 - \sqrt5}{2} \approx -0.618`$. Diagonalising gives *Binet's formula*:
+
+```math
+F_k = \frac{\varphi^k - \psi^k}{\sqrt5}.
+```
+
+Since $`\lvert\psi\rvert < 1`$, that term fades. So $`F_k`$ is the whole number nearest $`\varphi^k/\sqrt5`$, and $`F_{k+1}/F_k \to \varphi`$.
+
+<Exercise id="dg-fib" type="set" answer={[(1 + Math.sqrt(5)) / 2, (1 - Math.sqrt(5)) / 2]} difficulty="medium">
+
+Find the eigenvalues of $`\begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}`$. (Exact forms like `(1+sqrt(5))/2` are fine.)
+
+<Hint>
+
+Trace 1, determinant $`-1`$, then the quadratic formula.
+
+</Hint>
+
+<Solution>
+
+$`\lambda^2 - \lambda - 1 = 0`$ gives $`\lambda = \tfrac{1 \pm \sqrt5}{2}`$, about $`1.618`$ and $`-0.618`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-stairs" answer="round(((1 + sqrt(5))/2)^(m + 1)/sqrt(5))" difficulty="medium"
+	params={{ m: { min: 12, max: 25, value: 20 } }}
+	mistakes={[{ answer: 'round(((1 + sqrt(5))/2)^m/sqrt(5))', why: 'Off by one: $s_n = F_{n+1}$, not $F_n$.' }]}>
+
+You climb a staircase taking one or two steps at a time. There is 1 way to climb 1 step and 2 ways to climb 2, and in general $`s_n = s_{n-1} + s_{n-2}`$, so $`s_n = F_{n+1}`$. Using $`F_k \approx \varphi^k/\sqrt5`$, how many ways are there to climb <P e="m" /> steps?
+
+<Hint>
+
+You need <M t={'F_{m + 1}'} />, the whole number nearest <M t={String.raw`\varphi^{m + 1}/\sqrt5`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\varphi^{m + 1} \approx {((1 + sqrt(5))/2)^(m + 1)}`} digits={4} />, and dividing by $`\sqrt5 \approx 2.23607`$ gives about <P e="((1 + sqrt(5))/2)^(m + 1)/sqrt(5)" digits={4} />. So <P e="round(((1 + sqrt(5))/2)^(m + 1)/sqrt(5))" /> ways. The last step is either a single (leaving <P e="m - 1" /> steps) or a double (leaving <P e="m - 2" />), which is where the recurrence comes from.
+
+</Solution>
+
+</Exercise>
+
+## Markov chains
+
+Back to the bikes. A *Markov chain* hops between states with fixed probabilities. In its *transition matrix* $`P`$, the entry $`P_{ij}`$ is the probability of moving from state $`j`$ to state $`i`$, so each column says where one state's contents go.
+
+<Callout type="definition" title="Stochastic matrix">
+
+A matrix is *(column-)stochastic* if all its entries are $`\ge 0`$ and each column sums to 1. If $`\mathbf{x}_k`$ is a probability vector (non-negative entries summing to 1), so is $`\mathbf{x}_{k+1} = P\mathbf{x}_k`$.
+
+</Callout>
+
+For the bikes,
+
+```math
+P = \begin{bmatrix} 0.8 & 0.1 & 0.2 \\ 0.1 & 0.7 & 0.3 \\ 0.1 & 0.2 & 0.5 \end{bmatrix}
+\qquad
+\begin{array}{l} \text{column 1: from A} \\ \text{column 2: from B} \\ \text{column 3: from C} \end{array}
+```
+
+<MarkovStateDiagram
+	names={['A', 'B', 'C']}
+	P={[[0.8, 0.1, 0.2], [0.1, 0.7, 0.3], [0.1, 0.2, 0.5]]}
+	alt="State diagram of the bike-share chain. Station A keeps 0.8 and sends 0.1 to B and 0.1 to C. Station B keeps 0.7, sends 0.1 to A and 0.2 to C. Station C keeps 0.5, sends 0.2 to A and 0.3 to B."
+	caption="Each station's outgoing arrows are one column of P, and they add up to 1."
+/>
+
+Step through it. Wherever the bikes start, they end up in the same pattern.
+
+<MarkovChainEvolution />
+
+<Callout type="theorem" title="Long-run behaviour of Markov chains">
+
+Let $`P`$ be a stochastic matrix.
+
+1. $`\lambda = 1`$ is always an eigenvalue. The columns of $`P`$ sum to 1, so $`P^{\mathsf T}(1, \ldots, 1) = (1, \ldots, 1)`$, and $`P`$ has the same eigenvalues as $`P^{\mathsf T}`$.
+2. All eigenvalues satisfy $`\lvert\lambda\rvert \le 1`$. If some power of $`P`$ has all entries positive (a *regular* chain), then $`\lambda = 1`$ is a simple root and the only eigenvalue with $`\lvert\lambda\rvert = 1`$.
+3. So for a regular chain, $`P^k\mathbf{x}_0 \to \mathbf{q}`$ for every starting probability vector $`\mathbf{x}_0`$. Here $`\mathbf{q}`$ is the *steady state*: the eigenvector for $`\lambda = 1`$, scaled so its entries sum to 1.
+
+</Callout>
+
+It's the first demo again. Write $`\mathbf{x}_0 = \mathbf{q} + c_2\mathbf{v}_2 + c_3\mathbf{v}_3`$ (the weight on $`\mathbf{q}`$ is 1 because eigenvectors with $`\lambda \ne 1`$ have entries summing to 0); then $`P^k\mathbf{x}_0 = \mathbf{q} + c_2\lambda_2^k\mathbf{v}_2 + c_3\lambda_3^k\mathbf{v}_3`$ and the last two terms die.
+
+The second-largest $`\lvert\lambda\rvert`$ sets the pace. For the bikes the others are $`0.5 \pm \sqrt3/10`$, about $`0.673`$ and $`0.327`$, so the gap to the steady state shrinks by roughly a third each day.
+
+<Callout type="example" title="Sunny or rainy?">
+
+After a sunny day, the next is sunny with probability 0.9. After a rainy day, sunny with probability 0.5.
+
+<MarkovStateDiagram
+	names={['sunny', 'rainy']}
+	P={[[0.9, 0.5], [0.1, 0.5]]}
+	alt="Two-state diagram. Sunny stays sunny with probability 0.9 and turns rainy with 0.1. Rainy turns sunny with 0.5 and stays rainy with 0.5."
+/>
+
+With states (sunny, rainy):
+
+```math
+P = \begin{bmatrix} 0.9 & 0.5 \\ 0.1 & 0.5 \end{bmatrix}.
+```
+
+Steady state: the first row of $`P - I`$ gives $`-0.1q_1 + 0.5q_2 = 0`$, so $`q_1 = 5q_2`$ and $`\mathbf{q} = (5/6, 1/6)`$. Five days in six are sunny.
+
+Speed: the other eigenvalue is $`\operatorname{tr}P - 1 = 0.4`$, with eigenvector $`(1, -1)`$. From a rainy day, $`\mathbf{x}_0 = (0, 1) = \mathbf{q} - \tfrac56(1, -1)`$, so
+
+```math
+\mathbf{x}_k = \begin{bmatrix} 5/6 \\ 1/6 \end{bmatrix} - \frac56(0.4)^k\begin{bmatrix} 1 \\ -1 \end{bmatrix}.
+```
+
+At $`k = 1`$: $`\tfrac56(1 - 0.4) = 0.5`$. ✓ After a week, $`0.4^7 \approx 0.0016`$: the model has all but forgotten it rained.
+
+</Callout>
+
+<Exercise id="dg-weather" answer="r/(1 - s + r)" difficulty="easy"
+	params={{ s: { list: [0.6, 0.7, 0.8, 0.9], value: 0.9 }, r: { list: [0.3, 0.4, 0.5, 0.6], value: 0.5 } }}
+	where="s > r"
+	mistakes={[{ answer: 's', why: 'That is the chance of sun after a sunny day; rainy days also feed into the long run.' }]}>
+
+After a sunny day the next is sunny with probability <P e="s" />; after a rainy day, sunny with probability <P e="r" />. So with states (sunny, rainy), <M t={String.raw`P = \begin{bmatrix} {s} & {r} \\ {1 - s} & {1 - r} \end{bmatrix}`} />. What long-run fraction of days are sunny?
+
+<Hint>
+
+Find the eigenvector for $`\lambda = 1`$ and scale its entries to sum to 1.
+
+</Hint>
+
+<Solution>
+
+The first row of $`P - I`$ gives <M t={'-{1 - s}q_1 + {r}q_2 = 0'} />, so $`\mathbf{q}`$ is proportional to <M t={'({r}, {1 - s})'} />. Scaled to sum to 1, the sunny fraction is <M t={String.raw`\frac{{r}}{{r + 1 - s}} \approx {r/(1 - s + r)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-two-state" answer={['(1 - c)/(2 - d - c)', '(1 - d)/(2 - d - c)']} difficulty="medium"
+	params={{ d: { list: [0.4, 0.5, 0.6, 0.7], value: 0.5 }, c: { list: [0.6, 0.7, 0.75, 0.8, 0.9], value: 0.75 } }}
+	where="d != c"
+	mistakes={[{ answer: ['(1 - d)/(2 - d - c)', '(1 - c)/(2 - d - c)'], why: 'Swapped: a state you leave easily gets the smaller share, not the larger.' }]}>
+
+A commuter who drove to work today drives again tomorrow with probability <P e="d" />, otherwise cycles. One who cycled today cycles again with probability <P e="c" />. With states (drive, cycle), <M t={String.raw`P = \begin{bmatrix} {d} & {1 - c} \\ {1 - d} & {c} \end{bmatrix}`} />. Find the steady state, as a probability vector (entries summing to 1).
+
+<Hint>
+
+The first row of $`P - I`$ is <M t={'(-{1 - d}, {1 - c})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'-{1 - d}q_1 + {1 - c}q_2 = 0'} /> makes $`\mathbf{q}`$ proportional to <M t={'({1 - c}, {1 - d})'} />. Scaled to sum to 1, <M t={String.raw`\mathbf{q} \approx ({(1 - c)/(2 - d - c)}, {(1 - d)/(2 - d - c)})`} digits={3} />. Check that <M t={String.raw`P\mathbf{q} = \mathbf{q}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-bikes" answer={80} difficulty="medium"
+	mistakes={[{ answer: 8, why: 'That is the entry of $22\\mathbf q$; the steady state gives fractions of the 220 bikes.' }]}>
+
+A bike-share has 220 bikes at stations A, B, C, moving each day by $`P = \begin{bmatrix} 0.8 & 0.1 & 0.2 \\ 0.1 & 0.7 & 0.3 \\ 0.1 & 0.2 & 0.5 \end{bmatrix}`$ (column $`j`$: where bikes at station $`j`$ go). Its steady state is $`\mathbf{q} = \tfrac{1}{22}(9, 8, 5)`$. Check the middle entry of $`P\mathbf{q} = \mathbf{q}`$, then say how many bikes will typically be at station B in the long run.
+
+<Hint>
+
+The middle entry of $`P\mathbf{q}`$ is $`(0.1\cdot9 + 0.7\cdot8 + 0.3\cdot5)/22`$.
+
+</Hint>
+
+<Solution>
+
+$`0.9 + 5.6 + 1.5 = 8`$, so it matches. Station B gets $`220\cdot\tfrac{8}{22} = 80`$ bikes (A gets 90, C gets 50). Put the most docks at A.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-rate" answer="s - r" difficulty="medium"
+	params={{ s: { list: [0.6, 0.7, 0.8, 0.9], value: 0.9 }, r: { list: [0.2, 0.3, 0.4, 0.5], value: 0.5 } }}
+	where="s > r"
+	mistakes={[{ answer: '1 + s - r', why: "That's the trace, the sum of both eigenvalues; one of them is 1." }]}>
+
+For the weather chain <M t={String.raw`P = \begin{bmatrix} {s} & {r} \\ {1 - s} & {1 - r} \end{bmatrix}`} />, the distance from the steady state is multiplied by the same factor every day. What is the factor?
+
+<Hint>
+
+One eigenvalue is 1; the trace gives the other.
+
+</Hint>
+
+<Solution>
+
+The eigenvalues sum to <M t={String.raw`\operatorname{tr}P = {1 + s - r}`} />, so the second is <P e="s - r" />. Its part of $`\mathbf{x}_k`$ is multiplied by <P e="s - r" /> each day while the steady state stays.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dg-proof" difficulty="medium">
+
+Show that $`A = PDP^{-1}`$ implies $`A^3 = PD^3P^{-1}`$, and explain why the same works for every power $`k`$.
+
+<Hint>
+
+Look at what sits between neighbouring copies of $`PDP^{-1}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+A^3 = (PDP^{-1})(PDP^{-1})(PDP^{-1}) = PD(P^{-1}P)D(P^{-1}P)DP^{-1} = PDIDIDP^{-1} = PD^3P^{-1}.
+```
+
+With $`k`$ factors, $`k - 1`$ inner pairs cancel. By induction: $`A^{k+1} = A^kA = PD^kP^{-1}PDP^{-1} = PD^{k+1}P^{-1}`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- With $`n`$ independent eigenvectors, $`A = PDP^{-1}`$, and in that basis $`A`$ just stretches.
+- Distinct eigenvalues or symmetry guarantee it; shears fail.
+- $`A^k = PD^kP^{-1}`$. In the long run, the largest $`\lvert\lambda\rvert`$ wins.
+- A stochastic matrix always has $`\lambda = 1`$; its eigenvector is the steady state, and the second-largest $`\lvert\lambda\rvert`$ says how fast you get there.
+
+Next, perpendicular vectors and why they make everything easier: [orthogonality and Gram–Schmidt](/learn/linear-algebra/orthogonality-and-gram-schmidt).

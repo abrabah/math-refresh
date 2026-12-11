@@ -1,0 +1,500 @@
+---
+title: Continuous Distributions
+description: When outcomes are measurements, probability becomes area under a curve.
+keywords: [continuous random variable, probability density function, pdf, cumulative distribution function, cdf, uniform distribution, exponential distribution, memoryless, percentile, quantile, median, waiting time, lifetime, area under curve]
+minutes: 45
+section: Describing data & probability
+prerequisites: [probability-statistics/random-variables-and-expectation, calculus/fundamental-theorem, probability-statistics/discrete-distributions]
+warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/fundamental-theorem#ftc-exp', 'probability-statistics/discrete-distributions#poisson-none']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ContinuousDistributionExplorer from '#lib/demos/probability-statistics/ContinuousDistributionExplorer.svelte';
+	import ShadedDensity from '#lib/demos/probability-statistics/ShadedDensity.svelte';
+
+	const square = (/** @type {number} */ x) => (3 / 8) * x * x;
+	const ramp = (/** @type {number} */ x) => x / 8;
+	const handling = (/** @type {number} */ x) => 0.2 * Math.exp(-x / 5);
+</script>
+
+Your bus comes every 10 minutes and you turn up at a random moment. What's the chance you wait exactly 3 minutes? Not about 3: exactly 3.000000… minutes.
+
+Zero. There are infinitely many possible waits, and if each had positive probability the total would be infinite. Yet "less than 3 minutes" has an obvious answer, 0.3.
+
+So for continuous quantities, probability can't sit on single points. It sits on intervals, as area under a curve.
+
+## From histograms to density curves
+
+Take a histogram of 10,000 passengers' waits and rescale it so each bar's area, not height, is the fraction of passengers in that bin. Total area is 1. Now add data and narrow the bins: the jagged tops smooth into a curve, the **probability density function**.
+
+<Callout type="definition" title="Probability density function (pdf)">
+
+A **continuous random variable** $`X`$ has a **pdf** $`f`$ if, for all $`a \le b`$,
+
+```math
+P(a \le X \le b) = \int_a^b f(x)\,dx.
+```
+
+A valid pdf satisfies $`f(x) \ge 0`$ for all $`x`$ and $`\displaystyle\int_{-\infty}^{\infty} f(x)\,dx = 1`$.
+
+</Callout>
+
+Two consequences catch people out:
+
+- **Single points have probability zero:** $`P(X = a) = \int_a^a f(x)\,dx = 0`$. So $`P(X < b)`$ and $`P(X \le b)`$ are the same thing.
+- **A density is not a probability.** $`f(x)`$ can exceed 1. It's probability per unit of $`x`$, like mass per unit volume, and $`f(x)\,\Delta x`$ is roughly the chance of landing in a small interval of width $`\Delta x`$.
+
+<Exercise id="valid-pdf" difficulty="medium">
+
+Is $`f(x) = 2`$ for $`0 \le x \le 0.5`$ (and $`0`$ elsewhere) a valid probability density function?
+
+<Choice correct>Yes: it is non-negative and the total area is 1</Choice>
+<Choice why="A density is not a probability. Probabilities are areas, and a density can exceed 1 on a short interval.">No, because a probability can't be 2</Choice>
+<Choice why="The rectangle is only 0.5 wide, so its area is 2 × 0.5.">No, because the area is 2</Choice>
+<Choice why="Units don't come into it: check that f is non-negative and the total area is 1.">Only if x is measured in percent</Choice>
+
+<Hint>
+
+Check $`f \ge 0`$ and the total area.
+
+</Hint>
+
+<Solution>
+
+A rectangle 0.5 wide and 2 high has area 1, and $`f \ge 0`$. Valid. The 2 is a density, not a probability.
+
+</Solution>
+
+</Exercise>
+
+## The cumulative distribution function
+
+<Callout type="definition" title="Cumulative distribution function (cdf)">
+
+The **cdf** of any random variable $`X`$ is
+
+```math
+F(x) = P(X \le x).
+```
+
+For a continuous variable with pdf $`f`$,
+
+```math
+F(x) = \int_{-\infty}^{x} f(t)\,dt, \qquad f(x) = F'(x),
+```
+
+and $`P(a < X \le b) = F(b) - F(a)`$.
+
+</Callout>
+
+The cdf is the area to the left of $`x`$, climbing from 0 to 1. The pdf is its slope (wherever $`f`$ is continuous), by the [fundamental theorem of calculus](/learn/calculus/fundamental-theorem). Once you have $`F`$, every interval probability is one subtraction, which is why tables and software are built on cdfs.
+
+Drag "from" and "to" below. The shaded area under the pdf equals the cdf's rise, the gold bar.
+
+<ContinuousDistributionExplorer initial="uniform" />
+
+## Expectation and variance for continuous variables
+
+Same formulas as before, with integrals for sums and the pdf for the pmf:
+
+```math
+E[X] = \mu = \int_{-\infty}^{\infty} x\,f(x)\,dx, \qquad E[g(X)] = \int_{-\infty}^{\infty} g(x)\,f(x)\,dx,
+```
+
+```math
+\operatorname{Var}(X) = \int_{-\infty}^{\infty} (x - \mu)^2 f(x)\,dx = E[X^2] - \mu^2.
+```
+
+Linearity, $`\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)`$ and the rest of [Random Variables and Expectation](/learn/probability-statistics/random-variables-and-expectation) carry over untouched.
+
+<Callout type="example" title="A density with a constant to find">
+
+Suppose $`f(x) = c\,x^2`$ for $`0 \le x \le 2`$, and $`0`$ otherwise.
+
+1. **Find $`c`$.** The total area must be 1: $`\int_0^2 c x^2\,dx = c \cdot \frac{8}{3} = 1`$, so $`c = \frac{3}{8}`$.
+2. **cdf.** For $`0 \le x \le 2`$: $`F(x) = \int_0^x \frac38 t^2\,dt = \frac{x^3}{8}`$. ($`F = 0`$ for $`x < 0`$ and $`F = 1`$ for $`x > 2`$.)
+3. **A probability.** $`P(1 \le X \le 2) = F(2) - F(1) = 1 - \frac18 = \frac78`$.
+4. **Mean.** $`E[X] = \int_0^2 x \cdot \frac38 x^2\,dx = \frac38 \cdot \frac{2^4}{4} = \frac38 \cdot 4 = 1.5`$.
+5. **Variance.** $`E[X^2] = \int_0^2 \frac38 x^4\,dx = \frac38 \cdot \frac{32}{5} = 2.4`$, so $`\operatorname{Var}(X) = 2.4 - 1.5^2 = 0.15`$.
+
+</Callout>
+
+<FadedExample title="f(x) = c x³ on [0, 2]: find c and P(X ≤ 1)">
+<Line>Total area 1: $`\int_0^2 c x^3\,dx = c \cdot \frac{2^4}{4} = 4c`$.</Line>
+<Line answer="1/4" prompt="c =">So $`c = \frac14`$.</Line>
+<Line>cdf: $`F(x) = \int_0^x \frac14 t^3\,dt = \frac{x^4}{16}`$ for $`0 \le x \le 2`$.</Line>
+<Line answer="1/16" prompt="P(X ≤ 1) = F(1) =">$`P(X \le 1) = F(1) = \frac{1}{16}`$.</Line>
+</FadedExample>
+
+<ShadedDensity
+	f={square}
+	x={[-0.3, 2.5]}
+	support={[0, 2]}
+	shade={[
+		{ from: 0, to: 1, class: 'fill-gold', label: '1/8', labelClass: 'gold', at: [0.45, 0.4], pointer: [0.75, 0.07] },
+		{ from: 1, to: 2, class: 'fill-blue', label: '7/8', at: [1.55, 0.3] }
+	]}
+	ticks={[{ x: 0, label: '0' }, { x: 1, label: '1' }, { x: 2, label: '2' }]}
+	yTicks={[{ y: 1.5, label: '1.5' }]}
+	xLabel="*x*"
+	alt="The density f(x) = 3/8 x squared on the interval from 0 to 2, rising from 0 to a height of 1.5 at x = 2 and dropping to 0 after. The area from 0 to 1 is shaded gold and labelled 1/8; the area from 1 to 2 is shaded blue and labelled 7/8."
+	caption="Half the range, an eighth of the area: the density is thin near 0."
+/>
+
+<Exercise id="find-c" answer="1/8" tol={0.003} difficulty="medium"
+	mistakes={[
+		{ answer: '1/16', why: 'The integral of $x$ is $x^2/2$, not $x^2$.' },
+		{ answer: '1/4', why: 'That would make a flat density of height $c$. Here the height grows with $x$, so integrate $cx$.' }
+	]}>
+
+A random variable has pdf $`f(x) = c\,x`$ for $`0 \le x \le 4`$ and $`0`$ otherwise. Find $`c`$.
+
+<ShadedDensity
+	f={ramp}
+	x={[-0.4, 4.8]}
+	support={[0, 4]}
+	shade={[{ from: 0, to: 4, class: 'fill-blue', label: 'area 1', at: [2.9, 0.1] }]}
+	ticks={[{ x: 0, label: '0' }, { x: 4, label: '4' }]}
+	yTicks={[{ y: 0.5, label: '4*c*' }]}
+	labels={[{ x: 1.5, y: 0.3, text: '*f*(*x*) = *cx*', class: 'blue', anchor: 'end' }]}
+	xLabel="*x*"
+	alt="The density f(x) = cx drawn as a straight line from the origin up to height 4c at x = 4, then dropping to 0. The triangle under it is shaded and labelled area 1."
+	caption="The density is a triangle with base 4 and height 4c."
+/>
+
+<Hint>
+
+$`\int_0^4 c\,x\,dx`$ must equal 1.
+
+</Hint>
+
+<Solution>
+
+$`\int_0^4 c x\,dx = c \left[\frac{x^2}{2}\right]_0^4 = c \cdot 8 = 1`$, so $`c = \frac18 = 0.125`$.
+
+Check: a triangle of base 4 and height $`\frac12`$ has area 1.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cdf-prob" answer="1/8" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: '1/2', why: 'Half the range is not half the probability: the density is not flat.' }]}>
+
+For the density $`f(x) = \frac38 x^2`$ on $`[0, 2]`$ from the example, find $`P(X \le 1)`$.
+
+<Hint>
+
+Use $`F(x) = x^3/8`$.
+
+</Hint>
+
+<Solution>
+
+$`F(1) = \frac{1^3}{8} = \frac18 = 0.125`$. Half the range, an eighth of the probability, because the density is thin near 0.
+
+</Solution>
+
+</Exercise>
+
+## The uniform distribution
+
+Spread the probability evenly over an interval.
+
+<Callout type="definition" title="Uniform distribution">
+
+$`X \sim U(a, b)`$ has constant density on $`[a, b]`$:
+
+```math
+f(x) = \frac{1}{b - a} \quad (a \le x \le b), \qquad F(x) = \frac{x - a}{b - a} \quad (a \le x \le b),
+```
+
+```math
+E[X] = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{(b-a)^2}{12}.
+```
+
+</Callout>
+
+A sub-interval's probability is its share of the length: $`P(c \le X \le d) = \frac{d - c}{b - a}`$ for $`a \le c \le d \le b`$.
+
+<Callout type="example" title="Waiting for the bus">
+
+Buses every 10 minutes, random arrival: $`W \sim U(0, 10)`$.
+
+- $`P(W < 3) = \frac{3}{10} = 0.3`$.
+- $`P(4 \le W \le 7) = \frac{3}{10} = 0.3`$. Any 3-minute window is equally likely.
+- $`E[W] = 5`$ minutes, and $`\sigma = \frac{10}{\sqrt{12}} \approx 2.89`$ minutes.
+
+</Callout>
+
+Where's the 12 from? For $`U(0, 1)`$, $`E[X^2] = \int_0^1 x^2\,dx = \frac13`$, so $`\operatorname{Var} = \frac13 - \frac14 = \frac{1}{12}`$. Stretching to width $`b - a`$ scales the variance by $`(b-a)^2`$.
+
+<Exercise id="bus-over-8" params={{ b: { list: [8, 10, 12, 15, 20], value: 10 }, w: { min: 2, max: 18, value: 8 } }} where="w < b and 2*w != b" answer="(b - w)/b" difficulty="easy"
+	mistakes={[{ answer: 'w/b', why: 'That is the chance you wait less than that. You want the part of the interval above it.' }]}>
+
+A bus comes every <P e="b" /> minutes and you arrive at a random moment, so your wait is <M t={'W \\sim U(0, {b})'} /> minutes. What is the probability you wait more than <P e="w" /> minutes?
+
+<Hint>
+
+Length of the interval over total length.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(W > {w}) = \\frac{{b} - {w}}{{b}} = {(b - w)/b}'} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bus-sd" params={{ b: { list: [6, 8, 10, 12, 15, 20], value: 10 } }} answer="b/sqrt(12)" tol={0.003} unit="min" difficulty="medium"
+	mistakes={[
+		{ answer: 'b^2/12', why: 'That is the variance. The standard deviation is its square root.' },
+		{ answer: 'b/12', why: 'The 12 belongs to the variance, $(b-a)^2/12$. Take the square root of the whole thing.' }
+	]}>
+
+What is the standard deviation of the bus waiting time <M t={'W \\sim U(0, {b})'} /> (in minutes)?
+
+<Hint>
+
+Square root of $`(b - a)^2/12`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{Var}(W) = \\frac{({b} - 0)^2}{12} = \\frac{{b^2}}{12} \\approx {b^2/12}'} digits={2} />, so <M t={'\\sigma = \\frac{{b}}{\\sqrt{12}} \\approx {b/sqrt(12)}'} digits={3} /> minutes.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Rounding error">
+
+Round a measurement to the nearest 0.1 mm and the error is roughly $`U(-0.05, 0.05)`$, with SD $`0.1/\sqrt{12} \approx 0.029`$ mm. That's the number that goes into measurement-uncertainty budgets.
+
+</Callout>
+
+## The exponential distribution
+
+Not all waiting is uniform. If you're waiting for something that happens at random at a constant average rate, the next customer or the next radioactive decay, the wait is exponential. It's the continuous partner of the Poisson distribution from [Discrete Distributions](/learn/probability-statistics/discrete-distributions).
+
+<Callout type="definition" title="Exponential distribution">
+
+$`X \sim \text{Exp}(\lambda)`$ with **rate** $`\lambda > 0`$:
+
+```math
+f(x) = \lambda e^{-\lambda x}, \qquad F(x) = 1 - e^{-\lambda x}, \qquad P(X > x) = e^{-\lambda x} \qquad (x \ge 0),
+```
+
+```math
+E[X] = \frac{1}{\lambda}, \qquad \operatorname{Var}(X) = \frac{1}{\lambda^2}, \qquad \sigma = \frac{1}{\lambda}.
+```
+
+</Callout>
+
+The link to Poisson is one line. Waiting longer than $`t`$ means zero events in $`[0, t]`$, and that count is Poisson($`\lambda t`$):
+
+```math
+P(X > t) = P(\text{0 events}) = \frac{e^{-\lambda t}(\lambda t)^0}{0!} = e^{-\lambda t}.
+```
+
+The mean makes sense too: 12 customers an hour means one every 5 minutes on average.
+
+Like the geometric, the exponential is **memoryless**:
+
+```math
+P(X > s + t \mid X > s) = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(X > t).
+```
+
+A part with an exponential lifetime that has survived 1000 hours is as good as new. Fair for electronics killed by random shocks; wrong for tyres, bearings and people, which wear out.
+
+<Callout type="example" title="Light-bulb lifetimes">
+
+An LED driver's lifetime is exponential with mean 1000 hours, so $`\lambda = 1/1000`$ per hour.
+
+- $`P(\text{lasts more than 1500 h}) = e^{-1500/1000} = e^{-1.5} \approx 0.223`$.
+- $`P(\text{fails within 500 h}) = 1 - e^{-0.5} \approx 0.393`$.
+- The **median** $`m`$ solves $`F(m) = 0.5`$: $`e^{-m/1000} = 0.5`$, so $`m = 1000\ln 2 \approx 693`$ hours.
+
+The median is well below the mean: a few long-lived units drag the mean up. Right skew again.
+
+</Callout>
+
+Change $`\lambda`$ and draw samples to see that skew.
+
+<ContinuousDistributionExplorer initial="exponential" />
+
+<Exercise id="bulb-1500" params={{ mu: { list: [500, 800, 1000, 2000], value: 1000 }, t: { list: [500, 1000, 1500, 2000, 3000], value: 1500 } }} answer="e^(-t/mu)" tol={0.005} difficulty="easy"
+	mistakes={[{ answer: '1 - e^(-t/mu)', why: 'That is the cdf, the chance it fails before then. Lasting longer is the other side.' }]}>
+
+A component's lifetime is exponential with mean <P e="mu" /> hours. What is the probability it lasts more than <P e="t" /> hours?
+
+<Hint>
+
+<M t={'\\lambda = 1/{mu}'} /> per hour and $`P(X > x) = e^{-\lambda x}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X > {t}) = e^{-{t}/{mu}} = e^{-{t/mu}} \\approx {exp(-t/mu)}'} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="customer-wait" params={{ r: { min: 6, max: 30, step: 6, value: 12 }, t: { list: [5, 10, 15], value: 10 } }} answer="e^(-r*t/60)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '1 - e^(-r*t/60)', why: 'That is the chance someone arrives within that time. Waiting longer is the complement.' }]}>
+
+Customers arrive at a shop as a Poisson process at <P e="r" /> per hour. What is the probability that you wait more than <P e="t" /> minutes for the next one?
+
+<Hint>
+
+<P e="r" /> per hour is <P e="r/60" /> per minute.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X > {t}) = e^{-{r/60} \\cdot {t}} = e^{-{r*t/60}} \\approx {exp(-r*t/60)}'} digits={3} />. Or: zero arrivals in a Poisson count with mean <P e="r*t/60" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="memoryless-choice" difficulty="medium">
+
+A component has an exponential lifetime with mean 1000 hours and has already run 1000 hours. What is the probability it runs at least another 500?
+
+<Choice why="That is the chance a new component reaches 1500 hours. Given it has survived 1000, only the next 500 matter.">e^(−1.5) ≈ 0.223</Choice>
+<Choice correct>e^(−0.5) ≈ 0.607</Choice>
+<Choice why="No rule makes this a coin flip. Use the exponential survival formula for the remaining time.">0.5</Choice>
+<Choice why="That is the chance of lasting the first 1000 hours, which has already happened.">e^(−1) ≈ 0.368</Choice>
+
+<Hint>
+
+The past 1000 hours don't matter.
+
+</Hint>
+
+<Solution>
+
+$`P(X > 1500 \mid X > 1000) = P(X > 500) = e^{-0.5} \approx 0.607`$.
+
+</Solution>
+
+</Exercise>
+
+## Percentiles and quantiles
+
+The $`p`$-**quantile** (or $`100p`$th percentile) is the value $`x_p`$ with $`F(x_p) = p`$. Find it by solving $`F(x) = p`$. The median is the 0.5-quantile.
+
+For the exponential, $`1 - e^{-\lambda x} = p`$ gives
+
+```math
+x_p = -\frac{\ln(1 - p)}{\lambda}.
+```
+
+<Exercise id="exp-percentile" answer={11.513} tol={0.003} unit="min" difficulty="hard"
+	mistakes={[{ answer: '-5*ln(0.9)', why: 'That time leaves 90% of calls still running. You want 90% finished, so the tail beyond $t$ is 10%.' }]}>
+
+Support-call handling times are exponential with mean 5 minutes. The manager wants a time $`t`$ within which 90% of calls are finished. Find $`t`$ (the 90th percentile).
+
+<ShadedDensity
+	f={handling}
+	x={[0, 26]}
+	shade={[
+		{ from: 0, to: 11.513, class: 'fill-blue', label: '90%', at: [4.2, 0.05] },
+		{ from: 11.513, to: 26, class: 'fill-red', label: '10%', labelClass: 'red', at: [16.5, 0.045], pointer: [15, 0.004] }
+	]}
+	markers={[{ x: 11.513, class: 'ink' }]}
+	ticks={[{ x: 0, label: '0' }, { x: 5, label: '5' }, { x: 11.513, label: '*t*' }, { x: 20, label: '20' }, { x: 25, label: '25' }]}
+	xLabel="min"
+	alt="An exponential density with mean 5 minutes, falling from its peak at 0. A vertical line at an unknown time t splits the area into 90% shaded blue on the left and a 10% tail shaded red on the right."
+	caption="t is where the area to its left reaches 90%."
+/>
+
+<Steps>
+<Step answer={0.2}>What is the rate $`\lambda`$, per minute?</Step>
+<Step answer={0.1}>For the 90th percentile, what must $`e^{-t/5}`$ equal?</Step>
+</Steps>
+
+<Hint>
+
+Solve $`1 - e^{-t/5} = 0.9`$.
+
+</Hint>
+
+<Solution>
+
+$`e^{-t/5} = 0.1`$, so $`t = -5\ln(0.1) = 5\ln 10 \approx 11.51`$ minutes, more than twice the mean.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pareto-cdf" answer="3/16" tol={0.003} difficulty="hard"
+	mistakes={[{ answer: '15/16', why: 'That is $F(4) = P(X \\le 4)$. Subtract the part up to 2.' }]}>
+
+A random variable has cdf $`F(x) = 1 - \dfrac{1}{x^2}`$ for $`x \ge 1`$ (and $`F(x) = 0`$ for $`x < 1`$). Find $`P(2 < X \le 4)`$. Bonus: what is its pdf?
+
+<Steps>
+<Step answer="15/16" tol={0.003}>What is $`F(4)`$?</Step>
+<Step answer="3/4" tol={0.003}>What is $`F(2)`$?</Step>
+</Steps>
+
+<Hint>
+
+$`F(4) - F(2)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+F(4) - F(2) = \left(1 - \frac1{16}\right) - \left(1 - \frac14\right) = \frac14 - \frac1{16} = \frac{3}{16} = 0.1875.
+```
+
+The pdf is $`f(x) = F'(x) = \dfrac{2}{x^3}`$ for $`x \ge 1`$, a **Pareto** distribution, the classic heavy-tailed model for incomes.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Half-lives">
+
+A radioactive atom's decay time is exponential. Its half-life is simply the median, $`\ln 2/\lambda`$: half the atoms are gone by then.
+
+</Callout>
+
+<Exercise id="carbon-14" params={{ t: { min: 2000, max: 20000, step: 1000, value: 10000 } }} answer="2^(-t/5730)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '1 - 2^(-t/5730)', why: 'That is the fraction that has decayed. The question asks what is left.' }]}>
+
+A radioactive isotope has a half-life of 5,730 years, and each atom's decay time is exponential. What fraction of a sample is still undecayed after <P e="t" /> years?
+
+<Hint>
+
+The half-life is the median, so $`\lambda = \ln 2 / 5730`$ per year. You need <M t={'P(X > {t})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X > {t}) = e^{-{t} \\ln 2 / 5730} = 2^{-{t}/5730} \\approx {2^(-t/5730)}'} digits={3} display />
+
+About <P e="100*2^(-t/5730)" digits={0} />% remains.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- For continuous variables, probability is area under the pdf. Points get zero, and $`f`$ can exceed 1.
+- The cdf is the area so far; $`F(b) - F(a)`$ gives any interval, and $`f = F'`$.
+- Uniform for "anywhere equally". Exponential for waiting on a random event: $`P(X > x) = e^{-\lambda x}`$, mean $`1/\lambda`$, no memory.
+
+One continuous distribution deserves a lesson of its own: the bell curve that appears whenever many small effects add up. [The Normal Distribution](/learn/probability-statistics/normal-distribution) is next.

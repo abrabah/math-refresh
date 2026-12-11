@@ -1,0 +1,447 @@
+---
+title: The Gradient and Directional Derivatives
+description: The slope in any direction, and the one arrow that points straight uphill.
+keywords: [gradient, nabla, del, directional derivative, steepest ascent, steepest descent, gradient descent, normal vector, level curve, level surface, tangent plane, Fourier's law, electric field]
+minutes: 40
+section: Differential calculus
+prerequisites: [multivariable/partial-derivatives, multivariable/tangent-planes-and-chain-rule, linear-algebra/dot-product]
+warmup: ['linear-algebra/dot-product#dot-compute', 'linear-algebra/dot-product#dot-unit', 'multivariable/partial-derivatives#fy-basic']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, P, M } from '#components';
+	import GradientExplorer from '#lib/demos/multivariable/GradientExplorer.svelte';
+	import DirectionalStep from '#lib/demos/multivariable/DirectionalStep.svelte';
+</script>
+
+You're on a mountainside in thick fog. You can't see the summit, only feel the ground. Which way do you step to climb fastest? And if you spill your water, which way does it run?
+
+Partials give the slope due east and due north. Those two numbers already contain the slope in every direction, packed into one vector, the *gradient*, which points straight uphill.
+
+## Directional derivatives
+
+Pick a point $`(a, b)`$ and a direction, given as a *unit vector* $`\mathbf u = (u_1, u_2)`$. Walking a distance $`h`$ that way takes you to $`(a + h u_1,\; b + h u_2)`$.
+
+<DirectionalStep />
+
+<Callout type="definition" title="Directional derivative">
+
+The **directional derivative** of $`f`$ at $`(a, b)`$ in the direction of the unit vector $`\mathbf u`$ is
+
+```math
+D_{\mathbf u} f(a, b) = \lim_{h\to 0} \frac{f(a + h u_1,\ b + h u_2) - f(a, b)}{h}.
+```
+
+It is the rate of change of $`f`$ per unit distance travelled in direction $`\mathbf u`$: the slope of the surface in that direction.
+
+</Callout>
+
+With $`\mathbf u = (1, 0)`$ it's $`f_x`$; with $`(0, 1)`$, $`f_y`$. For anything else the [chain rule](/learn/multivariable/tangent-planes-and-chain-rule) does it. With $`g(h) = f(a + h u_1, b + h u_2)`$,
+
+```math
+g'(0) = f_x(a, b)\,u_1 + f_y(a, b)\,u_2.
+```
+
+A [dot product](/learn/linear-algebra/dot-product) of $`\mathbf u`$ with the vector of partials. That vector earns a name.
+
+## The gradient
+
+<Callout type="definition" title="Gradient">
+
+The **gradient** of $`f(x, y)`$ is the vector of its partial derivatives:
+
+```math
+\nabla f = \left( \frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y} \right).
+```
+
+For $`f(x, y, z)`$, $`\nabla f = (f_x, f_y, f_z)`$, and so on for more variables. The symbol $`\nabla`$ is read "del" or "nabla".
+
+</Callout>
+
+<Callout type="theorem" title="Directional derivatives from the gradient">
+
+If $`f`$ is differentiable, then for every unit vector $`\mathbf u`$
+
+```math
+D_{\mathbf u} f = \nabla f \cdot \mathbf u.
+```
+
+</Callout>
+
+<Callout type="example" title="Slope in a given direction">
+
+Rate of change of $`f(x, y) = x^2 + 3xy`$ at $`(1, 2)`$ towards $`\mathbf v = (3, 4)`$:
+
+1. Gradient: $`\nabla f = (2x + 3y,\ 3x)`$, so $`\nabla f(1, 2) = (8, 3)`$.
+2. Unit vector: $`\lvert \mathbf v\rvert = 5`$, so $`\mathbf u = (\tfrac35, \tfrac45)`$.
+3. Dot product: $`D_{\mathbf u} f = 8\cdot\tfrac35 + 3\cdot\tfrac45 = \tfrac{24 + 12}{5} = 7.2`$.
+
+Everyone forgets step 2 at least once. Use $`\mathbf v`$ itself and you get 36, the change over 5 units of distance instead of 1.
+
+</Callout>
+
+<FadedExample title="Slope of xy² at (2, 1) towards (4, 3)">
+<Line answer="[1, 4]" type="vector" prompt="∇f(2, 1) =">$`\nabla f = (y^2,\ 2xy)`$, so $`\nabla f(2, 1) = (1, 4)`$.</Line>
+<Line answer="[0.8, 0.6]" type="vector" prompt="unit vector u =">$`\lvert(4, 3)\rvert = 5`$, so $`\mathbf u = (0.8,\ 0.6)`$.</Line>
+<Line>$`D_{\mathbf u} f = 1(0.8) + 4(0.6) = 3.2`$.</Line>
+</FadedExample>
+
+<Exercise id="gradient-at-point" params={{ a: { min: 1, max: 3, value: 2 }, b: { min: 1, max: 3, value: 1 } }} where="2*b != 3*a" type="vector" answer={['2*a*b^3', '3*a^2*b^2']} difficulty="easy"
+	mistakes={[{ answer: ['3*a^2*b^2', '2*a*b^3'], why: 'The components are in order: $f_x$ first, then $f_y$.' }]}>
+
+Find <M t={String.raw`\nabla f({a}, {b})`} /> for $`f(x, y) = x^2 y^3`$, as a vector like `(p, q)`.
+
+<Hint>
+
+$`f_x = 2xy^3`$ and $`f_y = 3x^2y^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\nabla f({a}, {b}) = (2 \cdot {a} \cdot {b}^3,\ 3 \cdot {a}^2 \cdot {b}^2) = ({2*a*b^3}, {3*a^2*b^2})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dir-deriv-diagonal" params={{ a: { min: 1, max: 4, value: 1 }, b: { min: 1, max: 4, value: 2 } }} answer="sqrt(2)*(a + b)" difficulty="easy"
+	mistakes={[{ answer: '2*a + 2*b', why: 'That uses $\\mathbf v$ itself. Divide by its length first, to get a unit vector.' }]}>
+
+Find the directional derivative of $`f(x, y) = x^2 + y^2`$ at <M t={'({a}, {b})'} /> in the direction of $`\mathbf v = (1, 1)`$.
+
+<Hint>
+
+Normalise first: $`\mathbf u = \frac{1}{\sqrt 2}(1, 1)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`D_{\mathbf u} f = ({2*a}, {2*b})\cdot\tfrac{1}{\sqrt2}(1, 1) = \frac{{2*a + 2*b}}{\sqrt2} = {a + b}\sqrt2 \approx {sqrt(2)*(a + b)}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dir-deriv-angle" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 1, max: 5, value: 3 } }} where="a != b" answer="b/2 + a*sqrt(3)/2" difficulty="medium"
+	mistakes={[{ answer: 'b*sqrt(3)/2 + a/2', why: 'At angle $\\theta$, $\\mathbf u = (\\cos\\theta, \\sin\\theta)$: the cosine goes with $x$.' }]}>
+
+Let $`f(x, y) = xy`$. Find the directional derivative at <M t={'({a}, {b})'} /> in the direction at angle $`\theta = \pi/3`$ (60°) to the positive $`x`$-axis.
+
+<Hint>
+
+At angle $`\theta`$, $`\mathbf u = (\cos\theta, \sin\theta)`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\nabla f({a}, {b}) = ({b}, {a})`} /> and $`\mathbf u = (\tfrac12, \tfrac{\sqrt3}{2})`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`D_{\mathbf u} f = {b}\cdot\tfrac12 + {a}\cdot\tfrac{\sqrt3}{2} \approx {b/2 + a*sqrt(3)/2}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ski-slope" answer="-0.3/sqrt(2)" difficulty="medium"
+	mistakes={[{ answer: '-0.3', why: 'North-east as $(1, 1)$ has length $\\sqrt2$. Use the unit vector.' }, { answer: '0.3/sqrt(2)', why: 'Check the sign: both partials are negative there, so the skier is going downhill.' }]}>
+
+A ski slope has height $`h(x, y) = 500 - 0.0001x^2 - 0.0002y^2`$ metres, with $`x`$ east and $`y`$ north in metres. A skier at $`(1000, 250)`$ heads north-east. What is the slope in that direction, in metres of height per metre travelled?
+
+<Hint>
+
+$`\nabla h = (-0.0002x,\ -0.0004y)`$, and north-east is $`\tfrac{1}{\sqrt2}(1, 1)`$.
+
+</Hint>
+
+<Solution>
+
+$`\nabla h(1000, 250) = (-0.2, -0.1)`$, so
+
+```math
+D_{\mathbf u} h = \frac{-0.2 - 0.1}{\sqrt2} = -\frac{0.3}{\sqrt2} \approx -0.212.
+```
+
+A drop of 21 cm per metre, a 21 % grade. Straight down the fall line would be $`\lvert\nabla h\rvert \approx 0.224`$, barely steeper.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dir-deriv-3d" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 2 }, c: { min: 1, max: 4, value: 3 } }} answer="(b*c + 2*a*c + 2*a*b)/3" difficulty="medium"
+	mistakes={[{ answer: 'b*c + 2*a*c + 2*a*b', why: 'That uses $\\mathbf v$ itself. Divide by its length, 3, first.' }]}>
+
+Find the directional derivative of $`f(x, y, z) = xyz`$ at <M t={'({a}, {b}, {c})'} /> in the direction of $`\mathbf v = (1, 2, 2)`$.
+
+<Hint>
+
+$`\nabla f = (yz, xz, xy)`$ and $`\lvert \mathbf v\rvert = 3`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`D_{\mathbf u} f = ({b*c}, {a*c}, {a*b})\cdot\tfrac13(1, 2, 2) = \tfrac13({b*c} + {2*a*c} + {2*a*b}) = \tfrac{{b*c + 2*a*c + 2*a*b}}{3} \approx {(b*c + 2*a*c + 2*a*b)/3}.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+## The direction of steepest ascent
+
+Write the dot product with the angle $`\theta`$ between $`\nabla f`$ and $`\mathbf u`$:
+
+```math
+D_{\mathbf u} f = \lvert\nabla f\rvert\,\lvert\mathbf u\rvert\cos\theta = \lvert\nabla f\rvert\cos\theta.
+```
+
+Everything else falls out of $`-1 \le \cos\theta \le 1`$.
+
+<Callout type="key" title="What the gradient tells you">
+
+Where $`\nabla f \ne \mathbf 0`$:
+
+- $`f`$ climbs fastest along $`\nabla f`$, at rate $`\lvert\nabla f\rvert`$.
+- It falls fastest along $`-\nabla f`$.
+- It doesn't change at all at right angles to $`\nabla f`$.
+
+Direction: straight uphill. Length: how steep.
+
+</Callout>
+
+Drag $`P`$ and turn $`\mathbf u`$. The readout peaks when the purple arrow lines up with the red one and hits zero along the grey contour. The orange arrows are longest where contours bunch.
+
+<GradientExplorer />
+
+<Exercise id="max-rate" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 1 } }} answer="sqrt(4*a^2 + 64*b^2)" difficulty="easy"
+	mistakes={[{ answer: '2*a + 8*b', why: 'The rate is the length of the gradient, not the sum of its components.' }]}>
+
+What is the maximum rate of increase of $`f(x, y) = x^2 + 4y^2`$ at <M t={'({a}, {b})'} />?
+
+<Hint>
+
+It's the length of the gradient.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\nabla f({a}, {b}) = ({2*a}, {8*b})`} />, so <M t={String.raw`\sqrt{{4*a^2 + 64*b^2}} \approx {sqrt(4*a^2 + 64*b^2)}`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="steepest-descent" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 1 } }} type="vector" answer={['-2*a/sqrt(4*a^2 + 64*b^2)', '-8*b/sqrt(4*a^2 + 64*b^2)']} difficulty="medium"
+	mistakes={[{ answer: ['2*a/sqrt(4*a^2 + 64*b^2)', '8*b/sqrt(4*a^2 + 64*b^2)'], why: 'That is straight uphill. A marble rolls down.' }, { answer: ['-2*a', '-8*b'], why: 'Right direction, but divide by the length to make it a unit vector.' }]}>
+
+A marble sits on $`z = x^2 + 4y^2`$ above <M t={'({a}, {b})'} />. Which way does it start to roll? Give a unit vector in the $`xy`$-plane.
+
+<Hint>
+
+Steepest descent is $`-\nabla f`$.
+
+</Hint>
+
+<Hint>
+
+Divide <M t={'(-{2*a}, -{8*b})'} /> by its length <M t={String.raw`\sqrt{{4*a^2 + 64*b^2}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathbf u = \frac{-\nabla f}{\lvert\nabla f\rvert} = \frac{(-{2*a}, -{8*b})}{\sqrt{{4*a^2 + 64*b^2}}} \approx (-{2*a/sqrt(4*a^2 + 64*b^2)},\ -{8*b/sqrt(4*a^2 + 64*b^2)}).`} digits={3} display />
+
+Mostly $`-y`$, because the bowl is four times steeper that way.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="range-of-slopes" difficulty="medium">
+
+At a point $`P`$, $`\nabla f(P) = (3, 4)`$. Which statement is true?
+
+<Choice why="7 is $3 + 4$, but components don't add like that. The largest slope is the gradient's length.">$`D_{\mathbf u} f(P) = 7`$ for some unit vector $`\mathbf u`$</Choice>
+<Choice correct>$`D_{\mathbf u} f(P)`$ can be any number between $`-5`$ and $`5`$, and nothing outside that range</Choice>
+<Choice why="Walk against the gradient and $f$ decreases: the slope is negative.">$`D_{\mathbf u} f(P)`$ is always positive</Choice>
+<Choice why="4 is just $f_y$, the slope due north. Along the gradient you get more.">$`D_{\mathbf u} f(P)`$ is at most 4</Choice>
+
+<Hint>
+
+What is $`\lvert\nabla f\rvert`$?
+
+</Hint>
+
+<Solution>
+
+$`D_{\mathbf u} f = 5\cos\theta`$, which covers $`[-5, 5]`$ and nothing more. No direction beats the gradient.
+
+</Solution>
+
+</Exercise>
+
+## The gradient is perpendicular to level curves
+
+In the demo the gradient always crosses contours at right angles. Here's why. Let $`\mathbf r(t)`$ run along a level curve $`f = c`$. Then $`f(\mathbf r(t)) = c`$, and the chain rule gives
+
+```math
+f_x\,x'(t) + f_y\,y'(t) = 0 \quad\Longleftrightarrow\quad \nabla f \cdot \mathbf r'(t) = 0.
+```
+
+$`\mathbf r'(t)`$ is tangent to the curve, so $`\nabla f`$ is perpendicular to it. Along a contour nothing changes, so that's the zero-slope direction.
+
+<Callout type="theorem" title="Gradients are normal to level sets">
+
+At a point where $`\nabla f \ne \mathbf 0`$:
+
+- in 2D, $`\nabla f`$ is perpendicular to the level curve of $`f`$ through that point;
+- in 3D, $`\nabla F`$ is perpendicular (normal) to the level surface $`F(x, y, z) = k`$ through that point.
+
+</Callout>
+
+That hands you tangent planes to surfaces that aren't graphs. At $`P = (x_0, y_0, z_0)`$ on $`F(x, y, z) = k`$, use $`\nabla F(P)`$ as the normal:
+
+```math
+F_x(P)(x - x_0) + F_y(P)(y - y_0) + F_z(P)(z - z_0) = 0.
+```
+
+<Callout type="example" title="Tangent plane to a sphere">
+
+For $`x^2 + y^2 + z^2 = 9`$ at $`(1, 2, 2)`$, $`\nabla F = (2, 4, 4)`$:
+
+```math
+2(x - 1) + 4(y - 2) + 4(z - 2) = 0 \quad\Longleftrightarrow\quad x + 2y + 2z = 9.
+```
+
+The normal points straight out from the centre, as it should.
+
+</Callout>
+
+<Exercise id="tangent-ellipsoid" answer="(6 - x - 2y)/3" vars={['x', 'y']} difficulty="medium">
+
+Find the tangent plane to $`x^2 + 2y^2 + 3z^2 = 6`$ at $`(1, 1, 1)`$. Solve for $`z`$ and enter $`z = \ldots`$.
+
+<Hint>
+
+$`\nabla F(1, 1, 1) = (2, 4, 6)`$.
+
+</Hint>
+
+<Hint>
+
+Simplify $`2(x - 1) + 4(y - 1) + 6(z - 1) = 0`$.
+
+</Hint>
+
+<Solution>
+
+$`x + 2y + 3z = 6`$, so $`z = \dfrac{6 - x - 2y}{3}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="perp-to-level" difficulty="easy">
+
+At $`P`$ you walk in a direction $`\mathbf u`$ with $`D_{\mathbf u} f(P) = 0`$, and $`\nabla f(P) \ne \mathbf 0`$. Which is true?
+
+<Choice why="Straight uphill has the largest slope, $\lvert\nabla f\rvert$, not zero.">You are walking straight uphill</Choice>
+<Choice why="At a maximum the gradient is zero, but here it isn't. Only this one direction is flat.">$`P`$ must be a maximum of $`f`$</Choice>
+<Choice correct>$`\mathbf u`$ is tangent to the level curve of $`f`$ through $`P`$</Choice>
+<Choice why="Along $\nabla f$ the slope is $\lvert\nabla f\rvert$, which is not zero here.">$`\mathbf u`$ points in the direction of $`\nabla f`$</Choice>
+
+<Hint>
+
+When is $`\lvert\nabla f\rvert\cos\theta`$ zero?
+
+</Hint>
+
+<Solution>
+
+$`\mathbf u \perp \nabla f`$, which is the contour's direction. You're walking along a contour line.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-perpendicular" difficulty="hard">
+
+In your own words, ideally without formulas, explain why the steepest way up must be perpendicular to the contour line. Think of a hiker in a hurry.
+
+<Hint>
+
+How much height does a step along a contour gain?
+
+</Hint>
+
+<Solution>
+
+A step along a contour gains no height, so any part of your step along it is wasted. To gain the most per metre, spend it all crossing contours, at right angles. Tighter contours mean more height per metre, which is why $`\lvert\nabla f\rvert`$ is large there.
+
+</Solution>
+
+</Exercise>
+
+## Gradients at work
+
+<Callout type="engineering" title="Heat runs downhill">
+
+Fourier's law says heat flux is $`\mathbf q = -k\nabla T`$: heat flows straight down the temperature gradient, faster where temperature changes quickly. The electric field $`\mathbf E = -\nabla V`$ is the same idea with voltage in place of temperature.
+
+</Callout>
+
+<Exercise id="heat-flow" params={{ a: { min: 1, max: 4, value: 3 }, b: { min: 1, max: 3, value: 2 } }} where="a < 2*b" type="vector" answer={['2*a/sqrt(4*a^2 + 16*b^2)', '4*b/sqrt(4*a^2 + 16*b^2)']} difficulty="medium"
+	mistakes={[{ answer: ['-2*a/sqrt(4*a^2 + 16*b^2)', '-4*b/sqrt(4*a^2 + 16*b^2)'], why: 'That is $\\nabla h$, straight uphill. Water runs the other way.' }, { answer: ['2*a', '4*b'], why: 'Right direction, but divide by the length to make it a unit vector.' }]}>
+
+The foggy mountainside has height $`h(x, y) = 100 - x^2 - 2y^2`$, and spilt water runs along $`-\nabla h`$. Give the unit vector in that direction at <M t={'({a}, {b})'} />.
+
+<Hint>
+
+<M t={String.raw`\nabla h({a}, {b}) = (-{2*a}, -{4*b})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`-\nabla h = ({2*a}, {4*b})`} />, length <M t={String.raw`\sqrt{{4*a^2 + 16*b^2}} \approx {sqrt(4*a^2 + 16*b^2)}`} digits={2} />, so about <M t={'({2*a/sqrt(4*a^2 + 16*b^2)}, {4*b/sqrt(4*a^2 + 16*b^2)})'} digits={3} />: away from the summit, mostly in $`y`$, where the slope is steeper.
+
+</Solution>
+
+</Exercise>
+
+Back in the fog, suppose you want the valley instead. Keep stepping against the gradient: $`\mathbf x_{\text{new}} = \mathbf x - \eta\,\nabla f(\mathbf x)`$, with a small step size $`\eta`$. That's *gradient descent*, and it's how computers minimise functions of thousands of variables.
+
+<Exercise id="gradient-descent-step" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 1 }, eta: { list: [0.05, 0.1], value: 0.1 } }} type="vector" answer={['a*(1 - 2*eta)', 'b*(1 - 8*eta)']} difficulty="medium"
+	mistakes={[{ answer: ['a*(1 + 2*eta)', 'b*(1 + 8*eta)'], why: 'You stepped along the gradient, uphill. Descent subtracts it.' }]}>
+
+Take one gradient-descent step on $`f(x, y) = x^2 + 4y^2`$ from <M t={'({a}, {b})'} /> with <M t={String.raw`\eta = {eta}`} />. Where do you land?
+
+<Hint>
+
+Subtract <M t={String.raw`\eta\,\nabla f({a}, {b}) = {eta}\,({2*a}, {8*b})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a}, {b}) - {eta}\,({2*a}, {8*b}) = ({a} - {2*a*eta},\ {b} - {8*b*eta}) = ({a*(1 - 2*eta)},\ {b*(1 - 8*eta)}).`} display />
+
+$`f`$ drops from <P e="a^2 + 4*b^2" /> to <P e="(a*(1 - 2*eta))^2 + 4*(b*(1 - 8*eta))^2" />. Each step multiplies $`y`$ by $`1 - 8\eta`$, so above $`\eta = 0.125`$ it overshoots and zigzags, and above $`0.25`$ it diverges. Picking the step size is the classic headache.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`D_{\mathbf u} f = \nabla f\cdot\mathbf u`$, with $`\mathbf u`$ a unit vector. The gradient points straight uphill, its length is the steepest slope, and it's perpendicular to level curves and surfaces.
+
+At a summit there's no uphill left, so the gradient vanishes. Next we use that to [find maxima and minima](/learn/multivariable/multivariable-optimization).

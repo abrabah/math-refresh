@@ -1,0 +1,641 @@
+---
+title: Polynomials and Rational Functions
+description: Read a polynomial's graph from its formula, and find where a fraction of two blows up.
+keywords: [polynomial, degree, leading coefficient, roots, zeros, multiplicity, factor theorem, remainder theorem, synthetic division, long division, rational function, asymptote, hole, end behaviour]
+minutes: 40
+section: Functions & trigonometry
+prerequisites: [foundations/algebraic-expressions, foundations/quadratic-equations, foundations/graph-transformations]
+warmup: ['foundations/algebraic-expressions#factor-trinomial', 'foundations/quadratic-equations#factor-solve', 'foundations/algebraic-expressions#simplify-fraction-expr']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import PolynomialRootsDemo from '#lib/demos/foundations/PolynomialRootsDemo.svelte';
+	import BoxFromSheet from '#lib/demos/foundations/BoxFromSheet.svelte';
+</script>
+
+Take a 20 cm square of cardboard, cut a square of side $`x`$ from each corner, and fold up the flaps into an open box. The base is $`20 - 2x`$ on each side and the height is $`x`$:
+
+<BoxFromSheet side="20" />
+
+```math
+V(x) = x\,(20 - 2x)^2 = 4x^3 - 80x^2 + 400x.
+```
+
+That's a *polynomial*. Divide one polynomial by another, like a bakery's average cost per loaf,
+
+```math
+A(x) = \frac{5000 + 20x}{x},
+```
+
+and you have a *rational function*. By the end you'll be able to sketch both from the formula alone.
+
+## What is a polynomial?
+
+<Callout type="definition" title="Polynomial">
+
+A *polynomial* in $`x`$ is a sum of terms of the form (number) × (whole-number power of $`x`$):
+
+```math
+p(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0, \qquad a_n \neq 0.
+```
+
+- The numbers $`a_0, a_1, \dots, a_n`$ are the *coefficients*.
+- The highest power $`n`$ is the *degree*.
+- $`a_n x^n`$ is the *leading term* and $`a_n`$ the *leading coefficient*.
+- $`a_0`$ is the *constant term*. It equals $`p(0)`$, the $`y`$-intercept.
+
+</Callout>
+
+Whole-number powers only: $`3x^4 - x + 7`$ qualifies, $`\sqrt{x}`$, $`\frac{1}{x}`$ and $`2^x`$ don't.
+
+| Degree | Name | Example | Graph |
+| --- | --- | --- | --- |
+| 0 | constant | $`5`$ | horizontal line |
+| 1 | linear | $`2x - 3`$ | straight line |
+| 2 | quadratic | $`x^2 - 4x + 1`$ | parabola |
+| 3 | cubic | $`x^3 - x`$ | S-shaped curve |
+| 4 | quartic | $`x^4 - 5x^2 + 4`$ | W or M shape |
+
+<Callout type="tip" title="Finding the degree without expanding">
+
+Multiply polynomials and the degrees add, the leading coefficients multiply. $`(3x^2 + 1)(x^3 - 5)`$ has leading term $`3x^5`$. No need to expand the rest.
+
+</Callout>
+
+<Exercise id="box-volume" answer={588} unit="cm³" difficulty="easy">
+
+A 20 cm square of cardboard has a square of side $`x`$ cut from each corner and is folded into an open box, so $`V(x) = x(20 - 2x)^2`$. What is the volume when you cut out squares of side $`x = 3`$ cm?
+
+<BoxFromSheet side="20" />
+
+<Hint>
+
+The bracket is $`20 - 2 \cdot 3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V(3) = 3 \cdot 14^2 = 3 \cdot 196 = 588 \text{ cm}^3.
+```
+
+On $`0 < x < 10`$ the largest volume is at $`x = \frac{10}{3}`$, about 593 cm³. Calculus will find that for you.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="degree-product" params={{ d: { min: 3, max: 6, value: 3 }, k: { list: [2, 3, 4], value: 2 } }} answer="d + 2*k" difficulty="easy"
+	mistakes={[{ answer: 'd + 2', why: 'The power ${k}$ means ${k}$ factors of $(x^2 + 1)$, each adding 2 to the degree.' }, { answer: 'd*2*k', why: 'Degrees add when you multiply polynomials; they don\'t multiply.' }]}>
+
+What is the degree of <M t={'p(x) = (2x^{d} - x)(x^2 + 1)^{k}'} />?
+
+<Hint>
+
+Degrees add when you multiply, and <M t={'(x^2+1)^{k}'} /> is <P e="k" /> factors.
+
+</Hint>
+
+<Solution>
+
+<M t={'{d} + {2*k} = {d + 2*k}'} />, with leading term <M t={'2x^{d + 2*k}'} />.
+
+</Solution>
+
+</Exercise>
+
+## The leading term wins
+
+At $`x = 100`$, $`x^3 - 4x`$ is a million minus 400. Far from the origin the top power swamps everything else, so every polynomial ends up looking like its leading term. Only two things matter: is the degree even or odd, and is the leading coefficient positive or negative?
+
+<FunctionPlot
+	fns={[{ fn: 'a*x^n', label: 'y = a·xⁿ' }]}
+	params={{ a: { min: -2, max: 2, value: 1, step: 0.1 }, n: { min: 1, max: 6, value: 3, step: 1 } }}
+	bbox={[-3, 6, 3, -6]}
+	caption="Even n: ends point the same way. Odd n: opposite ways. Negative a flips it."
+/>
+
+| | leading coefficient $`a_n > 0`$ | leading coefficient $`a_n < 0`$ |
+| --- | --- | --- |
+| **even degree** | up on the left, up on the right (like $`x^2`$) | down on the left, down on the right (like $`-x^2`$) |
+| **odd degree** | down on the left, up on the right (like $`x^3`$) | up on the left, down on the right (like $`-x^3`$) |
+
+In calculus you'll write "up on the right" as $`p(x) \to +\infty`$ as $`x \to +\infty`$.
+
+<Callout type="key">
+
+An odd-degree polynomial starts at $`-\infty`$ at one end and finishes at $`+\infty`$ at the other, so it must cross the axis: every odd-degree polynomial has at least one real root. An even-degree one may have none, like $`x^2 + 1`$.
+
+</Callout>
+
+<Exercise id="end-behaviour" difficulty="easy">
+
+Describe the end behaviour of $`p(x) = -2x^5 + 100x^4 + 3`$.
+
+<Choice why="Both ends point the same way only for an even degree; the leading term here has power 5.">Up on both ends</Choice>
+<Choice why="Both ends point the same way only for an even degree; the $100x^4$ term loses at the ends.">Down on both ends</Choice>
+<Choice correct>Up on the left, down on the right</Choice>
+<Choice why="That is the shape of $x^5$. The leading coefficient −2 is negative, which flips it.">Down on the left, up on the right</Choice>
+
+<Hint>
+
+Look only at $`-2x^5`$.
+
+</Hint>
+
+<Solution>
+
+Odd degree, negative coefficient: up on the left, down on the right. The $`100x^4`$ makes a big hump in the middle but loses at the ends.
+
+</Solution>
+
+</Exercise>
+
+## Roots, factors and multiplicity
+
+A *root* (or *zero*) of $`p`$ is a number $`r`$ with $`p(r) = 0`$: where the graph meets the $`x`$-axis.
+
+<Callout type="theorem" title="Factor theorem">
+
+$`r`$ is a root of the polynomial $`p`$ if and only if $`(x - r)`$ is a factor of $`p(x)`$, that is, $`p(x) = (x - r)\,q(x)`$ for some polynomial $`q`$ of one degree lower.
+
+</Callout>
+
+In factored form the roots are on display, because a product is zero only when a factor is:
+
+```math
+p(x) = a(x - r_1)(x - r_2)\cdots(x - r_n) \quad\Longrightarrow\quad \text{roots } r_1, r_2, \dots, r_n.
+```
+
+<Callout type="example" title="Roots by factoring">
+
+```math
+x^3 - x^2 - 6x = x(x^2 - x - 6) = x(x - 3)(x + 2).
+```
+
+Roots $`-2`$, $`0`$, $`3`$. The graph rises from the bottom left, crosses at $`-2`$, turns, crosses at 0, turns again, and leaves through 3.
+
+</Callout>
+
+A factor can repeat. In $`(x - 1)^2(x + 2)`$ the root 1 has *multiplicity 2*, and you can see it:
+
+- Odd multiplicity: the graph crosses (flattening as it goes through, for multiplicity 3).
+- Even multiplicity: it touches and bounces back, like $`x^2`$ at 0.
+
+Set two roots to the same value and watch a crossing turn into a bounce.
+
+<PolynomialRootsDemo />
+
+<Callout type="key" title="Counting roots and turns">
+
+A polynomial of degree $`n`$ has at most $`n`$ real roots and at most $`n - 1`$ turning points. Counting complex roots and multiplicities, it has exactly $`n`$: the Fundamental Theorem of Algebra, which you'll meet in [complex numbers](/learn/complex-transforms/complex-numbers).
+
+</Callout>
+
+<Exercise id="roots-cubic" params={{ a: { min: 2, max: 7, value: 2 } }} type="set" answer={['-a', 0, 'a']} difficulty="easy"
+	mistakes={[{ answer: ['-a', 'a'], why: 'Taking out the common factor $x$ gives a root too.' }]}>
+
+Find all roots of <M t={'p(x) = x^3 - {a^2}x'} />. Enter them separated by commas.
+
+<Hint>
+
+Take out $`x`$, then spot a difference of squares.
+
+</Hint>
+
+<Solution>
+
+<M t={'x^3 - {a^2}x = x(x^2 - {a^2}) = x(x - {a})(x + {a}),'} display />
+
+so <M t={'-{a}, 0, {a}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="build-polynomial" params={{ r1: { min: 1, max: 3, value: 1 }, r2: { min: -4, max: -1, value: -2 }, r3: { min: 2, max: 5, value: 3 }, k: { list: [2, -1, 3, -2], value: 2 } }} where="r1 != r3" answer="k*(x-r1)*(x-r2)*(x-r3)" difficulty="medium"
+	mistakes={[{ answer: '(x-r1)*(x-r2)*(x-r3)', why: 'Those roots are right, but this curve crosses the $y$-axis at the wrong height. Put in the leading factor $a$.' }]}>
+
+Find the cubic polynomial with roots <P e="r1" />, <P e="r2" /> and <P e="r3" /> whose graph crosses the $`y`$-axis at <P e="-k*r1*r2*r3" />. (Factored form is fine.)
+
+<Hint>
+
+It's <M t={'a(x - {r1})(x - {r2})(x - {r3})'} />; use <M t={'p(0) = {-k*r1*r2*r3}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`p(0) = a({-r1})({-r2})({-r3}) = {-r1*r2*r3}a = {-k*r1*r2*r3} \quad\Longrightarrow\quad a = {k}.`} display />
+
+So <M t={'p(x) = {k}(x - {r1})(x - {r2})(x - {r3})'} />.
+
+</Solution>
+
+</Exercise>
+
+## Dividing polynomials
+
+Know one root $`r`$? Divide by $`(x - r)`$ and you're left with a smaller polynomial to crack. It works like long division with numbers.
+
+<Callout type="example" title="Long division">
+
+Divide $`2x^3 + 3x^2 - 11x - 6`$ by $`x - 2`$.
+
+1. $`2x^3 \div x = 2x^2`$. Subtract $`2x^2(x - 2) = 2x^3 - 4x^2`$ to leave $`7x^2`$. Bring down $`-11x`$.
+2. $`7x^2 \div x = 7x`$. Subtract $`7x^2 - 14x`$ to leave $`3x`$. Bring down $`-6`$.
+3. $`3x \div x = 3`$. Subtract $`3x - 6`$ to leave 0.
+
+```math
+2x^3 + 3x^2 - 11x - 6 = (x - 2)(2x^2 + 7x + 3) = (x - 2)(2x + 1)(x + 3).
+```
+
+Roots $`2`$, $`-\tfrac12`$, $`-3`$.
+
+</Callout>
+
+*Synthetic division* is the same thing with the $`x`$'s stripped out. Bring down the first coefficient, multiply by $`r`$, add to the next, repeat:
+
+```math
+\begin{array}{c|rrrr}
+2 & 2 & 3 & -11 & -6 \\
+  &   & 4 & 14 & 6 \\ \hline
+  & 2 & 7 & 3 & 0
+\end{array}
+```
+
+Quotient $`2x^2 + 7x + 3`$, remainder 0. Put a 0 in for any missing power; forgetting it is the classic slip.
+
+<FadedExample title="Divide x³ + 2x² − 5x − 6 by x − 2">
+<Line>Write $`r = 2`$ and the coefficients $`1, 2, -5, -6`$. Bring down the 1.</Line>
+<Line answer="4" prompt="2 × 1, added to 2, gives">$`2 \cdot 1 = 2`$, and $`2 + 2 = 4`$.</Line>
+<Line answer="3" prompt="2 × 4, added to −5, gives">$`2 \cdot 4 = 8`$, and $`-5 + 8 = 3`$.</Line>
+<Line>Last: $`2 \cdot 3 = 6`$, and $`-6 + 6 = 0`$. So $`x^3 + 2x^2 - 5x - 6 = (x - 2)(x^2 + 4x + 3) = (x - 2)(x + 1)(x + 3)`$.</Line>
+</FadedExample>
+
+<Callout type="theorem" title="Remainder theorem">
+
+When $`p(x)`$ is divided by $`(x - r)`$, the remainder is $`p(r)`$:
+
+```math
+p(x) = (x - r)\,q(x) + p(r).
+```
+
+</Callout>
+
+Set $`x = r`$ in $`p(x) = (x - r)q(x) + R`$ and the first term vanishes. The factor theorem is the case $`R = 0`$.
+
+<Exercise id="divide-cubic" params={{ r: { list: [1, -1, 2], value: 1 }, s: { min: 1, max: 4, value: 3 }, t: { min: -4, max: -1, value: -2 } }} where="s + t != 0 and abs(s + t + r) > 1 and abs(s*t + r*(s + t)) > 1 and r != s and r != t" answer="x^2 - (s+t)*x + s*t" difficulty="medium">
+
+Check that <M t={'x = {r}'} /> is a root of <M t={'p(x) = x^3 + {-(s+t) - r}x^2 + {s*t + r*(s+t)}x + {-r*s*t}'} />, then divide $`p(x)`$ by <M t={'(x - {r})'} />. Enter the quotient.
+
+<Hint>
+
+Synthetic division with <M t={'r = {r}'} /> and coefficients <M t={'1, {-(s+t) - r}, {s*t + r*(s+t)}, {-r*s*t}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'p({r}) = {r^3} + {(-(s+t) - r)*r^2} + {(s*t + r*(s+t))*r} + {-r*s*t} = 0'} />.
+
+<M t={String.raw`\begin{array}{c|rrrr}
+{r} & 1 & {-(s+t) - r} & {s*t + r*(s+t)} & {-r*s*t} \\
+  &   & {r} & {-r*(s+t)} & {r*s*t} \\ \hline
+  & 1 & {-(s+t)} & {s*t} & 0
+\end{array}`} display />
+
+The bottom row gives the quotient: <M t={'(x - {s})(x - {t})'} /> in factored form.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="remainder" params={{ a: { list: [2, 1, 3], value: 2 } }} answer="a^4 - 3*a^2 - 2*a - 5" difficulty="easy"
+	mistakes={[{ answer: 'a^4 - 3*a^2 + 2*a - 5', why: 'Sign slip: dividing by $x + {a}$ means evaluating at $x = -{a}$.' }]}>
+
+What is the remainder when $`x^4 - 3x^2 + 2x - 5`$ is divided by <M t={'x + {a}'} />?
+
+<Hint>
+
+<M t={'x + {a} = x - (-{a})'} />, so no division needed.
+
+</Hint>
+
+<Solution>
+
+<M t={'p(-{a}) = {a^4} - {3*a^2} - {2*a} - 5 = {a^4 - 3*a^2 - 2*a - 5}'} />.
+
+</Solution>
+
+</Exercise>
+
+### Guessing a first root
+
+With integer coefficients, the candidates for a rational root form a short list.
+
+<Callout type="theorem" title="Rational root theorem">
+
+If $`p(x) = a_n x^n + \dots + a_0`$ has integer coefficients and a rational root $`\frac{u}{v}`$ in lowest terms, then $`u`$ divides the constant term $`a_0`$ and $`v`$ divides the leading coefficient $`a_n`$.
+
+</Callout>
+
+<Callout type="example" title="Factoring a cubic completely">
+
+Factor $`x^3 - 7x - 6`$. Candidates: $`\pm1, \pm2, \pm3, \pm6`$. $`x = -1`$ gives $`-1 + 7 - 6 = 0`$, so divide (with a 0 for the missing $`x^2`$):
+
+```math
+\begin{array}{c|rrrr}
+-1 & 1 & 0 & -7 & -6 \\
+   &   & -1 & 1 & 6 \\ \hline
+   & 1 & -1 & -6 & 0
+\end{array}
+```
+
+So $`x^3 - 7x - 6 = (x + 1)(x - 3)(x + 2)`$.
+
+</Callout>
+
+<Exercise id="factor-hard" type="set" answer={[3, 0.5, -2]} difficulty="hard"
+	mistakes={[{ answer: [3, -0.5, 2], why: 'Check the signs: solve each linear factor of the quadratic, $2x - 1 = 0$ and $x + 2 = 0$, separately.' }]}>
+
+Find all roots of $`p(x) = 2x^3 - 3x^2 - 11x + 6`$.
+
+<Steps>
+<Step answer={3}>Which positive integer is a root of $`p`$?</Step>
+<Step answer="2x^2 + 3x - 2" vars={['x']}>Divide $`p(x)`$ by $`(x - 3)`$. What is the quotient?</Step>
+<Step type="set" answer={[0.5, -2]}>What are the roots of that quotient?</Step>
+</Steps>
+
+<Hint>
+
+Candidates: $`\pm1, \pm2, \pm3, \pm6, \pm\tfrac12, \pm\tfrac32`$. Try integers first.
+
+</Hint>
+
+<Hint>
+
+$`p(3) = 0`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{array}{c|rrrr}
+3 & 2 & -3 & -11 & 6 \\
+  &   & 6 & 9 & -6 \\ \hline
+  & 2 & 3 & -2 & 0
+\end{array}
+```
+
+$`2x^2 + 3x - 2 = (2x - 1)(x + 2)`$, so the roots are $`3`$, $`\tfrac12`$, $`-2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="box-same-volume" answer={3.678} unit="cm" difficulty="hard">
+
+Cutting 3 cm squares from the corners of a 20 cm square of cardboard and folding up the flaps gives an open box of 588 cm³, since $`V(x) = x(20 - 2x)^2`$. One other $`x`$ with $`0 < x < 10`$ gives exactly the same volume. Find it, in cm to 3 decimal places.
+
+<Steps>
+<Step answer="x^2 - 17x + 49" vars={['x']}>$`V(x) = 588`$ simplifies to $`x^3 - 20x^2 + 100x - 147 = 0`$. Divide by $`(x - 3)`$: what is the quotient?</Step>
+<Step type="set" answer={['(17 - sqrt(93))/2', '(17 + sqrt(93))/2']}>Solve that quadratic. What are its two roots?</Step>
+</Steps>
+
+<Hint>
+
+$`V(x) = 588`$ is a cubic with a known root, $`x = 3`$. Divide it out.
+
+</Hint>
+
+<Hint>
+
+$`4x^3 - 80x^2 + 400x - 588 = 4(x^3 - 20x^2 + 100x - 147)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{array}{c|rrrr}
+3 & 1 & -20 & 100 & -147 \\
+  &   & 3 & -51 & 147 \\ \hline
+  & 1 & -17 & 49 & 0
+\end{array}
+```
+
+$`x^2 - 17x + 49 = 0`$ gives $`x = \frac{17 \pm \sqrt{93}}{2}`$, so $`x \approx 3.678`$ or $`13.32`$. The second is outside $`0 < x < 10`$ (it would make $`20 - 2x`$ negative), so $`x \approx 3.678`$ cm.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sketch-cubic" difficulty="medium">
+
+Without a calculator, sketch $`y = (x - 1)^2(x + 2)`$. Mark the roots, the $`y`$-intercept and the end behaviour, and say what the graph does at each root.
+
+<Hint>
+
+The leading term is $`x^3`$, and $`y(0) = (-1)^2 \cdot 2`$.
+
+</Hint>
+
+<Solution>
+
+- Roots: 1 (multiplicity 2) and $`-2`$ (multiplicity 1).
+- $`y`$-intercept: 2.
+- Ends: down on the left, up on the right.
+- Shape: crosses at $`-2`$, rises to a hill between $`-2`$ and 1 (it's at $`(-1, 4)`$), comes down through $`(0, 2)`$ to touch the axis at 1, then climbs forever.
+
+Check it in this lesson's roots demo: degree 3, $`a = 1`$, roots $`1, 1, -2`$.
+
+</Solution>
+
+</Exercise>
+
+## Rational functions
+
+<Callout type="definition" title="Rational function">
+
+A *rational function* is a quotient of two polynomials,
+
+```math
+f(x) = \frac{p(x)}{q(x)}, \qquad q \text{ not the zero polynomial}.
+```
+
+Its domain is every real number except the zeros of the denominator $`q`$.
+
+</Callout>
+
+Think of $`\frac{1}{x}`$. Near 0 you divide by tiny numbers and the output explodes; far away you divide by huge ones and it fades to 0. Those are the two behaviours to look for: vertical and horizontal *asymptotes*, lines the graph creeps ever closer to.
+
+<FunctionPlot
+	fns={[{ fn: '(a*x + 1)/(x - c)', label: 'f(x) = (ax + 1)/(x − c)' }, { fn: 'a', label: 'y = a', dash: true }]}
+	params={{ a: { min: -3, max: 3, value: 1, step: 0.1 }, c: { min: -3, max: 3, value: 1, step: 0.1 } }}
+	points={[{ x: 'c', y: 0, label: 'x = c' }]}
+	bbox={[-6, 6, 6, -6]}
+	caption="Shoots off next to x = c, levels off at y = a far away."
+/>
+
+### Vertical asymptotes and holes
+
+Where the denominator is zero:
+
+- if the numerator isn't, the output blows up: a *vertical asymptote*;
+- if the numerator is zero too, cancel the common factor and look again. If the denominator is no longer zero there, the graph has a single missing point, a *hole*. (If it still is, as in $`\frac{x}{x^2} = \frac{1}{x}`$, it's an asymptote after all.)
+
+<Callout type="example" title="Asymptote or hole?">
+
+```math
+f(x) = \frac{x^2 - 1}{x^2 + x - 2} = \frac{(x - 1)(x + 1)}{(x - 1)(x + 2)} = \frac{x + 1}{x + 2} \quad (x \neq 1).
+```
+
+Vertical asymptote at $`x = -2`$. Hole at $`x = 1`$, at height $`\frac{2}{3}`$ from the simplified formula. Factor and cancel first, every time.
+
+</Callout>
+
+### Horizontal asymptotes
+
+Far out, only the leading terms of top and bottom matter.
+
+<Callout type="key" title="Horizontal asymptote of p/q">
+
+Let $`\deg p = m`$ and $`\deg q = n`$.
+
+- $`m < n`$: the bottom wins, $`f(x) \to 0`$. Asymptote $`y = 0`$.
+- $`m = n`$: the asymptote is $`y = \dfrac{\text{leading coefficient of } p}{\text{leading coefficient of } q}`$.
+- $`m > n`$: no horizontal asymptote; the graph grows without bound. If $`m = n + 1`$ there is a slanted (*oblique*) asymptote.
+
+</Callout>
+
+$`\dfrac{6x + 1}{2x - 5}`$ heads for 3. $`\dfrac{x^2 + 1}{x} = x + \dfrac1x`$ hugs the line $`y = x`$. In general, polynomial division gives the oblique asymptote as the quotient.
+
+<Callout type="warning">
+
+A graph can cross its horizontal asymptote in the middle; the asymptote only describes the far ends. It can never cross a vertical one, because the function isn't defined there.
+
+</Callout>
+
+<Exercise id="asymptote-or-hole" difficulty="medium">
+
+For $`f(x) = \dfrac{x^2 - x - 6}{x^2 - 9}`$, which statement is true?
+
+<Choice why="The numerator is zero at x = 3 too. Factor and cancel before calling every zero of the denominator an asymptote.">Vertical asymptotes at $`x = 3`$ and $`x = -3`$</Choice>
+<Choice correct>Vertical asymptote at $`x = -3`$, hole at $`x = 3`$</Choice>
+<Choice why="Swapped: the factor that cancels, (x − 3), gives the hole.">Vertical asymptote at $`x = 3`$, hole at $`x = -3`$</Choice>
+<Choice why="Only one factor cancels; (x + 3) is still in the denominator after simplifying.">No vertical asymptotes</Choice>
+
+<Hint>
+
+Factor top and bottom.
+
+</Hint>
+
+<Solution>
+
+```math
+f(x) = \frac{(x - 3)(x + 2)}{(x - 3)(x + 3)} = \frac{x + 2}{x + 3} \quad (x \neq 3).
+```
+
+$`(x - 3)`$ cancels, a hole; $`(x + 3)`$ stays, an asymptote.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="horizontal-asymptote" params={{ a: { min: 2, max: 7, value: 3 }, b: { min: 2, max: 5, value: 2 } }} where="a != b" answer="a/b" difficulty="easy"
+	mistakes={[{ answer: 'b/a', why: 'Upside down: the numerator\'s leading coefficient goes on top.' }, { answer: '0', why: 'The asymptote is $y = 0$ only when the bottom has the higher degree. Here the degrees are equal.' }]}>
+
+The graph of <M t={String.raw`f(x) = \dfrac{{a}x^2 - 1}{{b}x^2 + x}`} /> has a horizontal asymptote $`y = k`$. What is $`k`$?
+
+<Hint>
+
+Equal degrees: compare leading coefficients.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k = \frac{{a}}{{b}} \approx {a/b}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="average-cost" params={{ F: { list: [5000, 3000, 4000, 6000, 8000], value: 5000 }, c: { min: 15, max: 25, value: 20 }, g: { list: [5, 2, 4, 10], value: 5 } }} answer="F/g" unit="loaves" difficulty="medium"
+	mistakes={[{ answer: 'F/(c + g)', why: 'That ignores the cost per loaf: only the fixed-cost share, ${F}/x$, has to shrink.' }]}>
+
+A bakery has fixed costs of <P e="F" /> per month plus <P e="c" /> per loaf, so the average cost per loaf is <M t={String.raw`A(x) = \dfrac{{F} + {c}x}{x}`} />. It can never reach <P e="c" /> (the horizontal asymptote). How many loaves per month bring it down to <P e="c + g" />?
+
+<Hint>
+
+<M t={String.raw`A(x) = \dfrac{{F}}{x} + {c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{F}}{x} + {c} = {c + g} \;\Longrightarrow\; \frac{{F}}{x} = {g} \;\Longrightarrow\; x = {F/g}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lens-asymptote" params={{ f: { list: [50, 24, 35, 85], value: 50 } }} answer="f" unit="mm" difficulty="easy">
+
+A camera lens of focal length <P e="f" /> mm focuses a subject at distance $`u`$ (in mm) onto a sensor at distance <M t={String.raw`v(u) = \dfrac{{f}u}{u - {f}}`} /> behind the lens. As the subject gets further and further away, what distance does $`v`$ approach?
+
+<Hint>
+
+Equal degrees top and bottom: compare leading coefficients.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`v \to \frac{{f}}{1} = {f}`} /> mm. That's why "focused at infinity" puts the sensor exactly one focal length behind the lens. The vertical asymptote <M t={'u = {f}'} /> is the other end: a subject at the focal point can't be focused at all.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="brine-tank" params={{ V: { list: [200, 100, 150, 250], value: 200 }, s0: { min: 2, max: 8, value: 5 }, c: { list: [0.3, 0.4, 0.5], value: 0.3 }, g: { list: [0.2, 0.1, 0.15, 0.25], value: 0.2 } }} where="g*V > s0 + 3 and c > g" answer="(g*V - s0)/(c - g)" unit="L" difficulty="medium"
+	mistakes={[{ answer: '(g*V - s0)/c', why: 'The syrup adds volume as well as sugar, so the denominator grows to ${V} + x$.' }]}>
+
+A cordial maker's vat holds <P e="V" /> L of a thin fruit base with <P e="s0" /> kg of sugar in it. She pours in sugar syrup containing <P e="c" /> kg of sugar per litre. After adding $`x`$ litres the sugar content is <M t={String.raw`C(x) = \dfrac{{s0} + {c}x}{{V} + x}`} /> kg/L. How many litres must she add to reach <P e="g" /> kg/L?
+
+<Hint>
+
+Multiply both sides by <M t={'{V} + x'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{s0} + {c}x = {g}({V} + x) = {g*V} + {g}x \;\Longrightarrow\; {c - g}x = {g*V - s0} \;\Longrightarrow\; x \approx {(g*V - s0)/(c - g)}.`} digits={2} display />
+
+However much you add, $`C`$ never reaches <P e="c" /> kg/L: that's the horizontal asymptote.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Poles and stability">
+
+A circuit or controller is described by a *transfer function*, a rational function of a variable $`s`$. The zeros of its denominator, the *poles*, are its vertical asymptotes, and where they sit decides whether the system settles down or runs away. See [transfer functions](/learn/complex-transforms/transfer-functions-and-stability).
+
+</Callout>
+
+## What to remember
+
+A polynomial's ends follow its leading term. Its roots come from its factors: odd multiplicity crosses, even multiplicity bounces.
+
+Find one root, divide by $`(x - r)`$, repeat. The remainder of that division is $`p(r)`$.
+
+For $`p/q`$: cancel first. Leftover zeros of $`q`$ are vertical asymptotes, cancelled ones are holes, and comparing degrees gives the horizontal asymptote.
+
+Next, $`x`$ moves up into the exponent: [exponential functions](/learn/foundations/exponential-functions), which outgrow every polynomial.

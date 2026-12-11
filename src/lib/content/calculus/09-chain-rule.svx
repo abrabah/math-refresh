@@ -1,0 +1,479 @@
+---
+title: The Chain Rule
+description: A function inside a function. Rates along a chain multiply, like gears.
+keywords: [chain rule, composition, composite function, inner function, outer function, Leibniz notation, du/dx, general power rule, nested functions]
+minutes: 40
+section: Derivatives
+prerequisites: [calculus/derivatives-of-trig-exp-log, calculus/differentiation-rules, foundations/composition-and-inverse-functions]
+warmup: ['foundations/composition-and-inverse-functions#decompose', 'calculus/differentiation-rules#power-negative', 'calculus/derivatives-of-trig-exp-log#trig-linear']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import ChainRuleGears from '#lib/demos/calculus/ChainRuleGears.svelte';
+</script>
+
+An aircraft is climbing at 0.3 km per minute. In the lower atmosphere the air temperature drops by about 6.5 °C for every kilometre of altitude. How fast is the outside temperature changing, in °C per minute?
+
+You probably multiplied without thinking:
+
+```math
+\frac{-6.5\ °\text{C}}{\text{km}} \times \frac{0.3 \text{ km}}{\text{min}} = -1.95\ °\text{C per minute}.
+```
+
+That instinct is the *chain rule*. Temperature depends on altitude, altitude on time, and rates along a chain multiply. It's the rule you'll use more than any other, because almost every interesting function has another one inside it.
+
+## Functions inside functions
+
+A *composition* $`f(g(x))`$ feeds $`g`$'s output into $`f`$. $`g`$ is the *inner* function, $`f`$ the *outer*. To spot them, ask what you'd press last on a calculator. That's the outer one.
+
+| Function | Inner $`u = g(x)`$ | Outer $`f(u)`$ |
+| --- | --- | --- |
+| $`(x^2 + 1)^{10}`$ | $`x^2 + 1`$ | $`u^{10}`$ |
+| $`\sin(3x)`$ | $`3x`$ | $`\sin u`$ |
+| $`e^{-x^2}`$ | $`-x^2`$ | $`e^u`$ |
+| $`\sqrt{1 + x^2}`$ | $`1 + x^2`$ | $`\sqrt u`$ |
+| $`\ln(\cos x)`$ | $`\cos x`$ | $`\ln u`$ |
+
+<Exercise id="spot-layers" difficulty="easy">
+
+Which decomposition describes $`h(x) = \cos(x^3)`$?
+
+<Choice why="That would be $(\cos x)^3$, where the cube is done last. Here the cube is inside the cosine.">Inner $`\cos x`$, outer $`u^3`$</Choice>
+<Choice correct>Inner $`x^3`$, outer $`\cos u`$</Choice>
+<Choice why="$\cos^3 u$ cubes the cosine; $h$ takes the cosine of a cube.">Inner $`x`$, outer $`\cos^3 u`$</Choice>
+<Choice why="Nothing is multiplied: $x^3$ is fed into the cosine.">It is a product, not a composition</Choice>
+
+<Hint>
+
+On a calculator, what do you do last?
+
+</Hint>
+
+<Solution>
+
+Cube first, cosine last. Don't confuse it with $`\cos^3 x = (\cos x)^3`$, which is the other way round.
+
+</Solution>
+
+</Exercise>
+
+## Rates multiply: the gear picture
+
+Gear $`x`$ drives gear $`u`$, which drives gear $`y`$. If $`u`$ turns twice per turn of $`x`$, and $`y`$ three times per turn of $`u`$, then $`y`$ turns 6 times per turn of $`x`$. Set the ratios and watch the counters.
+
+<ChainRuleGears />
+
+A derivative is a gear ratio, at least locally: output moved per unit of input. So:
+
+<Callout type="theorem" title="The chain rule">
+
+If $`g`$ is differentiable at $`x`$ and $`f`$ is differentiable at $`g(x)`$, then $`f(g(x))`$ is differentiable at $`x`$ and
+
+```math
+\frac{d}{dx}f\big(g(x)\big) = f'\big(g(x)\big)\cdot g'(x).
+```
+
+In Leibniz notation, with $`y = f(u)`$ and $`u = g(x)`$:
+
+```math
+\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}.
+```
+
+Derivative of the outside, evaluated at the inside, times the derivative of the inside.
+
+</Callout>
+
+In Leibniz form the $`du`$'s seem to cancel. They aren't fractions, but the notation is built so that the cancelling always works, which is why engineers love it.
+
+Why it works: let $`u = g(x)`$ and $`\Delta u = g(x + h) - g(x)`$. When $`\Delta u \ne 0`$,
+
+```math
+\frac{f(g(x+h)) - f(g(x))}{h} = \frac{f(u + \Delta u) - f(u)}{\Delta u}\cdot\frac{\Delta u}{h}.
+```
+
+As $`h\to0`$, $`\Delta u\to0`$ too, so the factors tend to $`f'(u)`$ and $`g'(x)`$. A full proof also handles $`\Delta u = 0`$, but the idea stands: small ratios multiply.
+
+<Exercise id="altitude-temp" params={{ c: { list: [0.3, 0.2, 0.4, 0.5, 0.6], value: 0.3 } }} answer="-6.5*c" unit="°C/min" difficulty="easy"
+	mistakes={[
+		{ answer: '6.5*c', why: 'The air gets colder as the plane climbs, so the temperature is falling: check the sign.' },
+		{ answer: '-6.5/c', why: 'Rates along a chain multiply: °C per km times km per minute.' }
+	]}>
+
+Temperature $`T`$ depends on altitude $`a`$ with $`\frac{dT}{da} = -6.5`$ °C/km, and the plane climbs at <M t={String.raw`\frac{da}{dt} = {c}`} /> km/min. Find $`\frac{dT}{dt}`$.
+
+<Hint>
+
+$`\dfrac{dT}{dt} = \dfrac{dT}{da}\cdot\dfrac{da}{dt}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{dT}{dt} = (-6.5)({c}) = {-6.5*c}`} /> °C per minute.
+
+</Solution>
+
+</Exercise>
+
+## Worked examples
+
+<Callout type="example" title="A power of a polynomial">
+
+Differentiate $`y = (x^2 + 1)^{10}`$.
+
+Inner $`u = x^2 + 1`$, $`\frac{du}{dx} = 2x`$. Outer $`u^{10}`$, $`\frac{dy}{du} = 10u^9`$:
+
+```math
+\frac{dy}{dx} = 10u^9\cdot 2x = 10(x^2 + 1)^9\cdot 2x = 20x(x^2 + 1)^9.
+```
+
+Expanding first means 11 terms. This took one line.
+
+</Callout>
+
+<FadedExample title="Differentiate y = (x³ + 2)⁵">
+<Line>Inner $`u = x^3 + 2`$, outer $`u^5`$.</Line>
+<Line answer="3x^2" prompt="du/dx =">$`\frac{du}{dx} = 3x^2`$.</Line>
+<Line>$`\frac{dy}{du} = 5u^4 = 5(x^3 + 2)^4`$.</Line>
+<Line answer="15x^2(x^3 + 2)^4" prompt="Multiply: dy/dx =">$`\frac{dy}{dx} = 5(x^3 + 2)^4\cdot 3x^2 = 15x^2(x^3 + 2)^4`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Trig with a scaled input">
+
+$`\dfrac{d}{dx}\sin(3x) = \cos(3x)\cdot 3 = 3\cos(3x)`$.
+
+The outer derivative keeps the inside: $`\cos(3x)`$, not $`\cos x`$. Squash a sine wave 3 times and it gets 3 times steeper.
+
+</Callout>
+
+<Callout type="example" title="The bell curve">
+
+Differentiate $`y = e^{-x^2}`$.
+
+Inner $`-x^2`$, derivative $`-2x`$. Outer $`e^u`$ is its own derivative. So $`y' = -2xe^{-x^2}`$.
+
+</Callout>
+
+<FunctionPlot
+	fns={[{ fn: 'e^(-x^2)', label: 'y = e^(−x²)' }, { fn: '-2*x*e^(-x^2)', label: "y′ = −2x·e^(−x²)", dash: true }]}
+	bbox={[-3, 1.3, 3, -1.1]}
+	caption="The bell curve and its slope: up on the left, down on the right, zero at the peak."
+/>
+
+<Callout type="example" title="A square root">
+
+Differentiate $`y = \sqrt{1 + x^2} = (1 + x^2)^{1/2}`$.
+
+```math
+y' = \tfrac12(1 + x^2)^{-1/2}\cdot 2x = \frac{x}{\sqrt{1 + x^2}}.
+```
+
+</Callout>
+
+Worth keeping ready-made, with $`u`$ any differentiable function of $`x`$:
+
+<Callout type="key" title="Chain rule shortcuts">
+
+| Function | Derivative |
+| --- | --- |
+| $`u^n`$ | $`n\,u^{n-1}\,u'`$ (general power rule) |
+| $`e^{u}`$ | $`e^{u}\,u'`$ |
+| $`\ln u`$ | $`\dfrac{u'}{u}`$ |
+| $`\sin u`$ | $`\cos u \cdot u'`$ |
+| $`\cos u`$ | $`-\sin u\cdot u'`$ |
+| $`a^u`$ | $`(\ln a)\,a^u\,u'`$ |
+
+Special case: $`\dfrac{d}{dx}f(kx) = k\,f'(kx)`$, so $`\dfrac{d}{dx}e^{kx} = k\,e^{kx}`$.
+
+</Callout>
+
+<Exercise id="chain-sin" params={{ k: { min: 2, max: 9, value: 3 } }} answer="k*cos(k*x)" difficulty="easy"
+	mistakes={[
+		{ answer: 'cos(k*x)', why: 'You forgot to multiply by the derivative of the inside, ${k}x$.' },
+		{ answer: 'k*cos(x)', why: 'The outer derivative keeps the inside as it was: the cosine of ${k}x$, not of $x$.' }
+	]}>
+
+Differentiate <M t={String.raw`y = \sin({k}x)`} />.
+
+<Hint>
+
+Keep <M t={'{k}x'} /> inside the cosine.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = \cos({k}x)\cdot {k} = {k}\cos({k}x)`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="chain-sqrt" params={{ h: { list: [1, 2, 3], value: 1 } }} answer="x/sqrt(h^2 + x^2)" difficulty="medium"
+	mistakes={[{ answer: '1/(2*sqrt(h^2 + x^2))', why: 'You forgot to multiply by the derivative of the inside, $2x$.' }]}>
+
+A plane flies level at <P e="h" /> km altitude. When it is $`x`$ km from you horizontally, its straight-line distance from you is <M t={String.raw`y = \sqrt{{h^2} + x^2}`} /> km. Find $`\dfrac{dy}{dx}`$.
+
+<Hint>
+
+Write it as <M t={'({h^2} + x^2)^{1/2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = \tfrac12({h^2} + x^2)^{-1/2}\cdot 2x = \dfrac{x}{\sqrt{{h^2} + x^2}}`} />. Overhead ($`x = 0`$) the distance barely changes. Far away it's close to 1: the plane is nearly flying straight away from you.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="chain-ln" params={{ k: { min: 1, max: 9, value: 4 } }} answer="2x/(x^2 + k)" difficulty="medium"
+	mistakes={[{ answer: '1/(x^2 + k)', why: 'You forgot to multiply by the derivative of the inside, $2x$.' }]}>
+
+Differentiate <M t={String.raw`y = \ln(x^2 + {k})`} />.
+
+<Hint>
+
+$`\dfrac{d}{dx}\ln u = \dfrac{u'}{u}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = \dfrac{2x}{x^2 + {k}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="big-wheel" answer="11*pi*sqrt(3)/6" unit="m/min" difficulty="medium"
+	mistakes={[{ answer: '55*sqrt(3)/2', why: 'You forgot the derivative of the inside, $\\frac{\\pi t}{15}$.' }]}>
+
+A point's height is $`h(t) = 60 - 55\cos\left(\frac{\pi t}{15}\right)`$ metres after $`t`$ minutes. How fast is it rising at $`t = 5`$? (Exact, or to 3 significant figures.)
+
+<Hint>
+
+The inner function is $`\frac{\pi t}{15}`$, with derivative $`\frac{\pi}{15}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+h'(t) = 55\sin\left(\frac{\pi t}{15}\right)\cdot\frac{\pi}{15}, \qquad h'(5) = \frac{11\pi}{3}\cdot\frac{\sqrt3}{2} = \frac{11\pi\sqrt3}{6} \approx 9.98 \text{ m/min}.
+```
+
+About 17 cm a second. It rises fastest at $`t = 7.5`$, at height 60 m.
+
+</Solution>
+
+</Exercise>
+
+## Chains of three or more
+
+More links, more factors. Peel from the outside in.
+
+<Callout type="example" title="Three layers">
+
+Differentiate $`y = \sin^2(5x) = \big(\sin(5x)\big)^2`$.
+
+Outside to inside: square, sine, times 5.
+
+```math
+y' = \underbrace{2\sin(5x)}_{\text{square}}\cdot\underbrace{\cos(5x)}_{\text{sine}}\cdot\underbrace{5}_{5x} = 10\sin(5x)\cos(5x).
+```
+
+(Using $`2\sin\theta\cos\theta = \sin 2\theta`$, this equals $`5\sin(10x)`$.)
+
+</Callout>
+
+<Exercise id="chain-three" params={{ k: { list: [3, 4, 6, 7], value: 3 } }} answer="2*k*sin(k*x)*cos(k*x)" difficulty="medium"
+	mistakes={[
+		{ answer: '2*sin(k*x)*cos(k*x)', why: 'You stopped one layer early: the innermost ${k}x$ has a derivative too.' },
+		{ answer: '2*k*sin(k*x)', why: 'You skipped the middle layer: the sine contributes a cosine factor.' }
+	]}>
+
+Differentiate <M t={String.raw`y = \sin^2({k}x)`} />.
+
+<Hint>
+
+It's <M t={String.raw`(\sin({k}x))^2`} />: three layers.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = 2\sin({k}x)\cdot\cos({k}x)\cdot {k} = {2*k}\sin({k}x)\cos({k}x)`} />, which also equals <M t={String.raw`{k}\sin({2*k}x)`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="chain-values" params={{ a: { list: [2, 3, 4], value: 2 }, gp: { min: 2, max: 5, value: 3 }, fa: { min: 5, max: 9, value: 7 }, fp: { min: -5, max: 5, value: -4 } }} where="fp != 0 and fp != fa" answer="fp*gp" difficulty="medium"
+	mistakes={[{ answer: 'fa*gp', why: "$f({a})$ is a value of $f$. The chain rule needs the outer function's derivative at $g(1)$." }]}>
+
+Suppose <M t={"g(1) = {a}, g'(1) = {gp}, f({a}) = {fa}"} /> and <M t={"f'({a}) = {fp}"} />. Find the derivative of $`f(g(x))`$ at $`x = 1`$.
+
+<Hint>
+
+You won't need all four numbers.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f'(g(1))\cdot g'(1) = f'({a})\cdot {gp} = {fp*gp}`} />. <M t={'f({a}) = {fa}'} /> is a decoy.
+
+</Solution>
+
+</Exercise>
+
+## Combining with the other rules
+
+Real functions mix everything. Decide what the whole thing is (product, quotient or composition), apply that rule, and reach for the chain rule whenever a composition turns up inside.
+
+<Callout type="example" title="Product and chain">
+
+Differentiate $`y = x\sqrt{1 - x^2}`$.
+
+A product, whose second factor needs the chain rule: $`\frac{d}{dx}\sqrt{1 - x^2} = \frac{-x}{\sqrt{1 - x^2}}`$.
+
+```math
+y' = 1\cdot\sqrt{1 - x^2} + x\cdot\frac{-x}{\sqrt{1 - x^2}} = \frac{(1 - x^2) - x^2}{\sqrt{1 - x^2}} = \frac{1 - 2x^2}{\sqrt{1 - x^2}}.
+```
+
+</Callout>
+
+<Callout type="example" title="Quotient and chain">
+
+Differentiate $`y = \dfrac{x}{\sqrt{x^2 + 1}}`$.
+
+Quotient rule, with $`g = (x^2 + 1)^{1/2}`$ and $`g' = \frac{x}{\sqrt{x^2 + 1}}`$:
+
+```math
+y' = \frac{\sqrt{x^2 + 1} - x\cdot\frac{x}{\sqrt{x^2 + 1}}}{x^2 + 1} = \frac{\frac{(x^2 + 1) - x^2}{\sqrt{x^2+1}}}{x^2 + 1} = \frac{1}{(x^2 + 1)^{3/2}}.
+```
+
+</Callout>
+
+<Exercise id="product-chain" params={{ k: { min: 2, max: 5, value: 3 } }} answer="2x*e^(k*x) + k*x^2*e^(k*x)" difficulty="medium"
+	mistakes={[{ answer: '2x*e^(k*x) + x^2*e^(k*x)', why: 'The chain rule brings a factor out of the exponent: ${k}x$ has derivative ${k}$.' }]}>
+
+Differentiate <M t={'y = x^2e^{{k}x}'} />.
+
+<Hint>
+
+Product rule, and <M t={'e^{{k}x}'} /> gives <M t={'{k}e^{{k}x}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' = 2x\,e^{{k}x} + x^2\cdot {k}e^{{k}x} = xe^{{k}x}(2 + {k}x)`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ln-cos" answer="-tan(x)" domain={[0.1, 1.4]} difficulty="medium"
+	mistakes={[{ answer: '1/cos(x)', why: 'You forgot to multiply by the derivative of the inside, $\\cos x$.' }]}>
+
+Differentiate $`y = \ln(\cos x)`$ for $`0 \lt x \lt \frac\pi2`$.
+
+<Hint>
+
+Use $`\frac{u'}{u}`$ with $`u = \cos x`$.
+
+</Hint>
+
+<Solution>
+
+$`y' = \dfrac{-\sin x}{\cos x} = -\tan x`$.
+
+</Solution>
+
+</Exercise>
+
+## The chain rule in engineering
+
+<Callout type="engineering" title="Why capacitors pass high notes">
+
+Put $`v(t) = V_0\sin(\omega t)`$ across a capacitor and it draws $`i = C\frac{dv}{dt} = C V_0\,\omega\cos(\omega t)`$. The chain rule brings out the $`\omega`$: double the frequency, double the current. That's how a tweeter's capacitor lets the treble through and holds the bass back.
+
+</Callout>
+
+<Exercise id="capacitor-current" params={{ Cu: { list: [2, 1, 5, 10], value: 2 }, V: { list: [10, 5, 12], value: 10 }, w: { list: [100, 50, 200, 1000], value: 100 } }} answer="Cu*10^(-6)*V*w" unit="A" difficulty="medium"
+	mistakes={[{ answer: 'Cu*10^(-6)*V', why: 'The chain rule brings out the factor $\\omega = {w}$ from inside the sine.' }]}>
+
+A <M t={String.raw`{Cu}\,\mu\text{F}`} /> capacitor (<M t={String.raw`C = {Cu}\times10^{-6}`} /> F) has voltage <M t={String.raw`v(t) = {V}\sin({w}t)`} /> volts. Using $`i = C\frac{dv}{dt}`$, find the current at $`t = 0`$.
+
+<Hint>
+
+<M t={String.raw`\frac{dv}{dt} = {V}\cdot\cos({w}t)\cdot {w}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dv}{dt} = {V*w}\cos({w}t)`} />, <P e="V*w" /> V/s at $`t = 0`$. So <M t={String.raw`i(0) = {Cu}\times10^{-6}\times{V*w} = {Cu*10^(-6)*V*w}`} /> A.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="decay-rate" params={{ k: { list: [0.2, 0.1, 0.3, 0.5], value: 0.2 }, a: { list: [4, 5, 8, 10], value: 4 } }} answer="-k*a" unit="mg/h" difficulty="medium"
+	mistakes={[{ answer: '-k*20', why: 'That is the rate at the start, when 20 mg remain. Use the amount left at that moment.' }]}>
+
+A radioactive sample decays so that <M t={'A(t) = 20e^{-{k}t}'} /> mg remain after $`t`$ hours. How fast is the amount changing at the moment when <M t={'A = {a}'} /> mg?
+
+<Hint>
+
+Show <M t={"A'(t) = -{k}A(t)"} />; you never need $`t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A'(t) = 20e^{-{k}t}\cdot(-{k}) = -{k}A(t)`} />, so at <M t={'A = {a}'} />, <M t={"A' = {-k*a}"} /> mg/h. The rate is proportional to what's left.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quotient-chain" params={{ k: { list: [4, 2, 3, 5, 9], value: 4 } }} answer="k/(x^2+k)^(3/2)" difficulty="hard"
+	mistakes={[{ answer: '1/(x^2+k)^(3/2)', why: 'Check the top: after combining, $(x^2 + {k}) - x^2$ is not 1.' }]}>
+
+Differentiate <M t={String.raw`y = \dfrac{x}{\sqrt{x^2 + {k}}}`} /> and simplify as far as you can.
+
+<Hint>
+
+Quotient rule, with <M t={String.raw`\frac{d}{dx}\sqrt{x^2 + {k}} = \frac{x}{\sqrt{x^2 + {k}}}`} />.
+
+</Hint>
+
+<Hint>
+
+Multiply top and bottom by <M t={String.raw`\sqrt{x^2 + {k}}`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="x/sqrt(x^2 + k)">What is the derivative of the bottom, <M t={String.raw`\sqrt{x^2 + {k}}`} />?</Step>
+<Step answer="k/sqrt(x^2 + k)">The quotient rule's numerator is <M t={String.raw`1\cdot\sqrt{x^2 + {k}} - x\cdot\frac{x}{\sqrt{x^2 + {k}}}`} />. Write it as a single fraction.</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`y' = \frac{\sqrt{x^2 + {k}} - \frac{x^2}{\sqrt{x^2 + {k}}}}{x^2 + {k}} = \frac{(x^2 + {k}) - x^2}{(x^2 + {k})\sqrt{x^2 + {k}}} = \frac{{k}}{(x^2+{k})^{3/2}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\dfrac{dy}{dx} = \dfrac{dy}{du}\cdot\dfrac{du}{dx}`$: outside derivative, inside left alone, times inside derivative. Find the layers by asking what you'd compute last, and with products and quotients decide the overall shape first.
+
+A circle, $`x^2 + y^2 = 25`$, isn't $`y = \text{formula in } x`$ at all. [Implicit differentiation](/learn/calculus/implicit-differentiation) uses the chain rule to get its slope anyway.

@@ -1,0 +1,499 @@
+---
+title: Eigenvalues and Eigenvectors
+description: The directions a matrix only stretches, and how to find them.
+keywords: [eigenvalue, eigenvector, eigenspace, characteristic polynomial, characteristic equation, trace, determinant, complex eigenvalues, algebraic multiplicity, geometric multiplicity, vibration modes]
+minutes: 45
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/determinants, linear-algebra/rank-and-null-space, foundations/quadratic-equations]
+warmup: ['linear-algebra/determinants#det-2x2', 'linear-algebra/rank-and-null-space#rn-null-2', 'foundations/quadratic-equations#factor-solve']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import EigenvectorFinder from '#lib/demos/linear-algebra/EigenvectorFinder.svelte';
+	import ProjectionOntoLine from '#lib/demos/linear-algebra/ProjectionOntoLine.svelte';
+	import TwoMassSprings from '#lib/demos/linear-algebra/TwoMassSprings.svelte';
+</script>
+
+Spin a globe. Every point moves except the two poles, which sit on the axis. Find the axis and you understand the rotation better than any table of numbers could tell you.
+
+Most matrices have directions like that: put a vector in, get the same vector out, only stretched, shrunk or flipped. These are *eigenvectors* (German *eigen*, "own"), and the stretch factors are *eigenvalues*. They decide how a bridge vibrates and whether a system settles down or blows up.
+
+## Hunting for special directions
+
+Usually $`A\mathbf{x}`$ points somewhere new. Turn $`\mathbf{x}`$ around the circle below and watch for the moments when $`A\mathbf{x}`$ lands exactly on the line through $`\mathbf{x}`$.
+
+<EigenvectorFinder />
+
+For the symmetric $`\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}`$ the special directions are the diagonals: $`(1, 1)`$ is tripled and $`(1, -1)`$ is left alone. Negative λ flips the arrow along its line. The rotation never lines up, the shear has just one special direction, and for $`2I`$ every direction is special.
+
+## The definition
+
+<Callout type="definition" title="Eigenvalue and eigenvector">
+
+Let $`A`$ be an $`n\times n`$ matrix. A nonzero vector $`\mathbf{v}`$ is an *eigenvector* of $`A`$ if
+
+```math
+A\mathbf{v} = \lambda\mathbf{v}
+```
+
+for some scalar $`\lambda`$. The scalar $`\lambda`$ is the corresponding *eigenvalue*.
+
+</Callout>
+
+The vector must be nonzero, since $`A\mathbf{0} = \lambda\mathbf{0}`$ for every $`\lambda`$. The eigenvalue $`\lambda = 0`$ is fine, though.
+
+Eigenvectors come in whole lines: $`A(c\mathbf{v}) = \lambda(c\mathbf{v})`$, so scale them however is convenient. Along that line, $`\lambda > 1`$ stretches, $`0 < \lambda < 1`$ shrinks, $`\lambda < 0`$ flips and $`\lambda = 0`$ crushes.
+
+<Exercise id="ev-check" answer="p + q" difficulty="easy"
+	params={{ p: { min: 1, max: 6, value: 2 }, q: { min: 1, max: 5, value: 1 } }}
+	where="p != q"
+	mistakes={[{ answer: 'p', why: 'Diagonal entries are eigenvalues only for triangular matrices; multiply $A$ by $\\mathbf{v}$ instead.' }]}>
+
+$`\mathbf{v} = (1, 1)`$ is an eigenvector of <M t={String.raw`A = \begin{bmatrix} {p} & {q} \\ {q} & {p} \end{bmatrix}`} />. What is its eigenvalue?
+
+<Hint>
+
+Multiply and compare with $`(1, 1)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A\mathbf{v} = ({p} + {q}, {q} + {p}) = ({p + q}, {p + q}) = {p + q}\mathbf{v}`} />, so <M t={String.raw`\lambda = {p + q}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-which" difficulty="easy">
+
+Which of these is also an eigenvector of $`A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}`$?
+
+<Choice why="$A$ sends it to $(4, 5)$, which isn't a multiple of $(1, 2)$: the direction changed.">$`(1, 2)`$</Choice>
+<Choice correct why="$A$ leaves it unchanged, so its eigenvalue is 1.">$`(1, -1)`$</Choice>
+<Choice why="$A$ sends it to $(5, 4)$, which isn't a multiple of $(2, 1)$: the direction changed.">$`(2, 1)`$</Choice>
+<Choice why="A standard basis vector is an eigenvector only when its column of $A$ is a multiple of it; here $A(1, 0) = (2, 1)$.">$`(1, 0)`$</Choice>
+
+<Hint>
+
+Is $`A`$ times the candidate a multiple of it?
+
+</Hint>
+
+<Solution>
+
+$`A(1, -1) = (1, -1)`$, so $`\lambda = 1`$. The others give $`(4, 5)`$, $`(5, 4)`$ and $`(2, 1)`$: not multiples.
+
+</Solution>
+
+</Exercise>
+
+## Finding eigenvalues: the characteristic equation
+
+Guessing won't scale. Rewrite the definition:
+
+```math
+A\mathbf{v} = \lambda\mathbf{v} \iff A\mathbf{v} - \lambda I\mathbf{v} = \mathbf{0} \iff (A - \lambda I)\mathbf{v} = \mathbf{0}.
+```
+
+A nonzero solution needs $`A - \lambda I`$ to be singular, so its determinant must vanish ([determinants](/learn/linear-algebra/determinants)).
+
+<Callout type="theorem" title="Characteristic equation">
+
+$`\lambda`$ is an eigenvalue of $`A`$ if and only if
+
+```math
+\det(A - \lambda I) = 0.
+```
+
+The left-hand side is a polynomial of degree $`n`$ in $`\lambda`$, the *characteristic polynomial*. The eigenvectors for $`\lambda`$ are the nonzero vectors of $`\operatorname{Nul}(A - \lambda I)`$, which is called the *eigenspace* of $`\lambda`$.
+
+</Callout>
+
+So: solve $`\det(A - \lambda I) = 0`$ for the eigenvalues, then solve $`(A - \lambda I)\mathbf{v} = \mathbf{0}`$ for each one ([rank and null space](/learn/linear-algebra/rank-and-null-space)).
+
+<Callout type="example" title="A complete 2×2 example">
+
+Find the eigenvalues and eigenvectors of $`A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}`$.
+
+```math
+\det(A - \lambda I) = \det\begin{bmatrix} 4 - \lambda & 1 \\ 2 & 3 - \lambda \end{bmatrix} = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2).
+```
+
+So $`\lambda_1 = 5`$ and $`\lambda_2 = 2`$.
+
+For $`\lambda = 5`$: $`A - 5I = \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix}`$ says $`v_1 = v_2`$, so $`\mathbf{v}_1 = (1, 1)`$.
+
+For $`\lambda = 2`$: $`A - 2I = \begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}`$ says $`2v_1 + v_2 = 0`$, so $`\mathbf{v}_2 = (1, -2)`$.
+
+Check: $`A(1, -2) = (2, -4) = 2(1, -2)`$. ✓
+
+For a $`2\times2`$ matrix the rows of $`A - \lambda I`$ always come out as multiples of each other; that's what choosing $`\lambda`$ did. If you only get the zero solution, your eigenvalue is wrong.
+
+</Callout>
+
+<FadedExample title="Eigenvalues and an eigenvector of a 2 × 2 matrix">
+<Line>Take $`A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}`$. Then $`\det(A - \lambda I) = (5 - \lambda)(2 - \lambda) - 4 = \lambda^2 - 7\lambda + 6`$.</Line>
+<Line answer={[1, 6]} type="set" prompt="Eigenvalues (separated by commas):">$`(\lambda - 1)(\lambda - 6) = 0`$, so $`\lambda = 1`$ and $`\lambda = 6`$.</Line>
+<Line answer={[2, 1]} prompt="Eigenvector for λ = 6 with second component 1:">$`A - 6I = \begin{bmatrix} -1 & 2 \\ 2 & -4 \end{bmatrix}`$ says $`v_1 = 2v_2`$, so $`\mathbf{v} = (2, 1)`$.</Line>
+<Line>Check: $`A(2, 1) = (12, 6) = 6(2, 1)`$. In the same way $`\lambda = 1`$ gives $`(1, -2)`$.</Line>
+</FadedExample>
+
+<Callout type="tip" title="Shortcut for 2×2 matrices">
+
+For $`A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}`$, the characteristic polynomial is
+
+```math
+\lambda^2 - (\operatorname{tr} A)\,\lambda + \det A, \qquad \operatorname{tr} A = a + d.
+```
+
+For any square matrix, the eigenvalues add up to the trace (the diagonal sum) and multiply to the determinant, counting repeated and complex ones. Use it to check: above, $`5 + 2 = 4 + 3`$ and $`5 \cdot 2 = 12 - 2`$.
+
+</Callout>
+
+<Exercise id="ev-diag" type="set" answer={['h', '-v']} difficulty="easy"
+	params={{ h: { min: 2, max: 5, value: 3 }, v: { min: 2, max: 4, value: 2 } }}
+	where="h != v"
+	mistakes={[{ answer: ['h', 'v'], why: 'Flipping upside down makes the vertical eigenvalue negative.' }]}>
+
+Find the eigenvalues of <M t={String.raw`\begin{bmatrix} {h} & 0 \\ 0 & {-v} \end{bmatrix}`} />, which stretches the plane <P e="h" /> times horizontally and flips it upside down while multiplying heights by <P e="v" />. Type them separated by commas.
+
+<Hint>
+
+$`A - \lambda I`$ is diagonal, so its determinant is the product of the diagonal.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({h} - \lambda)({-v} - \lambda) = 0`} /> gives <P e="h" /> and <P e="-v" />, with eigenvectors $`\mathbf{e}_1`$ and $`\mathbf{e}_2`$: horizontal lines stay horizontal, vertical ones stay vertical.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-char" type="set" answer={['r', 's']} difficulty="easy"
+	params={{ r: { min: 1, max: 3, value: 1 }, s: { min: 4, max: 7, value: 5 }, a: { min: 1, max: 4, value: 2 } }}
+	where="r + s - a > 0 and a*(r + s - a) - r*s != 0"
+	mistakes={[{ answer: ['a', 'r + s - a'], why: 'The diagonal entries are the eigenvalues only for a triangular matrix; solve $\\det(A - \\lambda I) = 0$.' }]}>
+
+Find the eigenvalues of <M t={String.raw`\begin{bmatrix} {a} & {a*(r + s - a) - r*s} \\ 1 & {r + s - a} \end{bmatrix}`} />.
+
+<Hint>
+
+Trace <P e="r + s" />, determinant <P e="r*s" />: solve <M t={String.raw`\lambda^2 - {r + s}\lambda + {r*s} = 0`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(\lambda - {r})(\lambda - {s}) = 0`} />, so <P e="r" /> and <P e="s" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-vec" answer={[1, 1.5]} difficulty="medium"
+	mistakes={[{ answer: [1, -1], why: 'That is the eigenvector for $\\lambda = -1$; use $A - 4I$.' }]}>
+
+$`A = \begin{bmatrix} 1 & 2 \\ 3 & 2 \end{bmatrix}`$ has eigenvalues $`4`$ and $`-1`$. Find the eigenvector for $`\lambda = 4`$ whose first component is 1.
+
+<Hint>
+
+Solve $`(A - 4I)\mathbf{v} = \mathbf{0}`$ with $`A - 4I = \begin{bmatrix} -3 & 2 \\ 3 & -2 \end{bmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+$`-3v_1 + 2v_2 = 0`$, so $`v_2 = \tfrac32 v_1`$ and $`\mathbf{v} = (1, 1.5)`$. Check with $`(2, 3)`$: $`A(2, 3) = (8, 12) = 4(2, 3)`$. ✓
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-trdet" type="set" answer={['r', 's']} difficulty="medium"
+	params={{ r: { min: -3, max: 4, value: 2 }, s: { min: 2, max: 8, value: 5 } }}
+	where="r < s and r != 0 and r + s != 0"
+	mistakes={[{ answer: ['-r', '-s'], why: 'Sign slip: the eigenvalues add up to the trace, so check the sign of the middle coefficient.' }]}>
+
+A $`2\times2`$ matrix has trace <P e="r + s" /> and determinant <P e="r*s" />. What are its eigenvalues?
+
+<Hint>
+
+Solve $`\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lambda^2 - {r + s}\lambda + {r*s} = (\lambda - {r})(\lambda - {s})`} />: two numbers with sum <P e="r + s" /> and product <P e="r*s" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-stress" answer={60} unit="MPa" difficulty="medium"
+	mistakes={[{ answer: 50, why: 'That is the stress along the $x$-axis only; the principal stress is the largest over all directions, an eigenvalue.' }]}>
+
+Engineers describe the stress at a point of a steel plate by the symmetric matrix $`\begin{bmatrix} 50 & 30 \\ 30 & -30 \end{bmatrix}`$ (in MPa). Its eigenvalues are the *principal stresses*, the largest pull and push the steel feels in any direction. What is the largest principal stress?
+
+<Hint>
+
+Trace 20, determinant $`-1500 - 900 = -2400`$.
+
+</Hint>
+
+<Solution>
+
+$`\lambda^2 - 20\lambda - 2400 = (\lambda - 60)(\lambda + 40) = 0`$, so 60 MPa of tension (and 40 MPa of compression at right angles). The eigenvector $`(3, 1)`$ is the direction of that maximum pull.
+
+</Solution>
+
+</Exercise>
+
+## Larger matrices and triangular shortcuts
+
+A $`3\times3`$ matrix gives a cubic, which is tedious to factor. Two cases are easy. For a triangular matrix, $`A - \lambda I`$ stays triangular, so the eigenvalues are the diagonal entries. And if the matrix splits into blocks, handle each block on its own.
+
+<Callout type="example" title="A 3×3 matrix with a block">
+
+$`A = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 3 & 4 \\ 0 & 4 & -3 \end{bmatrix}`$. Expanding along the first row,
+
+```math
+\det(A - \lambda I) = (2 - \lambda)\big[(3 - \lambda)(-3 - \lambda) - 16\big] = (2 - \lambda)(\lambda^2 - 25).
+```
+
+Eigenvalues $`2, 5, -5`$. For $`\lambda = 5`$, the rows of $`A - 5I`$ are $`(-3, 0, 0)`$, $`(0, -2, 4)`$, $`(0, 4, -8)`$, so $`v_1 = 0`$, $`v_2 = 2v_3`$ and $`\mathbf{v} = (0, 2, 1)`$. Check: $`A(0,2,1) = 5(0, 2, 1)`$. ✓
+
+</Callout>
+
+Computers never factor characteristic polynomials; it's slow and numerically fragile. They iterate instead ([eigenvalue algorithms](/learn/numerical-methods/eigenvalue-algorithms)). The polynomial is for understanding and small hand calculations.
+
+<Exercise id="ev-tri" type="set" answer={['d1', 'd2', 'd3']} difficulty="easy"
+	params={{ d1: { min: 1, max: 5, value: 2 }, d2: { min: -3, max: 4, value: 3 }, d3: { min: -5, max: -1, value: -4 } }}
+	where="d1 != d2 and d2 != d3 and d2 != 0">
+
+Find the eigenvalues of <M t={String.raw`\begin{bmatrix} {d1} & 5 & -1 \\ 0 & {d2} & 7 \\ 0 & 0 & {d3} \end{bmatrix}`} />.
+
+<Hint>
+
+It's triangular.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\det(A - \lambda I) = ({d1} - \lambda)({d2} - \lambda)({d3} - \lambda)`} />, so <M t={'{d1}, {d2}, {d3}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-proj" type="set" answer={[0, 1]} difficulty="medium"
+	mistakes={[{ answer: [1, -1], why: 'Eigenvalue $-1$ belongs to a reflection, which flips the perpendicular direction; a projection does something else to it.' }]}>
+
+$`P`$ is the $`2\times2`$ matrix that projects onto the line $`y = 2x`$. Without computing $`P`$, find its eigenvalues.
+
+<ProjectionOntoLine />
+
+<Hint>
+
+What happens to a vector on the line, and to one perpendicular to it?
+
+</Hint>
+
+<Solution>
+
+$`(1, 2)`$ on the line is unchanged, so $`\lambda = 1`$. $`(2, -1)`$ perpendicular to it is crushed, so $`\lambda = 0`$. No determinant needed.
+
+</Solution>
+
+</Exercise>
+
+## When eigenvalues are complex or repeated
+
+### Complex eigenvalues mean rotation
+
+The quarter turn $`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`$ has characteristic polynomial $`\lambda^2 + 1`$ and eigenvalues $`\pm i`$. No real eigenvector, as the demo showed.
+
+More generally, $`\begin{bmatrix} a & -b \\ b & a \end{bmatrix}`$ has eigenvalues $`a \pm bi`$: it rotates by the angle of $`a + bi`$ and scales by $`\sqrt{a^2 + b^2}`$. Complex eigenvalues in a real $`2\times2`$ matrix always mean a hidden rotation, and in a dynamical system they mean oscillation.
+
+<Exercise id="ev-rotation" difficulty="easy">
+
+Which statement about the rotation by $`90°`$, $`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`$, is true?
+
+<Choice why="Those belong to a reflection, which keeps one line and flips another; a quarter turn keeps no line.">Its eigenvalues are $`1`$ and $`-1`$</Choice>
+<Choice why="That's true of multiples of $I$; a quarter turn moves every vector off its own line.">Every nonzero vector is an eigenvector</Choice>
+<Choice correct why="Its characteristic polynomial $\lambda^2 + 1$ has only the complex roots $\pm i$.">It has no real eigenvalues</Choice>
+<Choice why="Eigenvalue 0 would mean some nonzero vector is crushed, but a rotation is invertible.">Its only eigenvalue is $`0`$</Choice>
+
+<Hint>
+
+Does $`\det(R - \lambda I)`$ have real roots?
+
+</Hint>
+
+<Solution>
+
+$`\lambda^2 + 1`$ has roots $`\pm i`$ only. No direction stays on its line under a quarter turn.
+
+</Solution>
+
+</Exercise>
+
+### Repeated eigenvalues
+
+The shear $`S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}`$ has characteristic polynomial $`(1 - \lambda)^2`$, a double root at 1. Yet $`S - I = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}`$ has a 1-dimensional null space: one line of eigenvectors, along $`(1, 0)`$. Compare $`2I`$, where the double eigenvalue 2 has every vector as an eigenvector.
+
+How often $`\lambda`$ appears as a root is its *algebraic multiplicity*. The dimension of its eigenspace is its *geometric multiplicity*, which lies between 1 and the algebraic one. When it falls short, as for the shear, the matrix is *defective*: too few eigenvectors for a basis. That matters in [the next lesson](/learn/linear-algebra/diagonalization).
+
+## Useful properties
+
+If $`A\mathbf{v} = \lambda\mathbf{v}`$, then $`A^2\mathbf{v} = \lambda A\mathbf{v} = \lambda^2\mathbf{v}`$. One-line arguments like that give the whole table:
+
+| Matrix | Eigenvalue for the same $`\mathbf{v}`$ |
+| --- | --- |
+| $`A^k`$ | $`\lambda^k`$ |
+| $`A^{-1}`$ (if invertible) | $`1/\lambda`$ |
+| $`A + cI`$ | $`\lambda + c`$ |
+| $`cA`$ | $`c\lambda`$ |
+| $`A^{\mathsf T}`$ | $`\lambda`$ (same eigenvalues, usually different eigenvectors) |
+
+One more for the invertible matrix theorem: $`A`$ is invertible exactly when $`0`$ is not an eigenvalue. An eigenvalue 0 is a nonzero vector in the null space.
+
+<Exercise id="ev-props" answer="1/m + c*m" difficulty="medium"
+	params={{ m: { min: 2, max: 5, value: 3 }, c: { min: 2, max: 4, value: 2 } }}
+	mistakes={[{ answer: '-m + c*m', why: '$A^{-1}$ undoes $A$, so it turns the eigenvalue into its reciprocal, not its negative.' }]}>
+
+$`A`$ is invertible and <M t={String.raw`A\mathbf{v} = {m}\mathbf{v}`} />. Then $`\mathbf{v}`$ is also an eigenvector of <M t={'A^{-1} + {c}A'} />. What is the eigenvalue?
+
+<Hint>
+
+Apply $`A^{-1}`$ and <M t={'{c}A'} /> to $`\mathbf{v}`$ separately and add.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A^{-1}\mathbf{v} = \tfrac{1}{m}\mathbf{v}`} /> and <M t={String.raw`{c}A\mathbf{v} = {c*m}\mathbf{v}`} />, so the eigenvalue is <M t={String.raw`\tfrac{1}{m} + {c*m} = \tfrac{1 + c*m^2}{m}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-3x3" type="set" answer={[3, 4, 6]} difficulty="hard">
+
+Find all eigenvalues of $`A = \begin{bmatrix} 4 & 0 & 0 \\ 1 & 5 & 2 \\ 0 & 1 & 4 \end{bmatrix}`$. It isn't triangular, but one row makes it easy.
+
+<Hint>
+
+Expand $`\det(A - \lambda I)`$ along its first row, $`(4 - \lambda, 0, 0)`$.
+
+</Hint>
+
+<Hint>
+
+The remaining $`2\times2`$ block has trace 9 and determinant 18.
+
+</Hint>
+
+<Steps>
+<Step answer={4}>Expanding along the first row leaves the factor $`(4 - \lambda)`$. Which eigenvalue does it give?</Step>
+<Step answer={18}>The other two are the eigenvalues of the block $`\begin{bmatrix} 5 & 2 \\ 1 & 4 \end{bmatrix}`$. What is its determinant?</Step>
+<Step type="set" answer={[3, 6]}>Its trace is 9. What are its two eigenvalues?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\det(A - \lambda I) = (4 - \lambda)\big[(5 - \lambda)(4 - \lambda) - 2\big] = (4 - \lambda)(\lambda^2 - 9\lambda + 18) = (4 - \lambda)(\lambda - 3)(\lambda - 6).
+```
+
+Eigenvalues $`3, 4, 6`$. Check: $`3 + 4 + 6 = 13`$ is the trace, and $`3\cdot4\cdot6 = 72 = 4\cdot(20 - 2) = \det A`$. ✓
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Vibration modes">
+
+Two masses $`m = 1`$ sit between two walls, joined wall–mass–mass–wall by three springs of stiffness $`k = 1`$.
+
+<TwoMassSprings />
+
+Newton's law gives
+
+```math
+\mathbf{x}'' = -K\mathbf{x}, \qquad K = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}.
+```
+
+$`K`$ has eigenvalues $`1`$ and $`3`$, with eigenvectors $`(1, 1)`$ and $`(1, -1)`$. These are the *normal modes*: the masses swing together at angular frequency 1, or against each other at $`\sqrt3`$. Every motion is a mix of the two. Engineers do the same for bridges, with matrices of size millions, and check no mode matches the frequency of wind or footsteps ([systems of linear ODEs](/learn/differential-equations/systems-of-linear-odes)).
+
+</Callout>
+
+<Exercise id="ev-springs" answer={2} unit="rad/s" difficulty="hard"
+	mistakes={[{ answer: 4, why: 'That is the eigenvalue of $K$; the angular frequency is its square root.' }, { answer: 'sqrt(2)', why: 'That is the slower mode; the question asks for the faster one.' }]}>
+
+Two 1 kg trolleys sit between two walls on a track, joined wall–trolley–trolley–wall by springs of stiffness 2 N/m, 1 N/m and 2 N/m. Then $`\mathbf{x}'' = -K\mathbf{x}`$ with $`K = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}`$. A mode with eigenvalue $`\lambda`$ of $`K`$ oscillates at angular frequency $`\sqrt\lambda`$. What is the angular frequency of the faster mode?
+
+<Hint>
+
+Trace 6 and determinant 8 give the eigenvalues of $`K`$.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[2, 4]}>What are the eigenvalues of $`K`$?</Step>
+<Step answer={2} unit="rad/s">Each mode oscillates at $`\sqrt\lambda`$. Which frequency is the larger?</Step>
+</Steps>
+
+<Solution>
+
+$`\lambda^2 - 6\lambda + 8 = (\lambda - 2)(\lambda - 4)`$. The trolleys swing together, $`(1, 1)`$, at $`\sqrt2`$ rad/s, and against each other, $`(1, -1)`$, at $`\sqrt4 = 2`$ rad/s. Pulling apart stretches the middle spring too, so that mode is stiffer and faster.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ev-independent" difficulty="hard">
+
+Prove that eigenvectors $`\mathbf{v}_1, \mathbf{v}_2`$ belonging to different eigenvalues $`\lambda_1 \ne \lambda_2`$ are linearly independent.
+
+<Hint>
+
+From $`c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{0}`$, subtract $`\lambda_2`$ times it from $`A`$ applied to it.
+
+</Hint>
+
+<Solution>
+
+Suppose $`c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{0}`$. Applying $`A`$ gives $`c_1\lambda_1\mathbf{v}_1 + c_2\lambda_2\mathbf{v}_2 = \mathbf{0}`$, and multiplying by $`\lambda_2`$ gives $`c_1\lambda_2\mathbf{v}_1 + c_2\lambda_2\mathbf{v}_2 = \mathbf{0}`$. Subtract:
+
+```math
+c_1(\lambda_1 - \lambda_2)\mathbf{v}_1 = \mathbf{0}.
+```
+
+So $`c_1 = 0`$, and then $`c_2 = 0`$.
+
+By induction the same holds for $`n`$ distinct eigenvalues, so an $`n\times n`$ matrix with $`n`$ distinct eigenvalues has an eigenvector basis.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Monopoly in the long run">
+
+Move a Monopoly piece round the board by dice rolls, forever. What fraction of turns does it end on each square? Put the probability of moving from square $`j`$ to square $`i`$ in $`G_{ij}`$. The long-run fractions form a vector $`\mathbf{r}`$ with $`G\mathbf{r} = \mathbf{r}`$: an eigenvector with eigenvalue 1. Jail comes out as the most visited square, fed by "Go to Jail". Why repeated moves find this vector is in [the next lesson](/learn/linear-algebra/diagonalization).
+
+</Callout>
+
+## What to remember
+
+- $`A\mathbf{v} = \lambda\mathbf{v}`$ with $`\mathbf{v} \ne \mathbf{0}`$: the matrix only stretches $`\mathbf{v}`$.
+- Eigenvalues solve $`\det(A - \lambda I) = 0`$; eigenvectors fill $`\operatorname{Nul}(A - \lambda I)`$. They sum to the trace and multiply to the determinant.
+- Triangular: read them off the diagonal. Rotations: complex. Shears: too few eigenvectors.
+- $`A^k`$, $`A^{-1}`$, $`A + cI`$ keep the eigenvectors and get $`\lambda^k`$, $`1/\lambda`$, $`\lambda + c`$.
+
+Next: with a full basis of eigenvectors, a matrix becomes a pure stretch, and $`A^{100}`$ is easy. See [diagonalisation](/learn/linear-algebra/diagonalization).

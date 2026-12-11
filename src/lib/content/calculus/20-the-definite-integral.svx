@@ -1,0 +1,545 @@
+---
+title: The Definite Integral
+description: The limit of Riemann sums, read as signed area, and the rules it obeys.
+keywords: [definite integral, signed area, net area, integrand, limits of integration, integrable, linearity, additivity, comparison, Riemann sum]
+minutes: 35
+section: Integrals
+prerequisites: [calculus/area-and-riemann-sums]
+warmup: ['calculus/area-and-riemann-sums#left-sum-basic', 'calculus/area-and-riemann-sums#cyclist-left']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step } from '#components';
+	import SignedAreaExplorer from '#lib/demos/calculus/SignedAreaExplorer.svelte';
+</script>
+
+A delivery drone flies up and down a straight corridor, logging its velocity: positive going out, negative coming back. At the end of the shift you want two numbers. Where did it end up, and how far did it fly?
+
+Chop time into slivers, multiply velocity by time on each, add up. That's a [Riemann sum](/learn/calculus/area-and-riemann-sums). Now let the slivers become infinitely thin.
+
+## From Riemann sums to an exact number
+
+Split $`[a, b]`$ into $`n`$ pieces of width
+
+```math
+\Delta x = \frac{b - a}{n},
+```
+
+with endpoints $`x_0 = a, x_1, \ldots, x_n = b`$, and pick a sample point $`x_i^*`$ in each. The Riemann sum is
+
+```math
+\sum_{i=1}^{n} f(x_i^*)\,\Delta x.
+```
+
+For a well-behaved $`f`$, left, right and midpoint sums all close in on the same number as $`n`$ grows.
+
+<Callout type="definition" title="Definite integral">
+
+Let $`f`$ be defined on $`[a, b]`$. The *definite integral of $`f`$ from $`a`$ to $`b`$* is
+
+```math
+\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x,
+```
+
+provided this limit exists and is the same for every choice of sample points. In that case $`f`$ is called *integrable* on $`[a, b]`$.
+
+</Callout>
+
+Leibniz's notation mirrors the sum:
+
+| Symbol | Name | Meaning |
+| --- | --- | --- |
+| $`\int`$ | integral sign | a stretched "S", for *sum* |
+| $`a`$, $`b`$ | lower and upper *limits of integration* | where the interval starts and ends |
+| $`f(x)`$ | *integrand* | the function being added up |
+| $`dx`$ | differential | the infinitely thin width that replaced $`\Delta x`$; it also tells you the variable |
+
+The variable is a *dummy variable*, a placeholder like $`i`$ in a sum:
+
+```math
+\int_0^2 x^2\,dx = \int_0^2 t^2\,dt = \int_0^2 u^2\,du.
+```
+
+<Callout type="note" title="Definite vs indefinite">
+
+$`\int_a^b f(x)\,dx`$ is a number. The [indefinite integral](/learn/calculus/antiderivatives) $`\int f(x)\,dx`$ is a family of functions. They share a symbol on purpose, and the [Fundamental Theorem of Calculus](/learn/calculus/fundamental-theorem) explains why.
+
+</Callout>
+
+### Which functions are integrable?
+
+<Callout type="theorem" title="Integrability">
+
+If $`f`$ is *continuous* on $`[a, b]`$, then $`f`$ is integrable on $`[a, b]`$. More generally, $`f`$ is integrable if it is *bounded* on $`[a, b]`$ and has only *finitely many jump discontinuities* there.
+
+</Callout>
+
+Polynomials, trig, exponentials and step functions like an electricity tariff all qualify. Something unbounded like $`1/x^2`$ on $`[-1, 1]`$ doesn't; that's a job for [improper integrals](/learn/calculus/improper-integrals).
+
+<Callout type="example" title="Computing an integral straight from the definition">
+
+Find $`\int_0^3 x^2\,dx`$ with right endpoints: $`\Delta x = 3/n`$ and $`x_i = 3i/n`$.
+
+```math
+\begin{aligned}
+\sum_{i=1}^{n} \left(\frac{3i}{n}\right)^2 \frac{3}{n}
+&= \frac{27}{n^3} \sum_{i=1}^{n} i^2
+ = \frac{27}{n^3} \cdot \frac{n(n+1)(2n+1)}{6} \\
+&= \frac{9}{2}\cdot\frac{(n+1)(2n+1)}{n^2}
+ = \frac{9}{2}\left(1 + \frac{1}{n}\right)\left(2 + \frac{1}{n}\right).
+\end{aligned}
+```
+
+The brackets tend to 1 and 2, so the integral is $`\frac{9}{2} \cdot 2 = 9`$.
+
+</Callout>
+
+All that for the simplest curve there is. Next lesson does it in one line. Until then, use geometry wherever you can.
+
+## Signed area
+
+Where $`f < 0`$, the rectangle heights are negative, so they subtract.
+
+<Callout type="key" title="The integral is net signed area">
+
+```math
+\int_a^b f(x)\,dx = (\text{area above the } x\text{-axis}) - (\text{area below the } x\text{-axis}).
+```
+
+</Callout>
+
+Pick $`\sin x`$ and set $`a`$ and $`b`$ as close as you can to $`-\pi`$ and $`\pi`$ (about $`\pm 3.14`$). Lots of shading, integral about zero: the two lobes cancel. Compare the net integral with the total area.
+
+<SignedAreaExplorer />
+
+<Callout type="example" title="Using geometry">
+
+Evaluate $`\int_{-1}^{3} (x - 1)\,dx`$.
+
+The line crosses the axis at 1. On $`[-1, 1]`$ it makes a triangle below the axis with area 2. On $`[1, 3]`$, a matching triangle above. So the integral is $`-2 + 2 = 0`$, though the total shaded area is 4.
+
+</Callout>
+
+<Exercise id="const-integral" params={{ p: { min: 1, max: 3, step: 0.5, value: 2 }, h: { min: 2, max: 8, value: 3 } }} answer="p*h" unit="kWh" difficulty="easy">
+
+A fan heater draws a steady <P e="p" /> kW for <P e="h" /> hours. The energy it uses is <M t={String.raw`\int_0^{{h}} {p}\,dt`} /> kWh. Evaluate it.
+
+<Hint>
+
+It's a rectangle on the power–time graph.
+
+</Hint>
+
+<Solution>
+
+Width <P e="h" /> h, height <P e="p" /> kW: <P e="p*h" /> kWh, which is what the meter charges you for. In general $`\int_a^b c\,dx = c\,(b - a)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="triangle-integral" params={{ s: { min: 2, max: 10, value: 4 } }} answer="s^2/2" difficulty="easy"
+	mistakes={[{ answer: 's^2', why: 'The region is a triangle, not a rectangle: it has half the area of the box around it.' }]}>
+
+An e-scooter pulls away from a crossing with speed $`v(t) = t`$ m/s. How far does it go in the first <P e="s" /> seconds? Evaluate <M t={String.raw`\int_0^{{s}} t\,dt`} /> by thinking about the shape of the region.
+
+<Hint>
+
+It's a right triangle; find its base and height.
+
+</Hint>
+
+<Solution>
+
+Base <P e="s" /> s, height <P e="s" /> m/s, so <M t={String.raw`\tfrac12 \cdot {s} \cdot {s} = {s^2/2}`} /> m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="semicircle-integral" params={{ r: { min: 1, max: 5, value: 2 } }} answer="pi*r^2/2" difficulty="medium"
+	mistakes={[{ answer: 'pi*r^2', why: 'The square root is never negative, so the region is only the upper half of the circle.' }]}>
+
+Evaluate <M t={String.raw`\int_{-{r}}^{{r}} \sqrt{{r^2} - x^2}\,dx`} />. (You may type `pi`.)
+
+<Hint>
+
+Squaring <M t={String.raw`y = \sqrt{{r^2} - x^2}`} /> gives <M t={String.raw`x^2 + y^2 = {r^2}`} /> with $`y \ge 0`$.
+
+</Hint>
+
+<Hint>
+
+It's the upper half of a circle of radius <P e="r" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_{-{r}}^{{r}} \sqrt{{r^2} - x^2}\,dx = \tfrac12 \pi r^2 = \tfrac12 \pi \cdot {r^2} = {r^2/2}\pi \approx {pi*r^2/2}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="net-signed" params={{ b: { min: 2, max: 7, value: 4 } }} where="b != 3" answer="(b-1)^2/2 - 2" difficulty="medium"
+	mistakes={[{ answer: '(b-1)^2/2 + 2', why: 'The triangle below the axis counts as negative area: subtract it.' }]}>
+
+Evaluate <M t={String.raw`\int_{-1}^{{b}} (x - 1)\,dx`} />.
+
+<Hint>
+
+Split at $`x = 1`$ into one triangle below and one above.
+
+</Hint>
+
+<Hint>
+
+The triangle on <M t={String.raw`[1, {b}]`} /> has base <P e="b-1" /> and height <P e="b-1" />.
+
+</Hint>
+
+<Solution>
+
+Below on $`[-1, 1]`$: $`-2`$. Above on <M t={String.raw`[1, {b}]`} />: <M t={String.raw`+{(b-1)^2/2}`} />. Net <M t={String.raw`{(b-1)^2/2 - 2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="total-area-abs" params={{ b: { min: 3, max: 7, value: 4 } }} answer="0.5 + (b-1)^2/2" difficulty="medium"
+	mistakes={[{ answer: '(b-1)^2/2 - 0.5', why: 'That is the net area. The absolute value makes the small triangle on $[0, 1]$ count as positive.' }]}>
+
+Evaluate <M t={String.raw`\int_0^{{b}} \lvert x - 1 \rvert\,dx`} />. How does it differ from <M t={String.raw`\int_0^{{b}} (x-1)\,dx`} />?
+
+<Hint>
+
+The absolute value flips the part below the axis up.
+
+</Hint>
+
+<Solution>
+
+A V with its corner at 1: triangles of area 0.5 and <P e="(b-1)^2/2" />, total <P e="0.5 + (b-1)^2/2" />. Without the absolute value the first counts as $`-0.5`$, giving <P e="(b-1)^2/2 - 0.5" />. $`\lvert f \rvert`$ gives total area; $`f`$ gives net area.
+
+</Solution>
+
+</Exercise>
+
+## Properties of the definite integral
+
+These all follow from how sums and limits behave. Take $`f`$, $`g`$ integrable and $`c`$ constant.
+
+<Callout type="theorem" title="Properties of definite integrals">
+
+1. **Zero width:** $`\displaystyle\int_a^a f(x)\,dx = 0`$.
+2. **Reversing the limits:** $`\displaystyle\int_b^a f(x)\,dx = -\int_a^b f(x)\,dx`$.
+3. **Constant:** $`\displaystyle\int_a^b c\,dx = c\,(b - a)`$.
+4. **Linearity:** $`\displaystyle\int_a^b \big(c f(x) \pm g(x)\big)\,dx = c\int_a^b f(x)\,dx \pm \int_a^b g(x)\,dx`$.
+5. **Additivity over intervals:** $`\displaystyle\int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx`$, for any order of $`a, b, c`$.
+
+</Callout>
+
+Property 2 makes sense if you think of $`\Delta x = (b - a)/n`$: run the interval backwards and $`\Delta x`$ turns negative. It's also what lets property 5 work in any order.
+
+Property 5 is the workhorse. Split wherever a formula changes or $`f`$ changes sign.
+
+<FunctionPlot
+	fns={[{ fn: '1 + 0.5*sin(1.5*x) + 0.15*x', label: 'f', domain: [0, 5] }]}
+	params={{ c: { min: 0.5, max: 4.5, value: 2, step: 0.1 } }}
+	points={[{ x: 0, y: 0, label: 'a' }, { x: 'c', y: 0, label: 'c' }, { x: 'c', y: '1 + 0.5*sin(1.5*c) + 0.15*c' }, { x: 5, y: 0, label: 'b' }]}
+	bbox={[-0.5, 2.5, 5.5, -0.5]}
+	caption="Move c: the area from a to c plus the area from c to b is always the area from a to b."
+/>
+
+<Callout type="example" title="Using the properties">
+
+Suppose $`\int_0^5 f(x)\,dx = 7`$ and $`\int_0^2 f(x)\,dx = 3`$. Then
+
+```math
+\begin{aligned}
+\int_2^5 f(x)\,dx &= \int_0^5 f(x)\,dx - \int_0^2 f(x)\,dx = 7 - 3 = 4, \\
+\int_5^2 f(x)\,dx &= -4, \\
+\int_0^5 \big(3f(x) - 2\big)\,dx &= 3\cdot 7 - 2\cdot 5 = 11.
+\end{aligned}
+```
+
+</Callout>
+
+<Exercise id="props-split" params={{ A: { min: 4, max: 20, value: 10 }, B: { min: 4, max: 20, value: 14 } }} where="A < B" answer="A - B" difficulty="easy"
+	mistakes={[{ answer: 'B - A', why: 'Check the sign: the reservoir gained less over the whole stretch than over the first part, so the last part lost water.' }]}>
+
+A reservoir's net inflow rate is $`g(t)`$ megalitres per day (negative when more is drawn off than flows in). From day 1 to day 6 it gains <M t={String.raw`\int_1^6 g(t)\,dt = {A}`} /> ML, and from day 1 to day 4 it gains <M t={String.raw`\int_1^4 g(t)\,dt = {B}`} /> ML. Find $`\int_4^6 g(t)\,dt`$, the change from day 4 to day 6, in ML.
+
+<Hint>
+
+$`\int_1^4 + \int_4^6 = \int_1^6`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{A} - {B} = {A - B}`} /> ML. Negative is fine: the reservoir lost water over those two days, so $`g`$ spent more of $`[4, 6]`$ below the axis.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="props-linear" params={{ F: { min: 1, max: 9, value: 5 }, G: { min: -6, max: 6, value: -2 } }} where="G != 0 and 2*F != G" answer="-(2*F - G)" difficulty="medium"
+	mistakes={[{ answer: '2*F - G', why: 'The limits run from 4 down to 1: reversing them costs a minus sign.' }]}>
+
+If <M t={String.raw`\int_1^4 f(x)\,dx = {F}`} /> and <M t={String.raw`\int_1^4 g(x)\,dx = {G}`} />, find
+
+```math
+\int_4^1 \big(2f(x) - g(x)\big)\,dx.
+```
+
+<Hint>
+
+Reversing the limits costs a minus sign.
+
+</Hint>
+
+<Hint>
+
+Then split with linearity.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_4^1 (2f - g)\,dx = -\int_1^4 (2f - g)\,dx = -\big(2\cdot {F} - ({G})\big) = {-(2*F - G)}.`} display />
+
+</Solution>
+
+</Exercise>
+
+### Comparison properties
+
+Bigger function, bigger integral.
+
+<Callout type="theorem" title="Comparison properties (for a ≤ b)">
+
+6. If $`f(x) \ge 0`$ on $`[a, b]`$, then $`\int_a^b f(x)\,dx \ge 0`$.
+7. If $`f(x) \ge g(x)`$ on $`[a, b]`$, then $`\int_a^b f(x)\,dx \ge \int_a^b g(x)\,dx`$.
+8. If $`m \le f(x) \le M`$ on $`[a, b]`$, then
+
+```math
+m\,(b - a) \;\le\; \int_a^b f(x)\,dx \;\le\; M\,(b - a).
+```
+
+</Callout>
+
+Property 8 traps the area between a short rectangle and a tall one. Handy for integrals you can't compute, and for sanity checks.
+
+<Callout type="example" title="Bounding an integral you can't compute exactly">
+
+The bell curve $`e^{-x^2}`$ has no elementary antiderivative. On $`[0, 1]`$ it falls from 1 to $`e^{-1} \approx 0.368`$, so
+
+```math
+0.368 \approx e^{-1} \le \int_0^1 e^{-x^2}\,dx \le 1.
+```
+
+The true value is about 0.7468.
+
+</Callout>
+
+<Exercise id="bound-sqrt" difficulty="medium">
+
+Which bounds does property 8 give for $`\int_0^3 \sqrt{1 + x^3}\,dx`$?
+
+<Choice why="Those are interval lengths, not bounds: the integrand is at least 1 and grows to about 5.29.">Between 0 and 3</Choice>
+<Choice correct>Between 3 and about 15.87</Choice>
+<Choice why="Those are the smallest and largest values of the integrand. Multiply each by the interval length, 3.">Between 1 and about 5.29</Choice>
+<Choice why="28 is the value under the square root at x = 3, not the integrand itself.">Between 3 and 28</Choice>
+
+<Hint>
+
+The integrand is increasing, so find its values at 0 and 3.
+
+</Hint>
+
+<Hint>
+
+Multiply each by the interval length, 3.
+
+</Hint>
+
+<Solution>
+
+It rises from 1 to $`\sqrt{28} \approx 5.29`$, so
+
+```math
+3 = 1 \cdot 3 \le \int_0^3 \sqrt{1 + x^3}\,dx \le 3\sqrt{28} \approx 15.87.
+```
+
+</Solution>
+
+</Exercise>
+
+## Symmetry: odd and even functions
+
+A function is *even* if $`f(-x) = f(x)`$, mirrored in the $`y`$-axis like $`x^2`$ or $`\cos x`$. It's *odd* if $`f(-x) = -f(x)`$, symmetric through the origin like $`x^3`$ or $`\sin x`$.
+
+<Callout type="theorem" title="Integrals over symmetric intervals">
+
+```math
+\int_{-a}^{a} f(x)\,dx =
+\begin{cases}
+2\displaystyle\int_0^{a} f(x)\,dx & \text{if } f \text{ is even},\\[1ex]
+0 & \text{if } f \text{ is odd}.
+\end{cases}
+```
+
+</Callout>
+
+For an odd function, each piece of area on the right has a twin on the left with the opposite sign.
+
+<Exercise id="odd-integral" difficulty="easy">
+
+What is $`\displaystyle\int_{-2}^{2} \left(x^5 - 3x^3 + \sin x\right)dx`$?
+
+<Choice correct>$`0`$</Choice>
+<Choice why="Doubling the right half is the rule for even functions. Every term here is odd.">$`2\int_0^2 (x^5 - 3x^3 + \sin x)\,dx`$, which is positive</Choice>
+<Choice why="Symmetry settles it without any antiderivative: look at whether each term is odd or even.">It cannot be found without an antiderivative</Choice>
+<Choice why="Over a symmetric interval, the left and right halves of an odd function cancel exactly.">$`-4`$</Choice>
+
+<Hint>
+
+Is each term odd or even?
+
+</Hint>
+
+<Solution>
+
+All three terms are odd, and the interval is symmetric, so it's 0.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="odd-proof" difficulty="hard">
+
+Explain, with signed area or a Riemann sum, why $`\int_{-a}^{a} f(x)\,dx = 0`$ whenever $`f`$ is odd. Then explain why $`\int_{-a}^{a} \lvert f(x) \rvert\,dx`$ is not zero in general.
+
+<Hint>
+
+Use a midpoint sum with an even number of pieces and pair $`x`$ with $`-x`$.
+
+</Hint>
+
+<Solution>
+
+With $`2n`$ pieces and midpoints, the sample points pair up as $`x`$ and $`-x`$, and $`f(x)\,\Delta x + f(-x)\,\Delta x = 0`$. Every sum is 0, so the limit is too. Geometrically, the right half is the left half rotated 180° about the origin.
+
+$`\lvert f \rvert`$ is even, so both halves count positively and the integral is $`2\int_0^a \lvert f \rvert\,dx`$.
+
+</Solution>
+
+</Exercise>
+
+## Reading a sum as an integral
+
+The definition works backwards too. Spot a limit of $`\sum f(x_i)\,\Delta x`$ and you can write it as an integral. This is how integrals arrive in physics: "add up a tiny contribution from each slice".
+
+<Exercise id="recognise-sum" difficulty="medium">
+
+Which integral equals $`\displaystyle\lim_{n\to\infty} \sum_{i=1}^{n} \left(1 + \frac{2i}{n}\right)^3 \frac{2}{n}`$?
+
+<Choice why="With x from 0 to 1 the width would be 1/n, but the sum uses 2/n: this misses a factor of 2.">$`\int_0^1 (1 + 2x)^3\,dx`$</Choice>
+<Choice correct>$`\int_1^3 x^3\,dx`$</Choice>
+<Choice why="The sample points start at 1, not 0: the 1 inside the bracket shifts the interval.">$`\int_0^2 x^3\,dx`$</Choice>
+<Choice why="The points run up to 1 + 2 = 3: the interval has length 2, matching the width 2/n.">$`\int_1^2 x^3\,dx`$</Choice>
+
+<Hint>
+
+$`\Delta x = \frac{2}{n}`$ and the sample points are $`x_i = 1 + \frac{2i}{n}`$.
+
+</Hint>
+
+<Hint>
+
+$`x_0 = 1`$ and $`x_n = 3`$.
+
+</Hint>
+
+<Solution>
+
+The points run from 1 to 3 in steps of $`2/n`$, and the function is $`x^3`$, so it's $`\int_1^3 x^3\,dx`$. The first option misses a factor of 2.
+
+</Solution>
+
+</Exercise>
+
+## Displacement and distance
+
+<Callout type="engineering" title="Amp-hours">
+
+The charge through a wire is $`Q = \int_{t_0}^{t_1} i(t)\,dt`$. A battery rated in amp-hours is quoting an integral of current over time.
+
+</Callout>
+
+<Exercise id="drone-distance" params={{ c: { min: 2, max: 5, value: 3 }, T: { min: 4, max: 9, value: 6 } }} where="T >= c + 1" answer="c^2/2 + (T-c)^2/2" unit="m" difficulty="medium"
+	mistakes={[{ answer: 'c^2/2 - (T-c)^2/2', why: 'That is the displacement. Distance counts the return trip as positive too.' }]}>
+
+Back to the drone. Its velocity is <M t={String.raw`v(t) = {c} - t`} /> m/s for <M t={String.raw`0 \le t \le {T}`} /> s. Its displacement is <M t={String.raw`\int_0^{{T}} v(t)\,dt`} />. What total distance does it fly?
+
+<Hint>
+
+$`v`$ is positive until <M t={String.raw`t = {c}`} /> and negative after.
+
+</Hint>
+
+<Hint>
+
+Total distance is <M t={String.raw`\int_0^{{T}} \lvert v(t) \rvert\,dt`} />.
+
+</Hint>
+
+<Solution>
+
+Two triangles: one above the axis with base and height <P e="c" /> (area <P e="c^2/2" />), one below with base and height <P e="T-c" /> (area <P e="(T-c)^2/2" />). Displacement <M t={String.raw`{c^2/2} - {(T-c)^2/2} = {c^2/2 - (T-c)^2/2}`} /> m. Distance <M t={String.raw`{c^2/2} + {(T-c)^2/2} = {c^2/2 + (T-c)^2/2}`} /> m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="battery-charge" params={{ a: { min: 3, max: 6, value: 4 }, b: { min: 2, max: 3, value: 2 }, d: { min: 2, max: 5, value: 3 } }} where="b < a" answer="a + b + d" unit="A·h" difficulty="hard"
+	mistakes={[{ answer: '2*a + d', why: 'The current falls during the first 2 hours: use the average current over that stretch, not the starting value.' }]}>
+
+A charger's current ramps down linearly from <P e="a" /> A to <P e="b" /> A over the first 2 hours, then stays at 1 A for <P e="d" /> more hours. How much charge, in amp-hours, has it delivered after <P e="2 + d" /> hours?
+
+<Hint>
+
+Split <M t={String.raw`\int_0^{{2 + d}} i(t)\,dt`} /> at $`t = 2`$.
+
+</Hint>
+
+<Hint>
+
+On $`[0, 2]`$ it's a trapezoid with parallel sides <P e="a" /> and <P e="b" />.
+
+</Hint>
+
+<Steps>
+<Step answer="a + b" unit="A·h">How much charge flows in the first 2 hours?</Step>
+<Step answer="d" unit="A·h">How much flows in the remaining <P e="d" /> hours?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\int_0^{{2 + d}} i(t)\,dt = \int_0^2 i(t)\,dt + \int_2^{{2 + d}} i(t)\,dt.`} display />
+
+Trapezoid <M t={String.raw`\tfrac{{a} + {b}}{2} \cdot 2 = {a + b}`} />, plus rectangle <M t={String.raw`1 \cdot {d} = {d}`} />: <P e="a + b + d" /> A·h. The jump at $`t = 2`$ is fine, since finitely many jumps don't spoil integrability.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\int_a^b f(x)\,dx`$ is the limit of Riemann sums: net signed area, above minus below. Integrate $`\lvert f \rvert`$ for total area.
+
+Reversing limits flips the sign, integrals split over intervals and over sums, and $`m(b-a) \le \int_a^b f \le M(b-a)`$. Odd functions vanish on $`[-a, a]`$.
+
+Next, [the Fundamental Theorem of Calculus](/learn/calculus/fundamental-theorem) shows integration is differentiation run backwards, and most of this becomes one line.

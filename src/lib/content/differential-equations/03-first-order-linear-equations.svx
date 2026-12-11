@@ -1,0 +1,491 @@
+---
+title: First-Order Linear Equations
+description: One multiplication turns y' + p(t)y = q(t) into something you can integrate.
+keywords: [linear equation, integrating factor, standard form, transient, steady state, mixing problem, RC circuit, time constant, low-pass filter, superposition]
+minutes: 40
+section: First-order equations
+prerequisites: [differential-equations/separable-equations, calculus/integration-by-parts]
+warmup: ['differential-equations/separable-equations#sep-cubic', 'calculus/derivatives-of-trig-exp-log#exp-product', 'calculus/integration-by-parts#ibp-xe2x']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import RCCircuit from '#lib/demos/differential-equations/RCCircuit.svelte';
+	import SeriesRCCircuit from '#lib/demos/differential-equations/SeriesRCCircuit.svelte';
+	import BrineTank from '#lib/demos/differential-equations/BrineTank.svelte';
+</script>
+
+Charge a camera flash and you hear the whine of a capacitor filling up. A resistor $`R`$ and capacitor $`C`$ in series across a source $`V_s`$ share its voltage between them, $`Ri`$ and $`v`$. With $`i = C\,dv/dt`$,
+
+```math
+RC\,\frac{dv}{dt} + v = V_s.
+```
+
+<SeriesRCCircuit />
+
+With a steady battery that's separable. Swap in a microphone signal and $`V_s`$ depends on time, and separation is dead. The equation is still linear, though, and every linear first-order equation falls to the same trick.
+
+## Standard form
+
+<Callout type="definition" title="First-order linear ODE">
+
+A first-order ODE is *linear* if it can be written in *standard form*
+
+```math
+\frac{dy}{dt} + p(t)\,y = q(t).
+```
+
+$`p(t)`$ is the coefficient and $`q(t)`$ the *forcing* or *input*. If $`q = 0`$ the equation is *homogeneous*.
+
+</Callout>
+
+Get there by dividing by whatever multiplies $`y'`$. The RC equation becomes $`v' + \frac{1}{RC}v = \frac{V_s(t)}{RC}`$.
+
+<Exercise id="standard-form-p" params={{ a: { min: 2, max: 6, value: 3 } }} answer="a/t" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'a', why: 'Standard form needs $y\'$ on its own, so every term gets divided by $t$.' }]}>
+
+Write <M t={String.raw`t\,y' + {a}y = \sin t`} /> (for $`t > 0`$) in standard form. What is $`p(t)`$?
+
+<Hint>
+
+Divide through by the coefficient of $`y'`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y' + \dfrac{{a}}{t}\,y = \dfrac{\sin t}{t}`} />, so <M t={String.raw`p(t) = {a}/t`} />.
+
+</Solution>
+
+</Exercise>
+
+## The integrating factor
+
+The left side $`y' + p\,y`$ almost looks like a product rule. Multiply by a well-chosen $`\mu(t)`$ to make it one exactly:
+
+```math
+\mu y' + \mu p\, y \overset{?}{=} (\mu y)' = \mu y' + \mu' y.
+```
+
+We need $`\mu' = \mu p`$, which is separable, with solution $`\mu = e^{\int p\,dt}`$. Then
+
+```math
+\frac{d}{dt}\big(\mu(t)\,y\big) = \mu(t)\,q(t),
+```
+
+and the right side has no $`y`$ in it. Integrate, divide by $`\mu`$, done.
+
+<Callout type="key" title="Method: integrating factor">
+
+To solve $`y' + p(t)\,y = q(t)`$:
+
+1. Put the equation in standard form and identify $`p`$.
+2. Compute the *integrating factor* $`\mu(t) = e^{\int p(t)\,dt}`$. Any antiderivative will do; skip the $`+C`$.
+3. Multiply through: $`(\mu y)' = \mu q`$.
+4. Integrate: $`\mu y = \int \mu q\,dt + C`$.
+5. Divide by $`\mu`$ and apply the initial condition.
+
+In one formula: $`\;y = \dfrac{1}{\mu(t)}\left(\displaystyle\int \mu(t)q(t)\,dt + C\right)`$.
+
+</Callout>
+
+<Callout type="example" title="Example 1: constant coefficients">
+
+Solve $`y' + 2y = 4`$, $`y(0) = 0`$.
+
+- $`p = 2`$, so $`\mu = e^{2t}`$.
+- $`(e^{2t}y)' = 4e^{2t}`$.
+- $`e^{2t}y = 2e^{2t} + C`$, so $`y = 2 + Ce^{-2t}`$.
+- $`y(0) = 2 + C = 0`$ gives $`C = -2`$.
+
+```math
+y = 2 - 2e^{-2t}.
+```
+
+It climbs from 0 and levels off at 2, where $`y' = 0`$.
+
+</Callout>
+
+<FadedExample title="Solve y' + 3y = 6 with y(0) = 0">
+<Line>Standard form already, with $`p = 3`$.</Line>
+<Line answer="e^(3t)" vars={['t']} prompt="μ(t) =">$`\mu = e^{3t}`$.</Line>
+<Line>Multiply through: $`(e^{3t}y)' = 6e^{3t}`$.</Line>
+<Line answer="2e^(3t)" vars={['t']} prompt="∫ 6e^(3t) dt =">$`e^{3t}y = 2e^{3t} + C`$, so $`y = 2 + Ce^{-3t}`$.</Line>
+<Line>$`y(0) = 2 + C = 0`$ gives $`C = -2`$ and $`y = 2 - 2e^{-3t}`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Example 2: variable coefficient">
+
+Solve $`t\,y' + 2y = t^2`$ for $`t > 0`$.
+
+- Standard form: $`y' + \frac{2}{t}y = t`$, so $`p = 2/t`$.
+- $`\mu = e^{\int 2/t\,dt} = e^{2\ln t} = t^2`$.
+- $`(t^2 y)' = t^2 \cdot t = t^3`$.
+- $`t^2 y = \tfrac14 t^4 + C`$.
+
+```math
+y = \frac{t^2}{4} + \frac{C}{t^2}.
+```
+
+Check: $`t\left(\frac{t}{2} - \frac{2C}{t^3}\right) + 2\left(\frac{t^2}{4} + \frac{C}{t^2}\right) = \frac{t^2}{2} - \frac{2C}{t^2} + \frac{t^2}{2} + \frac{2C}{t^2} = t^2`$. ✓
+
+</Callout>
+
+<Exercise id="if-factor" params={{ a: { min: 2, max: 6, value: 3 } }} answer="e^(a*t)" vars={['t']} domain={[0, 1]} difficulty="easy"
+	mistakes={[{ answer: 'e^(-a*t)', why: 'Check the sign: $\\mu = e^{\\int p\\,dt}$, with a plus.' }]}>
+
+What is the integrating factor for <M t={String.raw`y' + {a}y = \cos t`} />?
+
+<Hint>
+
+$`\mu = e^{\int p\,dt}`$ with <M t={String.raw`p = {a}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int {a}\,dt = {a}t`} />, so <M t={String.raw`\mu = e^{{a}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="if-const" params={{ a: { min: 1, max: 4, value: 3 }, k: { min: 1, max: 5, value: 4 } }} answer="k - k*e^(-a*t)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'k + k*e^(-a*t)', why: 'Check $C$ against $y(0) = 0$: your solution starts somewhere else.' }]}>
+
+Solve <M t={String.raw`y' + {a}y = {a*k}`} /> with $`y(0) = 0`$.
+
+<Hint>
+
+Multiply by <M t={String.raw`e^{{a}t}`} /> and spot <M t={String.raw`(e^{{a}t}y)'`} /> on the left.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`e^{{a}t}y = {k}e^{{a}t} + C \Rightarrow y = {k} + Ce^{-{a}t}`} />, and <M t={String.raw`C = -{k}`} />: <M t={String.raw`y = {k} - {k}e^{-{a}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="if-ramp" answer="t - 1 + e^(-t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 't - 1', why: 'That is only the steady state; it gives $y(0) = -1$, so the initial condition is missing.' }]}>
+
+A stone cellar's temperature lags the outside air with a 1-day time constant, and a spring warm spell raises the outside temperature steadily by 1 °C per day. Measuring from the starting temperature, the cellar obeys $`y' + y = t`$ ($`t`$ in days) with $`y(0) = 0`$. Find $`y(t)`$.
+
+<Hint>
+
+$`\mu = e^{t}`$, and $`\int te^{t}\,dt = (t - 1)e^{t} + C`$ by parts.
+
+</Hint>
+
+<Solution>
+
+$`e^{t}y = (t - 1)e^{t} + C \Rightarrow y = t - 1 + Ce^{-t}`$, and $`C = 1`$:
+
+```math
+y = t - 1 + e^{-t}.
+```
+
+Once $`e^{-t}`$ dies, the cellar is 1 °C cooler than outside: it trails the air by exactly one time constant.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="if-variable" params={{ y1: { min: 1, max: 4, value: 1 } }} answer="t^2/4 + (y1 - 1/4)/t^2" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 't^2/4 + y1/t^2', why: 'At $t = 1$ the $t^2/4$ term is not zero, so $C$ is not just $y(1)$.' }]}>
+
+Solve $`t\,y' + 2y = t^2`$ with <M t={String.raw`y(1) = {y1}`} />, for $`t > 0`$.
+
+<Hint>
+
+Divide by $`t`$ first; the integrating factor is $`t^2`$.
+
+</Hint>
+
+<Solution>
+
+The general solution is $`y = \frac{t^2}{4} + \frac{C}{t^2}`$. <M t={String.raw`y(1) = \frac14 + C = {y1}`} /> gives <M t={String.raw`C = {y1 - 1/4}`} />:
+
+<M t={String.raw`y = \frac{t^2}{4} + \frac{{y1 - 1/4}}{t^2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="if-trig" answer="(t + 1)*cos(t)" vars={['t']} domain={[0, 1.4]} difficulty="hard">
+
+Solve $`y' + (\tan t)\,y = \cos t`$ with $`y(0) = 1`$, for $`-\pi/2 < t < \pi/2`$.
+
+<Steps>
+<Step answer="1/cos(t)" vars={['t']} domain={[0, 1.4]}>What is the integrating factor $`\mu(t)`$?</Step>
+<Step answer="t" vars={['t']} type="antiderivative" domain={[0, 1.4]}>The equation becomes $`(\mu y)' = \mu\cos t`$. Integrate the right side.</Step>
+<Step answer={1}>With $`y = (t + C)\cos t`$, what is $`C`$?</Step>
+</Steps>
+
+<Hint>
+
+$`\int \tan t\,dt = \ln(\sec t)`$ here, so $`\mu = \sec t`$.
+
+</Hint>
+
+<Hint>
+
+$`\mu q = \sec t \cdot \cos t = 1`$.
+
+</Hint>
+
+<Solution>
+
+$`(y\sec t)' = 1`$, so $`y = (t + C)\cos t`$, and $`y(0) = 1`$ gives
+
+```math
+y = (t + 1)\cos t.
+```
+
+</Solution>
+
+</Exercise>
+
+## Transient and steady state
+
+Look at two of the answers again:
+
+```math
+y = \underbrace{2}_{\text{steady state}} \underbrace{- 2e^{-2t}}_{\text{transient}}, \qquad y = \underbrace{t - 1}_{\text{steady state}} + \underbrace{e^{-t}}_{\text{transient}}.
+```
+
+The *transient* solves the homogeneous equation. It remembers the initial condition and fades. The *steady state* is driven by the input and doesn't care where you started.
+
+<Callout type="theorem" title="Structure of solutions of linear equations">
+
+Every solution of $`y' + p(t)y = q(t)`$ has the form
+
+```math
+y = y_h + y_p,
+```
+
+where $`y_p`$ is any one particular solution and $`y_h = Ce^{-\int p\,dt}`$ is the general solution of the homogeneous equation. If $`p`$ and $`q`$ are continuous on an interval $`I`$ containing $`t_0`$, the IVP has a unique solution on all of $`I`$. Linear equations don't blow up out of nowhere.
+
+</Callout>
+
+<Exercise id="interval-validity" difficulty="medium">
+
+On which interval is the solution of $`y' + \dfrac{1}{t - 3}\,y = e^{t}`$, $`y(1) = 5`$, guaranteed to exist?
+
+<Choice why="$p$ is undefined at $t = 3$, so the guarantee can't cross it.">$`(-\infty, \infty)`$</Choice>
+<Choice correct>$`(-\infty, 3)`$</Choice>
+<Choice why="The interval must contain the starting time $t_0 = 1$.">$`(3, \infty)`$</Choice>
+<Choice why="Nothing goes wrong at $t = 0$: $p$ and $q = e^t$ are continuous there.">$`(0, 3)`$</Choice>
+
+<Hint>
+
+Find where $`p`$ and $`q`$ are continuous, then take the piece containing $`t = 1`$.
+
+</Hint>
+
+<Solution>
+
+$`p`$ breaks only at $`t = 3`$. The largest interval around $`t_0 = 1`$ avoiding it is $`(-\infty, 3)`$.
+
+</Solution>
+
+</Exercise>
+
+## RC circuits
+
+With a constant source and an empty capacitor, the integrating factor $`e^{t/RC}`$ gives
+
+```math
+v(t) = V_s\left(1 - e^{-t/\tau}\right), \qquad \tau = RC.
+```
+
+$`\tau`$ is the *time constant*. After one $`\tau`$ you're at 63% of the final voltage, after $`5\tau`$ at 99.3%, and engineers call that charged.
+
+Play with $`\tau`$ in the demo. With the square wave, a small $`\tau`$ follows the input and a large one smooths it to a ripple. With the sine wave the output shrinks and lags. That's a *low-pass filter*: slow signals pass, fast ones are cut.
+
+<RCCircuit />
+
+<Callout type="example" title="Sinusoidal input">
+
+For $`RC\,v' + v = V\cos\omega t`$, once the transient has gone,
+
+```math
+v_{ss}(t) = \frac{V}{\sqrt{1 + (\omega\tau)^2}}\cos(\omega t - \varphi), \qquad \varphi = \arctan(\omega\tau).
+```
+
+Check by substitution. At $`\omega\tau = 1`$ the amplitude is $`V/\sqrt2`$: the filter's −3 dB cut-off, $`\omega_c = 1/RC`$.
+
+</Callout>
+
+<Exercise id="rc-time" params={{ R: { list: [5, 10, 20, 50], value: 10 }, vt: { min: 3, max: 8, value: 6 } }} answer="R/10*ln(9/(9 - vt))" unit="s" difficulty="medium"
+	mistakes={[{ answer: 'R/10*ln(9/vt)', why: 'The voltage climbs as $1 - e^{-t/\\tau}$: the exponential is the share still missing, not the share reached.' }]}>
+
+A 9 V battery charges a 100 µF capacitor through <P e="R" /> kΩ, starting from 0 V. How long until it reaches <P e="vt" /> V?
+
+<Hint>
+
+<M t={String.raw`\tau = RC = {R} \times 10^3 \cdot 10^{-4}`} /> seconds.
+
+</Hint>
+
+<Hint>
+
+Solve <M t={String.raw`9(1 - e^{-t/\tau}) = {vt}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tau = {R/10}`} /> s and <M t={String.raw`e^{-t/\tau} = \tfrac{{9 - vt}}{9}`} />, so <M t={String.raw`t = {R/10}\ln\tfrac{9}{{9 - vt}} \approx {R/10*ln(9/(9 - vt))}`} digits={2} /> s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rc-filter" params={{ V: { list: [5, 10, 12, 20, 24], value: 10 } }} answer="V/sqrt(2)" unit="V" difficulty="medium"
+	mistakes={[
+		{ answer: 'V/2', why: 'The amplitude is divided by $\\sqrt{1 + (\\omega\\tau)^2}$, which is not 2 here.' },
+		{ answer: 'V', why: 'An RC filter at its cut-off does attenuate: use the amplitude formula.' }
+	]}>
+
+A <P e="V" /> V sine wave drives an RC low-pass filter at its cut-off frequency, $`\omega = 1/RC`$. What is the steady-state amplitude across the capacitor?
+
+<Hint>
+
+Use $`V/\sqrt{1 + (\omega\tau)^2}`$ with $`\omega\tau = 1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{V}/\sqrt2 \approx {V/sqrt(2)}`} digits={3} /> V, lagging the input by 45°.
+
+</Solution>
+
+</Exercise>
+
+## Mixing tanks
+
+A well-stirred tank with salt $`S(t)`$ dissolved in it obeys rate in minus rate out:
+
+```math
+\frac{dS}{dt} = \underbrace{(\text{flow in}) \times (\text{concentration in})}_{\text{rate in}} \;-\; \underbrace{(\text{flow out}) \times \frac{S}{V(t)}}_{\text{rate out}}.
+```
+
+"Well-stirred" is what lets the outflow carry the tank's own concentration, $`S/V`$.
+
+<Callout type="example" title="A brine tank">
+
+A 100 L tank of pure water gets brine at 0.2 kg/L, 5 L/min in and 5 L/min out.
+
+<BrineTank volume="100 L" inflow="5 L/min" conc="0.2 kg/L" outflow="5 L/min" />
+
+```math
+S' = 5 \times 0.2 - 5\cdot\frac{S}{100} = 1 - \frac{S}{20}, \qquad S(0) = 0.
+```
+
+With $`\mu = e^{t/20}`$:
+
+```math
+\left(e^{t/20}S\right)' = e^{t/20} \;\Rightarrow\; S = 20 + Ce^{-t/20} \;\Rightarrow\; S(t) = 20\left(1 - e^{-t/20}\right).
+```
+
+The capacitor equation again, with a 20-minute time constant.
+
+</Callout>
+
+<Exercise id="mix-half" params={{ f: { list: [2, 4, 5, 10], value: 5 }, Q: { list: [5, 10, 15], value: 10 } }} answer="(100/f)*ln(20/(20 - Q))" unit="min" difficulty="medium"
+	mistakes={[{ answer: 'Q/(0.2*f)', why: 'That ignores the salt leaving: the outflow carries more salt as the tank gets saltier.' }]}>
+
+A 100 L tank of pure water gets brine at 0.2 kg/L, <P e="f" /> L/min in and <P e="f" /> L/min out, well stirred. When does it hold <P e="Q" /> kg of salt?
+
+<Hint>
+
+<M t={String.raw`S' = {0.2*f} - S/{100/f}`} /> with $`S(0) = 0`$, so <M t={String.raw`S(t) = 20(1 - e^{-t/{100/f}})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`20(1 - e^{-t/{100/f}}) = {Q}`} /> gives <M t={String.raw`e^{-t/{100/f}} = {(20 - Q)/20}`} />, so <M t={String.raw`t = {100/f}\ln\tfrac{20}{{20 - Q}} \approx {(100/f)*ln(20/(20 - Q))}`} digits={1} /> min.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-variable-volume" answer={8.75} unit="kg" difficulty="hard"
+	mistakes={[{ answer: '7.5*(1 - e^(-2))', why: 'The volume grows by 1 L/min, so the outflow concentration is $S/V(t)$ with a changing $V$, not $S/50$.' }]}>
+
+A tank starts with 50 L of pure water. Brine at 0.1 kg/L flows in at 3 L/min and the mixture leaves at 2 L/min. How much salt is there after 50 minutes?
+
+<Steps>
+<Step answer="0.3 - 2*S/(50 + t)" vars={['S', 't']}>Write $`S'`$ in terms of $`S`$ and $`t`$.</Step>
+<Step answer="(50 + t)^2" vars={['t']}>What is the integrating factor?</Step>
+<Step answer={-12500}>Integrating gives $`(50 + t)^2 S = 0.1\,(50 + t)^3 + C`$. Find $`C`$ from $`S(0) = 0`$.</Step>
+</Steps>
+
+<BrineTank volume="50 L" initial inflow="3 L/min" conc="0.1 kg/L" outflow="2 L/min" />
+
+<Hint>
+
+$`V(t) = 50 + t`$, so $`S' = 0.3 - \dfrac{2S}{50 + t}`$.
+
+</Hint>
+
+<Hint>
+
+$`p = \dfrac{2}{50 + t}`$ gives $`\mu = (50 + t)^2`$.
+
+</Hint>
+
+<Solution>
+
+$`(50+t)^2S = 0.1\,(50+t)^3 + C`$, and $`S(0) = 0`$ gives $`C = -12\,500`$:
+
+```math
+S(t) = 0.1\,(50 + t) - \frac{12\,500}{(50 + t)^2}, \qquad S(50) = 10 - \frac{12\,500}{10\,000} = 8.75 \text{ kg}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="if-general-formula" difficulty="hard">
+
+Derive $`\;y = e^{-P(t)}\left(\int e^{P(t)}q(t)\,dt + C\right)`$, where $`P' = p`$, and say in one sentence why every solution is one particular solution plus a multiple of $`e^{-P}`$.
+
+<Hint>
+
+Multiply $`y' + py = q`$ by $`e^{P}`$ and run the product rule backwards.
+
+</Hint>
+
+<Solution>
+
+$`e^{P}y' + pe^{P}y = (e^{P}y)' = e^{P}q`$, so $`e^{P}y = \int e^{P}q\,dt + C`$ and
+
+```math
+y = e^{-P}\!\int e^{P}q\,dt \;+\; Ce^{-P}.
+```
+
+The first term is one particular solution; $`Ce^{-P}`$ is the general homogeneous solution.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering">
+
+A stone cellar's temperature follows the outside air with a time constant of days: $`\tau y' + y = q(t)`$, with $`q`$ the outside temperature. It trails the weather exactly the way $`v`$ trails $`V_s`$.
+
+</Callout>
+
+## What to remember
+
+Standard form, $`\mu = e^{\int p\,dt}`$, then $`(\mu y)' = \mu q`$ and integrate. Solutions are a fading transient plus a steady state set by the input. One time constant gets you 63% of the way.
+
+Next: putting all this to work on real models, from populations to a falling skydiver.

@@ -1,0 +1,512 @@
+---
+title: Signals and Systems
+description: LTI systems, the impulse response, and convolution, which predicts every output.
+keywords: [signal, system, LTI, linear time-invariant, impulse response, convolution, unit step, Dirac delta, sifting, causality, BIBO stability, eigenfunction, reverb]
+minutes: 40
+section: Fourier analysis
+prerequisites: [complex-transforms/phasors-and-ac-circuits, calculus/improper-integrals, complex-transforms/polar-form-and-eulers-formula]
+warmup: ['calculus/improper-integrals#imp-e2x', 'complex-transforms/polar-form-and-eulers-formula#euler-half-pi', 'complex-transforms/complex-numbers#divide-1']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import ConvolutionSlider from '#lib/demos/complex-transforms/ConvolutionSlider.svelte';
+	import ImpulseLimit from '#lib/demos/complex-transforms/ImpulseLimit.svelte';
+	import SystemsSeriesParallel from '#lib/demos/complex-transforms/SystemsSeriesParallel.svelte';
+	import EchoSystem from '#lib/demos/complex-transforms/EchoSystem.svelte';
+</script>
+
+To make a dry studio recording sound as if it was played in a cathedral, sound engineers go to the cathedral, pop a balloon and record the echoes. Those few seconds of dying reflections are enough to put any voice or violin in that building. It's called convolution reverb.
+
+How can one bang know everything about a room? Because the room is, very nearly, a *linear time-invariant system*, and such a system is fully described by its response to one kick. The operation that turns "response to a kick" into "response to anything" is **convolution**, and the Fourier, Laplace and z-transforms that follow are all ways of making it easy.
+
+## Signals
+
+A **signal** is a quantity that varies, usually in time: the voltage on a microphone cable, say. A *continuous-time* signal $`x(t)`$ is defined for every real $`t`$. A *discrete-time* signal $`x[n]`$ only at integers, like the 48 000 samples a second a sound card takes. Square brackets mark discrete time.
+
+<Callout type="definition" title="Standard signals">
+
+- **Unit step:** $`u(t) = 0`$ for $`t < 0`$ and $`u(t) = 1`$ for $`t \ge 0`$. Switching something on at $`t = 0`$.
+- **Rectangular pulse:** $`u(t) - u(t - T)`$ equals 1 on $`[0, T)`$ and 0 elsewhere.
+- **Exponential:** $`e^{-at}u(t)`$ with $`a > 0`$, a decay starting at $`t = 0`$, like a capacitor discharging.
+- **Sinusoid:** $`A\cos(\omega t + \varphi)`$ with amplitude $`A`$, angular frequency $`\omega`$ (rad/s) and phase $`\varphi`$.
+- **Complex exponential:** $`e^{st}`$ with complex $`s = \sigma + j\omega`$. With $`\sigma = 0`$ it is $`e^{j\omega t} = \cos\omega t + j\sin\omega t`$, a rotating phasor.
+
+</Callout>
+
+In the Fourier lessons we write $`j`$ for the imaginary unit, as in [Phasors and AC Circuits](/learn/complex-transforms/phasors-and-ac-circuits).
+
+### The impulse
+
+Take a rectangular pulse of width $`\varepsilon`$ and height $`1/\varepsilon`$, area 1. Let $`\varepsilon \to 0`$: narrower, taller, still area 1. The limit is the **Dirac delta** $`\delta(t)`$, a spike at $`t = 0`$ with
+
+```math
+\delta(t) = 0 \text{ for } t \neq 0, \qquad \int_{-\infty}^{\infty} \delta(t)\,dt = 1.
+```
+
+<ImpulseLimit />
+
+No ordinary function does this (it's a *generalised function*), but it's a fine model for a hammer blow or a balloon pop: anything much quicker than the system can react. You'll use its **sifting property** constantly:
+
+```math
+\int_{-\infty}^{\infty} x(t)\,\delta(t - t_0)\,dt = x(t_0).
+```
+
+The delta is zero everywhere except $`t_0`$, so only $`x(t_0)`$ survives, times area 1.
+
+Discrete time is easier. The *unit impulse* $`\delta[n]`$ is 1 at $`n = 0`$ and 0 elsewhere. No limits needed.
+
+### Moving signals around
+
+- $`x(t - t_0)`$ with $`t_0 > 0`$ is the graph shifted **right**: a delay.
+- $`x(-t)`$ is the graph mirrored in the vertical axis.
+- $`x(at)`$ with $`a > 1`$ is squeezed: played faster.
+
+A signal is *even* if $`x(-t) = x(t)`$, *odd* if $`x(-t) = -x(t)`$, and *periodic* with period $`T`$ if $`x(t + T) = x(t)`$ for all $`t`$.
+
+<Exercise id="shift-pulse" params={{ d: { min: 1, max: 5, value: 2 }, T: { min: 2, max: 6, value: 3 } }} answer={['T', 'T + d']} type="vector" difficulty="easy"
+	mistakes={[{ answer: ['-T', 'd - T'], why: 'A delay moves the signal later, so its graph shifts right, not left.' }]}>
+
+A ship's foghorn sounds from <M t={'t = 0'} /> to <M t={'t = {d}'} /> s, so <M t={'x(t) = u(t) - u(t - {d})'} />. Sound takes <P e="T" /> s to reach a distant lighthouse, which hears <M t={'x(t - {T})'} />. On which interval does the lighthouse hear the horn? Type the endpoints as `a, b`.
+
+<Hint>
+
+You need <M t={'t - {T}'} /> in <M t={'[0, {d})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`0 \le t - {T} < {d} \iff {T} \le t < {T + d}`} />: the interval <M t={'[{T}, {T + d})'} />. A delay moves the blast later, so the graph shifts right.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sifting" answer={-1} difficulty="easy">
+
+Evaluate $`\displaystyle\int_{-\infty}^{\infty} \cos(t)\,\delta(t - \pi)\,dt`$.
+
+<Hint>
+
+Sifting with $`t_0 = \pi`$.
+
+</Hint>
+
+<Solution>
+
+$`\cos \pi = -1`$.
+
+</Solution>
+
+</Exercise>
+
+## Systems
+
+A **system** turns an input signal into an output: an amplifier, a car's suspension, a room. We write $`x \to y`$ or $`y = \mathcal{T}\{x\}`$.
+
+<Callout type="definition" title="Linearity and time invariance">
+
+- A system is **linear** if $`x_1 \to y_1`$ and $`x_2 \to y_2`$ imply $`a x_1 + b x_2 \to a y_1 + b y_2`$ for all constants $`a, b`$ (the *superposition principle*).
+- A system is **time-invariant** if $`x(t) \to y(t)`$ implies $`x(t - t_0) \to y(t - t_0)`$ for every $`t_0`$.
+
+A system with both is **LTI** (linear time-invariant).
+
+</Callout>
+
+Linear: twice the input, twice the output, and inputs don't interact. Time-invariant: it behaves the same today as tomorrow. RC circuits and concert halls are LTI to excellent accuracy; a guitar distortion pedal is deliberately not.
+
+Quick tests:
+
+- $`y(t) = x(t)^2`$: not linear, doubling the input quadruples the output.
+- $`y(t) = x(t) + 1`$: not linear, because zero in gives 1 out.
+- $`y(t) = t\,x(t)`$: linear, not time-invariant. A delayed input gives $`t\,x(t - t_0)`$, but the delayed output is $`(t - t_0)\,x(t - t_0)`$.
+- $`y(t) = 3x(t - 1)`$: LTI, a gain and a delay.
+
+Two more properties. A system is **causal** if its output at $`t`$ only uses inputs at times $`\le t`$; anything running in real time must be. It is **BIBO stable** (bounded input, bounded output) if no bounded input can make the output blow up. An amplifier howling with feedback isn't.
+
+<Exercise id="which-lti" difficulty="easy">
+
+Which of these systems is linear **and** time-invariant?
+
+<Choice why="Squaring isn't linear: doubling the input quadruples the output.">$`y(t) = x(t)^2`$</Choice>
+<Choice why="Linear, but the factor $t$ ties it to the clock, so a delayed input doesn't give a delayed output.">$`y(t) = t\,x(t)`$</Choice>
+<Choice correct>$`y(t) = x(t) + x(t - 2)`$</Choice>
+<Choice why="Zero in gives 1 out, and a linear system must send zero to zero.">$`y(t) = x(t) + 1`$</Choice>
+
+<Hint>
+
+Linear systems send zero to zero and never square; time invariance fails if $`t`$ appears outside $`x`$.
+
+</Hint>
+
+<Solution>
+
+$`x(t) + x(t - 2)`$ is the input plus an echo: sums and delays, nothing tied to the clock. The others square, depend on $`t`$, or add a constant.
+
+</Solution>
+
+</Exercise>
+
+## The impulse response and convolution
+
+Feed an LTI system one impulse and record the output: the **impulse response** $`h`$. From $`h`$ alone you can get the response to any input. Discrete time shows why most clearly.
+
+### Building the input from impulses
+
+Any discrete signal is a sum of scaled, shifted impulses. $`x = [2, 1, 3]`$ (at $`n = 0, 1, 2`$) is
+
+```math
+x[n] = 2\,\delta[n] + 1\,\delta[n - 1] + 3\,\delta[n - 2].
+```
+
+In general $`x[n] = \sum_k x[k]\,\delta[n - k]`$. Now:
+
+1. $`\delta[n] \to h[n]`$ (definition of $`h`$),
+2. $`\delta[n - k] \to h[n - k]`$ (time invariance),
+3. $`x[k]\,\delta[n - k] \to x[k]\,h[n - k]`$ (scaling),
+4. $`\sum_k x[k]\,\delta[n - k] \to \sum_k x[k]\,h[n - k]`$ (superposition).
+
+<Callout type="definition" title="Convolution (discrete)">
+
+The output of a discrete LTI system with impulse response $`h`$ is the **convolution** of $`x`$ and $`h`$:
+
+```math
+y[n] = (x * h)[n] = \sum_{k=-\infty}^{\infty} x[k]\,h[n - k].
+```
+
+</Callout>
+
+Each input sample launches its own scaled copy of $`h`$, and the output is the pile-up. That's the cathedral: every instant of the violin sets off its own little echo tail.
+
+<Callout type="example" title="Convolution by hand">
+
+A 2-tap filter $`h = [1, 1]`$ (at $`n = 0, 1`$), which adds each sample to the one before, is fed $`x = [2, 1, 3]`$:
+
+| | $`n=0`$ | $`n=1`$ | $`n=2`$ | $`n=3`$ |
+| --- | --- | --- | --- | --- |
+| $`2\,h[n]`$ | 2 | 2 | | |
+| $`1\,h[n-1]`$ | | 1 | 1 | |
+| $`3\,h[n-2]`$ | | | 3 | 3 |
+| $`y[n]`$ | **2** | **3** | **4** | **3** |
+
+So $`y = [2, 3, 4, 3]`$. Lengths $`L`$ and $`M`$ convolve to length $`L + M - 1`$.
+
+</Callout>
+
+<FadedExample title="Convolve x = [3, 1, 2] with h = [1, 2]">
+<Line>Each input sample launches a scaled copy of $`h`$: $`3h`$ from $`n = 0`$, $`1h`$ from $`n = 1`$, $`2h`$ from $`n = 2`$.</Line>
+<Line>$`y[0] = 3 \cdot 1 = 3`$.</Line>
+<Line answer="7" prompt="y[1] = 3·h[1] + 1·h[0] =">$`y[1] = 3 \cdot 2 + 1 \cdot 1 = 7`$.</Line>
+<Line answer="4" prompt="y[2] = 1·h[1] + 2·h[0] =">$`y[2] = 1 \cdot 2 + 2 \cdot 1 = 4`$.</Line>
+<Line answer="4" prompt="y[3] (the last value) =">$`y[3] = 2 \cdot 2 = 4`$, so $`y = [3, 7, 4, 4]`$: length $`3 + 2 - 1 = 4`$.</Line>
+</FadedExample>
+
+That table is polynomial multiplication in disguise: $`(2 + z + 3z^2)(1 + z) = 2 + 3z + 4z^2 + 3z^3`$. The [z-transform](/learn/complex-transforms/z-transform-and-discrete-systems) makes use of this.
+
+<Exercise id="conv-discrete-1" params={{ a: { min: 1, max: 5, value: 1 }, b: { min: 1, max: 5, value: 2 }, c: { min: 1, max: 5, value: 3 } }} answer={['a', 'a + b', 'b + c', 'c']} type="vector" difficulty="easy"
+	mistakes={[{ answer: ['a', 'a + b', 'b + c'], why: 'Lengths 3 and 2 convolve to length 3 + 2 − 1 = 4: the last copy of h runs one step past the input.' }]}>
+
+Convolve <M t={'x = [{a}, {b}, {c}]'} /> with <M t={'h = [1, 1]'} />. Type the four output values.
+
+<Hint>
+
+Write <M t={String.raw`{a}\cdot h`} /> from <M t={'n = 0'} />, <M t={String.raw`{b}\cdot h`} /> from <M t={'n = 1'} />, <M t={String.raw`{c} \cdot h`} /> from <M t={'n = 2'} />, and add the columns.
+
+</Hint>
+
+<Solution>
+
+<M display t={String.raw`\begin{aligned} y[0] &= {a}, & y[1] &= {a} + {b} = {a + b}, \\ y[2] &= {b} + {c} = {b + c}, & y[3] &= {c}. \end{aligned}`} />
+
+<M t={'y = [{a}, {a + b}, {b + c}, {c}]'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conv-discrete-2" params={{ p: { min: 1, max: 3, value: 1 }, q: { min: -3, max: 3, value: -1 }, r: { min: 1, max: 3, value: 2 } }} where="q != 0" answer={['2*p', 'p + 2*q', 'p + q + 2*r', 'q + r', 'r']} type="vector" difficulty="medium">
+
+Convolve <M t={'x = [{p}, {q}, {r}]'} /> with <M t={'h = [2, 1, 1]'} />. Type all five output values.
+
+<Hint>
+
+Multiply the polynomials with coefficients <M t={'x'} /> and <M t={'h'} />, or use the table.
+
+</Hint>
+
+<Hint>
+
+For example, <M t={'y[2] = x[0]h[2] + x[1]h[1] + x[2]h[0]'} />.
+
+</Hint>
+
+<Solution>
+
+<M display t={String.raw`\begin{aligned}
+y[0] &= x[0]h[0] = {2*p},\\
+y[1] &= x[0]h[1] + x[1]h[0] = {p} + {2*q} = {p + 2*q},\\
+y[2] &= x[0]h[2] + x[1]h[1] + x[2]h[0] = {p} + {q} + {2*r} = {p + q + 2*r},\\
+y[3] &= x[1]h[2] + x[2]h[1] = {q} + {r} = {q + r},\\
+y[4] &= x[2]h[2] = {r}.
+\end{aligned}`} />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conv-drug-doses" params={{ a: { list: [8, 16, 24, 32, 40], value: 8 } }} answer="7*a/4" unit="mg/L" difficulty="medium"
+	mistakes={[{ answer: 'a', why: "That's only today's spraying. The two earlier ones are still in the water." }, { answer: '15*a/8', why: 'Day 2 is only 2 days after the first spraying, so the day-3 value of h does not count yet.' }]}>
+
+Weed-killer sprayed on a field washes into the drainage ditch beside it. One spraying leaves <M t={'h = [{a}, {a/2}, {a/4}, {a/8}]'} /> mg/L in the ditch water on days 0, 1, 2 and 3 after it, and none after that. Sprayings add linearly. The farmer sprays on each of days 0, 1 and 2. What is the concentration on day 2?
+
+<Hint>
+
+The input is $`x = [1, 1, 1]`$; you need $`y[2] = x[0]h[2] + x[1]h[1] + x[2]h[0]`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y[2] = 1\cdot {a/4} + 1\cdot {a/2} + 1 \cdot {a} = {7*a/4}`} /> mg/L: today's spraying gives <P e="a" />, yesterday's <P e="a/2" />, the day before's <P e="a/4" />.
+
+</Solution>
+
+</Exercise>
+
+### The convolution integral
+
+In continuous time, sifting writes the input as a continuous sum of impulses, $`x(t) = \int x(\tau)\,\delta(t - \tau)\,d\tau`$, and the same argument goes through.
+
+<Callout type="definition" title="Convolution (continuous)">
+
+An LTI system with impulse response $`h(t)`$ maps the input $`x(t)`$ to
+
+```math
+y(t) = (x * h)(t) = \int_{-\infty}^{\infty} x(\tau)\,h(t - \tau)\,d\tau.
+```
+
+</Callout>
+
+To get $`y`$ at one time $`t`$: flip $`h`$, slide it to $`t`$, multiply by $`x`$, and take the area. The flip is there because $`h(t - \tau)`$ weights the input from $`t - \tau`$ seconds ago. For a causal system $`h(t) = 0`$ for $`t < 0`$, so only the past counts.
+
+Slide $`t`$ below; the output is the green area. With the RC kernel, a pulse comes out as a charge-then-discharge curve.
+
+<ConvolutionSlider />
+
+<Callout type="example" title="Step response of an RC low-pass filter">
+
+An RC circuit (output across the capacitor) has $`h(t) = a\,e^{-at}u(t)`$ with $`a = 1/RC`$. Find the response to $`x(t) = u(t)`$.
+
+For $`t < 0`$ nothing overlaps, so $`y = 0`$. For $`t \ge 0`$ the overlap is $`0 \le \tau \le t`$:
+
+```math
+\begin{aligned}
+y(t) &= \int_0^t a\,e^{-a(t - \tau)}\,d\tau = a e^{-at}\int_0^t e^{a\tau}\,d\tau \\
+&= a e^{-at}\cdot\frac{e^{at} - 1}{a} = 1 - e^{-at}, \qquad t \ge 0.
+\end{aligned}
+```
+
+The charging curve, at 63% after one time constant $`RC`$.
+
+</Callout>
+
+The step response is the integral of the impulse response, in every LTI system, because the step is the integral of the impulse. Flipping a switch is easier than making an impulse, so labs often measure the step response and differentiate.
+
+<Exercise id="conv-rc-step" params={{ k: { min: 1, max: 5, value: 2 } }} answer="1 - e^(-k*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(-k*t)', why: 'That is the part of the jump still missing: the needle starts at 0, so $y(0)$ must be 0.' }, { answer: 'k*e^(-k*t)', why: 'That is $h(t)$ itself. The step response is its integral from 0 to $t$.' }]}>
+
+The needle of an analogue voltmeter has impulse response <M t={'h(t) = {k}e^{-{k}t}u(t)'} /> ($`t`$ in seconds). At $`t = 0`$ it is clipped across a battery, a unit step $`u(t)`$ in voltage. Find the fraction $`y(t)`$ of the jump it shows for $`t \ge 0`$.
+
+<Hint>
+
+$`y(t) = \int_0^t h(s)\,ds`$.
+
+</Hint>
+
+<Solution>
+
+<M display t={String.raw`y(t) = \int_0^t {k}e^{-{k}s}\,ds = \Big[-e^{-{k}s}\Big]_0^t = 1 - e^{-{k}t}, \qquad t \ge 0.`} />
+
+After 2 s it shows <P e="100*(1 - exp(-2*k))" digits={0} />% of the jump, so wait a couple of seconds before reading it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conv-boxes" params={{ t0: { min: 0.25, max: 1.75, step: 0.25, value: 1.5 } }} where="t0 != 1" answer="1 - abs(t0 - 1)" difficulty="medium">
+
+Let $`x(t) = h(t) = u(t) - u(t - 1)`$, a unit box on $`[0, 1)`$. What is <M t={'(x * h)({t0})'} />?
+
+<Hint>
+
+At <M t={'t = {t0}'} /> the flipped box covers <M t={String.raw`{t0 - 1} < \tau \le {t0}`} />; the answer is the length of its overlap with $`x`$.
+
+</Hint>
+
+<Solution>
+
+The overlap is <M t={'({max(0, t0 - 1)}, {min(1, t0)})'} />, length <P e="1 - abs(t0 - 1)" />, so <M t={'y({t0}) = {1 - abs(t0 - 1)}'} />.
+
+Two equal boxes convolve to a triangle peaking at $`t = 1`$. In the lesson's convolution demo, try the pulse with the moving-average kernel at $`a = 1`$.
+
+</Solution>
+
+</Exercise>
+
+## Properties of convolution
+
+Convolution behaves a lot like multiplication.
+
+| Property | Formula | Meaning for systems |
+| --- | --- | --- |
+| Commutative | $`x * h = h * x`$ | input and impulse response can swap roles |
+| Associative | $`(x * h_1) * h_2 = x * (h_1 * h_2)`$ | two systems in **series** act like one with response $`h_1 * h_2`$ |
+| Distributive | $`x * (h_1 + h_2) = x * h_1 + x * h_2`$ | two systems in **parallel** act like one with response $`h_1 + h_2`$ |
+| Identity | $`x * \delta = x`$ | a wire has impulse response $`\delta`$ |
+| Shift | $`x * \delta(t - t_0) = x(t - t_0)`$ | a pure delay has impulse response $`\delta(t - t_0)`$ |
+
+<SystemsSeriesParallel />
+
+Associativity lets you lump a whole chain of linear effects into one impulse response, in any order.
+
+<Callout type="key">
+
+An LTI system is completely described by $`h`$.
+
+- **Causal** $`\iff h(t) = 0`$ for $`t < 0`$.
+- **BIBO stable** $`\iff \int_{-\infty}^{\infty} \lvert h(t) \rvert\,dt < \infty`$ (in discrete time, $`\sum_n \lvert h[n] \rvert < \infty`$).
+
+</Callout>
+
+The stability test is one line: if $`\lvert x\rvert \le M`$, then $`\lvert y(t) \rvert \le \int \lvert x(t - \tau) \rvert\,\lvert h(\tau) \rvert\,d\tau \le M \int \lvert h \rvert`$.
+
+<Exercise id="bibo" difficulty="medium">
+
+Which impulse response belongs to a BIBO-stable system?
+
+<Choice why="Its integral from 0 to infinity is infinite: a constant input becomes an ever-growing ramp.">$`h(t) = u(t)`$ (an integrator)</Choice>
+<Choice correct>$`h(t) = e^{-t}u(t)`$</Choice>
+<Choice why="It grows without limit, so even a short input sets off a response that blows up.">$`h(t) = e^{t}u(t)`$</Choice>
+<Choice why="It stays bounded, but stability needs $\int |h|$ finite, and $|\sin t|$ never dies out. Fed its own frequency, it resonates without bound.">$`h(t) = \sin(t)\,u(t)`$</Choice>
+
+<Hint>
+
+Is $`\int_0^\infty \lvert h(t) \rvert\,dt`$ finite?
+
+</Hint>
+
+<Solution>
+
+$`\int_0^\infty e^{-t}\,dt = 1`$. The others diverge. The integrator turns a constant into a ramp, and $`\sin(t)u(t)`$ fed its own frequency resonates without bound.
+
+</Solution>
+
+</Exercise>
+
+## Complex exponentials go straight through
+
+Convolution integrals get laborious. But one family of inputs passes through simply. Feed in $`x(t) = e^{st}`$:
+
+```math
+y(t) = \int_{-\infty}^{\infty} h(\tau)\,e^{s(t - \tau)}\,d\tau = e^{st}\underbrace{\int_{-\infty}^{\infty} h(\tau)\,e^{-s\tau}\,d\tau}_{H(s)}.
+```
+
+Out comes the same exponential times a complex number $`H(s)`$, for every $`s`$ where that integral converges. In linear-algebra terms, $`e^{st}`$ is an *eigenfunction* of every LTI system, with eigenvalue $`H(s)`$.
+
+With $`s = j\omega`$ and a real $`h`$, $`\cos \omega t`$ comes out as $`\lvert H(j\omega) \rvert \cos(\omega t + \angle H(j\omega))`$. Sine in, sine out, as you used with phasors. $`H(j\omega)`$ is the **frequency response**.
+
+That gives the plan for the rest of the module: write the input as a sum of complex exponentials (Fourier series, Fourier transform, Laplace transform), multiply each by $`H`$, and add up. Convolution in time becomes multiplication in frequency.
+
+<Callout type="example" title="Frequency response of an RC filter">
+
+For $`h(t) = e^{-t}u(t)`$ (an RC filter with $`RC = 1`$ s):
+
+```math
+H(j\omega) = \int_0^\infty e^{-\tau}\,e^{-j\omega\tau}\,d\tau = \int_0^\infty e^{-(1 + j\omega)\tau}\,d\tau = \frac{1}{1 + j\omega}.
+```
+
+Gain 1 at DC, about $`1/\omega`$ at high frequency: a low-pass filter.
+
+</Callout>
+
+<Exercise id="freq-resp-value" answer={[0.5, -0.5]} type="vector" difficulty="medium"
+	mistakes={[{ answer: [0.5, 0.5], why: 'Check the sign: the conjugate $1 - j$ ends up in the numerator, so the imaginary part is negative.' }]}>
+
+An RC low-pass filter with $`RC = 1`$ s has $`H(j\omega) = \dfrac{1}{1 + j\omega}`$. Compute $`H(j\cdot 1)`$ and type its real and imaginary parts as `re, im`.
+
+<Hint>
+
+Multiply top and bottom by $`1 - j`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{1}{1 + j} = \frac{1 - j}{(1 + j)(1 - j)} = \frac{1 - j}{2} = 0.5 - 0.5j.
+```
+
+Gain $`0.707`$, phase $`-45^\circ`$: 1 rad/s is the cutoff.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="echo-gain" answer={2} difficulty="hard">
+
+An echo system is $`y(t) = x(t) + x(t - T)`$. Feed it $`e^{j\omega t}`$ and find $`H(j\omega)`$. What is the largest possible value of $`\lvert H(j\omega) \rvert`$?
+
+<EchoSystem />
+
+<Hint>
+
+$`e^{j\omega(t - T)} = e^{-j\omega T}\,e^{j\omega t}`$, so $`H(j\omega) = 1 + e^{-j\omega T}`$.
+
+</Hint>
+
+<Solution>
+
+$`H(j\omega) = 1 + e^{-j\omega T}`$, with magnitude $`\lvert 2\cos(\omega T / 2) \rvert \le 2`$. The maximum 2 comes when $`\omega T`$ is a multiple of $`2\pi`$ and the echo arrives in phase. At $`\omega T = \pi`$ the echo cancels the original completely. That comb of peaks and notches is the hollow sound of a short echo.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Tapping a bridge">
+
+To find the resonances of a bridge or a car body, engineers tap it with an instrumented hammer. The hammer is close enough to an impulse that the measured vibration is the impulse response, and the resonant frequencies can be read from it.
+
+</Callout>
+
+<Exercise id="step-to-impulse" difficulty="hard">
+
+You can't produce a perfect impulse in the lab, but you can switch on a voltage, giving a step input. Explain how to obtain the impulse response from the measured step response $`s(t)`$ of an LTI system, and why it works.
+
+<Hint>
+
+$`\delta`$ is the derivative of $`u`$; apply linearity and time invariance to a difference quotient.
+
+</Hint>
+
+<Solution>
+
+The input $`\frac{u(t) - u(t - \Delta)}{\Delta}`$ is a narrow pulse of area 1, which tends to $`\delta`$ as $`\Delta \to 0`$. By linearity and time invariance its output is $`\frac{s(t) - s(t - \Delta)}{\Delta}`$, which tends to $`s'(t)`$. So
+
+```math
+h(t) = \frac{d s}{dt}.
+```
+
+For the RC circuit, $`s = 1 - e^{-at}`$ gives $`h = a e^{-at}`$. In practice, differentiating amplifies noise, so the data is smoothed first.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- An LTI system is fully described by its impulse response $`h`$, and its output is $`y = x * h`$: flip, slide, multiply, integrate.
+- Causal means $`h = 0`$ before $`t = 0`$; stable means $`\int \lvert h\rvert`$ is finite.
+- $`e^{st}`$ goes through any LTI system unchanged except for a factor $`H(s)`$.
+
+So we'll break signals into sinusoids, starting with periodic ones in [Fourier Series](/learn/complex-transforms/fourier-series).

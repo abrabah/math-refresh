@@ -1,0 +1,536 @@
+---
+title: Mixed Problems
+description: Harder problems that each need two or more ideas from this module, and nobody tells you which.
+keywords: [mixed practice, review, interleaving, Bayes, binomial, normal approximation, central limit theorem, power, chi-square, regression, paired t, quality control, A/B test, medical testing]
+minutes: 60
+section: Mixed problems
+prerequisites: [probability-statistics/conditional-probability-and-bayes, probability-statistics/linear-regression, probability-statistics/statistical-thinking]
+warmup: ['probability-statistics/conditional-probability-and-bayes#bayes-machine', 'probability-statistics/linear-regression#slope-from-r', 'probability-statistics/statistical-thinking#fwer-20']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, P, M, Steps, Step } from '#components';
+	import PooledTestingFlow from '#lib/demos/probability-statistics/PooledTestingFlow.svelte';
+	import ShaftInHole from '#lib/demos/probability-statistics/ShaftInHole.svelte';
+</script>
+
+Each problem below needs at least two ideas from different lessons. There's no heading telling you which ones. Spotting the right tool is half the work, so give each problem a real attempt before you open a hint.
+
+## Probability models
+
+<Exercise id="mix-1" answer={0.04959} tol={0.005} difficulty="hard" builds={['probability-statistics/counting', 'probability-statistics/conditional-probability-and-bayes']}>
+
+A factory ships chips in batches of 20. From past records, 90% of batches are good (exactly 1 defective chip) and 10% are bad (exactly 5 defective chips). An inspector picks 3 chips from a batch at random, without replacement, and all 3 pass. What is the probability that the batch is bad?
+
+<Steps>
+<Step answer={0.85} tol={0.005}>What is the probability that all 3 chips pass if the batch is good?</Step>
+<Step answer="455/1140" tol={0.005}>And if the batch is bad?</Step>
+<Step answer={0.80491} tol={0.005}>What is the overall probability that all 3 pass?</Step>
+</Steps>
+
+<Hint>
+
+Work out the chance that all 3 pass for each type of batch separately. Order doesn't matter, so count selections.
+
+</Hint>
+
+<Hint>
+
+Then update the 10% prior with what the inspector saw.
+
+</Hint>
+
+<Solution>
+
+Chance that all 3 pass:
+
+```math
+P(\text{pass} \mid \text{good}) = \frac{\binom{19}{3}}{\binom{20}{3}} = \frac{969}{1140} = 0.85, \qquad P(\text{pass} \mid \text{bad}) = \frac{\binom{15}{3}}{\binom{20}{3}} = \frac{455}{1140} \approx 0.3991.
+```
+
+Bayes:
+
+```math
+P(\text{bad} \mid \text{pass}) = \frac{0.1 \times 0.3991}{0.1 \times 0.3991 + 0.9 \times 0.85} = \frac{0.03991}{0.80491} \approx 0.0496.
+```
+
+A clean sample halves the risk, from 10% to about 5%. Three chips is a weak inspection.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" params={{ q: { list: [1, 2, 3, 5], value: 2 } }} answer="(1 + 10*(1 - (1 - q/100)^10))/10" tol={0.005} difficulty="medium" builds={['probability-statistics/discrete-distributions', 'probability-statistics/random-variables-and-expectation']}
+	mistakes={[{ answer: '1 + 10*(1 - (1 - q/100)^10)', why: 'That is the expected number of tests per pool. The question asks per person.' }]}>
+
+A lab screens blood for an infection with prevalence <P e="q" />%. It pools samples from 10 people and tests the pool once. If the pool is negative, all 10 are cleared. If it is positive, each of the 10 is then tested individually.
+
+<PooledTestingFlow />
+
+Assume infections are independent and the test is perfect. What is the expected number of tests per person?
+
+<Steps>
+<Step answer="(1 - q/100)^10" tol={0.005}>What is the probability that a pool is negative?</Step>
+<Step answer="1 + 10*(1 - (1 - q/100)^10)" tol={0.005}>What is the expected number of tests for one pool of 10?</Step>
+</Steps>
+
+<Hint>
+
+The number of tests for one pool is either 1 or 11. Find the probability of each.
+
+</Hint>
+
+<Hint>
+
+A pool is negative only if none of its 10 people is infected.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P(\text{pool negative}) = {1 - q/100}^{10} \approx {(1 - q/100)^10}`} digits={4} />. Tests per pool:
+
+<M t={String.raw`E[T] = 1 \times {(1 - q/100)^10} + 11 \times {1 - (1 - q/100)^10} = 1 + 10 \times {1 - (1 - q/100)^10} \approx {1 + 10*(1 - (1 - q/100)^10)}`} digits={4} display />
+
+Per person: about <P e="(1 + 10*(1 - (1 - q/100)^10))/10" digits={3} />. Pooling cuts the testing bill by about <P e="round(100 - 10*(1 + 10*(1 - (1 - q/100)^10)))" />%.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" params={{ mu: { list: [501, 502, 503], value: 502 } }} answer="1 - ((1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^12 + 12*0.5*(1 + erf((500 - mu)/(2*sqrt(2))))*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^11 + 66*(0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^2*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^10)" tol={0.01} difficulty="medium" builds={['probability-statistics/normal-distribution', 'probability-statistics/discrete-distributions']}
+	mistakes={[{ answer: '(1 - (1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^12 - 12*0.5*(1 + erf((500 - mu)/(2*sqrt(2))))*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^11)', why: 'That is the probability of 2 or more short vials. Trays with exactly 2 are not sent back.' }]}>
+
+Glass vials for a lab have capacity <M t={'X \\sim N({mu}, 2^2)'} /> µl, and a vial under 500 µl counts as short. Vials are packed 12 to a tray, independently. The lab sends a tray back if 3 or more of its vials are short. What fraction of trays are sent back?
+
+<Hint>
+
+First find the probability that a single vial is short.
+
+</Hint>
+
+<Hint>
+
+Now count short vials in a tray. Which distribution counts successes in a fixed number of independent trials?
+
+</Hint>
+
+<Steps>
+<Step answer="0.5*(1 + erf((500 - mu)/(2*sqrt(2))))" tol={0.005}>What is the probability that one vial is short?</Step>
+<Step answer="((1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^12 + 12*0.5*(1 + erf((500 - mu)/(2*sqrt(2))))*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^11 + 66*(0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^2*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^10)" tol={0.01}>What is the probability that a tray has at most 2 short vials?</Step>
+</Steps>
+
+<Solution>
+
+One vial: <M t={String.raw`p = P(X < 500) = \Phi({(500 - mu)/2}) = {0.5*(1 + erf((500 - mu)/(2*sqrt(2))))}`} digits={4} />.
+
+The number of short vials in a tray is <M t={String.raw`Y \sim \text{Bin}(12, {0.5*(1 + erf((500 - mu)/(2*sqrt(2))))})`} digits={4} />:
+
+<M t={String.raw`P(Y \le 2) = (1-p)^{12} + 12p(1-p)^{11} + 66p^2(1-p)^{10} \approx {((1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^12 + 12*0.5*(1 + erf((500 - mu)/(2*sqrt(2))))*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^11 + 66*(0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^2*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^10)}`} digits={4} display />
+
+So <M t={String.raw`P(Y \ge 3) \approx {1 - ((1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^12 + 12*0.5*(1 + erf((500 - mu)/(2*sqrt(2))))*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^11 + 66*(0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^2*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^10)}`} digits={3} />. About <P e="round(100*(1 - ((1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^12 + 12*0.5*(1 + erf((500 - mu)/(2*sqrt(2))))*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^11 + 66*(0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^2*(1 - 0.5*(1 + erf((500 - mu)/(2*sqrt(2)))))^10)))" />% of trays come back.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" answer={0.0984} tol={0.03} difficulty="hard" builds={['probability-statistics/continuous-distributions', 'probability-statistics/law-of-large-numbers-and-clt', 'calculus/the-definite-integral']}>
+
+At a pharmacy counter, the service time $`T`$ (minutes) for one customer has density $`f(t) = \tfrac{3}{8}t^2`$ for $`0 \le t \le 2`$. Service times are independent. What is the probability that serving 100 customers takes more than 155 minutes in total?
+
+<Hint>
+
+You need the mean and variance of one service time. Both come from integrals of the density.
+
+</Hint>
+
+<Hint>
+
+100 independent times add up to something close to normal, whatever the shape of $`f`$.
+
+</Hint>
+
+<Steps>
+<Step answer={1.5}>What is the mean of one service time, $`E[T]`$?</Step>
+<Step answer={0.15}>What is $`\operatorname{Var}(T)`$?</Step>
+<Step answer="sqrt(15)" tol={0.005}>What is the standard deviation of the total time for 100 customers?</Step>
+</Steps>
+
+<Solution>
+
+For one customer:
+
+```math
+E[T] = \int_0^2 t \cdot \tfrac{3}{8}t^2 \, dt = \tfrac{3}{8} \cdot \tfrac{16}{4} = 1.5, \qquad E[T^2] = \int_0^2 \tfrac{3}{8}t^4 \, dt = \tfrac{3}{8} \cdot \tfrac{32}{5} = 2.4.
+```
+
+$`\operatorname{Var}(T) = 2.4 - 1.5^2 = 0.15`$. For the total $`S`$ of 100 times: mean 150, variance 15, SD $`\sqrt{15} \approx 3.873`$. By the CLT,
+
+```math
+P(S > 155) \approx 1 - \Phi\!\left(\frac{5}{3.873}\right) = 1 - \Phi(1.29) \approx 0.098.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-5" answer={0.00277} tol={0.05} difficulty="hard" builds={['probability-statistics/joint-distributions-and-correlation', 'probability-statistics/normal-distribution']}>
+
+A shaft with diameter $`S \sim N(20.00, 0.020^2)`$ mm must fit in a hole with diameter $`H \sim N(20.05, 0.015^2)`$ mm. Both are cut on the same lathe, so they are correlated with $`\rho = 0.5`$. What is the probability that the shaft doesn't fit, that is $`H - S < 0`$? (Assume $`H - S`$ is normal.)
+
+<ShaftInHole />
+
+<Hint>
+
+The mean of a difference is easy. Its variance needs a covariance term.
+
+</Hint>
+
+<Hint>
+
+Turn $`\rho`$ into a covariance with $`\operatorname{Cov}(H, S) = \rho \, \sigma_H \sigma_S`$.
+
+</Hint>
+
+<Steps>
+<Step answer={0.000325} tol={0.005}>What is $`\operatorname{Var}(H - S)`$?</Step>
+<Step answer={-2.774} tol={0.005}>What is the z-score of 0 for $`H - S`$?</Step>
+</Steps>
+
+<Solution>
+
+$`E[H - S] = 0.05`$ mm, and
+
+```math
+\operatorname{Var}(H - S) = 0.015^2 + 0.020^2 - 2(0.5)(0.015)(0.020) = 0.000325,
+```
+
+so the SD is $`0.01803`$ mm. Then
+
+```math
+P(H - S < 0) = \Phi\!\left(\frac{-0.05}{0.01803}\right) = \Phi(-2.77) \approx 0.0028.
+```
+
+Independent parts would give $`\Phi(-2) = 0.023`$. Here the correlation helps: when the lathe runs big, both parts run big together.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-6" answer={189} difficulty="hard" builds={['probability-statistics/discrete-distributions', 'probability-statistics/law-of-large-numbers-and-clt', 'probability-statistics/normal-distribution']}>
+
+A university's halls have 180 rooms for new students. Each student who accepts an offer actually enrols with probability 0.92, independently. The university wants the chance that more than 180 enrol to be at most 5%. What is the largest number of accepted offers it can allow?
+
+<Hint>
+
+For $`n`$ accepted offers, the number who enrol is binomial. With $`n`$ near 190 a normal approximation works well.
+
+</Hint>
+
+<Hint>
+
+You want $`P(X \ge 181) \le 0.05`$. Try a couple of values of $`n`$ rather than solving for $`n`$ exactly.
+
+</Hint>
+
+<Steps>
+<Step answer={1.775} tol={0.005}>For $`n = 189`$, what is the z-score of 180.5 (with continuity correction)?</Step>
+<Step answer={1.524} tol={0.005}>And for $`n = 190`$?</Step>
+</Steps>
+
+<Solution>
+
+$`X \sim \text{Bin}(n, 0.92)`$ has mean $`0.92n`$ and SD $`\sqrt{n(0.92)(0.08)}`$. With a continuity correction, $`P(X \ge 181) \approx 1 - \Phi\big((180.5 - 0.92n)/\text{SD}\big)`$.
+
+| $`n`$ | mean | SD | $`z`$ | $`P(X \ge 181)`$ |
+| --- | --- | --- | --- | --- |
+| 189 | 173.88 | 3.730 | 1.775 | 0.038 |
+| 190 | 174.80 | 3.740 | 1.524 | 0.064 |
+
+So 189 offers. The exact binomial gives 0.030 and 0.056, with the same conclusion.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-13" params={{ N: { min: 30, max: 100, step: 10, value: 50 }, k: { list: [8, 10, 12], value: 10 } }} answer="1 - permutations(N, k)/N^k" tol={0.005} difficulty="medium" builds={['probability-statistics/counting', 'probability-statistics/probability-basics']}
+	mistakes={[{ answer: 'permutations(N, k)/N^k', why: 'That is the probability of no repeat at all.' }]}>
+
+A music app's "truly random" shuffle picks each next song uniformly from a <P e="N" />-song playlist, independently of what played before. What is the probability that the next <P e="k" /> songs include at least one repeat?
+
+<Steps>
+<Step answer="(N - 1)*(N - 2)/N^2" tol={0.005}>What is the probability that the first 3 songs are all different?</Step>
+<Step answer="permutations(N, k)/N^k" tol={0.005}>What is the probability that all <P e="k" /> are different?</Step>
+</Steps>
+
+<Hint>
+
+The complement, <P e="k" /> different songs, is much easier to count.
+
+</Hint>
+
+<Hint>
+
+Count ordered sequences of <P e="k" /> distinct songs and divide by all <M t={'{N}^{k}'} /> sequences.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P(\text{no repeat}) = \frac{{N} \times {N - 1} \times \cdots \times {N - k + 1}}{{N}^{k}} \approx {permutations(N, k)/N^k}, \qquad P(\text{repeat}) \approx {1 - permutations(N, k)/N^k}`} digits={4} display />
+
+It's the birthday problem with <P e="N" /> "birthdays". Listeners who complain that shuffle isn't random are hearing exactly what randomness sounds like, which is why music apps tend to use less random shuffles that spread songs out.
+
+</Solution>
+
+</Exercise>
+
+## Inference
+
+<Exercise id="mix-7" answer={0.641} tol={0.01} difficulty="hard" builds={['probability-statistics/hypothesis-testing', 'probability-statistics/normal-distribution', 'probability-statistics/conditional-probability-and-bayes']}>
+
+A drug-discovery lab screens candidate compounds with a one-sided z-test at $`\alpha = 0.05`$. For a compound that really works, the true effect is 2 points on the assay, and the standard error of the measured effect is 0.8 points. From experience, only 10% of candidates really work (the rest do nothing). A compound just came out significant. What is the probability that it really works?
+
+<Hint>
+
+First find the test's power: how often a compound that really works comes out significant.
+
+</Hint>
+
+<Hint>
+
+Then it is a screening problem. Significance is the positive test result, and 10% is the prevalence.
+
+</Hint>
+
+<Steps>
+<Step answer={0.804} tol={0.01}>What is the power of the test for a compound that really works?</Step>
+<Step answer={0.1254} tol={0.01}>What fraction of all candidates come out significant?</Step>
+</Steps>
+
+<Solution>
+
+Reject when $`z > 1.645`$. For a working compound, $`z`$ is centred on $`2/0.8 = 2.5`$, so
+
+```math
+\text{power} = P(Z > 1.645 - 2.5) = \Phi(0.855) \approx 0.804.
+```
+
+A compound that does nothing is significant with probability $`\alpha = 0.05`$. Bayes:
+
+```math
+P(\text{works} \mid \text{sig}) = \frac{0.1 \times 0.804}{0.1 \times 0.804 + 0.9 \times 0.05} = \frac{0.0804}{0.1254} \approx 0.641.
+```
+
+More than a third of "hits" are flukes, even with decent power.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-8" answer={0.394} tol={0.01} difficulty="hard" builds={['probability-statistics/discrete-distributions', 'probability-statistics/hypothesis-testing', 'probability-statistics/statistical-thinking']}>
+
+A hospital ward averages 2 infections per month. Last month it had 6. Model monthly counts as Poisson.
+
+The hospital has 30 such wards, all with the same rate and independent of each other. Using "6 or more infections" as the alarm threshold, what is the probability that at least one ward triggers the alarm in a given month, purely by chance?
+
+<Hint>
+
+Start with the one-sided p-value for a single ward: $`P(X \ge 6)`$ when the mean is 2.
+
+</Hint>
+
+<Hint>
+
+With 30 wards, think of it as 30 tests. The complement of "at least one" is easier.
+
+</Hint>
+
+<Steps>
+<Step answer={0.01656} tol={0.01}>For one ward, what is $`P(X \ge 6)`$?</Step>
+<Step answer={0.6059} tol={0.01}>What is the probability that none of the 30 wards triggers the alarm?</Step>
+</Steps>
+
+<Solution>
+
+For one ward, $`X \sim \text{Poisson}(2)`$:
+
+```math
+P(X \ge 6) = 1 - e^{-2}\left(1 + 2 + \tfrac{4}{2} + \tfrac{8}{6} + \tfrac{16}{24} + \tfrac{32}{120}\right) = 1 - 0.98344 = 0.01656.
+```
+
+That looks significant at the 5% level. Across 30 wards:
+
+```math
+P(\text{at least one alarm}) = 1 - (1 - 0.01656)^{30} \approx 0.394.
+```
+
+About 40% of months, some ward looks alarming for no reason. That's the multiple-comparisons problem in a hospital corridor.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-9" answer={1.816} tol={0.005} unit="mmHg" difficulty="hard" builds={['probability-statistics/spread-and-shape', 'probability-statistics/t-tests-and-comparing-groups', 'probability-statistics/confidence-intervals']}>
+
+Six volunteers have their systolic blood pressure (mmHg) measured before and after a month on a low-salt diet.
+
+| Volunteer | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before | 148 | 135 | 160 | 152 | 141 | 157 |
+| After | 142 | 133 | 151 | 147 | 140 | 150 |
+
+Find the lower endpoint of a 95% confidence interval for the mean drop. ($`t^*_5 = 2.571`$.)
+
+<Hint>
+
+The same volunteers are measured twice. What does that suggest about how to set up the data?
+
+</Hint>
+
+<Hint>
+
+Work with one column of drops, and find its mean and sample standard deviation.
+
+</Hint>
+
+<Steps>
+<Step answer={5} unit="mmHg">What is the mean drop?</Step>
+<Step answer="sqrt(46/5)" tol={0.005} unit="mmHg">What is the sample standard deviation of the drops?</Step>
+<Step answer={1.238} tol={0.005} unit="mmHg">What is the standard error of the mean drop?</Step>
+</Steps>
+
+<Solution>
+
+Drops: 6, 2, 9, 5, 1, 7. Mean $`\bar d = 5`$. Deviations 1, −3, 4, 0, −4, 2, with squares summing to 46:
+
+```math
+s_d = \sqrt{\frac{46}{5}} = 3.033, \qquad \operatorname{SE} = \frac{3.033}{\sqrt 6} = 1.238.
+```
+
+Interval: $`5 \pm 2.571 \times 1.238 = 5 \pm 3.18`$, from 1.82 to 8.18 mmHg. Treating the columns as two independent groups would bury this effect under the person-to-person spread.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-10" answer={2.70} tol={0.01} difficulty="hard" builds={['probability-statistics/discrete-distributions', 'probability-statistics/sampling-and-estimation', 'probability-statistics/chi-square-tests']}>
+
+At a training camp, 200 footballers each take 3 practice penalties. The coach counts each player's misses:
+
+| Misses | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| Players | 100 | 70 | 25 | 5 |
+
+Test whether the counts fit a binomial model with the miss rate estimated from the data. Merge cells where needed so that every expected count is at least 5. What is the chi-square statistic?
+
+<Hint>
+
+Estimate $`p`$ as total misses over total penalties taken.
+
+</Hint>
+
+<Hint>
+
+Compute the four binomial expected counts, then check which ones are too small to stand alone.
+
+</Hint>
+
+<Steps>
+<Step answer={0.225}>What is the estimated miss rate $`\hat p`$?</Step>
+<Step answer={93.10} tol={0.005}>What is the expected number of players with 0 misses?</Step>
+<Step answer={25.82} tol={0.005}>What is the expected count for the merged cell "2 or 3 misses"?</Step>
+</Steps>
+
+<Solution>
+
+$`\hat p = (70 + 2 \cdot 25 + 3 \cdot 5)/600 = 135/600 = 0.225`$. Expected counts, $`200 \binom{3}{k} \hat p^k (0.775)^{3-k}`$:
+
+| $`k`$ | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| Expected | 93.10 | 81.08 | 23.54 | 2.28 |
+
+Merge 2 and 3: observed 30, expected 25.82.
+
+```math
+\chi^2 = \frac{(100 - 93.10)^2}{93.10} + \frac{(70 - 81.08)^2}{81.08} + \frac{(30 - 25.82)^2}{25.82} \approx 0.511 + 1.514 + 0.677 = 2.70.
+```
+
+With $`3 - 1 - 1 = 1`$ df (one for the estimated $`p`$), the critical value is 3.84, so the binomial model is not rejected.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-11" answer={0.331} tol={0.02} difficulty="hard" builds={['probability-statistics/linear-regression', 'probability-statistics/normal-distribution']}>
+
+In a farming region, spring rainfall has mean 70 mm and SD 10 mm, and a wheat yield index has mean 65 and SD 12. The correlation between them is $`r = 0.6`$. This spring brought 85 mm. Assuming yields for that rainfall are normally distributed around the regression line, with the residual SD of the regression, what is the probability that the yield index is at least 80?
+
+<Hint>
+
+Start with the regression prediction for 85 mm of rain.
+
+</Hint>
+
+<Hint>
+
+The spread around the line is smaller than 12. How much of the yield's variance does rainfall explain?
+
+</Hint>
+
+<Steps>
+<Step answer={75.8}>What yield index does the regression line predict for 85 mm?</Step>
+<Step answer={9.6}>What is the residual SD around the line?</Step>
+</Steps>
+
+<Solution>
+
+Slope $`b = 0.6 \times 12/10 = 0.72`$, so the prediction is $`65 + 0.72 \times 15 = 75.8`$.
+
+$`R^2 = 0.36`$, so the residual SD is $`12\sqrt{1 - 0.36} = 9.6`$. Then
+
+```math
+P(\text{yield} \ge 80) = 1 - \Phi\!\left(\frac{80 - 75.8}{9.6}\right) = 1 - \Phi(0.44) \approx 0.33.
+```
+
+The spring was 1.5 SDs wetter than average, but the yield is predicted only 0.9 SDs above average. That's regression to the mean.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" difficulty="medium" builds={['probability-statistics/confidence-intervals', 'probability-statistics/hypothesis-testing', 'probability-statistics/statistical-thinking']}>
+
+A trial with 2,000 patients per arm reports a 95% confidence interval for the difference in mean recovery time (new drug minus old) of $`[-2.1, -0.3]`$ days. Recovery times have an SD of about 15 days in each group. Which statement is correct?
+
+<Choice why="The true difference is fixed; 95% describes how often the method captures it, not a probability about this interval.">There is a 95% probability that the true difference lies between −2.1 and −0.3 days.</Choice>
+<Choice why="A 95% interval that excludes 0 means a two-sided 5% test rejects; narrowness doesn't change that.">A two-sided test of "no difference" at the 5% level would not reject, because the interval is so narrow.</Choice>
+<Choice correct>A two-sided test would reject at the 5% level, but the effect is small: at most about 2 days, or roughly 0.1 SD.</Choice>
+<Choice why="Excluding 0 shows an effect, not a large one; 2 days against an SD of 15 is small.">The interval excludes 0, so the new drug causes a large improvement in recovery.</Choice>
+
+<Hint>
+
+Is 0 inside the interval? Use the link between intervals and two-sided tests.
+
+</Hint>
+
+<Hint>
+
+Compare the size of the effect with the SD of recovery times.
+
+</Hint>
+
+<Steps>
+<Step answer={-1.2}>What is the estimated difference, the centre of the interval, in days?</Step>
+<Step answer={0.08} tol={0.01}>How many SDs is that difference (as a positive number)?</Step>
+</Steps>
+
+<Solution>
+
+The interval excludes 0, so $`p < 0.05`$ (the centre $`-1.2`$ and half-width $`0.9 = 1.96 \times \text{SE}`$ give $`z \approx 2.6`$, $`p \approx 0.009`$). The effect is between 0.3 and 2.1 days, so Cohen's $`d`$ is about $`1.2/15 = 0.08`$, which is tiny. The first option misreads confidence as probability about a fixed parameter. With samples this large, even tiny effects come out significant.
+
+</Solution>
+
+</Exercise>
+
+If one of these stumped you, go back to the lesson listed under "Builds on" and redo its exercises. Then try the problem again tomorrow.

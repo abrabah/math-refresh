@@ -1,0 +1,602 @@
+---
+title: Functions
+description: Rules that turn each input into exactly one output, and how to read them.
+keywords: [function, f(x), notation, domain, range, vertical line test, piecewise, interval notation, input, output]
+minutes: 35
+section: Functions & trigonometry
+prerequisites: [foundations/algebraic-expressions, foundations/linear-equations-and-inequalities]
+warmup: ['foundations/algebraic-expressions#evaluate-expr', 'foundations/algebraic-expressions#expand-square', 'foundations/linear-equations-and-inequalities#inequality-largest-int']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M } from '#components';
+	import VerticalLineTestDemo from '#lib/demos/foundations/VerticalLineTestDemo.svelte';
+	import FunctionMappingDiagram from '#lib/demos/foundations/FunctionMappingDiagram.svelte';
+	import LabelledRectangle from '#lib/demos/foundations/LabelledRectangle.svelte';
+	import BoxFromSheet from '#lib/demos/foundations/BoxFromSheet.svelte';
+</script>
+
+Press B4 on a vending machine and crisps drop out. Press B4 tomorrow and you expect crisps again. If you sometimes got chocolate, you'd call the machine broken; a mathematician would say it had stopped being a *function*.
+
+## The idea: an input–output machine
+
+Drop a number in the top, something happens to it, a number comes out the bottom.
+
+```math
+x \;\longrightarrow\; \boxed{\text{double it, then add 3}} \;\longrightarrow\; 2x + 3
+```
+
+5 gives 13, 0 gives 3. Same input, same output, every time. Two inputs may share an output ("square it" sends 3 and $`-3`$ to 9), but one input may never have two.
+
+<FunctionMappingDiagram />
+
+<Callout type="definition" title="Function">
+
+A *function* $`f`$ from a set $`A`$ to a set $`B`$ is a rule that assigns to each element $`x`$ of $`A`$ exactly one element of $`B`$, written $`f(x)`$.
+
+- $`A`$ is the *domain*: the set of allowed inputs.
+- $`f(x)`$ is the *value* of $`f`$ at $`x`$, or the *image* of $`x`$.
+- The *range* is the set of outputs that actually occur: all values $`f(x)`$ as $`x`$ runs through the domain.
+
+</Callout>
+
+| Relationship | Function? | Why |
+| --- | --- | --- |
+| person → their date of birth | yes | everyone has exactly one birthday |
+| date → people born that day | no | one date, many people |
+| product barcode → price | yes | the till must find a single price |
+| price → product | no | many products cost 2.99 |
+| time since dropping a ball → height of the ball | yes | the ball is in one place at each instant |
+| person → their phone number | no | many people have two numbers (and some have none) |
+
+<Exercise id="which-is-function" difficulty="easy">
+
+Which of these rules is a function?
+
+<Choice why="Most students take several courses, so one input has several outputs.">A student → the courses they are taking</Choice>
+<Choice correct why="Sharing a birthday is fine: different inputs may have the same output.">A person → the date they were born</Choice>
+<Choice why="Every positive number has two square roots, one positive and one negative, so the rule doesn't pick one output.">A positive number → a number whose square is that number</Choice>
+<Choice why="Many people share a surname, so one input has many outputs.">A surname → a person with that surname</Choice>
+
+<Hint>
+
+Could one input lead to two outputs, or none?
+
+</Hint>
+
+<Hint>
+
+Two numbers square to 9.
+
+</Hint>
+
+<Solution>
+
+- Students take several courses. Not a function.
+- Everyone was born on exactly one date. A function (two people sharing a birthday is fine: a function may send different inputs to the same output).
+- 9 could go to 3 or $`-3`$. Not a function, unless you always pick the positive one, which is exactly what $`\sqrt{\phantom{x}}`$ does.
+- Many people share a surname. Not a function.
+
+</Solution>
+
+</Exercise>
+
+## Function notation
+
+Functions get letter names, usually $`f`$, $`g`$, $`h`$:
+
+```math
+f(x) = 2x + 3.
+```
+
+Say "f of x", not "f times x". The $`x`$ is a slot: whatever goes in the brackets replaces every $`x`$ on the right. $`f(\heartsuit) = 2\heartsuit + 3`$ is the same function.
+
+<Callout type="example" title="Evaluating a function">
+
+Let $`f(x) = x^2 - 3x + 1`$. Then
+
+```math
+\begin{aligned}
+f(4) &= 4^2 - 3\cdot 4 + 1 = 16 - 12 + 1 = 5,\\
+f(-1) &= (-1)^2 - 3(-1) + 1 = 1 + 3 + 1 = 5,\\
+f(0) &= 0 - 0 + 1 = 1.
+\end{aligned}
+```
+
+$`f(4) = f(-1)`$, and it's still a function. Note the brackets round $`-1`$; without them you'd get $`-1^2 = -1`$.
+
+</Callout>
+
+You can feed in a whole expression, which calculus does constantly:
+
+```math
+f(a + 1) = (a+1)^2 - 3(a+1) + 1.
+```
+
+<Callout type="warning" title="Functions are not brackets you can distribute">
+
+Usually $`f(a + b) \neq f(a) + f(b)`$. For $`f(x) = x^2`$, $`f(1 + 2) = 9`$ but $`f(1) + f(2) = 5`$. And $`f(2x)`$ is usually not $`2f(x)`$. Substitute first, simplify after.
+
+</Callout>
+
+<Exercise id="evaluate-quadratic" params={{ n: { min: -5, max: -1, value: -2 } }} answer="n^2 - 3*n + 1" difficulty="easy"
+	mistakes={[{ answer: '-(n^2) - 3*n + 1', why: 'Bracket the negative input before squaring: a negative number squared is positive.' }, { answer: 'n^2 + 3*n + 1', why: 'Check the sign of the middle term: minus 3 times a negative number is positive.' }]}>
+
+For $`f(x) = x^2 - 3x + 1`$, find <M t={'f({n})'} />.
+
+<Hint>
+
+Bracket the input: <M t={'({n})^2 - 3({n}) + 1'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'f({n}) = ({n})^2 - 3({n}) + 1 = {n^2} + {-3*n} + 1 = {n^2 - 3*n + 1}.'} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="evaluate-expression" answer="a^2 - a - 1" vars={['a']} difficulty="medium"
+	mistakes={[{ answer: 'a^2 - 3a - 1', why: '$(a + 1)^2$ is not $a^2 + 1$: expanding it gives a middle term too.' }, { answer: 'a^2 - a + 5', why: 'Check the sign when you multiply out $-3(a + 1)$.' }]}>
+
+For the same $`f(x) = x^2 - 3x + 1`$, find and simplify $`f(a + 1)`$ in terms of $`a`$.
+
+<Hint>
+
+Replace every $`x`$ with $`(a + 1)`$.
+
+</Hint>
+
+<Hint>
+
+$`(a+1)^2 = a^2 + 2a + 1`$ and $`-3(a+1) = -3a - 3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+f(a+1) &= (a+1)^2 - 3(a+1) + 1 \\
+&= a^2 + 2a + 1 - 3a - 3 + 1 \\
+&= a^2 - a - 1.
+\end{aligned}
+```
+
+Check with $`a = 3`$: $`f(4) = 5`$ and $`9 - 3 - 1 = 5`$. ✓
+
+</Solution>
+
+</Exercise>
+
+## Four ways to describe a function
+
+The same function can come in four outfits.
+
+1. In words: "4 euros per kilogram, plus a 2 euro bag fee."
+2. As a formula: $`C(m) = 4m + 2`$.
+3. As a table, handy for data or when there's no formula:
+
+   | $`m`$ (kg) | 0 | 0.5 | 1 | 2 | 3 |
+   | --- | --- | --- | --- | --- | --- |
+   | $`C(m)`$ (€) | 2 | 4 | 6 | 10 | 14 |
+
+4. As a graph.
+
+<Callout type="definition" title="Graph of a function">
+
+The *graph* of $`f`$ is the set of all points $`(x, y)`$ in the plane with $`y = f(x)`$, for $`x`$ in the domain. Input runs along the horizontal axis, output up the vertical one.
+
+</Callout>
+
+To read $`f(2)`$, go to $`x = 2`$, up or down to the curve, then across. Where the graph crosses the $`x`$-axis are the *zeros* (roots), the solutions of $`f(x) = 0`$. Where it crosses the $`y`$-axis is $`(0, f(0))`$, the *$`y`$-intercept*.
+
+### The vertical line test
+
+One output per input means a vertical line can hit the graph at most once. Sweep the line across these curves and see which ones fail.
+
+<VerticalLineTestDemo />
+
+<Callout type="key" title="Vertical line test">
+
+A curve is the graph of a function of $`x`$ exactly when no vertical line crosses it more than once.
+
+</Callout>
+
+The circle $`x^2 + y^2 = 4`$ fails: at $`x = 1`$ it has both $`y = \sqrt 3`$ and $`y = -\sqrt 3`$. Split it, though, and each half is a function: $`y = \sqrt{4 - x^2}`$ on top, $`y = -\sqrt{4 - x^2}`$ below.
+
+<Exercise id="vertical-line-equation" difficulty="medium">
+
+Which of these equations defines $`y`$ as a function of $`x`$?
+
+<Choice why="That's a circle: at $x = 0$ both $y = 3$ and $y = -3$ work.">$`x^2 + y^2 = 9`$</Choice>
+<Choice why="At $x = 1$ both $y = 1$ and $y = -1$ work: a sideways parabola.">$`x = y^2`$</Choice>
+<Choice why="At $x = 0$ both $y = 1$ and $y = -1$ work.">$`y^2 = x + 1`$</Choice>
+<Choice correct why="Every real number has exactly one real cube root.">$`x = y^3`$</Choice>
+
+<Hint>
+
+Solve each for $`y`$. Does a $`\pm`$ appear?
+
+</Hint>
+
+<Hint>
+
+Pick an easy $`x`$ like 1 and count the matching $`y`$ values.
+
+</Hint>
+
+<Solution>
+
+The first three all give $`y = \pm\sqrt{\ldots}`$, so two values for some $`x`$. $`x = y^3`$ gives $`y = \sqrt[3]{x}`$, and every real number has exactly one real cube root.
+
+</Solution>
+
+</Exercise>
+
+## Domain and range
+
+The domain is the set of allowed inputs. Sometimes the problem states it ("for $`0 \le t \le 10`$ seconds"). Otherwise take the *natural domain*: every real number where the formula makes sense.
+
+For now, only two things can go wrong:
+
+1. Division by zero: $`\dfrac{1}{x - 3}`$ breaks at $`x = 3`$.
+2. Even roots of negatives: $`\sqrt{x}`$ needs $`x \ge 0`$.
+
+[Logarithms](/learn/foundations/logarithms) will add a third.
+
+### Interval notation
+
+Square bracket: endpoint in. Round bracket: endpoint out. Infinity always gets a round one, since you never get there.
+
+| Interval | Means | Inequality |
+| --- | --- | --- |
+| $`[2, 5]`$ | from 2 to 5, both included | $`2 \le x \le 5`$ |
+| $`(2, 5)`$ | from 2 to 5, both excluded | $`2 \lt x \lt 5`$ |
+| $`[2, 5)`$ | 2 included, 5 excluded | $`2 \le x \lt 5`$ |
+| $`[3, \infty)`$ | 3 or bigger | $`x \ge 3`$ |
+| $`(-\infty, 0)`$ | negative numbers | $`x \lt 0`$ |
+| $`\mathbb{R} = (-\infty, \infty)`$ | all real numbers | |
+
+Glue intervals with $`\cup`$ ("union"). Everything except 3 is $`(-\infty, 3) \cup (3, \infty)`$, or $`\mathbb{R} \setminus \{3\}`$.
+
+<Callout type="example" title="Finding natural domains">
+
+(a) $`f(x) = \dfrac{5}{x - 3}`$: the bottom is zero at 3. Domain $`(-\infty, 3) \cup (3, \infty)`$.
+
+(b) $`g(x) = \sqrt{2x - 6}`$: need $`2x - 6 \ge 0`$, so $`[3, \infty)`$.
+
+(c) $`h(x) = \dfrac{\sqrt{x}}{x - 4}`$: need $`x \ge 0`$ and $`x \neq 4`$. Domain $`[0, 4) \cup (4, \infty)`$.
+
+(d) $`k(x) = \dfrac{1}{\sqrt{9 - x}}`$: the root needs $`9 - x \ge 0`$, and as a denominator it can't be zero either. So $`x \lt 9`$: $`(-\infty, 9)`$.
+
+</Callout>
+
+The *range* is harder: you need to know which outputs actually turn up. A graph helps. Below, the curve's shadow on the $`x`$-axis is the domain, $`[c, \infty)`$, and its shadow on the $`y`$-axis is the range, $`[d, \infty)`$.
+
+<FunctionPlot
+	fns={[{ fn: 'sqrt(x - c) + d', label: 'f(x) = √(x − c) + d' }]}
+	params={{ c: { min: -4, max: 3, value: -2, step: 0.5 }, d: { min: -3, max: 3, value: 1, step: 0.5 } }}
+	points={[{ x: 'c', y: 'd', label: '(c, d)' }]}
+	bbox={[-5, 6, 6, -4]}
+	caption="Domain: x ≥ c, where the graph exists. Range: y ≥ d, the heights it reaches."
+/>
+
+<Callout type="example" title="Finding a range">
+
+Range of $`f(x) = x^2 + 1`$ on $`\mathbb{R}`$? Squares aren't negative, so $`f(x) \ge 1`$. Is every $`y \ge 1`$ reached? Solve $`x^2 + 1 = y`$: $`x = \sqrt{y - 1}`$ works for each one. Range $`[1, \infty)`$.
+
+</Callout>
+
+<Exercise id="domain-sqrt" difficulty="easy">
+
+What is the natural domain of $`f(x) = \sqrt{5 - x}`$?
+
+<Choice why="Try $x = 6$: $5 - 6$ is negative. Solving $5 - x \ge 0$ flips the direction.">$`[5, \infty)`$</Choice>
+<Choice correct>$`(-\infty, 5]`$</Choice>
+<Choice why="$x = 5$ gives $\sqrt 0 = 0$, which is fine, so 5 belongs in.">$`(-\infty, 5)`$</Choice>
+<Choice why="That's the domain of $\sqrt x$. Here the thing under the root is $5 - x$.">$`[0, \infty)`$</Choice>
+
+<Hint>
+
+Solve $`5 - x \ge 0`$.
+
+</Hint>
+
+<Solution>
+
+$`x \le 5`$, endpoint included since $`\sqrt 0 = 0`$: $`(-\infty, 5]`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="domain-excluded" params={{ c: { min: 2, max: 6, value: 2 } }} answer={['c', '-c']} type="set" difficulty="medium"
+	mistakes={[{ answer: ['c'], why: 'Squaring hides the sign: a negative number also makes the denominator zero.' }, { answer: [-1], why: 'A zero on top is allowed. Only the denominator matters.' }]}>
+
+Which real numbers are not in the domain of <M t={String.raw`f(x) = \dfrac{x + 1}{x^2 - {c^2}}`} />? List them separated by commas.
+
+<Hint>
+
+When is the denominator zero?
+
+</Hint>
+
+<Hint>
+
+<M t={'x^2 - {c^2} = (x - {c})(x + {c})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'x = {c}'} /> and <M t={'x = {-c}'} />. The top doesn't matter; dividing by zero is undefined whatever is above it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="range-downward" difficulty="medium">
+
+What is the range of $`g(x) = 3 - x^2`$ (domain all real numbers)?
+
+<Choice why="$x^2$ is subtracted, so the values go down from 3, not up.">$`[3, \infty)`$</Choice>
+<Choice why="$3 - x^2$ is never more than 3, so the larger numbers are never reached.">$`(-\infty, \infty)`$</Choice>
+<Choice correct>$`(-\infty, 3]`$</Choice>
+<Choice why="There's no floor: at $x = 10$ the value is $-97$.">$`[-3, 3]`$</Choice>
+
+<Hint>
+
+$`-x^2 \le 0`$; what does that say about $`3 - x^2`$?
+
+</Hint>
+
+<Hint>
+
+Is 3 reached? How low can it go?
+
+</Hint>
+
+<Solution>
+
+$`g(x) \le 3`$, with $`g(0) = 3`$, and $`x = \sqrt{3 - y}`$ reaches every $`y \le 3`$. Range $`(-\infty, 3]`$.
+
+</Solution>
+
+</Exercise>
+
+## Practical domains: functions as models
+
+When a function models something real, reality usually trims the domain further than the formula does.
+
+<Callout type="example" title="The open box">
+
+Cut a square of side $`x`$ cm from each corner of a 20 cm by 30 cm sheet of cardboard and fold up the sides. The open box holds
+
+<BoxFromSheet side="20" other="30" />
+
+```math
+V(x) = x\,(20 - 2x)(30 - 2x) \ \text{cm}^3.
+```
+
+The box only exists if every side is positive: $`x \gt 0`$, $`20 - 2x \gt 0`$, $`30 - 2x \gt 0`$. That gives the *practical domain* $`0 \lt x \lt 10`$. The formula cheerfully reports $`V(12) = -288`$, a negative volume. It doesn't know there's no box. You do.
+
+</Callout>
+
+<FunctionPlot
+	fns={[{ fn: 'x*(20 - 2*x)*(30 - 2*x)', label: 'V(x)', domain: [0, 10] }, { fn: 'x*(20 - 2*x)*(30 - 2*x)', label: 'formula outside the practical domain', dash: true }]}
+	bbox={[-2, 1400, 13, -500]}
+	caption="Box volume (solid) for 0 < x < 10. Dashed: the formula where no box exists."
+/>
+
+The biggest box is somewhere near $`x \approx 4`$ cm. Pinning it down exactly is a job for [optimisation](/learn/calculus/optimization).
+
+<Exercise id="box-volume" answer={1008} unit="cm³" difficulty="easy">
+
+Squares of side $`x`$ cm are cut from the corners of a 20 cm by 30 cm sheet of cardboard and the sides folded up, so the open box holds $`V(x) = x(20 - 2x)(30 - 2x)`$ cm³. What is the volume when $`x = 3`$?
+
+<Hint>
+
+Compute $`3 \cdot (20 - 6) \cdot (30 - 6)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V(3) = 3 \cdot 14 \cdot 24 = 1008 \text{ cm}^3.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fence-domain" difficulty="medium">
+
+A 100 cm length of wire is bent into a rectangular picture frame. With one side $`x`$ cm, the area inside is $`A(x) = x(50 - x)`$ cm². What is the practical domain of $`A`$?
+
+<LabelledRectangle
+	long="50 − x"
+	short="x"
+	inside="100 cm of wire in all"
+	alt="A rectangular frame made from 100 cm of wire. One side is x cm and the other is 50 − x cm."
+/>
+
+<Choice why="A side of negative length is not a frame.">All real numbers</Choice>
+<Choice why="100 cm is the whole wire, which covers two sides of each length. And a side of 0 gives no frame.">$`0 \le x \le 100`$</Choice>
+<Choice correct>$`0 \lt x \lt 50`$</Choice>
+<Choice why="The other side, $50 - x$, has to be positive as well.">$`x \gt 0`$</Choice>
+
+<Hint>
+
+The other side is $`50 - x`$, and both must be positive.
+
+</Hint>
+
+<Solution>
+
+$`x \gt 0`$ and $`50 - x \gt 0`$, so $`0 \lt x \lt 50`$. The endpoints give frames with no area.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bridge-drop-domain" params={{ H: { min: 20, max: 80, step: 5, value: 45 } }} answer="sqrt(H/4.9)" unit="s" difficulty="medium"
+	mistakes={[{ answer: 'H/4.9', why: 'That is $T^2$, not $T$.' }]}>
+
+A water balloon is dropped from a tower <P e="H" /> m high. Its height above the ground after $`t`$ seconds is <M t={'h(t) = {H} - 4.9t^2'} /> metres. The practical domain is $`0 \le t \le T`$, where $`T`$ is when it hits the ground. Find $`T`$, to 2 decimal places.
+
+<Hint>
+
+Solve $`h(T) = 0`$ and keep the positive root.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`4.9T^2 = {H}`} />, so <M t={String.raw`T = \sqrt{{H}/4.9} \approx {sqrt(H/4.9)}`} digits={2} /> s. Beyond that the formula gives negative heights, but the balloon has burst on the pavement, not tunnelled into it.
+
+</Solution>
+
+</Exercise>
+
+## Piecewise functions
+
+Postage goes by weight band and income tax by bracket. A *piecewise function* uses different formulas on different parts of its domain:
+
+```math
+f(x) = \begin{cases}
+x + 3 & \text{if } x \lt -1,\\
+x^2 + 1 & \text{if } -1 \le x \le 2,\\
+3 & \text{if } x \gt 2.
+\end{cases}
+```
+
+Pick the piece first, then use only that formula. $`-3 \lt -1`$, so $`f(-3) = -3 + 3 = 0`$. And $`f(1)`$ uses the middle line: $`1 + 1 = 2`$.
+
+<FunctionPlot
+	fns={[
+		{ fn: 'x + 3', domain: [-6, -1], color: '#3d7dd8' },
+		{ fn: 'x^2 + 1', domain: [-1, 2], color: '#3d7dd8' },
+		{ fn: '3', domain: [2, 6], color: '#3d7dd8' }
+	]}
+	points={[{ x: -1, y: 2, label: '' }, { x: 2, y: 5, label: '' }]}
+	bbox={[-5, 7, 5, -2]}
+	caption="At x = 2 the graph jumps: f(2) = 5 (dot), but just to the right the value is 3."
+/>
+
+Pieces needn't join up. By hand, mark an endpoint that belongs to a piece with a filled dot, and one that doesn't with an open circle.
+
+<Callout type="example" title="Absolute value is piecewise">
+
+The best-known piecewise function is the distance from 0:
+
+```math
+\lvert x \rvert = \begin{cases} x & \text{if } x \ge 0,\\ -x & \text{if } x \lt 0. \end{cases}
+```
+
+$`\lvert -7 \rvert = -(-7) = 7`$. The graph is a V with its corner at the origin.
+
+</Callout>
+
+<Exercise id="piecewise-eval" type="vector" params={{ u: { min: -5, max: -2, value: -3 }, w: { list: [-0.5, 0.5, 1.2, 1.5], value: 1.5 } }} answer={['u + 3', 'w^2 + 1', 5]} difficulty="medium"
+	mistakes={[{ answer: ['u + 3', 'w^2 + 1', 3], why: 'At $x = 2$, check which piece includes 2 itself.' }]}>
+
+Let
+
+```math
+f(x) = \begin{cases}
+x + 3 & \text{if } x \lt -1,\\
+x^2 + 1 & \text{if } -1 \le x \le 2,\\
+3 & \text{if } x \gt 2.
+\end{cases}
+```
+
+Find <M t={'f({u})'} />, <M t={'f({w})'} /> and $`f(2)`$. Enter the three values in that order, separated by commas.
+
+<Hint>
+
+At $`x = 2`$, which condition includes "equal to"?
+
+</Hint>
+
+<Solution>
+
+- <M t={'f({u}) = {u} + 3 = {u + 3}'} /> (top piece).
+- <M t={'f({w}) = ({w})^2 + 1 = {w^2 + 1}'} /> (middle piece).
+- $`x = 2`$ satisfies $`-1 \le x \le 2`$, so $`f(2) = 5`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="phone-plan" params={{ B: { min: 15, max: 30, step: 5, value: 20 }, H: { min: 3, max: 5, value: 5 }, r: { min: 3, max: 6, value: 4 }, T: { list: [6.5, 7, 7.5, 8, 8.5, 9], value: 8.5 } }} answer="B + r*(T - H)" unit="€" difficulty="medium"
+	mistakes={[{ answer: 'B + r*T', why: 'The hourly rate is only for the hours beyond the included ones.' }]}>
+
+A rehearsal studio charges <P e="B" money /> € for a booking of up to <P e="H" /> hours, plus <P e="r" money /> € for each hour beyond <P e="H" />. Write the cost $`C(h)`$ as a piecewise function of the hours $`h`$, and find the cost of booking it for <P e="T" /> hours.
+
+<Hint>
+
+Beyond <P e="H" /> hours you pay for the extra <M t={'h - {H}'} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`C(h) = {B} + {r}(h - {H})`} /> when <M t={String.raw`h \gt {H}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`C(h) = \begin{cases} {B} & \text{if } 0 \le h \le {H},\\ {B} + {r}(h - {H}) & \text{if } h \gt {H}. \end{cases}`} display />
+
+<M t={String.raw`C({T}) = {B} + {r} \cdot {T - H} = {B + r*(T - H)}`} /> €.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Functions in code">
+
+A *pure function* in a program, same input, same output, no side effects, is a mathematical function. One that reads the clock isn't.
+
+</Callout>
+
+## Thinking about functions
+
+<Exercise id="sum-rule-myth" difficulty="hard">
+
+A friend claims $`f(a + b) = f(a) + f(b)`$ for every function. Find a counterexample, then a function for which it is true for all $`a`$ and $`b`$.
+
+<Hint>
+
+Try $`f(x) = x + 1`$ with small numbers.
+
+</Hint>
+
+<Hint>
+
+For one that works, think of pure scaling, like metres to centimetres.
+
+</Hint>
+
+<Solution>
+
+Counterexample: $`f(x) = x + 1`$ gives $`f(2) = 3`$ but $`f(1) + f(1) = 4`$.
+
+It works for $`f(x) = 100x`$: $`100(a + b) = 100a + 100b`$. Any $`f(x) = kx`$ does. These functions are special enough that linear algebra is built on them; they're next up in [linear functions](/learn/foundations/linear-functions).
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A function gives each input in its domain exactly one output. Substitute the whole input in brackets, and don't expect $`f(a + b) = f(a) + f(b)`$.
+
+A curve is a function's graph if every vertical line hits it at most once. Find domains by dodging zero denominators and negative even roots, then let reality trim them. Piecewise: choose the piece, then evaluate.
+
+Next: [composition and inverse functions](/learn/foundations/composition-and-inverse-functions).

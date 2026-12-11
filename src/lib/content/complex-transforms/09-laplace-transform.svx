@@ -1,0 +1,513 @@
+---
+title: The Laplace Transform
+description: Weigh a signal with a decaying exponential and calculus turns into algebra in s.
+keywords: [laplace transform, s-domain, region of convergence, transform table, shift theorem, derivative property, initial value theorem, final value theorem, unit step, heaviside]
+minutes: 40
+section: Laplace & z-transforms
+prerequisites: [complex-transforms/fourier-transform, calculus/improper-integrals, calculus/integration-by-parts]
+warmup: ['calculus/improper-integrals#imp-e2x', 'calculus/improper-integrals#imp-xex', 'calculus/integration-by-parts#ibp-xe2x']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M } from '#components';
+	import LaplaceIntegrand from '#lib/demos/complex-transforms/LaplaceIntegrand.svelte';
+	import SPlaneRoc from '#lib/demos/complex-transforms/SPlaneRoc.svelte';
+</script>
+
+You're in the shower at 40 °C when someone downstairs runs the hot tap. The shower's thermostatic valve has to open the hot side, then a bit more, without overshooting into a scald. Its designer is solving differential equations that switch on at a moment: the tap opens at $`t = 0`$.
+
+[The Fourier transform](/learn/complex-transforms/fourier-transform) copes badly with signals that start, and not at all with ones that grow exponentially: $`e^{2t}u(t)`$ has no Fourier transform. The **Laplace transform** fixes both by first multiplying the signal by a decaying exponential. In return it turns differentiation into multiplication by $`s`$.
+
+## Weigh the signal with a decaying exponential
+
+Take a signal $`f(t)`$ that starts at $`t = 0`$, pick a number $`s`$, multiply by $`e^{-st}`$ and find the area:
+
+```math
+F(s) = \int_0^\infty f(t)\, e^{-st}\, dt.
+```
+
+One number per $`s`$, so $`F`$ is a function of $`s`$. Large $`s`$ kills the weight quickly and only the start of the signal counts. Small $`s`$ lets the tail count. Too small, and the signal outgrows the weight and the area is infinite.
+
+Pick $`e^{0.5t}`$ and drag $`s`$ below 0.5: the integrand blows up instead of dying.
+
+<LaplaceIntegrand />
+
+<Callout type="definition" title="Laplace transform">
+
+For a signal $`f(t)`$ defined for $`t \ge 0`$, its **Laplace transform** is
+
+```math
+F(s) = \mathcal{L}\{f(t)\} = \int_0^\infty f(t)\, e^{-st}\, dt,
+```
+
+where $`s = \sigma + i\omega`$ is a *complex frequency*. For signals that grow no faster than some exponential $`e^{\sigma_0 t}`$ (all the ones in this module), the integral converges for $`\operatorname{Re}(s) > \sigma_0`$; that half-plane is the **region of convergence (ROC)**. We write $`f(t) \leftrightarrow F(s)`$, lower case for time and upper case for transforms.
+
+</Callout>
+
+Why complex? $`e^{-st} = e^{-\sigma t}\,e^{-i\omega t}`$: a Fourier kernel times extra damping. So the Laplace transform is the Fourier transform of $`f(t)e^{-\sigma t}`$, and $`s = i\omega`$ gives Fourier back when the ROC includes the imaginary axis. We'll compute with real $`s`$; the formulas carry over. (From here on we're back to $`i`$; many control texts write $`s = \sigma + j\omega`$. Same number.)
+
+<Callout type="note" title="Signals start at t = 0">
+
+The one-sided transform only sees $`t \ge 0`$, as if every signal were multiplied by the **unit step** (Heaviside function)
+
+```math
+u(t) = \begin{cases} 0, & t < 0 \\ 1, & t \ge 0. \end{cases}
+```
+
+So $`\mathcal{L}\{\sin t\}`$ really means a sine switched on at $`t = 0`$, like a circuit when the switch closes.
+
+</Callout>
+
+## Transforms from the definition
+
+<Callout type="example" title="The unit step, f(t) = 1">
+
+```math
+\mathcal{L}\{1\} = \int_0^\infty e^{-st}\,dt = \left[-\frac{e^{-st}}{s}\right]_0^\infty = 0 - \left(-\frac{1}{s}\right) = \frac{1}{s}, \qquad \operatorname{Re}(s) > 0.
+```
+
+The upper limit only vanishes if $`\operatorname{Re}(s) > 0`$. That's the ROC.
+
+</Callout>
+
+<Callout type="example" title="An exponential, f(t) = e^(at)">
+
+```math
+\mathcal{L}\{e^{at}\} = \int_0^\infty e^{at}e^{-st}\,dt = \int_0^\infty e^{-(s-a)t}\,dt = \frac{1}{s - a}, \qquad \operatorname{Re}(s) > a.
+```
+
+This is the pair to know cold. An exponential in time becomes a function that blows up at one point, $`s = a`$, called a **pole**. Decay puts the pole in the left half-plane, growth in the right. Stability analysis in [transfer functions](/learn/complex-transforms/transfer-functions-and-stability) rests on exactly this.
+
+</Callout>
+
+<SPlaneRoc />
+
+<Callout type="example" title="Sine and cosine, via Euler">
+
+The result holds for complex $`a`$. With $`a = i\omega`$:
+
+```math
+\frac{1}{s - i\omega} = \frac{s + i\omega}{s^2 + \omega^2} = \frac{s}{s^2 + \omega^2} + i\,\frac{\omega}{s^2 + \omega^2}.
+```
+
+Since $`e^{i\omega t} = \cos\omega t + i\sin\omega t`$, match the parts:
+
+```math
+\mathcal{L}\{\cos \omega t\} = \frac{s}{s^2 + \omega^2}, \qquad \mathcal{L}\{\sin \omega t\} = \frac{\omega}{s^2 + \omega^2}.
+```
+
+A pure oscillation has a pair of poles at $`\pm i\omega`$, on the imaginary axis.
+
+</Callout>
+
+<Callout type="example" title="Powers of t">
+
+By parts with $`u = t`$, $`dv = e^{-st}dt`$:
+
+```math
+\mathcal{L}\{t\} = \left[-\frac{t\,e^{-st}}{s}\right]_0^\infty + \frac{1}{s}\int_0^\infty e^{-st}\,dt = 0 + \frac{1}{s}\cdot\frac{1}{s} = \frac{1}{s^2}.
+```
+
+Repeat and you get $`\mathcal{L}\{t^n\} = \dfrac{n!}{s^{n+1}}`$.
+
+</Callout>
+
+<Exercise id="lt-exp" params={{ a: { min: 2, max: 9, value: 3 } }} answer="1/(s+a)" vars={['s']} difficulty="easy"
+	mistakes={[{ answer: '1/(s-a)', why: 'Check the sign: in $1/(s-a)$, $a$ is the coefficient in the exponent, which is negative here.' }]}>
+
+Find <M t={String.raw`\mathcal{L}\{e^{-{a}t}\}`} /> as a function of $`s`$.
+
+<Hint>
+
+$`\mathcal{L}\{e^{at}\} = \frac{1}{s-a}`$; what is $`a`$?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`a = -{a}`} />, so <M t={String.raw`\dfrac{1}{s+{a}}`} />, for <M t={String.raw`\operatorname{Re}(s) > -{a}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-roc" difficulty="easy">
+
+For which values of $`s`$ does the integral defining $`\mathcal{L}\{e^{2t}\}`$ converge?
+
+<Choice why={'That is the ROC of a step. Here the weight must also beat the growth of $e^{2t}$.'}>$`\operatorname{Re}(s) > 0`$</Choice>
+<Choice correct>$`\operatorname{Re}(s) > 2`$</Choice>
+<Choice why={'Then $e^{-(s-2)t}$ grows, and the area is infinite.'}>$`\operatorname{Re}(s) < 2`$</Choice>
+<Choice why="Only a signal of finite length, like an impulse, converges for every $s$.">All complex $`s`$</Choice>
+
+<Hint>
+
+When does $`e^{-(s-2)t}`$ decay?
+
+</Hint>
+
+<Solution>
+
+When $`\operatorname{Re}(s) > 2`$. The ROC lies to the right of the pole, as it always does here.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-by-parts" difficulty="medium">
+
+Derive $`\mathcal{L}\{t^2\} = \dfrac{2}{s^3}`$ from the definition, using integration by parts and the result $`\mathcal{L}\{t\} = \frac{1}{s^2}`$.
+
+<Hint>
+
+Take $`u = t^2`$ and $`v = -\frac{1}{s}e^{-st}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^\infty t^2 e^{-st}\,dt = \left[-\frac{t^2 e^{-st}}{s}\right]_0^\infty + \frac{2}{s}\int_0^\infty t\, e^{-st}\,dt = 0 + \frac{2}{s}\cdot\frac{1}{s^2} = \frac{2}{s^3}.
+```
+
+The boundary term dies because the exponential beats any power of $`t`$.
+
+</Solution>
+
+</Exercise>
+
+## The transform table
+
+Nobody integrates every time. You use a table plus a few properties:
+
+| $`f(t)`$, for $`t \ge 0`$ | $`F(s)`$ | ROC |
+| --- | --- | --- |
+| $`\delta(t)`$ (unit impulse) | $`1`$ | all $`s`$ |
+| $`1`$ or $`u(t)`$ (unit step) | $`\dfrac{1}{s}`$ | $`\operatorname{Re}\, s > 0`$ |
+| $`t`$ (ramp) | $`\dfrac{1}{s^2}`$ | $`\operatorname{Re}\, s > 0`$ |
+| $`t^n`$ | $`\dfrac{n!}{s^{n+1}}`$ | $`\operatorname{Re}\, s > 0`$ |
+| $`e^{at}`$ | $`\dfrac{1}{s-a}`$ | $`\operatorname{Re}\, s > a`$ |
+| $`t\,e^{at}`$ | $`\dfrac{1}{(s-a)^2}`$ | $`\operatorname{Re}\, s > a`$ |
+| $`\sin \omega t`$ | $`\dfrac{\omega}{s^2+\omega^2}`$ | $`\operatorname{Re}\, s > 0`$ |
+| $`\cos \omega t`$ | $`\dfrac{s}{s^2+\omega^2}`$ | $`\operatorname{Re}\, s > 0`$ |
+| $`e^{at}\sin \omega t`$ | $`\dfrac{\omega}{(s-a)^2+\omega^2}`$ | $`\operatorname{Re}\, s > a`$ |
+| $`e^{at}\cos \omega t`$ | $`\dfrac{s-a}{(s-a)^2+\omega^2}`$ | $`\operatorname{Re}\, s > a`$ |
+
+The Dirac delta, an ideal hammer blow of area 1, gives $`\int_0^\infty \delta(t)e^{-st}dt = 1`$, taking the lower limit just before 0 (written $`0^-`$) so the whole spike counts.
+
+<Exercise id="lt-const" params={{ k: { min: 2, max: 12, value: 5 } }} answer="k/s" vars={['s']} difficulty="easy"
+	mistakes={[{ answer: 'k/s^2', why: 'That is the transform of a ramp $kt$, not of a constant.' }]}>
+
+Find <M t={String.raw`\mathcal{L}\{{k}\}`} /> (a <P e="k" /> V step applied at $`t = 0`$).
+
+<Hint>
+
+Constants come out: <M t={String.raw`{k}\,\mathcal{L}\{1\}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{k}}{s}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-sin" params={{ w: { min: 2, max: 9, value: 4 } }} answer="w/(s^2+w^2)" vars={['s']} difficulty="easy"
+	mistakes={[{ answer: 's/(s^2+w^2)', why: 'That is the cosine transform. Sine has $\\omega$ on top.' }, { answer: 'w/(s^2+w)', why: 'In the denominator $\\omega$ is squared.' }]}>
+
+Find <M t={String.raw`\mathcal{L}\{\sin {w}t\}`} />.
+
+<Hint>
+
+<M t={String.raw`\frac{\omega}{s^2+\omega^2}`} /> with <M t={String.raw`\omega = {w}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{w}}{s^2+{w^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Properties
+
+<Callout type="theorem" title="Linearity">
+
+$`\mathcal{L}\{a f(t) + b g(t)\} = a F(s) + b G(s)`$ for any constants $`a, b`$.
+
+</Callout>
+
+So sums transform term by term:
+
+```math
+\mathcal{L}\{3 - 2e^{-t} + 4\cos 2t\} = \frac{3}{s} - \frac{2}{s+1} + \frac{4s}{s^2+4}.
+```
+
+<Callout type="theorem" title="Frequency shift (multiplying by an exponential)">
+
+```math
+\mathcal{L}\{e^{at} f(t)\} = F(s - a).
+```
+
+Multiplying by $`e^{at}`$ shifts the transform by $`a`$.
+
+</Callout>
+
+The proof is one line: $`\int_0^\infty f(t)e^{-(s-a)t}dt = F(s-a)`$. It's where the damped sines in the table come from.
+
+<Callout type="theorem" title="Time shift (delay)">
+
+If a signal switches on at $`t = T \ge 0`$ instead of $`t = 0`$,
+
+```math
+\mathcal{L}\{f(t - T)\,u(t - T)\} = e^{-sT} F(s).
+```
+
+A delay of $`T`$ is multiplication by $`e^{-sT}`$.
+
+</Callout>
+
+<Callout type="theorem" title="Differentiation in time">
+
+```math
+\mathcal{L}\{f'(t)\} = sF(s) - f(0), \qquad \mathcal{L}\{f''(t)\} = s^2F(s) - s f(0) - f'(0).
+```
+
+</Callout>
+
+This is the one that matters most. By parts,
+
+```math
+\int_0^\infty f'(t)e^{-st}dt = \Big[f(t)e^{-st}\Big]_0^\infty + s\int_0^\infty f(t)e^{-st}dt = -f(0) + sF(s).
+```
+
+Differentiation becomes multiplication by $`s`$, and the initial conditions drop in for free. So $`y'' + 3y' + 2y = 1`$ becomes $`(s^2 + 3s + 2)Y(s) = \ldots`$, which you'll solve in [the next lesson](/learn/complex-transforms/solving-odes-with-laplace).
+
+<Callout type="theorem" title="Integration, multiplication by t, convolution">
+
+```math
+\mathcal{L}\left\{\int_0^t f(\tau)\,d\tau\right\} = \frac{F(s)}{s}, \qquad
+\mathcal{L}\{t f(t)\} = -F'(s), \qquad
+\mathcal{L}\{(f * g)(t)\} = F(s)\,G(s),
+```
+
+where $`(f*g)(t) = \int_0^t f(\tau)g(t - \tau)\,d\tau`$ is the convolution from [signals and systems](/learn/complex-transforms/signals-and-systems).
+
+</Callout>
+
+Integrating divides by $`s`$, which is why block diagrams label $`1/s`$ "integrator". And convolution becomes a product, so any LTI system's output is a multiplication in $`s`$.
+
+<Callout type="example" title="Using properties together">
+
+Find $`\mathcal{L}\{t\,e^{-2t}\}`$.
+
+By the shift: $`\mathcal{L}\{t\} = \frac{1}{s^2}`$ with $`s \to s + 2`$ gives $`\dfrac{1}{(s+2)^2}`$.
+
+By multiplication by $`t`$:
+
+```math
+\mathcal{L}\{t e^{-2t}\} = -\frac{d}{ds}\frac{1}{s+2} = \frac{1}{(s+2)^2}.
+```
+
+</Callout>
+
+<Exercise id="lt-damped-cos" params={{ a: { min: 2, max: 5, value: 2 }, w: { min: 2, max: 6, value: 3 } }} answer="(s+a)/((s+a)^2+w^2)" vars={['s']} difficulty="medium"
+	mistakes={[{ answer: 's/((s+a)^2+w^2)', why: 'The shift replaces every $s$, including the one in the numerator.' }, { answer: '(s-a)/((s-a)^2+w^2)', why: 'Check the direction of the shift: $e^{at}$ gives $F(s-a)$, and here the exponent is negative.' }]}>
+
+Find <M t={String.raw`\mathcal{L}\{e^{-{a}t}\cos {w}t\}`} />. This could be the voltage across a lightly damped resonant circuit.
+
+<Hint>
+
+Start from <M t={String.raw`\frac{s}{s^2+{w^2}}`} /> and replace every $`s`$ by <M t={String.raw`s + {a}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathcal{L}\{e^{-{a}t}\cos {w}t\} = \frac{s+{a}}{(s+{a})^2 + {w^2}} = \frac{s+{a}}{s^2 + {2*a}s + {a^2+w^2}}`} display />
+
+Poles at <M t={String.raw`-{a} \pm {w}i`} />: decay rate <P e="a" />, frequency <P e="w" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-t-exp" answer="1/(s+1)^2" difficulty="medium"
+	mistakes={[{ answer: '1/(s^2+1)', why: 'Replace $s$ by $s + 1$ everywhere, so the square covers the whole bracket.' }, { answer: '1/(s-1)^2', why: 'A decaying $e^{-t}$ shifts $s$ to $s + 1$, not $s - 1$.' }]}>
+
+Find $`\mathcal{L}\{t\,e^{-t}\}`$.
+
+<Hint>
+
+Shift $`\frac{1}{s^2}`$ by replacing $`s`$ with $`s + 1`$.
+
+</Hint>
+
+<Solution>
+
+$`\dfrac{1}{(s+1)^2}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-delay" params={{ d: { min: 2, max: 6, value: 2 } }} answer="e^(-d*s)/s" vars={['s']} difficulty="medium"
+	mistakes={[{ answer: 'e^(d*s)/s', why: 'A delay multiplies by a decaying factor: the exponent is negative.' }]}>
+
+A 1 V step is applied <P e="d" /> seconds late: <M t={String.raw`f(t) = u(t - {d})`} />. Find $`F(s)`$.
+
+<Hint>
+
+It's $`u(t)`$ delayed by <M t={String.raw`T = {d}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`F(s) = \dfrac{e^{-{d}s}}{s}`} />. Directly: <M t={String.raw`\int_{d}^\infty e^{-st}dt = \frac{e^{-{d}s}}{s}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-derivative-rule" params={{ w: { min: 2, max: 6, value: 2 } }} answer="-w^2/(s^2+w^2)" vars={['s']} difficulty="medium"
+	mistakes={[{ answer: 's^2/(s^2+w^2)', why: 'You left out the $-f(0)$ term.' }]}>
+
+Let <M t={String.raw`f(t) = \cos {w}t`} />, so $`f(0) = 1`$. Use the differentiation property $`\mathcal{L}\{f'\} = sF(s) - f(0)`$ to find $`\mathcal{L}\{f'(t)\}`$, and simplify.
+
+<Hint>
+
+Put <M t={String.raw`s\cdot\frac{s}{s^2+{w^2}} - 1`} /> over a common denominator.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`sF(s) - f(0) = \frac{s^2}{s^2+{w^2}} - 1 = \frac{s^2 - (s^2+{w^2})}{s^2+{w^2}} = -\frac{{w^2}}{s^2+{w^2}}`} display />
+
+Check: <M t={String.raw`\mathcal{L}\{-{w}\sin {w}t\} = -\frac{{w^2}}{s^2+{w^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Initial and final values without inverting
+
+Often you only want to know where a response starts and where it settles. Both can be read straight off $`F(s)`$.
+
+<Callout type="theorem" title="Initial and final value theorems">
+
+```math
+f(0^+) = \lim_{s\to\infty} sF(s), \qquad \lim_{t\to\infty} f(t) = \lim_{s\to 0} sF(s).
+```
+
+The **final value theorem** only applies if $`f(t)`$ actually settles, which is guaranteed when all poles of $`sF(s)`$ lie in the open left half-plane $`\operatorname{Re}\, s < 0`$.
+
+</Callout>
+
+Huge $`s`$ only looks at the start; $`s \to 0`$ weighs the whole tail. The demo shows both.
+
+<Callout type="warning" title="Check before you use the final value theorem">
+
+For $`e^{t}`$, $`sF(s) = \frac{s}{s-1} \to 0`$, yet $`e^t`$ explodes. The pole at $`s = 1`$ made the theorem illegal. $`\sin t`$, with poles at $`\pm i`$, never settles either, though the formula says 0.
+
+</Callout>
+
+<Exercise id="lt-fvt" params={{ p: { min: 2, max: 8, value: 5 }, h: { min: 1, max: 5, value: 2 } }} answer="h" difficulty="medium"
+	mistakes={[{ answer: 0, why: 'Letting $s \\to \\infty$ gives the starting value. The final value needs $s \\to 0$.' }]}>
+
+A hydraulic platform rises after a step command, and its height in metres has transform <M t={String.raw`Y(s) = \dfrac{{h*p}}{s(s+{p})}`} />. What height does it settle at as $`t \to \infty`$?
+
+<Hint>
+
+<M t={String.raw`s\,Y(s) = \frac{{h*p}}{s+{p}}`} /> has its pole on the left, so the theorem applies.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lim_{t\to\infty}y(t) = \lim_{s\to 0} s\cdot\frac{{h*p}}{s(s+{p})} = \lim_{s\to 0}\frac{{h*p}}{s+{p}} = {h}.`} display />
+
+Indeed <M t={String.raw`y(t) = {h} - {h}e^{-{p}t}`} />: it creeps up to <P e="h" /> m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-cruise-hill" params={{ p: { min: 2, max: 6, value: 3 }, d: { min: 2, max: 6, value: 4 } }} answer="-d" difficulty="medium"
+	mistakes={[{ answer: 'd', why: 'Keep the sign: the transform is negative, so the shower cools.' }]}>
+
+Back in the shower: its valve is a simple proportional controller set for 40 °C, and the hot tap downstairs opens at $`t = 0`$. The change in shower temperature, in °C, has transform <M t={String.raw`\Delta T(s) = \dfrac{-{d*p}}{s(s+{p})}`} />. What change does it settle to?
+
+<Hint>
+
+Check the poles of $`s\,\Delta T(s)`$, then let $`s \to 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`s\,\Delta T(s) = \frac{-{d*p}}{s+{p}}`} /> has its pole at <M t={String.raw`-{p}`} />, so the theorem applies: <M t={String.raw`\Delta T(\infty) = -{d*p}/{p} = -{d}`} /> °C. The shower settles at <P e="40 - d" /> °C. A purely proportional controller always leaves such an offset; adding integral action would remove it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-ivt" params={{ a: { min: 2, max: 6, value: 3 } }} answer="a" difficulty="medium"
+	mistakes={[{ answer: 0, why: 'Multiply by $s$ before letting $s \\to \\infty$.' }, { answer: 0.2, why: 'That is $F(0)$. The initial value comes from $sF(s)$ as $s \\to \\infty$.' }]}>
+
+After a diver leaves a springboard, the displacement of the board's tip, in cm, has transform <M t={String.raw`F(s) = \dfrac{{a}s + 1}{s^2 + 2s + 5}`} />. What is the initial displacement $`f(0^+)`$?
+
+<Hint>
+
+Let $`s \to \infty`$ in $`sF(s)`$; only the top powers matter.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f(0^+) = \lim_{s\to\infty}\frac{{a}s^2 + s}{s^2 + 2s + 5} = {a}.`} display />
+
+<P e="a" /> cm, with no inverse transform needed. The poles at $`-1 \pm 2i`$ say the board then wobbles and settles.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Circuits in s">
+
+In the $`s`$-domain an inductor is an impedance $`sL`$ and a capacitor $`\frac{1}{sC}`$, so a switching transient is solved with the same algebra as a DC resistor network.
+
+</Callout>
+
+<Exercise id="lt-combo" params={{ a: { min: 2, max: 9, value: 5 }, b: { min: 2, max: 5, value: 3 }, c: { min: 2, max: 4, value: 2 }, k: { min: 2, max: 6, value: 2 }, w: { min: 2, max: 5, value: 3 } }} answer="a/s - b/(s+c) + k*s/(s^2+w^2)" vars={['s']} difficulty="medium"
+	mistakes={[{ answer: 'a/s - b/(s+c) + k*w/(s^2+w^2)', why: 'Cosine has $s$ on top; $\\omega$ on top is the sine.' }]}>
+
+The voltage in a circuit after switch-on is <M t={String.raw`v(t) = {a} - {b}e^{-{c}t} + {k}\cos {w}t`} />. Find $`V(s)`$. (Any equivalent form is accepted.)
+
+<Hint>
+
+Transform each term from the table.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V(s) = \frac{{a}}{s} - \frac{{b}}{s+{c}} + \frac{{k}s}{s^2+{w^2}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`F(s) = \int_0^\infty f(t)e^{-st}dt`$ converges in a half-plane to the right of the poles.
+- $`e^{at} \leftrightarrow \frac{1}{s-a}`$: a pole at $`a`$. Left half-plane decays, right half-plane grows.
+- $`f' \leftrightarrow sF - f(0)`$, delay $`\leftrightarrow e^{-sT}`$, $`e^{at}f \leftrightarrow F(s-a)`$, convolution $`\leftrightarrow`$ product.
+- $`sF(s)`$ at $`s \to \infty`$ gives the start; at $`s \to 0`$ the end, if it settles.
+
+Next, [solving differential equations with Laplace](/learn/complex-transforms/solving-odes-with-laplace), and getting from $`F(s)`$ back to $`f(t)`$.

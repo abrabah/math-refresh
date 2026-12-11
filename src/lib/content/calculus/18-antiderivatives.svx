@@ -1,0 +1,615 @@
+---
+title: Antiderivatives
+description: Running differentiation backwards, and the + C that comes with it.
+keywords: [antiderivative, indefinite integral, constant of integration, +C, initial value problem, integration rules, power rule, differential equation]
+minutes: 35
+section: Integrals
+prerequisites: [calculus/differentiation-rules, calculus/derivatives-of-trig-exp-log, calculus/higher-derivatives]
+warmup: ['calculus/differentiation-rules#poly-1', 'calculus/differentiation-rules#power-negative', 'calculus/derivatives-of-trig-exp-log#trig-linear']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import AntiderivativeFamily from '#lib/demos/calculus/AntiderivativeFamily.svelte';
+</script>
+
+A submarine under the Arctic ice has no GPS and can't see the stars. It still knows roughly where it is. Inside sit accelerometers that measure acceleration and nothing else, and a computer turns that into velocity, then position.
+
+That's the question this lesson asks: if you know how fast something changes, what is the thing itself? Up to now you've gone from a function to its derivative. Now we go backwards. This is *antidifferentiation*, the first step into integration.
+
+## Running derivatives backwards
+
+Which function has derivative $`2x`$? $`x^2`$, sure. But so do $`x^2 + 5`$ and $`x^2 - \pi`$. Constants vanish when you differentiate, so you can't get them back.
+
+<Callout type="definition" title="Antiderivative">
+
+A function $`F`$ is an *antiderivative* of $`f`$ on an interval $`I`$ if
+
+```math
+F'(x) = f(x) \quad \text{for every } x \text{ in } I.
+```
+
+</Callout>
+
+Could there be something else, not $`x^2`$ plus a constant? No.
+
+<Callout type="theorem" title="All antiderivatives differ by a constant">
+
+If $`F`$ is an antiderivative of $`f`$ on an interval $`I`$, then every antiderivative of $`f`$ on $`I`$ has the form
+
+```math
+F(x) + C
+```
+
+for some constant $`C`$.
+
+</Callout>
+
+If $`G`$ is another one, $`(G - F)' = 0`$ on the interval. By the [Mean Value Theorem](/learn/calculus/extreme-values), zero derivative means constant, so $`G - F = C`$.
+
+So all antiderivatives are vertical shifts of each other: $`f`$ fixes the slope of $`F`$ everywhere, not its height. The grey dashes below show that slope at each point. Drag $`P`$ and exactly one curve of the family goes through it.
+
+<AntiderivativeFamily />
+
+<Callout type="warning" title="The interval matters">
+
+The theorem needs an interval, with no gaps. $`1/x`$ isn't defined at 0, so each half of its domain can take its own constant. Mostly harmless, but it explains a surprise at the end.
+
+</Callout>
+
+## Notation: the indefinite integral
+
+The whole family gets one symbol:
+
+```math
+\int f(x)\,dx = F(x) + C \qquad \text{means} \qquad F'(x) = f(x).
+```
+
+The $`\int`$ is a stretched S, for "sum", and the [next lesson](/learn/calculus/area-and-riemann-sums) explains why. $`f(x)`$ is the *integrand*, $`dx`$ names the *variable of integration*, and $`C`$ is the *constant of integration*. The whole thing is the *indefinite integral*, indefinite because the answer is a family, not a number.
+
+<Callout type="key" title="You can always check your answer">
+
+Integrating is hard. Checking is easy: differentiate your answer and see if the integrand comes back. Do it every time.
+
+</Callout>
+
+## The basic rules
+
+Read any derivative backwards and you have an integral.
+
+| Function $`f(x)`$ | Antiderivative $`\int f(x)\,dx`$ | Check |
+| --- | --- | --- |
+| $`k`$ (a constant) | $`kx + C`$ | $`(kx)' = k`$ |
+| $`x^n`$, $`n \ne -1`$ | $`\dfrac{x^{n+1}}{n+1} + C`$ | $`\left(\frac{x^{n+1}}{n+1}\right)' = x^n`$ |
+| $`\dfrac{1}{x}`$ | $`\ln \lvert x \rvert + C`$ | $`(\ln\lvert x\rvert)' = \frac1x`$ |
+| $`e^x`$ | $`e^x + C`$ | $`(e^x)' = e^x`$ |
+| $`a^x`$ ($`a > 0`$, $`a \ne 1`$) | $`\dfrac{a^x}{\ln a} + C`$ | $`(a^x)' = a^x \ln a`$ |
+| $`\cos x`$ | $`\sin x + C`$ | $`(\sin x)' = \cos x`$ |
+| $`\sin x`$ | $`-\cos x + C`$ | $`(-\cos x)' = \sin x`$ |
+| $`\sec^2 x`$ | $`\tan x + C`$ | $`(\tan x)' = \sec^2 x`$ |
+| $`\dfrac{1}{1 + x^2}`$ | $`\arctan x + C`$ | $`(\arctan x)' = \frac{1}{1+x^2}`$ |
+| $`\dfrac{1}{\sqrt{1 - x^2}}`$ | $`\arcsin x + C`$ | $`(\arcsin x)' = \frac{1}{\sqrt{1-x^2}}`$ |
+
+The power rule is the one to know cold: raise the power by one, divide by the new power. It breaks at $`n = -1`$, and $`\ln\lvert x\rvert`$ fills exactly that gap. The absolute value makes it work for negative $`x`$ too, since $`\frac{d}{dx}\ln(-x) = \frac{-1}{-x} = \frac1x`$.
+
+<Callout type="theorem" title="Linearity of the integral">
+
+```math
+\int k\,f(x)\,dx = k\int f(x)\,dx, \qquad \int \big(f(x) \pm g(x)\big)\,dx = \int f(x)\,dx \pm \int g(x)\,dx.
+```
+
+Constants come out, and sums go term by term.
+
+</Callout>
+
+<Callout type="example" title="A polynomial, term by term">
+
+```math
+\begin{aligned}
+\int (3x^2 - 4x + 5)\,dx &= 3\cdot\frac{x^3}{3} - 4\cdot\frac{x^2}{2} + 5x + C \\
+&= x^3 - 2x^2 + 5x + C.
+\end{aligned}
+```
+
+One $`+C`$ at the end covers all the terms.
+
+</Callout>
+
+<FadedExample title="Integrate 8x³ + 6x − 2">
+<Line answer="2x^4" vars={['x']} prompt="Antiderivative of 8x³:">$`8\cdot\frac{x^4}{4} = 2x^4`$.</Line>
+<Line answer="3x^2" vars={['x']} prompt="Antiderivative of 6x:">$`6\cdot\frac{x^2}{2} = 3x^2`$.</Line>
+<Line>So $`\displaystyle\int (8x^3 + 6x - 2)\,dx = 2x^4 + 3x^2 - 2x + C`$.</Line>
+</FadedExample>
+
+<Exercise id="anti-poly" type="antiderivative" params={{ a: { min: 1, max: 4, value: 2 }, c: { min: 2, max: 9, value: 7 } }} answer="a*x^3 - x^2 + c*x" difficulty="easy"
+	mistakes={[{ answer: '3*a*x^3 - 2*x^2 + c*x', why: 'You raised each power but forgot to divide by the new power.' }]}>
+
+Find <M t={String.raw`\displaystyle\int ({3*a}x^2 - 2x + {c})\,dx`} />. (You may leave out the $`+C`$ when you type your answer.)
+
+<Hint>
+
+Power rule on each term; <P e="c" /> is <M t={'{c}x^0'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int ({3*a}x^2 - 2x + {c})\,dx = {3*a}\cdot\frac{x^3}{3} - 2\cdot\frac{x^2}{2} + {c}x + C = {a}x^3 - x^2 + {c}x + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+### Roots and fractions: rewrite as powers first
+
+The power rule wants $`x^n`$, so rewrite first: $`\sqrt{x} = x^{1/2}`$, $`\sqrt[3]{x^2} = x^{2/3}`$, $`\frac{1}{x^3} = x^{-3}`$.
+
+<Callout type="example" title="Negative and fractional powers">
+
+```math
+\begin{aligned}
+\int \left(\sqrt{x} + \frac{2}{x^3}\right)dx &= \int \left(x^{1/2} + 2x^{-3}\right)dx \\
+&= \frac{x^{3/2}}{3/2} + 2\cdot\frac{x^{-2}}{-2} + C \\
+&= \frac{2}{3}x^{3/2} - \frac{1}{x^2} + C.
+\end{aligned}
+```
+
+</Callout>
+
+<Exercise id="anti-roots" type="antiderivative" params={{ k: { min: 2, max: 9, value: 3 } }} answer="(2/3)x^(3/2) - k/x" difficulty="easy"
+	mistakes={[{ answer: '(2/3)x^(3/2) + k/x', why: 'Check the sign: the new power of $x^{-2}$ is negative, and you divide by it.' }]}>
+
+Find <M t={String.raw`\displaystyle\int \left(\sqrt{x} + \frac{{k}}{x^2}\right)dx`} />.
+
+<Hint>
+
+Write it as <M t={String.raw`x^{1/2} + {k}x^{-2}`} />.
+
+</Hint>
+
+<Hint>
+
+$`\int x^{-2}\,dx = \frac{x^{-1}}{-1}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int \left(x^{1/2} + {k}x^{-2}\right)dx = \frac{x^{3/2}}{3/2} + {k}\cdot\frac{x^{-1}}{-1} + C = \frac23 x^{3/2} - \frac{{k}}{x} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+### There is no product rule for integrals
+
+The classic beginner's mistake:
+
+```math
+\int x \cdot x\,dx \;\ne\; \int x\,dx \cdot \int x\,dx.
+```
+
+The left is $`\frac{x^3}{3} + C`$. The right would give $`\frac{x^4}{4}`$. Same for quotients. Expand or simplify first, and for products that won't expand, wait for [substitution](/learn/calculus/substitution) and [integration by parts](/learn/calculus/integration-by-parts).
+
+<Callout type="example" title="Expand, then integrate">
+
+```math
+\begin{aligned}
+\int (x + 1)^2\,dx &= \int (x^2 + 2x + 1)\,dx = \frac{x^3}{3} + x^2 + x + C, \\[4pt]
+\int \frac{x^3 - 4x}{x}\,dx &= \int (x^2 - 4)\,dx = \frac{x^3}{3} - 4x + C.
+\end{aligned}
+```
+
+</Callout>
+
+<Exercise id="anti-expand" type="antiderivative" params={{ a: { min: 1, max: 4, value: 1 } }} answer="x^5/5 + 2*a*x^3/3 + a^2*x" difficulty="medium"
+	mistakes={[{ answer: '(x^2 + a)^3/3', why: 'Differentiate that and the chain rule adds an extra factor $2x$. Expand first.' }]}>
+
+Find <M t={String.raw`\displaystyle\int (x^2 + {a})^2\,dx`} />.
+
+<Hint>
+
+Expand the square first.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int (x^4 + {2*a}x^2 + {a^2})\,dx = \frac{x^5}{5} + \frac{{2*a}x^3}{3} + {a^2}x + C.`} display />
+
+<M t={String.raw`\frac{(x^2+{a})^3}{3}`} /> is not an answer: the chain rule gives it an extra factor $`2x`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="anti-quotient" type="antiderivative" params={{ k: { min: 1, max: 6, value: 1 } }} answer="x^3/3 - k/x" difficulty="medium"
+	mistakes={[{ answer: '(x^5/5 + k*x)/(x^3/3)', why: "You can't integrate the top and bottom separately. Split the fraction first." }]}>
+
+Find <M t={String.raw`\displaystyle\int \frac{x^4 + {k}}{x^2}\,dx`} />.
+
+<Hint>
+
+Split it into <M t={String.raw`\frac{x^4}{x^2} + \frac{{k}}{x^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int \left(x^2 + {k}x^{-2}\right)dx = \frac{x^3}{3} + {k}\cdot\frac{x^{-1}}{-1} + C = \frac{x^3}{3} - \frac{{k}}{x} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+### Exponentials, logarithms and trig
+
+<Callout type="example" title="Mixing the table entries">
+
+```math
+\int \left(4\cos x - 3e^x + \frac{2}{x}\right)dx = 4\sin x - 3e^x + 2\ln\lvert x\rvert + C.
+```
+
+Watch the sign on $`\int \sin x\,dx = -\cos x`$. If in doubt, differentiate $`-\cos x`$ and you get $`+\sin x`$ back.
+
+</Callout>
+
+<Exercise id="anti-mixed" type="antiderivative" params={{ a: { min: 2, max: 7, value: 5 }, b: { min: 2, max: 6, value: 2 } }} answer="a*sin(x) + b*e^x - ln(x)" difficulty="medium"
+	mistakes={[{ answer: '-a*sin(x) + b*e^x - ln(x)', why: 'Check the sign of the sine term by differentiating it.' }]}>
+
+Find <M t={String.raw`\displaystyle\int \left({a}\cos x + {b}e^x - \frac{1}{x}\right)dx`} /> for $`x > 0`$.
+
+<Hint>
+
+Three rows of the table: $`\cos x`$, $`e^x`$ and $`\frac1x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int \left({a}\cos x + {b}e^x - \frac1x\right)dx = {a}\sin x + {b}e^x - \ln x + C.`} display />
+
+For $`x > 0`$, $`\ln\lvert x\rvert = \ln x`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="two-answers" difficulty="medium">
+
+Ana and Ben both compute $`\displaystyle\int 2\sin x\cos x\,dx`$. Ana gets $`\sin^2 x + C`$. Ben gets $`-\cos^2 x + C`$. Who is right?
+
+<Choice why="Differentiate Ben's answer too: the chain rule gives $2\cos x \sin x$.">Only Ana</Choice>
+<Choice why="Differentiate Ana's answer too: the chain rule gives $2\sin x \cos x$.">Only Ben</Choice>
+<Choice correct why="They differ by a constant, which the $+C$ absorbs.">Both of them</Choice>
+<Choice why="Each one differentiates back to $2\sin x\cos x$, so each is an antiderivative.">Neither</Choice>
+
+<Hint>
+
+Differentiate both answers.
+
+</Hint>
+
+<Hint>
+
+Remember $`\sin^2 x + \cos^2 x = 1`$.
+
+</Hint>
+
+<Solution>
+
+Both differentiate to $`2\sin x\cos x`$. And $`\sin^2 x = -\cos^2 x + 1`$, so they differ by the constant 1, which $`C`$ swallows. Correct answers can look very different.
+
+</Solution>
+
+</Exercise>
+
+## Initial value problems
+
+To pick one member of the family you need one more fact: the function's value at a single point. That's what dragging $`P`$ did.
+
+<Callout type="definition" title="Initial value problem">
+
+An *initial value problem* (IVP) asks for a function $`y(x)`$ with
+
+```math
+\frac{dy}{dx} = f(x) \qquad\text{and}\qquad y(x_0) = y_0.
+```
+
+The first equation is a (very simple) *differential equation*: an equation involving a derivative. The second is the *initial condition*.
+
+</Callout>
+
+Integrate to get the $`+C`$ family, then use the condition to find $`C`$.
+
+<Callout type="example" title="Solving an IVP">
+
+Find $`f`$ if $`f'(x) = 3x^2 - 2`$ and $`f(1) = 4`$.
+
+Integrating gives $`f(x) = x^3 - 2x + C`$. Then $`1 - 2 + C = 4`$, so $`C = 5`$ and $`f(x) = x^3 - 2x + 5`$.
+
+</Callout>
+
+<Exercise id="ivp-first" params={{ K: { min: 3, max: 9, value: 5 } }} answer="2x^2 - 3x + K - 2" difficulty="easy"
+	mistakes={[{ answer: '2x^2 - 3x + K', why: '$C$ is not $f(2)$ itself: put $x = 2$ into your antiderivative first.' }]}>
+
+Find $`f(x)`$ if $`f'(x) = 4x - 3`$ and <M t={'f(2) = {K}'} />.
+
+<Hint>
+
+Start from $`2x^2 - 3x + C`$.
+
+</Hint>
+
+<Hint>
+
+Put $`x = 2`$ and set it equal to <P e="K" />.
+
+</Hint>
+
+<Solution>
+
+<M t={'f(2) = 8 - 6 + C = {K}'} />, so <M t={'C = {K - 2}'} /> and
+
+<M t={'f(x) = 2x^2 - 3x + {K - 2}.'} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sunflower" params={{ w: { list: [9, 4, 16], value: 9 }, h: { list: [10, 15, 20], value: 10 } }} answer="4*w^1.5 + h" unit="cm" difficulty="medium"
+	mistakes={[{ answer: '4*w^1.5', why: "Don't forget the circumference it started with." }]}>
+
+A giant pumpkin measures <P e="h" /> cm round, and its circumference grows at $`h'(t) = 6\sqrt{t}`$ cm per week, $`t`$ weeks later. How big round is it after <P e="w" /> weeks?
+
+<Hint>
+
+$`\int 6t^{1/2}\,dt = 4t^{3/2} + C`$, and <M t={'h(0) = {h}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'h(t) = 4t^{3/2} + {h}'} />, so <M t={String.raw`h({w}) = 4 \cdot {w^1.5} + {h} = {4*w^1.5 + h}`} /> cm. Check: $`\frac{d}{dt}4t^{3/2} = 6t^{1/2}`$.
+
+</Solution>
+
+</Exercise>
+
+### Two steps back: second derivatives
+
+Know $`f''`$ and you integrate twice, picking up two constants. So you need two facts, usually $`f'(x_0)`$ and $`f(x_0)`$.
+
+<Callout type="example" title="Integrating twice">
+
+Find $`f`$ if $`f''(x) = 6x`$, $`f'(0) = 1`$ and $`f(0) = 2`$.
+
+```math
+\begin{aligned}
+f'(x) &= 3x^2 + C_1, & f'(0) = C_1 = 1 &\;\Rightarrow\; f'(x) = 3x^2 + 1, \\
+f(x) &= x^3 + x + C_2, & f(0) = C_2 = 2 &\;\Rightarrow\; f(x) = x^3 + x + 2.
+\end{aligned}
+```
+
+Find each constant as soon as it appears. The algebra stays tidy.
+
+</Callout>
+
+<Exercise id="ivp-second" answer="x^4 + x^2 - x + 3" difficulty="medium"
+	mistakes={[{ answer: 'x^4 + x^2 + 3', why: 'The first constant gets integrated too: $C_1$ becomes $C_1 x$.' }]}>
+
+Find $`f(x)`$ if $`f''(x) = 12x^2 + 2`$, $`f'(0) = -1`$ and $`f(0) = 3`$.
+
+<Hint>
+
+Integrate once and use $`f'(0) = -1`$ before going further.
+
+</Hint>
+
+<Hint>
+
+You should have $`f'(x) = 4x^3 + 2x - 1`$.
+
+</Hint>
+
+<Solution>
+
+$`f'(x) = 4x^3 + 2x + C_1`$ with $`C_1 = -1`$. Then $`f(x) = x^4 + x^2 - x + C_2`$ with $`C_2 = 3`$:
+
+```math
+f(x) = x^4 + x^2 - x + 3.
+```
+
+</Solution>
+
+<Steps>
+<Step answer="4x^3 + 2x - 1" vars={['x']}>Integrate once and use $`f'(0) = -1`$: what is $`f'(x)`$?</Step>
+<Step answer={3}>After integrating again, what is the constant $`C_2`$?</Step>
+</Steps>
+
+</Exercise>
+
+### Motion: from acceleration to position
+
+This is the submarine's problem. Position, velocity and acceleration are linked by
+
+```math
+v(t) = s'(t), \qquad a(t) = v'(t),
+```
+
+so velocity is an antiderivative of acceleration, and position one of velocity. The starting velocity and position fix the constants.
+
+<Callout type="example" title="A model rocket coasting">
+
+A model rocket's motor burns out 2 m up, with the rocket climbing straight up at 14.7 m/s. From then on it coasts with $`a = -9.8`$ m/s² (ignoring air resistance).
+
+```math
+\begin{aligned}
+v(t) &= \int -9.8\,dt = -9.8t + C_1, & v(0) = 14.7 &\;\Rightarrow\; v(t) = 14.7 - 9.8t, \\
+s(t) &= \int (14.7 - 9.8t)\,dt = 14.7t - 4.9t^2 + C_2, & s(0) = 2 &\;\Rightarrow\; s(t) = 2 + 14.7t - 4.9t^2.
+\end{aligned}
+```
+
+It stops rising when $`v = 0`$, at $`t = 1.5`$ s, at a height of $`s(1.5) = 13.025`$ m.
+
+With constant $`a`$ in general you get $`s(t) = s_0 + v_0 t + \tfrac12 a t^2`$. That physics-class formula is just two antiderivatives.
+
+</Callout>
+
+<FunctionPlot
+	fns={[
+		{ fn: 's0 + v0*x - 4.9*x^2', label: 'height s(t)', domain: [0, 6] },
+		{ fn: 'v0 - 9.8*x', label: 'velocity v(t)', dash: true, domain: [0, 6] }
+	]}
+	params={{ v0: { min: 0, max: 25, value: 14.7, step: 0.1, label: 'v_0' }, s0: { min: 0, max: 20, value: 2, step: 0.5, label: 's_0' } }}
+	bbox={[-0.5, 35, 6, -25]}
+	caption="New starting values pick a new member of the family. The height peaks where the velocity crosses zero."
+/>
+
+<Exercise id="throw-height" params={{ u: { list: [19.6, 9.8, 14.7, 24.5], value: 19.6 } }} answer="u^2/19.6" unit="m" difficulty="medium"
+	mistakes={[
+		{ answer: 'u/9.8', why: 'That is the time to the top, in seconds; put it into $s(t)$.' },
+		{ answer: 'u^2/9.8', why: 'Integrating $-9.8$ twice gives $-4.9t^2$, not $-9.8t^2$.' }
+	]}>
+
+A stomp rocket is fired straight up from the ground at <P e="u" /> m/s. With $`a = -9.8`$ m/s² and no air resistance, how high does it go?
+
+<Hint>
+
+Use <M t={'v(0) = {u}'} /> and $`s(0) = 0`$.
+
+</Hint>
+
+<Hint>
+
+The top is where $`v(t) = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'v(t) = {u} - 9.8t'} /> and <M t={'s(t) = {u}t - 4.9t^2'} />. $`v = 0`$ at <M t={'t = {u/9.8}'} /> s, so
+
+<M t={String.raw`s({u/9.8}) = {u^2/9.8} - {u^2/19.6} = {u^2/19.6} \text{ m}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="moon-hammer" params={{ H: { list: [1.6, 1.2, 1.4, 1.8], value: 1.6 } }} answer="sqrt(H/0.81)" unit="s" difficulty="medium"
+	mistakes={[{ answer: 'H/0.81', why: 'That is $t^2$, not $t$.' }]}>
+
+On Apollo 15 in 1971, David Scott dropped a hammer and a feather on the Moon, and they landed together. Suppose the hammer falls from rest from a height of <P e="H" /> m, with the Moon's $`a = -1.62`$ m/s². How long does it take to land?
+
+<Hint>
+
+<M t={'s(t) = {H} - 0.81t^2'} />. Set it to zero.
+
+</Hint>
+
+<Solution>
+
+$`v(t) = -1.62t`$ and <M t={'s(t) = {H} - 0.81t^2'} />. $`s = 0`$ when <M t={String.raw`t^2 = \frac{{H}}{0.81}`} />, so <M t={String.raw`t \approx {sqrt(H/0.81)}`} digits={2} /> s. On Earth it would take <P e="sqrt(H/4.9)" digits={2} /> s, which is why the footage looks like slow motion.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="braking-distance" params={{ u: { list: [30, 20, 25, 15], value: 30 }, d: { list: [6, 4, 5], value: 6 } }} answer="u^2/(2*d)" unit="m" difficulty="medium"
+	mistakes={[
+		{ answer: 'u/d', why: 'That is how long it takes to stop, in seconds; the question asks how far.' },
+		{ answer: 'u^2/d', why: 'Integrating $-a$ gives $-\\tfrac{a}{2}t^2$ in $s(t)$: check the half.' }
+	]}>
+
+A roller coaster train enters the magnetic brake run at <P e="u" /> m/s (<P e="3.6*u" /> km/h) and slows at a constant <P e="d" /> m/s². How far does it travel before it stops?
+
+<Hint>
+
+Take <M t={'a = -{d}'} />, <M t={'v(0) = {u}'} />, $`s(0) = 0`$.
+
+</Hint>
+
+<Hint>
+
+Evaluate $`s`$ when $`v(t) = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'v(t) = {u} - {d}t'} /> is zero at <M t={'t = {u/d}'} digits={2} /> s, and <M t={'s(t) = {u}t - {d/2}t^2'} />, so
+
+<M t={String.raw`s({u/d}) = {u^2/(2*d)} \text{ m}.`} digits={2} display />
+
+Distance goes with the square of speed: from <P e="u/2" /> m/s the train would need only <P e="u^2/(8*d)" digits={2} /> m.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Why the submarine drifts">
+
+Integrate accelerometer readings twice and every tiny error gets integrated twice too. Position errors pile up over time, so inertial systems need regular fixes from GPS or the stars.
+
+</Callout>
+
+<Exercise id="marginal-cost" params={{ S: { list: [2000, 1500, 3000], value: 2000 }, H: { list: [100, 50, 200, 150], value: 100 } }} answer="50*H - 0.01*H^2 + S" unit="€" difficulty="medium"
+	mistakes={[{ answer: '50*H - 0.01*H^2', why: 'That counts only the new pledges; add what was there at launch.' }]}>
+
+A crowdfunding campaign opens with <M t={'C(0) = {S}'} /> euros already pledged by friends. After that, pledges arrive at $`C'(q) = 50 - 0.02q`$ euros per hour, $`q`$ hours after launch. What is the total <M t={'C({H})'} /> after <P e="H" /> hours?
+
+<Hint>
+
+Integrate and use <M t={'C(0) = {S}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'C(q) = 50q - 0.01q^2 + {S}'} />, so
+
+<M t={String.raw`C({H}) = {50*H} - {0.01*H^2} + {S} = {50*H - 0.01*H^2 + S} \text{ euros}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-constant" difficulty="hard">
+
+The general antiderivative of $`\frac1x`$ is usually written $`\ln\lvert x\rvert + C`$. Explain why
+
+```math
+G(x) = \begin{cases} \ln\lvert x\rvert + 1 & x < 0 \\ \ln\lvert x\rvert - 4 & x > 0 \end{cases}
+```
+
+is also an antiderivative of $`\frac1x`$, and why that doesn't break the theorem that antiderivatives differ by a constant.
+
+<Hint>
+
+Differentiate $`G`$ on each side of 0.
+
+</Hint>
+
+<Hint>
+
+What does the theorem assume about where $`F' = f`$?
+
+</Hint>
+
+<Solution>
+
+On each side, $`G`$ is $`\ln\lvert x\rvert`$ plus a constant, so $`G' = \frac1x`$ wherever $`x \ne 0`$.
+
+$`G - \ln\lvert x\rvert`$ is 1 on the left and $`-4`$ on the right, not one constant. But the theorem is about an interval, and $`\frac1x`$ lives on two. Strictly there's one constant per side; in practice we work on one side and write a single $`+C`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+An antiderivative of $`f`$ is any $`F`$ with $`F' = f`$, and on an interval they're all $`F + C`$. Check every answer by differentiating.
+
+Know the power rule and the table, integrate sums term by term, and expand products first, because there's no product rule. An initial condition fixes $`C`$; knowing $`f''`$ takes two.
+
+Next, a completely different question: [how big is the area under a curve?](/learn/calculus/area-and-riemann-sums) It turns out to have the same answer.

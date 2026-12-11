@@ -1,0 +1,568 @@
+---
+title: Mixed Problems
+description: Harder problems that make you pick and chain tools from across the whole module.
+keywords: [mixed problems, review, interleaving, phasors, Laplace, Fourier, DFT, aliasing, z-transform, stability, transfer function]
+minutes: 60
+section: Mixed problems
+prerequisites: [complex-transforms/z-transform-and-discrete-systems, complex-transforms/transfer-functions-and-stability, complex-transforms/phasors-and-ac-circuits]
+warmup: ['complex-transforms/transfer-functions-and-stability#tf-wn-zeta', 'complex-transforms/z-transform-and-discrete-systems#z-tf', 'complex-transforms/phasors-and-ac-circuits#series-rl']
+---
+
+<script>
+	import { Exercise, Hint, Solution, P, M, Steps, Step } from '#components';
+	import CircuitDiagram from '#lib/demos/complex-transforms/CircuitDiagram.svelte';
+	import MassSpringDamper from '#lib/demos/complex-transforms/MassSpringDamper.svelte';
+	import FeedbackLoop from '#lib/demos/complex-transforms/FeedbackLoop.svelte';
+</script>
+
+Each problem below needs two or more ideas from different lessons, and none of them tells you which. That choice is half the work. Have a real go before you open a hint; the hints point at a strategy, not the answer.
+
+## Circuits and sinusoids
+
+<Exercise id="mix-1" answer={[5, -60]} tol={0.003} builds={['complex-transforms/powers-and-roots-of-complex-numbers', 'complex-transforms/phasors-and-ac-circuits', 'complex-transforms/polar-form-and-eulers-formula']} difficulty="medium"
+	mistakes={[{ answer: [5, 120], why: 'The leftover is $(5 - 10)\\angle 120^\\circ$, a negative multiple: making it positive turns the angle by $180^\\circ$.' }]}>
+
+In a three-way tug of war, three ropes tied to one ring pull in directions $`120^\circ`$ apart. As complex numbers, in units of 100 N, the pulls are $`10\angle 0^\circ`$, $`10\angle{-120^\circ}`$ and $`5\angle 120^\circ`$. The ring feels their sum. Find the net pull. Type `size, direction in degrees`.
+
+<Steps>
+<Step answer={0}>What is $`10\angle 0^\circ + 10\angle{-120^\circ} + 10\angle 120^\circ`$?</Step>
+<Step answer={-5}>So the net pull is $`c\angle 120^\circ`$ for which real number $`c`$?</Step>
+</Steps>
+
+<Hint>
+
+A balanced set would sum to zero, like the cube roots of unity.
+
+</Hint>
+
+<Hint>
+
+Write the pulls as a balanced set of 10 plus whatever is left over.
+
+</Hint>
+
+<Solution>
+
+The balanced part $`10\angle 0^\circ + 10\angle{-120^\circ} + 10\angle 120^\circ`$ is $`10`$ times the sum of the cube roots of unity, which is $`0`$. What's left is
+
+```math
+\mathbf F = (5 - 10)\angle 120^\circ = -5\angle 120^\circ = 5\angle{-60^\circ}.
+```
+
+Multiplying by $`-1`$ adds $`180^\circ`$: $`120^\circ + 180^\circ = 300^\circ \equiv -60^\circ`$. The ring slides away from the weak team with a net 500 N.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" answer={[4, -143.13010235415598]} tol={0.003} builds={['complex-transforms/phasors-and-ac-circuits', 'complex-transforms/polar-form-and-eulers-formula', 'complex-transforms/complex-numbers']} difficulty="medium"
+	mistakes={[{ answer: [4, -53.13010235415598], why: 'That phase is the current\'s. The capacitor\'s impedance adds its own $-90^\\circ$.' }]}>
+
+A series circuit has $`R = 30\ \Omega`$, $`L = 60`$ mH and $`C = 50\ \mu\text{F}`$, driven by $`v(t) = 10\cos(1000t)`$ V. Find the phasor of the voltage across the capacitor. Type `amplitude, phase in degrees`.
+
+<CircuitDiagram layout="series" source={['10 cos(1000', { v: 't' }, ') V']} parts={[{ kind: 'R', label: '30 Ω' }, { kind: 'L', label: '60 mH' }, { kind: 'C', label: '50 µF', measure: [{ v: 'v' }, { sub: 'C' }] }]} alt="An AC source 10 cos(1000t) volts in a single loop with a 30 ohm resistor, a 60 millihenry inductor and a 50 microfarad capacitor in series. The voltage v C across the capacitor is marked." caption="A series RLC loop; the question asks for the voltage across the capacitor only." />
+
+<Steps>
+<Step answer={[30, 40]} unit="Ω">What is the total impedance $`Z`$? Type `re, im`.</Step>
+<Step answer={0.2} unit="A">What is the amplitude of the current?</Step>
+</Steps>
+
+<Hint>
+
+Get both reactances at $`\omega = 1000`$ rad/s, then the total impedance.
+
+</Hint>
+
+<Hint>
+
+Current first, then multiply by the capacitor's own impedance; polar form makes both steps a divide and a multiply.
+
+</Hint>
+
+<Solution>
+
+$`X_L = 1000 \cdot 0.06 = 60\ \Omega`$ and $`X_C = \dfrac{1}{1000 \cdot 50\times 10^{-6}} = 20\ \Omega`$, so
+
+```math
+\begin{aligned}
+Z &= 30 + j(60 - 20) = 30 + 40j = 50\angle 53.13^\circ\ \Omega,\\
+\mathbf I &= \frac{10\angle 0^\circ}{50\angle 53.13^\circ} = 0.2\angle{-53.13^\circ}\text{ A},\\
+\mathbf V_C &= \mathbf I \cdot (-20j) = 0.2\angle{-53.13^\circ}\cdot 20\angle{-90^\circ} = 4\angle{-143.13^\circ}\text{ V}.
+\end{aligned}
+```
+
+The capacitor voltage lags the current by $`90^\circ`$, as it must.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" answer={0.1} builds={['complex-transforms/polar-form-and-eulers-formula', 'complex-transforms/powers-and-roots-of-complex-numbers', 'complex-transforms/fourier-series']} difficulty="medium"
+	mistakes={[{ answer: 0.25, why: 'That is an amplitude, not a power. Power goes as amplitude squared.' }, { answer: '1/9', why: 'That compares the third harmonic with the fundamental only; divide by the total power.' }]}>
+
+A badly biased amplifier stage cubes its input, so a pure tone $`\cos(\omega t)`$ comes out as $`\cos^3(\omega t)`$. What fraction of the output's average power sits in the third harmonic?
+
+<Steps>
+<Step answer={[0.75, 0.25]}>Write $`\cos^3\theta = A\cos\theta + B\cos 3\theta`$. Enter $`A, B`$.</Step>
+<Step answer={0.3125}>What is the output's total average power, $`(A^2 + B^2)/2`$?</Step>
+</Steps>
+
+<Hint>
+
+Write $`\cos\theta`$ with exponentials and expand the cube, or use De Moivre's triple-angle identity.
+
+</Hint>
+
+<Hint>
+
+Once you have the harmonic amplitudes, power goes as amplitude squared.
+
+</Hint>
+
+<Solution>
+
+With $`\cos\theta = \frac12(e^{i\theta} + e^{-i\theta})`$,
+
+```math
+\cos^3\theta = \tfrac18\left(e^{3i\theta} + 3e^{i\theta} + 3e^{-i\theta} + e^{-3i\theta}\right) = \tfrac34\cos\theta + \tfrac14\cos 3\theta.
+```
+
+Each cosine of amplitude $`a`$ carries power $`a^2/2`$, so the fraction is
+
+```math
+\frac{(1/4)^2}{(3/4)^2 + (1/4)^2} = \frac{1/16}{10/16} = 0.1.
+```
+
+Ten per cent of the power is distortion: a very audible amount.
+
+</Solution>
+
+</Exercise>
+
+## Continuous systems
+
+<Exercise id="mix-4" answer={[4.931969619160719, -80.53767779197439]} tol={0.003} builds={['complex-transforms/transfer-functions-and-stability', 'complex-transforms/phasors-and-ac-circuits', 'complex-transforms/polar-form-and-eulers-formula']} difficulty="hard"
+	mistakes={[{ answer: [1.6439898730535731, -80.53767779197439], why: 'That is the gain alone. Multiply by the swell\'s own amplitude.' }]}>
+
+A simple model of a small boat relates its roll angle to the tilt the waves try to give it by $`H(s) = \dfrac{10}{s^2 + 2s + 10}`$. A regular swell tilts it by $`3\cos(3t)`$ degrees. Find the steady-state roll. Type `amplitude in degrees, phase in degrees`.
+
+<Steps>
+<Step answer={[1, 6]}>Write the denominator $`(3j)^2 + 2(3j) + 10`$ as `re, im`.</Step>
+<Step answer="10/sqrt(37)">What is $`\lvert H(3j)\rvert`$?</Step>
+</Steps>
+
+<Hint>
+
+A sinusoid at $`\omega`$ goes through an LTI system as a phasor multiplied by $`H(j\omega)`$.
+
+</Hint>
+
+<Hint>
+
+Evaluate $`H(3j)`$ and convert it to polar form.
+
+</Hint>
+
+<Solution>
+
+```math
+H(3j) = \frac{10}{(3j)^2 + 2(3j) + 10} = \frac{10}{1 + 6j}.
+```
+
+Its modulus is $`10/\sqrt{37} = 1.644`$ and its angle is $`-\arctan 6 = -80.54^\circ`$. So
+
+```math
+\text{roll} = 3 \cdot 1.644\angle{-80.54^\circ} = 4.93\angle{-80.54^\circ},
+```
+
+so the boat rolls $`\pm 4.93^\circ`$. The wave frequency is close to $`\omega_n = \sqrt{10} \approx 3.16`$ rad/s, so the boat rolls more than the waves alone would tilt it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-5" answer="2 - e^(-2t)*(2*cos(3t) + (4/3)*sin(3t))" vars={['t']} builds={['complex-transforms/solving-odes-with-laplace', 'complex-transforms/laplace-transform', 'differential-equations/mechanical-and-electrical-vibrations']} difficulty="hard">
+
+A gymnast steps gently onto the middle of a trampoline and stands still. Her weight is a constant load from $`t = 0`$, and the bed's sag $`x`$ (in units of 10 cm, time in tenths of a second) obeys
+
+```math
+x'' + 4x' + 13x = 26, \qquad x(0) = 0,\ x'(0) = 0.
+```
+
+<MassSpringDamper m="1" k="13" c="4" disp="x" force="26" caption="Mass 1, damping 4, stiffness 13, and a constant force 26 switched on at t = 0." />
+
+Find $`x(t)`$, the bobbing she rides out before the bed is still.
+
+<Steps>
+<Step answer="26/(s*(s^2+4s+13))" vars={['s']}>What is $`X(s)`$?</Step>
+<Step answer={2}>In the split $`X(s) = \frac{A}{s} + \cdots`$, what is $`A`$?</Step>
+<Step answer={[2, 3]}>Write $`s^2 + 4s + 13 = (s + a)^2 + b^2`$ with $`b > 0`$. Enter $`a, b`$.</Step>
+</Steps>
+
+<Hint>
+
+Transform, solve for $`X(s)`$, and split it into a step term plus a term with the quadratic denominator.
+
+</Hint>
+
+<Hint>
+
+Complete the square in the quadratic so the terms match the damped cosine and sine pairs.
+
+</Hint>
+
+<Solution>
+
+With zero initial conditions, $`(s^2 + 4s + 13)X = \dfrac{26}{s}`$, so
+
+```math
+X(s) = \frac{26}{s(s^2 + 4s + 13)} = \frac{2}{s} - \frac{2s + 8}{s^2 + 4s + 13}.
+```
+
+(Cover-up gives the $`2/s`$; the rest follows from matching $`s^2`$ and $`s`$ coefficients.) Write $`s^2 + 4s + 13 = (s+2)^2 + 9`$ and $`2s + 8 = 2(s+2) + 4`$:
+
+```math
+X(s) = \frac{2}{s} - \frac{2(s+2)}{(s+2)^2 + 9} - \frac{4}{3}\cdot\frac{3}{(s+2)^2 + 9},
+```
+
+```math
+x(t) = 2 - e^{-2t}\left(2\cos 3t + \tfrac43\sin 3t\right).
+```
+
+Check: $`x(0) = 0`$, $`x'(0) = 4 - 4 = 0`$, and $`x \to 2`$ (a 20 cm sag), matching the final value theorem. The $`e^{-2t}`$ envelope is why she bobs for a moment before she's still.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-6" answer={[0.6931471805599453, 0.5]} builds={['complex-transforms/signals-and-systems', 'complex-transforms/solving-odes-with-laplace', 'calculus/extreme-values']} difficulty="hard">
+
+Hydrologists treat a stream as a linear system from rainfall to flow. Say a small stream's impulse response is $`h(t) = 2e^{-2t}`$ ($`t \ge 0`$, in hours), and a storm's rainfall rate tails off as $`x(t) = e^{-t}`$ for $`t \ge 0`$ (zero before), in matching units. When does the stream's flow peak, and how high? Type `time, peak value`.
+
+<Steps>
+<Step answer="2e^(-t) - 2e^(-2t)" vars={['t']}>What is the flow $`y(t)`$?</Step>
+<Step answer={0.5}>At the peak, what is $`e^{-t}`$?</Step>
+</Steps>
+
+<Hint>
+
+The output is $`h * x`$; the Laplace transform turns that convolution into a product.
+
+</Hint>
+
+<Hint>
+
+Once you have $`y(t)`$, set $`y'(t) = 0`$.
+
+</Hint>
+
+<Solution>
+
+```math
+Y(s) = \frac{2}{s+2}\cdot\frac{1}{s+1} = \frac{2}{s+1} - \frac{2}{s+2}, \qquad y(t) = 2e^{-t} - 2e^{-2t}.
+```
+
+Then $`y'(t) = -2e^{-t} + 4e^{-2t} = 0`$ gives $`e^{-t} = \tfrac12`$, so $`t = \ln 2 \approx 0.693`$ and
+
+```math
+y(\ln 2) = 2\cdot\tfrac12 - 2\cdot\tfrac14 = 0.5.
+```
+
+The flow peaks about 42 minutes in, at half the rain's peak rate: the catchment smooths the storm out.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-7" answer={0.25} builds={['complex-transforms/transfer-functions-and-stability', 'complex-transforms/laplace-transform']} difficulty="hard">
+
+A satellite-tracking dish is driven by a motor with $`G(s) = \dfrac{K}{s(s+4)}`$ in a unity-feedback loop. Choose $`K`$ so the closed loop has damping ratio $`\zeta = 0.5`$. With that $`K`$, the satellite moves across the sky as a ramp $`r(t) = t`$ (in degrees, $`t`$ in seconds). What is the steady-state pointing error, in degrees?
+
+<FeedbackLoop controller={null} plant="K/(s(s+4))" caption="Unity feedback: the error e = r − y drives the motor directly." />
+
+<Steps>
+<Step answer={4} unit="rad/s">The closed-loop denominator is $`s^2 + 4s + K`$. With $`\zeta = 0.5`$, what is $`\omega_n`$?</Step>
+<Step answer={16}>So what is $`K`$?</Step>
+</Steps>
+
+<Hint>
+
+Find the closed-loop denominator and match it to $`s^2 + 2\zeta\omega_n s + \omega_n^2`$.
+
+</Hint>
+
+<Hint>
+
+The error is $`E = R/(1 + G)`$; the final value theorem gives its limit without inverting.
+
+</Hint>
+
+<Solution>
+
+The closed-loop denominator is $`s^2 + 4s + K`$. Matching, $`2\zeta\omega_n = 4`$ with $`\zeta = 0.5`$ gives $`\omega_n = 4`$, so $`K = 16`$.
+
+For the error, $`R = 1/s^2`$ and
+
+```math
+E(s) = \frac{1}{s^2}\cdot\frac{s(s+4)}{s^2 + 4s + 16}, \qquad e_{ss} = \lim_{s\to 0} sE(s) = \lim_{s\to 0}\frac{s+4}{s^2 + 4s + 16} = \frac{4}{16} = 0.25.
+```
+
+The dish lags a quarter of a degree behind. Raising $`K`$ shrinks the lag but costs damping.
+
+</Solution>
+
+</Exercise>
+
+## Spectra and sampling
+
+<Exercise id="mix-8" answer={0.5} builds={['complex-transforms/fourier-transform', 'calculus/improper-integrals']} difficulty="medium"
+	mistakes={[{ answer: '1/8', why: 'That is the energy in the band. The question asks for a fraction of the total.' }]}>
+
+A sensor emits the pulse $`x(t) = e^{-2t}`$ for $`t \ge 0`$ (zero before). The cable to the logger passes only frequencies $`\lvert\omega\rvert < 2`$ rad/s, like an ideal low-pass filter. What fraction of the pulse's energy gets through?
+
+<Steps>
+<Step answer={0.25}>What is the pulse's total energy, $`\int_0^\infty x(t)^2\,dt`$?</Step>
+<Step answer="1/8">What energy lies in the band $`\lvert\omega\rvert < 2`$?</Step>
+</Steps>
+
+<Hint>
+
+Total energy is easiest in the time domain; the energy in a band needs Parseval's theorem.
+
+</Hint>
+
+<Hint>
+
+You'll need $`\int \dfrac{d\omega}{a^2 + \omega^2} = \dfrac1a \arctan\dfrac{\omega}{a}`$.
+
+</Hint>
+
+<Solution>
+
+Total energy: $`\int_0^\infty e^{-4t}\,dt = \tfrac14`$.
+
+With $`X(\omega) = \dfrac{1}{2 + j\omega}`$, $`\lvert X\rvert^2 = \dfrac{1}{4 + \omega^2}`$, and the energy inside the band is
+
+```math
+\frac{1}{2\pi}\int_{-2}^{2} \frac{d\omega}{4 + \omega^2} = \frac{1}{2\pi}\cdot\frac12\Big[\arctan\tfrac{\omega}{2}\Big]_{-2}^{2} = \frac{1}{2\pi}\cdot\frac12\cdot\frac{\pi}{2} = \frac18.
+```
+
+Fraction: $`\dfrac{1/8}{1/4} = 0.5`$. Cutting off at $`\omega = a`$ keeps exactly half the energy of $`e^{-at}`$, whatever $`a`$ is.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-9" answer={[100, 300, 500, 700, 900]} type="set" unit="Hz" builds={['complex-transforms/fourier-series', 'complex-transforms/discrete-fourier-transform-and-fft']} difficulty="hard"
+	mistakes={[{ answer: [300, 900], why: 'The higher harmonics don\'t vanish: sampling folds them back into 0 to 1000 Hz.' }]}>
+
+A 300 Hz square wave from a switching power supply leaks into a data logger that samples at 2000 Hz with no anti-aliasing filter. Which frequencies between 0 and 1000 Hz appear in the logger's spectrum? List them all.
+
+<Steps>
+<Step answer={[300, 900, 1500, 2100]} type="set" unit="Hz">Which frequencies below 2500 Hz does the square wave contain?</Step>
+<Step answer={100} unit="Hz">Where does the 2100 Hz harmonic appear after sampling?</Step>
+<Step answer={500} unit="Hz">And the 1500 Hz harmonic?</Step>
+</Steps>
+
+<Hint>
+
+First, which frequencies does a square wave actually contain?
+
+</Hint>
+
+<Hint>
+
+Fold each one into the range 0 to 1000 Hz: subtract the nearest multiple of 2000 Hz and take the absolute value.
+
+</Hint>
+
+<Hint>
+
+The aliases start repeating after a while, so you don't need infinitely many harmonics.
+
+</Hint>
+
+<Solution>
+
+A square wave has only odd harmonics: 300, 900, 1500, 2100, 2700, 3300, ... Hz. Folding with $`f_s = 2000`$ Hz:
+
+| Harmonic | 300 | 900 | 1500 | 2100 | 2700 | 3300 | 3900 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Appears at | 300 | 900 | 500 | 100 | 700 | 700 | 100 |
+
+After that the pattern repeats. So the spectrum shows 100, 300, 500, 700 and 900 Hz. The 100 Hz line is the 7th harmonic in disguise, below the true fundamental.
+
+</Solution>
+
+</Exercise>
+
+## Discrete systems
+
+<Exercise id="mix-10" answer="2^(-n/2)*(cos(n*pi/4) + sin(n*pi/4))" vars={['n']} domain={[0, 10]} builds={['complex-transforms/z-transform-and-discrete-systems', 'complex-transforms/polar-form-and-eulers-formula', 'complex-transforms/solving-odes-with-laplace']} difficulty="hard">
+
+A video game's follow camera smooths its motion with the recurrence below, run once per frame: $`x[n]`$ is a jolt from the player and $`y[n]`$ is how far the camera moves.
+
+```math
+y[n] = y[n-1] - \tfrac12\,y[n-2] + x[n].
+```
+
+A single-frame jolt is an impulse. Find the camera's impulse response $`h[n]`$ in closed form, for $`n \ge 0`$.
+
+<Steps>
+<Step answer={['1/sqrt(2)', 'pi/4']}>Enter the modulus and the angle (radians) of the pole of $`H(z)`$ with positive imaginary part.</Step>
+<Step answer={[0.5, -0.5]}>What is the residue of $`H(z)/z`$ at that pole? Type `re, im`.</Step>
+</Steps>
+
+<Hint>
+
+Get $`H(z)`$ and find its poles; write them in polar form.
+
+</Hint>
+
+<Hint>
+
+Partial fractions on $`H(z)/z`$, then the two conjugate terms combine into a real damped sinusoid.
+
+</Hint>
+
+<Hint>
+
+Check your formula against the first few values: $`1, 1, 0.5, 0, -0.25`$.
+
+</Hint>
+
+<Solution>
+
+$`H(z) = \dfrac{1}{1 - z^{-1} + \frac12 z^{-2}} = \dfrac{z^2}{z^2 - z + \frac12}`$, with poles
+
+```math
+p, \bar p = \frac{1 \pm i}{2} = \frac{1}{\sqrt2}e^{\pm i\pi/4}.
+```
+
+The residue of $`H(z)/z = \dfrac{z}{(z-p)(z-\bar p)}`$ at $`p`$ is $`\dfrac{p}{p - \bar p} = \dfrac{(1+i)/2}{i} = \dfrac{1-i}{2}`$, so
+
+```math
+h[n] = 2\,\mathrm{Re}\!\left[\tfrac{1-i}{2}\,p^n\right] = \mathrm{Re}\!\left[(1-i)\,2^{-n/2}e^{in\pi/4}\right] = 2^{-n/2}\left(\cos\tfrac{n\pi}{4} + \sin\tfrac{n\pi}{4}\right).
+```
+
+The poles sit inside the unit circle, so it decays: stable, but with an 8-frame ring. The camera overshoots (negative values) before settling, which players feel as a slight wobble.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-11" answer={[1.2727922061357857, -0.81]} builds={['complex-transforms/z-transform-and-discrete-systems', 'complex-transforms/discrete-fourier-transform-and-fft', 'complex-transforms/polar-form-and-eulers-formula']} difficulty="hard"
+	mistakes={[{ answer: [-1.2727922061357857, 0.81], why: 'Those are the denominator\'s coefficients. Moving them to the right side of the recurrence flips their signs.' }]}>
+
+You want a digital resonator that rings at 50 Hz in an audio effect sampled at 400 Hz. Put its poles at radius $`0.9`$ and write it as
+
+```math
+y[n] = a_1\,y[n-1] + a_2\,y[n-2] + x[n].
+```
+
+Find $`a_1`$ and $`a_2`$. Type `a1, a2`.
+
+<Steps>
+<Step answer="pi/4">What is 50 Hz as a digital frequency $`\Omega`$, in radians per sample?</Step>
+<Step answer={[-1.2727922061357857, 0.81]}>Write $`(z - 0.9e^{i\Omega})(z - 0.9e^{-i\Omega}) = z^2 + c_1 z + c_0`$. Enter $`c_1, c_0`$.</Step>
+</Steps>
+
+<Hint>
+
+Turn 50 Hz into a digital frequency $`\Omega`$ in radians per sample.
+
+</Hint>
+
+<Hint>
+
+Build the denominator from a conjugate pole pair $`re^{\pm i\Omega}`$.
+
+</Hint>
+
+<Solution>
+
+$`\Omega = 2\pi\cdot\dfrac{50}{400} = \dfrac{\pi}{4}`$. The poles $`0.9e^{\pm i\pi/4}`$ give
+
+```math
+(z - re^{i\Omega})(z - re^{-i\Omega}) = z^2 - 2r\cos\Omega\, z + r^2 = z^2 - 1.2728z + 0.81.
+```
+
+Dividing by $`z^2`$, $`H(z) = \dfrac{1}{1 - 1.2728z^{-1} + 0.81z^{-2}}`$, so $`y[n] = 1.2728\,y[n-1] - 0.81\,y[n-2] + x[n]`$: $`a_1 = 1.2728`$, $`a_2 = -0.81`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" answer={18} builds={['complex-transforms/signals-and-systems', 'complex-transforms/z-transform-and-discrete-systems', 'complex-transforms/powers-and-roots-of-complex-numbers', 'foundations/logarithms']} difficulty="hard"
+	mistakes={[{ answer: 6, why: 'That counts echoes. The inverse is non-zero only every third sample, so convert back to $n$.' }]}>
+
+A conference-room microphone picks up the talker plus one echo: $`y[n] = x[n] + 0.5\,x[n-3]`$. An echo canceller applies the exact inverse filter $`G(z)`$ to $`y`$. Its impulse response $`g[n]`$ never quite ends. What is the largest $`n`$ with $`\lvert g[n]\rvert \ge 0.01`$?
+
+<Steps>
+<Step answer={0.25}>What is $`g[6]`$?</Step>
+<Step answer={6}>Writing $`\lvert g[3k]\rvert = 0.5^k`$, what is the largest $`k`$ with $`0.5^k \ge 0.01`$?</Step>
+</Steps>
+
+<Hint>
+
+The inverse of a system is $`1/H(z)`$; is it stable?
+
+</Hint>
+
+<Hint>
+
+Expand $`G(z)`$ as a geometric series in $`z^{-3}`$ to read off $`g[n]`$.
+
+</Hint>
+
+<Solution>
+
+$`H(z) = 1 + 0.5z^{-3}`$, so
+
+```math
+G(z) = \frac{1}{1 + 0.5z^{-3}} = \sum_{k=0}^{\infty}(-0.5)^k z^{-3k}.
+```
+
+So $`g[3k] = (-0.5)^k`$ and every other sample is $`0`$. The poles solve $`z^3 = -0.5`$, three cube roots of modulus $`0.5^{1/3} \approx 0.794 < 1`$, so the inverse is stable and $`g`$ decays.
+
+We need $`0.5^k \ge 0.01`$, i.e. $`k \le \dfrac{\ln 100}{\ln 2} = 6.64`$. The last such $`k`$ is $`6`$ ($`0.5^6 = 0.0156`$), at $`n = 3\cdot 6 = 18`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-13" params={{ N: { list: [2000, 1500, 1000, 3000], value: 2000 }, p: { list: [3, 2, 4, 5], value: 3 } }} answer="N*(1 - p/100)^12/(1 - (1 - p/100)^12)" tol={0.003} builds={['complex-transforms/z-transform-and-discrete-systems', 'foundations/exponential-functions']} difficulty="medium"
+	mistakes={[{ answer: 'N/(1 - (1 - p/100)^12)', why: 'That is the count just after a planting. A year of losses happens before the next one.' }]}>
+
+A city council plants <P e="N" /> street-tree saplings every spring, and <P e="p" /> % of its young trees die each month. Let $`y[n]`$ be the number of young trees just after the $`n`$th planting, starting from none. In the long run, how many are standing just before each planting?
+
+<Steps>
+<Step answer="(1 - p/100)^12">What fraction $`r`$ of the trees survives a whole year?</Step>
+<Step answer="N/(1 - (1 - p/100)^12)" tol={0.003}>What is the long-run count just after a planting?</Step>
+</Steps>
+
+<Hint>
+
+Write a recurrence for $`y[n]`$: what fraction of the trees survive a whole year?
+
+</Hint>
+
+<Hint>
+
+The final value theorem, or the sum of a geometric series, gives the long-run count after restocking; the count before it is a year of losses later.
+
+</Hint>
+
+<Solution>
+
+A year's survival is <M t={String.raw`r = {1-p/100}^{12} \approx {(1-p/100)^12}`} digits={4} />, so <M t={String.raw`y[n] = r\,y[n-1] + {N}`} />. With a step input <M t={String.raw`X(z) = {N}\,\dfrac{z}{z-1}`} />,
+
+<M t={String.raw`Y(z) = \frac{z}{z - r}\cdot\frac{{N}z}{z - 1}, \qquad \lim_{n\to\infty} y[n] = \lim_{z\to 1}(z-1)Y(z) = \frac{{N}}{1 - r} \approx {N/(1-(1-p/100)^12)}`} display digits={0} />
+
+A year later, just before the next restocking, about <P e="N*(1-p/100)^12/(1-(1-p/100)^12)" digits={0} /> trees are left. The pole at $`r < 1`$ is why the count levels off instead of growing forever.
+
+</Solution>
+
+</Exercise>
+
+If one of these stumped you, the "Builds on" links point to the lesson to revisit.

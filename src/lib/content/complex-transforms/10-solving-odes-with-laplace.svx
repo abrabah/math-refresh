@@ -1,0 +1,506 @@
+---
+title: Solving ODEs with Laplace
+description: Transform, solve the algebra, split into partial fractions, transform back.
+keywords: [inverse laplace transform, partial fractions, cover-up method, initial value problem, RC circuit, mass spring damper, step response, completing the square]
+minutes: 45
+section: Laplace & z-transforms
+prerequisites: [complex-transforms/laplace-transform, calculus/partial-fractions, differential-equations/second-order-linear-homogeneous]
+warmup: ['complex-transforms/laplace-transform#lt-damped-cos', 'calculus/partial-fractions#pf-coverup', 'differential-equations/second-order-linear-homogeneous#char-roots']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import LaplaceODESolver from '#lib/demos/complex-transforms/LaplaceODESolver.svelte';
+	import CircuitDiagram from '#lib/demos/complex-transforms/CircuitDiagram.svelte';
+	import MassSpringDamper from '#lib/demos/complex-transforms/MassSpringDamper.svelte';
+</script>
+
+A sudden gust hits a tall flagpole, the top sways once or twice, and settles. Whether it shrugs the gust off or whips back and forth is decided by
+
+```math
+m\,y'' + c\,y' + k\,y = \text{force from the wind},
+```
+
+with $`y`$ the top's sideways displacement, $`m`$ the effective mass, $`c`$ the damping and $`k`$ the pole's stiffness. Swap the letters and it's an RLC circuit.
+
+<MassSpringDamper />
+
+[Last lesson](/learn/complex-transforms/laplace-transform) turned derivatives into multiplication by $`s`$. Now we solve such equations, initial conditions included, with algebra. The one new skill is going backwards, from $`Y(s)`$ to $`y(t)`$.
+
+## The recipe
+
+<Callout type="key" title="Solving a linear ODE with the Laplace transform">
+
+1. **Transform** both sides, using $`\mathcal{L}\{y'\} = sY - y(0)`$ and $`\mathcal{L}\{y''\} = s^2Y - sy(0) - y'(0)`$.
+2. **Solve** the algebraic equation for $`Y(s)`$.
+3. **Split** $`Y(s)`$ into partial fractions.
+4. **Invert** each piece from the table.
+
+</Callout>
+
+The direct road through time is steep, so we detour through $`s`$, where it's flat:
+
+```math
+\begin{array}{ccc}
+\text{ODE in } t & \xrightarrow{\;\mathcal{L}\;} & \text{algebra in } s \\
+\big\downarrow \text{(hard)} & & \big\downarrow \text{(easy)} \\
+y(t) & \xleftarrow{\;\mathcal{L}^{-1}\;} & Y(s)
+\end{array}
+```
+
+<Callout type="example" title="A first-order example: charging a capacitor">
+
+An RC circuit with time constant 1 s, driven by a 1 V step, obeys $`v' + v = 1`$ with $`v(0) = 0`$.
+
+1. $`\big(sV - 0\big) + V = \frac{1}{s}`$.
+2. $`V(s) = \dfrac{1}{s(s+1)}`$.
+3. $`\dfrac{1}{s(s+1)} = \dfrac{1}{s} - \dfrac{1}{s+1}`$.
+4. $`v(t) = 1 - e^{-t}`$.
+
+The charging curve you'd see on an oscilloscope.
+
+</Callout>
+
+<FadedExample title="Solve v' + 3v = 3 with v(0) = 0">
+<Line>Transform: $`(sV - 0) + 3V = \frac{3}{s}`$.</Line>
+<Line answer="3/(s(s+3))" vars={['s']} prompt="V(s) =">Solve: $`V(s) = \dfrac{3}{s(s+3)}`$.</Line>
+<Line answer={[1, -1]} type="vector" prompt="A, B in A/s + B/(s+3) =">Split: $`\dfrac{3}{s(s+3)} = \dfrac{1}{s} - \dfrac{1}{s+3}`$.</Line>
+<Line>Invert: $`v(t) = 1 - e^{-3t}`$.</Line>
+</FadedExample>
+
+## Inverting a transform
+
+$`\mathcal{L}^{-1}\{F(s)\}`$ is the signal whose transform is $`F(s)`$. There's a contour-integral formula, and engineers almost never use it. They rewrite $`F(s)`$ as a sum of table entries and read off the answer.
+
+<Callout type="example" title="Reading the table backwards">
+
+```math
+\mathcal{L}^{-1}\left\{\frac{6}{s^4}\right\} = t^3, \qquad
+\mathcal{L}^{-1}\left\{\frac{2}{s^2 + 9}\right\} = \frac{2}{3}\,\mathcal{L}^{-1}\left\{\frac{3}{s^2+9}\right\} = \frac{2}{3}\sin 3t.
+```
+
+The table wants $`\omega = 3`$ on top, so put it there and compensate outside.
+
+</Callout>
+
+<Exercise id="inv-basic" params={{ k: { min: 2, max: 9, value: 3 }, a: { min: 2, max: 6, value: 2 } }} answer="k*e^(-a*t)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'k*e^(a*t)', why: 'Check the sign: a pole at $s = -a$ means a decaying exponential.' }]}>
+
+Find <M t={String.raw`\mathcal{L}^{-1}\left\{\dfrac{{k}}{s+{a}}\right\}`} />.
+
+<Hint>
+
+$`\frac{1}{s-a} \leftrightarrow e^{at}`$, with <M t={String.raw`a = -{a}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}e^{-{a}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Partial fractions
+
+$`Y(s)`$ usually arrives as something like $`\frac{s+5}{(s+1)(s+2)}`$, which no table lists. *Partial fractions* split it into pieces that are listed, and the shape of the split follows the denominator's factors, the **poles**.
+
+First make sure the numerator's degree is lower than the denominator's. In ODE problems it nearly always is; if not, divide first.
+
+### Distinct real poles
+
+```math
+\frac{N(s)}{(s - p_1)(s - p_2)\cdots(s - p_n)} = \frac{A_1}{s - p_1} + \frac{A_2}{s-p_2} + \cdots + \frac{A_n}{s - p_n}.
+```
+
+Each term inverts to $`A_k e^{p_k t}`$. To get $`A_k`$, multiply by $`(s - p_k)`$ and set $`s = p_k`$; every other term dies:
+
+```math
+A_k = \Big[(s - p_k)\,F(s)\Big]_{s = p_k}.
+```
+
+That's the **cover-up method**: put your thumb over $`(s - p_k)`$ and evaluate the rest at $`p_k`$. It's the fastest trick in this lesson.
+
+<Callout type="example" title="Cover-up in action">
+
+Find $`\mathcal{L}^{-1}\left\{\dfrac{s+3}{(s+1)(s+2)}\right\}`$.
+
+```math
+\frac{s+3}{(s+1)(s+2)} = \frac{A}{s+1} + \frac{B}{s+2}.
+```
+
+Cover $`(s+1)`$, set $`s = -1`$: $`A = \dfrac{2}{1} = 2`$. Cover $`(s+2)`$, set $`s = -2`$: $`B = \dfrac{1}{-1} = -1`$.
+
+So the inverse is $`2e^{-t} - e^{-2t}`$. It solves $`y'' + 3y' + 2y = 0`$ with $`y(0) = 1`$, $`y'(0) = 0`$: transforming gives $`(s^2Y - s) + 3(sY - 1) + 2Y = 0`$, which is the $`Y`$ we just inverted.
+
+</Callout>
+
+<Exercise id="pf-coeffs" params={{ p: { min: 1, max: 4, value: 1 }, q: { min: 2, max: 6, value: 3 } }} where="q > p" answer={['1/(q-p)', '1/(p-q)']} difficulty="easy"
+	mistakes={[{ answer: ['1/(p-q)', '1/(q-p)'], why: 'Check the signs: for $A$, evaluate the uncovered factor at the covered pole $s = -{p}$.' }]}>
+
+Write <M t={String.raw`\dfrac{1}{(s+{p})(s+{q})} = \dfrac{A}{s+{p}} + \dfrac{B}{s+{q}}`} />. Enter $`A, B`$.
+
+<Hint>
+
+Cover <M t={String.raw`(s+{p})`} /> and evaluate the rest at <M t={String.raw`s = -{p}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A = \frac{1}{-{p} + {q}} = \frac{1}{{q-p}}`} /> and <M t={String.raw`B = \frac{1}{-{q} + {p}} = -\frac{1}{{q-p}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-invert" params={{ c: { min: 4, max: 9, value: 5 } }} answer="(c-1)*e^(-t) + (2-c)*e^(-2t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: '(c-1)*e^(-t) + (c-2)*e^(-2t)', why: 'At $s = -2$ the factor $(s+1)$ equals $-1$: keep its sign.' }]}>
+
+Find <M t={String.raw`\mathcal{L}^{-1}\left\{\dfrac{s+{c}}{(s+1)(s+2)}\right\}`} />.
+
+<Hint>
+
+Cover-up at $`s = -1`$ and $`s = -2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A = \frac{{c-1}}{1} = {c-1}`} /> and <M t={String.raw`B = \frac{{c-2}}{-1} = {2-c}`} />, so
+
+<M t={String.raw`\frac{s+{c}}{(s+1)(s+2)} = \frac{{c-1}}{s+1} - \frac{{c-2}}{s+2} \quad\Longrightarrow\quad {c-1}e^{-t} - {c-2}e^{-2t}.`} display />
+
+</Solution>
+
+</Exercise>
+
+### Repeated poles
+
+A factor $`(s - p)^m`$ needs a term for every power up to $`m`$:
+
+```math
+\frac{N(s)}{(s-p)^m} \to \frac{B_1}{s - p} + \frac{B_2}{(s-p)^2} + \cdots + \frac{B_m}{(s-p)^m},
+\qquad
+\mathcal{L}^{-1}\left\{\frac{1}{(s-p)^k}\right\} = \frac{t^{k-1}}{(k-1)!}e^{pt}.
+```
+
+Cover-up only gives the top power's coefficient. Get the rest by comparing coefficients. The $`t\,e^{pt}`$ is the signature of critical damping.
+
+<Callout type="example" title="A repeated pole">
+
+```math
+\frac{s+2}{(s+1)^2} = \frac{B_1}{s+1} + \frac{B_2}{(s+1)^2}.
+```
+
+Cover-up: $`B_2 = [s + 2]_{s=-1} = 1`$. From $`s + 2 = B_1(s+1) + B_2`$, the $`s`$ coefficients give $`B_1 = 1`$. The inverse is $`e^{-t} + t\,e^{-t}`$.
+
+</Callout>
+
+<Exercise id="pf-repeated" answer="1 - e^(-t) - t*e^(-t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: '1 - t*e^(-t)', why: 'A repeated pole needs a term for each power: the $1/(s+1)$ piece is missing.' }]}>
+
+Find $`\mathcal{L}^{-1}\left\{\dfrac{1}{s(s+1)^2}\right\}`$.
+
+<Hint>
+
+Write it as $`\frac{A}{s} + \frac{B}{s+1} + \frac{D}{(s+1)^2}`$; cover-up gives $`A`$ and $`D`$.
+
+</Hint>
+
+<Hint>
+
+For $`B`$, compare the $`s^2`$ coefficients of $`1 = A(s+1)^2 + Bs(s+1) + Ds`$.
+
+</Hint>
+
+<Solution>
+
+$`A = 1`$, $`D = -1`$, and $`0 = A + B`$ gives $`B = -1`$:
+
+```math
+\frac{1}{s(s+1)^2} = \frac{1}{s} - \frac{1}{s+1} - \frac{1}{(s+1)^2} \quad\Longrightarrow\quad 1 - e^{-t} - t\,e^{-t}.
+```
+
+</Solution>
+
+</Exercise>
+
+### Complex conjugate poles
+
+A quadratic $`s^2 + bs + c`$ with $`b^2 < 4c`$ has roots $`\alpha \pm i\beta`$. Don't split it into complex pieces. Complete the square:
+
+```math
+s^2 + bs + c = (s - \alpha)^2 + \beta^2, \qquad \alpha = -\frac{b}{2},\quad \beta = \sqrt{c - \frac{b^2}{4}}.
+```
+
+Rearrange the numerator into a multiple of $`(s - \alpha)`$ plus a multiple of $`\beta`$, then use
+
+```math
+\frac{s - \alpha}{(s-\alpha)^2 + \beta^2} \leftrightarrow e^{\alpha t}\cos\beta t, \qquad \frac{\beta}{(s-\alpha)^2+\beta^2} \leftrightarrow e^{\alpha t}\sin\beta t.
+```
+
+$`\alpha`$ sets the decay, $`\beta`$ the frequency.
+
+<Callout type="example" title="A step into an underdamped system">
+
+Solve $`y'' + 2y' + 5y = 5`$ with $`y(0) = 0`$, $`y'(0) = 0`$.
+
+Transform: $`(s^2 + 2s + 5)Y = \frac{5}{s}`$, so $`Y = \dfrac{5}{s(s^2 + 2s + 5)}`$.
+
+Split as $`\dfrac{A}{s} + \dfrac{Bs + D}{s^2+2s+5}`$. Cover-up gives $`A = 1`$. From $`5 = (s^2 + 2s + 5) + (Bs + D)s`$: $`B = -1`$ and $`D = -2`$.
+
+Complete the square: $`(s+1)^2 + 4`$, so $`\alpha = -1`$, $`\beta = 2`$, and $`-(s + 2) = -\big[(s+1) + \tfrac{1}{2}\cdot 2\big]`$:
+
+```math
+Y = \frac{1}{s} - \frac{s+1}{(s+1)^2+4} - \frac{1}{2}\cdot\frac{2}{(s+1)^2+4}.
+```
+
+Invert:
+
+```math
+y(t) = 1 - e^{-t}\left(\cos 2t + \tfrac{1}{2}\sin 2t\right).
+```
+
+It overshoots 1, rings at 2 rad/s, and settles inside an $`e^{-t}`$ envelope.
+
+</Callout>
+
+<Exercise id="pf-complex" params={{ b: { min: 2, max: 5, value: 2 } }} answer="e^(-t)*(cos(b*t) + sin(b*t))" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(t)*(cos(b*t) + sin(b*t))', why: 'The square is $(s+1)^2$, so $\\alpha = -1$: the envelope decays.' }, { answer: 'e^(-t)*cos(b*t)', why: 'Split the numerator into $(s+1)$ plus a constant; the constant gives a sine term.' }]}>
+
+Find <M t={String.raw`\mathcal{L}^{-1}\left\{\dfrac{s+{1+b}}{s^2+2s+{1+b^2}}\right\}`} />.
+
+<Hint>
+
+The denominator is <M t={String.raw`(s+1)^2 + {b^2}`} />; write the numerator as <M t={String.raw`(s + 1) + {b}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{s+{1+b}}{(s+1)^2+{b^2}} = \frac{s+1}{(s+1)^2+{b}^2} + \frac{{b}}{(s+1)^2+{b}^2} \quad\Longrightarrow\quad e^{-t}\cos {b}t + e^{-t}\sin {b}t.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pole-shape" difficulty="easy">
+
+After a gust, the sideways displacement of a flagpole's top has transform $`Y(s) = \dfrac{1}{s^2 + 2s + 10}`$. Without computing anything, what does the top do?
+
+<Choice why="That needs real poles, but the discriminant 4 − 40 is negative.">A sum of two decaying exponentials with no oscillation</Choice>
+<Choice correct>A decaying oscillation</Choice>
+<Choice why="Constant amplitude needs poles on the imaginary axis, with real part 0.">An oscillation with constant amplitude</Choice>
+<Choice why="Growth needs poles in the right half-plane; the real part here is negative.">A growing oscillation</Choice>
+
+<Hint>
+
+Are the roots of $`s^2 + 2s + 10`$ real or complex, and what sign is the real part?
+
+</Hint>
+
+<Solution>
+
+$`s = -1 \pm 3i`$: the top sways at 3 rad/s (about one sway every 2 s) inside a decaying $`e^{-t}`$. In fact $`y = \frac{1}{3}e^{-t}\sin 3t`$.
+
+</Solution>
+
+</Exercise>
+
+## Solving initial value problems
+
+The demo solves $`y'' + ay' + by = K`$ for any coefficients and initial conditions, showing $`Y(s)`$, its poles and the inverse. The red dots come from an independent numerical solver, and they sit right on the curve.
+
+- $`a = 3`$, $`b = 2`$: two real poles, a sluggish rise.
+- $`a = 2`$, $`b = 1`$: a double pole, the fastest rise with no overshoot.
+- $`a = 1`$, $`b = 5`$: complex poles, overshoot and ringing.
+- $`a = 0`$: poles on the imaginary axis, ringing forever.
+
+<LaplaceODESolver />
+
+<Callout type="key" title="Poles decide the shape, the rest decides the sizes">
+
+Each real pole $`p`$ brings $`e^{pt}`$, a repeat adds $`t\,e^{pt}`$, and a complex pair $`\alpha \pm i\beta`$ brings $`e^{\alpha t}\cos\beta t`$ and $`e^{\alpha t}\sin \beta t`$. A step input's pole at 0 gives the steady state. The numerator only sets the coefficients.
+
+</Callout>
+
+<Exercise id="ivp-first" params={{ a: { min: 2, max: 4, value: 2 }, h: { min: 2, max: 5, value: 2 } }} answer="h - h*e^(-a*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'a*h*(1 - e^(-a*t))', why: 'The cover-up coefficients also divide by the other factor: check your value at $s = 0$.' }]}>
+
+A small heater is switched on in a cold, draughty garage. It adds <P e="a*h" /> °C per hour while the draughts take away <M t={String.raw`{a}y`} />, so the rise $`y`$ in temperature (°C, with $`t`$ in hours) obeys <M t={String.raw`y' + {a}y = {a*h}`} />, $`y(0) = 0`$. Find $`y(t)`$.
+
+<Hint>
+
+<M t={String.raw`sY + {a}Y = \frac{{a*h}}{s}`} />, then cover-up at 0 and <M t={String.raw`-{a}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`Y = \dfrac{{a*h}}{s(s+{a})} = \dfrac{{h}}{s} - \dfrac{{h}}{s+{a}}`} />, so <M t={String.raw`y(t) = {h} - {h}e^{-{a}t}`} />. The garage warms to a plateau <P e="h" /> °C above where it started, where the draughts balance the heater, within about <P e="4/a" digits={1} /> hours.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ivp-oscillator" params={{ w: { min: 2, max: 5, value: 2 }, m: { min: 2, max: 5, value: 3 } }} answer="cos(w*t) + m*sin(w*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'cos(w*t) + w*m*sin(w*t)', why: 'The table needs $\\omega$ on top for the sine, so the initial velocity gets divided by $\\omega$.' }]}>
+
+A fishing float bobbing on a still pond obeys <M t={String.raw`y'' + {w^2}y = 0`} /> (damping ignored), with $`y`$ its height above rest in cm. A nibble leaves it at $`y(0) = 1`$ cm moving up at <M t={String.raw`y'(0) = {w*m}`} /> cm/s. Find $`y(t)`$.
+
+<Hint>
+
+<M t={String.raw`\mathcal{L}\{y''\} = s^2 Y - s - {w*m}`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`Y = \frac{s}{s^2+{w^2}} + {m}\cdot\frac{{w}}{s^2+{w^2}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`Y = \dfrac{s+{w*m}}{s^2+{w^2}} = \dfrac{s}{s^2+{w^2}} + {m}\cdot\dfrac{{w}}{s^2+{w^2}}`} />, so <M t={String.raw`y(t) = \cos {w}t + {m}\sin {w}t`} />: a bob of amplitude <M t={String.raw`\sqrt{{1+m^2}} \approx {sqrt(1+m^2)}`} digits={1} /> cm every <M t={String.raw`2\pi/{w} \approx {2*pi/w}`} digits={2} /> seconds.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ivp-step" answer="1 - 2e^(-t) + e^(-2t)" vars={['t']} difficulty="hard"
+	mistakes={[{ answer: '1 - 2e^(-t) - e^(-2t)', why: 'Check the sign of the third coefficient: at $s = -2$ both other factors are negative.' }]}>
+
+A lift's controller is tuned so the car never overshoots a floor. Sent up one floor from rest, its position $`y`$ (in floors, $`t`$ in seconds) obeys $`y'' + 3y' + 2y = 2`$ with $`y(0) = 0`$, $`y'(0) = 0`$. Find $`y(t)`$.
+
+<Hint>
+
+$`Y = \frac{2}{s(s+1)(s+2)}`$: cover-up three times.
+
+</Hint>
+
+<Steps>
+<Step answer="2/(s(s^2+3s+2))" vars={['s']}>Transform both sides and solve for $`Y(s)`$.</Step>
+<Step answer={[1, -2, 1]} type="vector">Write $`Y = \frac{A}{s} + \frac{B}{s+1} + \frac{D}{s+2}`$. Enter $`A, B, D`$.</Step>
+</Steps>
+
+<Solution>
+
+```math
+A = \frac{2}{(1)(2)} = 1, \qquad B = \frac{2}{(-1)(1)} = -2, \qquad D = \frac{2}{(-2)(-1)} = 1.
+```
+
+So $`y(t) = 1 - 2e^{-t} + e^{-2t}`$, with $`y(0) = 0`$ and $`y'(0) = 0`$. Two real poles: the car creeps up to floor 1 without overshooting.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Circuits in the s-domain">
+
+Engineers often skip the ODE. A resistor is $`R`$, an inductor $`sL`$, a capacitor $`\frac{1}{sC}`$: the [phasor](/learn/complex-transforms/phasors-and-ac-circuits) impedances with $`s`$ for $`i\omega`$. Solve like a DC circuit, invert at the end. A series RC hit by a step $`V_0`$:
+
+```math
+V_C(s) = \frac{1/(sC)}{R + 1/(sC)}\cdot\frac{V_0}{s} = \frac{V_0}{s(1 + sRC)} \quad\Longrightarrow\quad v_C(t) = V_0\left(1 - e^{-t/RC}\right).
+```
+
+</Callout>
+
+<Exercise id="ivp-rc" answer={4.3233} unit="V" difficulty="medium"
+	mistakes={[{ answer: 0.6767, why: "That is how far the capacitor still has to go. It charges as $1 - e^{-t/RC}$." }]}>
+
+A 5 V step is applied at $`t = 0`$ to an initially uncharged series RC circuit with $`R = 1\,\text{k}\Omega`$ and $`C = 1\,\text{mF}`$. What is the capacitor voltage at $`t = 2`$ s?
+
+<CircuitDiagram layout="series" source="5 V" sourceKind="dc" switchLabel={[{ v: 't' }, ' = 0']} parts={[{ kind: 'R', label: '1 kΩ' }, { kind: 'C', label: '1 mF', measure: [{ v: 'v' }, { sub: 'C' }] }]} alt="A 5 volt battery, a switch that closes at t = 0, a 1 kilohm resistor and a 1 millifarad capacitor in one series loop. The capacitor voltage v C is marked across the capacitor." caption="Closing the switch at t = 0 applies the 5 V step to the series RC loop." />
+
+<Hint>
+
+$`RC = 1`$ s.
+
+</Hint>
+
+<Solution>
+
+$`v_C(2) = 5(1 - e^{-2}) \approx 4.323`$ V.
+
+</Solution>
+
+</Exercise>
+
+## Resonance
+
+Push an undamped oscillator at exactly its natural frequency, like a swing pushed in rhythm. For $`y'' + y = \sin t`$ from rest:
+
+```math
+(s^2 + 1)Y = \frac{1}{s^2+1} \quad\Longrightarrow\quad Y = \frac{1}{(s^2+1)^2}.
+```
+
+The poles $`\pm i`$ are now repeated, and repeated poles bring a factor of $`t`$. The amplitude grows without limit. It's how a singer's sustained note can shatter a wine glass, and why engineers keep driving frequencies away from natural ones.
+
+<Exercise id="ivp-resonance" answer="(sin(t) - t*cos(t))/2" vars={['t']} difficulty="hard">
+
+Find $`y(t) = \mathcal{L}^{-1}\left\{\dfrac{1}{(s^2+1)^2}\right\}`$, the response of $`y'' + y = \sin t`$ starting from rest.
+
+<Hint>
+
+By the convolution theorem it's $`\int_0^t \sin\tau\,\sin(t - \tau)\,d\tau`$.
+
+</Hint>
+
+<Steps>
+<Step answer="sin(t)" vars={['t']}>$`\frac{1}{(s^2+1)^2}`$ is $`\frac{1}{s^2+1}`$ times itself. What is $`\mathcal{L}^{-1}\left\{\frac{1}{s^2+1}\right\}`$?</Step>
+<Step answer="t*cos(t)/2" vars={['t']}>So $`y = \int_0^t \sin\tau\,\sin(t - \tau)\,d\tau`$ and the integrand is $`\tfrac12\cos(2\tau - t) - \tfrac12\cos t`$. What is $`\int_0^t \tfrac12\cos t\,d\tau`$?</Step>
+<Step answer="sin(t)/2" vars={['t']}>And $`\int_0^t \tfrac12\cos(2\tau - t)\,d\tau`$?</Step>
+</Steps>
+
+<Hint>
+
+$`\sin A \sin B = \tfrac{1}{2}[\cos(A - B) - \cos(A + B)]`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^t \sin\tau\sin(t-\tau)\,d\tau = \frac{1}{2}\int_0^t \big[\cos(2\tau - t) - \cos t\big]\,d\tau
+= \frac{1}{2}\left[\frac{\sin(2\tau - t)}{2}\right]_0^t - \frac{t\cos t}{2}
+= \frac{1}{2}\sin t - \frac{1}{2}t\cos t.
+```
+
+The $`t\cos t`$ grows linearly: resonance.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ivp-why" difficulty="medium">
+
+A colleague solves ODEs by guessing the form of the solution (exponentials, sines) and then fitting constants to the initial conditions. Explain two advantages of the Laplace method over that approach.
+
+<Hint>
+
+Look at where the initial conditions enter, and at the awkward cases for guessing.
+
+</Hint>
+
+<Solution>
+
+1. Initial conditions are built in through $`sY - y(0)`$; no fitting constants afterwards.
+2. It's mechanical. The poles dictate the form, including repeated roots, resonance and delayed inputs ($`e^{-sT}`$), where guessing goes wrong.
+
+And $`Y(s)`$ is useful on its own: its poles show stability before you invert anything.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Transform, solve for $`Y(s)`$, split, invert.
+- Distinct poles: cover-up. Repeated: one term per power, $`t\,e^{pt}`$. Complex: complete the square.
+- Poles set the shape; initial conditions and inputs set the sizes.
+- Repeated poles on the imaginary axis mean resonance.
+
+Next, [transfer functions and stability](/learn/complex-transforms/transfer-functions-and-stability): stop solving one ODE at a time and study the system itself.

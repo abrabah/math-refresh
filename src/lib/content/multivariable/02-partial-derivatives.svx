@@ -1,0 +1,490 @@
+---
+title: Partial Derivatives
+description: The rate of change when only one input moves.
+keywords: [partial derivative, f_x, f_y, rate of change, higher-order partials, mixed partials, Clairaut, Schwarz, Laplace equation, heat equation, PDE]
+minutes: 35
+section: Differential calculus
+prerequisites: [multivariable/functions-of-several-variables, calculus/differentiation-rules, calculus/chain-rule]
+warmup: ['calculus/differentiation-rules#poly-1', 'calculus/chain-rule#chain-sin', 'calculus/chain-rule#chain-sqrt']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, P, M } from '#components';
+	import PartialSlice from '#lib/demos/multivariable/PartialSlice.svelte';
+</script>
+
+A metal plate is heated at one corner and a sensor at $`(x, y)`$ reads the temperature $`T(x, y)`$. Slide the sensor east and the reading changes at one rate. Slide it north and it changes at another.
+
+Each of those rates is an ordinary derivative, taken along one direction while the other coordinate sits still. That's a *partial derivative*, and almost everything else in this module is built from them.
+
+## Freeze one variable, differentiate the other
+
+Take the hill $`f(x, y) = 4 - \tfrac12 x^2 - y^2`$ and fix $`y = b`$. What's left, $`g(x) = 4 - \tfrac12 x^2 - b^2`$, is a plain parabola: the curve where the vertical plane $`y = b`$ cuts the surface.
+
+<FunctionPlot
+	fns={[{ fn: '4 - x^2/2 - b^2', label: 'g(x) = f(x, b)' }]}
+	params={{ b: { min: -2, max: 2, value: 0.5, step: 0.1 } }}
+	bbox={[-3, 5, 3, -2]}
+	caption="The slice of the hill f(x, y) = 4 − x²/2 − y² along y = b. Changing b moves the curve up or down but never changes its slope at a given x."
+/>
+
+Its slope at $`x = a`$ is $`g'(a) = -a`$, and that's the partial derivative of $`f`$ with respect to $`x`$ at $`(a, b)`$. In the demo, move the point and switch which variable is frozen.
+
+<PartialSlice />
+
+## The definition
+
+<Callout type="definition" title="Partial derivatives">
+
+The **partial derivatives** of $`f(x, y)`$ at $`(a, b)`$ are
+
+```math
+f_x(a, b) = \lim_{h \to 0} \frac{f(a + h,\, b) - f(a, b)}{h},
+\qquad
+f_y(a, b) = \lim_{h \to 0} \frac{f(a,\, b + h) - f(a, b)}{h},
+```
+
+whenever these limits exist.
+
+- $`f_x(a, b)`$ is the rate of change of $`f`$ as $`x`$ increases with $`y`$ held fixed: the slope of the surface in the $`x`$-direction.
+- $`f_y(a, b)`$ is the rate of change as $`y`$ increases with $`x`$ held fixed: the slope in the $`y`$-direction.
+
+</Callout>
+
+It's [the derivative](/learn/calculus/the-derivative) again, with one input nailed down. The notation comes in several flavours:
+
+| For $`z = f(x, y)`$ | Read as |
+| --- | --- |
+| $`f_x`$, $`z_x`$ | "f sub x" |
+| $`\dfrac{\partial f}{\partial x}`$, $`\dfrac{\partial z}{\partial x}`$ | "partial f, partial x" ("del f del x") |
+| $`\partial_x f`$, $`D_x f`$, $`D_1 f`$ | operator notation |
+
+The curly $`\partial`$ warns you that other variables exist and are being held still.
+
+## Computing partial derivatives
+
+You almost never need the limit. For $`f_x`$, treat every other variable as a constant and differentiate as usual. For $`f_y`$, swap roles.
+
+<Callout type="example" title="A polynomial">
+
+Let $`f(x, y) = x^3 + x^2 y^3 - 2y^2`$.
+
+For $`f_x`$, $`y^3`$ is just a coefficient and $`-2y^2`$ is a constant:
+
+```math
+f_x = 3x^2 + 2x\,y^3 - 0 = 3x^2 + 2xy^3.
+```
+
+For $`f_y`$, $`x^3`$ vanishes and $`x^2`$ is a coefficient:
+
+```math
+f_y = 0 + x^2 \cdot 3y^2 - 4y = 3x^2y^2 - 4y.
+```
+
+At $`(2, 1)`$: $`f_x = 16`$ and $`f_y = 8`$. Heading east, the surface climbs twice as steeply as heading north.
+
+</Callout>
+
+<FadedExample title="Both partials of x²y³ + 5x">
+<Line>Let $`f(x, y) = x^2 y^3 + 5x`$.</Line>
+<Line answer="2x*y^3 + 5" vars={['x', 'y']} prompt="f_x =">With $`y^3`$ a coefficient, $`f_x = 2xy^3 + 5`$.</Line>
+<Line answer="3x^2*y^2" vars={['x', 'y']} prompt="f_y =">With $`x^2`$ a coefficient and $`5x`$ a constant, $`f_y = 3x^2y^2`$.</Line>
+<Line>At $`(1, 2)`$: $`f_x = 21`$, $`f_y = 12`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Chain rule inside a partial">
+
+Let $`f(x, y) = \sin\!\left(\dfrac{x}{1 + y}\right)`$. With $`y`$ fixed, the inside has $`x`$-derivative $`\frac{1}{1+y}`$:
+
+```math
+f_x = \cos\!\left(\frac{x}{1+y}\right)\cdot \frac{1}{1 + y}.
+```
+
+With $`x`$ fixed, the inside is $`x(1 + y)^{-1}`$, with $`y`$-derivative $`-x(1+y)^{-2}`$:
+
+```math
+f_y = -\cos\!\left(\frac{x}{1+y}\right)\cdot \frac{x}{(1 + y)^2}.
+```
+
+</Callout>
+
+<Exercise id="fx-basic" params={{ n: { min: 2, max: 5, value: 2 }, c: { min: 2, max: 7, value: 3 } }} answer="n*x^(n-1)*y" type="expr" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: 'n*x^(n-1)*y + 2*c*y', why: 'The term ${c}y^2$ has no $x$ in it, so for $f_x$ it is a constant.' }]}>
+
+Find $`f_x`$ for <M t={'f(x, y) = x^{n} y + {c}y^2'} />.
+
+<Hint>
+
+Treat $`y`$ as a number.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{\partial}{\partial x}(x^{n} y) = {n}x^{n-1}y`} /> and <M t={String.raw`\frac{\partial}{\partial x}({c}y^2) = 0`} />, so <M t={'f_x = {n}x^{n-1}y'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fy-basic" params={{ n: { min: 2, max: 5, value: 2 }, c: { min: 2, max: 7, value: 3 } }} answer="x^n + 2*c*y" type="expr" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: '2*c*y', why: 'The first term is a constant times $y$, so it leaves that constant behind, not 0.' }]}>
+
+Let <M t={'f(x, y) = x^{n} y + {c}y^2'} />. Find $`f_y`$.
+
+<Hint>
+
+Now <M t={'x^{n} y'} /> is a constant times $`y`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'f_y = x^{n} + {2*c}y'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fx-exp" answer="y*e^(x*y)" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: 'e^(x*y)', why: 'The chain rule also multiplies by the $x$-derivative of the exponent $xy$.' }, { answer: 'x*e^(x*y)', why: 'You differentiated the exponent with respect to $y$. Here $y$ is the constant.' }]}>
+
+Find $`\dfrac{\partial}{\partial x}\, e^{xy}`$.
+
+<Hint>
+
+Chain rule: multiply by the $`x`$-derivative of $`xy`$.
+
+</Hint>
+
+<Solution>
+
+$`\frac{\partial}{\partial x} e^{xy} = y\,e^{xy}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fy-trig" answer="x^2*cos(x*y)" vars={['x', 'y']} difficulty="medium"
+	mistakes={[{ answer: 'x*cos(x*y)', why: 'The chain rule on $\\sin(xy)$ brings out the $y$-derivative of $xy$ too.' }, { answer: 'sin(x*y) + x*y*cos(x*y)', why: 'That is $g_x$. For $g_y$ the $x$ in front is a constant, so no product rule.' }]}>
+
+Find $`g_y`$ for $`g(x, y) = x \sin(xy)`$.
+
+<Hint>
+
+The $`x`$ in front is a constant factor; use the chain rule on $`\sin(xy)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+g_y = x \cdot x\cos(xy) = x^2 \cos(xy).
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fx-distance" answer="x/sqrt(x^2+y^2)" vars={['x', 'y']} difficulty="medium"
+	mistakes={[{ answer: '1/(2*sqrt(x^2+y^2))', why: 'The chain rule needs the inner derivative, the $x$-derivative of $x^2 + y^2$.' }]}>
+
+Your distance from a phone mast at the origin is $`r(x, y) = \sqrt{x^2 + y^2}`$. Find $`r_x`$, how fast that distance grows as you walk east.
+
+<Hint>
+
+Write $`r = (x^2 + y^2)^{1/2}`$ and use the chain rule.
+
+</Hint>
+
+<Solution>
+
+```math
+r_x = \tfrac12 (x^2 + y^2)^{-1/2}\cdot 2x = \frac{x}{\sqrt{x^2 + y^2}} = \frac{x}{r}.
+```
+
+That's $`\cos\theta`$: walking east takes you away from the mast fastest when you're due east of it, and not at all when you're due north.
+
+</Solution>
+
+</Exercise>
+
+## Partial derivatives as rates
+
+A partial derivative has units: output per unit of whichever input moved.
+
+<Callout type="example" title="The ideal gas law">
+
+One mole of gas has pressure $`P = \dfrac{RT}{V}`$ (pascals), with $`T`$ in kelvin, $`V`$ in m³ and $`R \approx 8.314`$.
+
+```math
+\frac{\partial P}{\partial T} = \frac{R}{V} \quad\text{(Pa per K)}, \qquad \frac{\partial P}{\partial V} = -\frac{RT}{V^2} \quad\text{(Pa per m³)}.
+```
+
+Heat a sealed tank and the pressure rises. Let the gas expand at fixed temperature and it falls. Engineers call these numbers *sensitivities*.
+
+</Callout>
+
+<Exercise id="plate-temp" params={{ c: { min: 2, max: 4, value: 2 }, a: { min: 1, max: 5, value: 3 }, b: { min: 1, max: 4, value: 2 } }} where="a != c*b" answer="-2*c*b" unit="°C/cm" difficulty="easy"
+	mistakes={[{ answer: '-2*a', why: 'That is $\\partial T/\\partial x$. Hold $x$ fixed and differentiate in $y$.' }, { answer: '100 - a^2 - c*b^2', why: 'That is the temperature itself, not its rate of change.' }]}>
+
+A plate has temperature <M t={'T(x, y) = 100 - x^2 - {c}y^2'} /> °C, with $`x, y`$ in cm. Find $`\dfrac{\partial T}{\partial y}`$ at <M t={'({a}, {b})'} />.
+
+<Hint>
+
+Hold $`x`$ fixed: the $`x^2`$ term is a constant.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T_y = -{2*c}y`} />, so <M t={'T_y({a}, {b}) = {-2*c*b}'} /> °C/cm. Head north and it cools by about <P e="2*c*b" /> °C per centimetre.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gas-sensitivity" params={{ V: { list: [0.02, 0.025, 0.03, 0.04, 0.05], value: 0.025 } }} answer="8.314/V" unit="Pa/K" difficulty="medium"
+	mistakes={[{ answer: '8.314*V', why: 'In $P = RT/V$ the volume divides.' }]}>
+
+One mole of gas sits in a rigid tank with <M t={'V = {V}'} /> m³. Using $`P = RT/V`$ with $`R = 8.314`$, how many pascals does the pressure rise per kelvin? (Compute $`\partial P/\partial T`$.)
+
+<Hint>
+
+$`\frac{\partial P}{\partial T} = \frac{R}{V}`$, whatever $`T`$ is.
+
+</Hint>
+
+<Solution>
+
+<M t={'8.314 / {V} = {8.314/V}'} digits={2} /> Pa/K, roughly <P e="8.314/V/101325*100" digits={1} /> % of atmospheric pressure per kelvin.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="can-sensitivity" params={{ rad: { min: 2, max: 5, value: 3 }, ht: { min: 8, max: 16, value: 12 } }} answer="2*pi*rad*ht" difficulty="medium"
+	mistakes={[{ answer: 'pi*rad^2', why: 'That is $\\partial V/\\partial h$, the rate for the height.' }, { answer: '2*pi*rad', why: 'Holding $h$ fixed keeps it in the formula as a constant factor.' }]}>
+
+A tall drinking glass is roughly a cylinder of radius <M t={'r = {rad}'} /> cm and height <M t={'h = {ht}'} /> cm, with volume $`V = \pi r^2 h`$. Find $`\partial V / \partial r`$ at that size, in cm³ per cm. (Exact, using `pi`, or a decimal.)
+
+<Hint>
+
+Hold $`h`$ fixed: $`\partial V/\partial r = 2\pi r h`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2\pi \cdot {rad} \cdot {ht} = {2*rad*ht}\pi \approx {2*pi*rad*ht}`} digits={0} /> cm³ per cm. Compare <M t={String.raw`\partial V/\partial h = \pi r^2 = {rad^2}\pi \approx {pi*rad^2}`} digits={0} />: a millimetre on the radius adds <P e="2*ht/rad" digits={1} /> times as much drink as a millimetre on the height.
+
+</Solution>
+
+</Exercise>
+
+### Estimating partial derivatives from data
+
+With measurements instead of a formula, use a difference quotient along a row or column. The *central difference* $`\frac{f(a + h, b) - f(a - h, b)}{2h}`$ is usually the most accurate.
+
+<Exercise id="table-estimate" answer={4} difficulty="medium">
+
+Before levelling a lawn, a gardener measures the ground height $`f(x, y)`$ in cm above a reference peg on a 1 m grid ($`x, y`$ in metres):
+
+| | $`x = 1`$ | $`x = 2`$ | $`x = 3`$ |
+| --- | --- | --- | --- |
+| $`y = 0`$ | 10 | 12 | 15 |
+| $`y = 1`$ | 12 | 15 | 20 |
+| $`y = 2`$ | 15 | 19 | 26 |
+
+Estimate $`f_x(2, 1)`$, in cm per metre, with a central difference.
+
+<Hint>
+
+Stay in the row $`y = 1`$ and use $`x = 1`$ and $`x = 3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+f_x(2, 1) \approx \frac{f(3, 1) - f(1, 1)}{2 \cdot 1} = \frac{20 - 12}{2} = 4.
+```
+
+The ground rises about 4 cm per metre east: that side needs digging down.
+
+</Solution>
+
+</Exercise>
+
+## More than two variables
+
+Nothing new: hold all but one still. For $`f(x, y, z) = x^2 y z^3`$,
+
+```math
+f_x = 2xyz^3, \qquad f_y = x^2 z^3, \qquad f_z = 3x^2 y z^2.
+```
+
+<Exercise id="three-vars" answer="x*y + 2z" vars={['x', 'y', 'z']} difficulty="easy"
+	mistakes={[{ answer: 'x*y + 2z + 1', why: 'The last term, $x$, has no $z$ in it, so its $z$-derivative is 0.' }]}>
+
+Find $`\dfrac{\partial f}{\partial z}`$ for $`f(x, y, z) = xyz + z^2 + x`$.
+
+<Hint>
+
+The last term has no $`z`$ in it.
+
+</Hint>
+
+<Solution>
+
+$`xy + 2z + 0 = xy + 2z`$.
+
+</Solution>
+
+</Exercise>
+
+## Higher-order partial derivatives
+
+Partials are functions too, so differentiate again. There are four second-order ones:
+
+```math
+f_{xx} = \frac{\partial^2 f}{\partial x^2},\quad
+f_{yy} = \frac{\partial^2 f}{\partial y^2},\quad
+f_{xy} = \frac{\partial}{\partial y}\!\left(\frac{\partial f}{\partial x}\right) = \frac{\partial^2 f}{\partial y\,\partial x},\quad
+f_{yx} = \frac{\partial^2 f}{\partial x\,\partial y}.
+```
+
+Subscripts read left to right: $`f_{xy}`$ is "first $`x`$, then $`y`$". The fraction form reads right to left, so the same thing is $`\frac{\partial^2 f}{\partial y\,\partial x}`$. $`f_{xx}`$ is the concavity of the $`x`$-slices. The *mixed partials* measure how the slope one way changes as you move the other way, a kind of twist.
+
+<Callout type="example" title="All four second partials">
+
+For $`f(x, y) = x^3 + x^2 y^3 - 2y^2`$, with $`f_x = 3x^2 + 2xy^3`$ and $`f_y = 3x^2 y^2 - 4y`$:
+
+```math
+f_{xx} = 6x + 2y^3, \quad f_{xy} = 6xy^2, \quad f_{yx} = 6xy^2, \quad f_{yy} = 6x^2 y - 4.
+```
+
+The mixed partials match. Not a coincidence.
+
+</Callout>
+
+<Callout type="theorem" title="Clairaut's (Schwarz's) theorem">
+
+If $`f_{xy}`$ and $`f_{yx}`$ are both continuous near a point, then they are equal there:
+
+```math
+f_{xy}(a, b) = f_{yx}(a, b).
+```
+
+</Callout>
+
+For anything you'll meet in practice, order doesn't matter. That makes a free algebra check: if your two mixed partials differ, you've slipped somewhere.
+
+<Exercise id="mixed-partial" params={{ k: { min: 2, max: 5, value: 2 } }} answer="6x^2*y + k*e^(k*x)" type="expr" vars={['x', 'y']} difficulty="medium"
+	mistakes={[{ answer: '6x^2*y + e^(k*x)', why: 'Differentiating the exponential in $x$ brings down the factor from its exponent.' }, { answer: '6x*y^2 + k^2*y*e^(k*x)', why: 'That is $f_{xx}$. The second derivative should be in $y$.' }]}>
+
+Find $`f_{xy}`$ for <M t={String.raw`f(x, y) = x^3 y^2 + y\,e^{{k}x}`} />.
+
+<Hint>
+
+Differentiate in $`x`$ first, then in $`y`$.
+
+</Hint>
+
+<Hint>
+
+Check by doing $`y`$ first, then $`x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f_x = 3x^2y^2 + {k}y\,e^{{k}x}, \qquad f_{xy} = 6x^2 y + {k}e^{{k}x}.`} display />
+
+The other order gives <M t={String.raw`f_y = 2x^3 y + e^{{k}x}`} /> and the same $`f_{yx}`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="Partials can exist where the function misbehaves">
+
+In one variable, differentiable means continuous. Partials are weaker. $`f(x, y) = \frac{xy}{x^2 + y^2}`$ with $`f(0, 0) = 0`$ is zero on both axes, so $`f_x(0, 0) = f_y(0, 0) = 0`$, yet along $`y = x`$ it's $`\tfrac12`$ and it isn't even continuous. Partials only look two ways. The proper notion, tangent planes, is the [next lesson](/learn/multivariable/tangent-planes-and-chain-rule).
+
+</Callout>
+
+## Partial differential equations
+
+Physics is mostly written in partials. A *partial differential equation* (PDE) relates a function to its partial derivatives. The big three:
+
+| Equation | Name | Describes |
+| --- | --- | --- |
+| $`u_{xx} + u_{yy} = 0`$ | Laplace's equation | steady-state temperature, electrostatic potential, ideal fluid flow |
+| $`u_t = k\,u_{xx}`$ | heat equation | how temperature $`u(x, t)`$ spreads along a rod |
+| $`u_{tt} = c^2 u_{xx}`$ | wave equation | vibrating strings, sound, light |
+
+Solving them is hard. Checking a proposed solution is just computing partials.
+
+<Exercise id="laplace" difficulty="medium">
+
+Which of these functions satisfies Laplace's equation $`u_{xx} + u_{yy} = 0`$?
+
+<Choice why="Both second partials are 2, and they add rather than cancel.">$`u = x^2 + y^2`$</Choice>
+<Choice why={'$u_{xx} = 0$ but $u_{yy} = 2x$, which is not zero everywhere.'}>$`u = xy^2`$</Choice>
+<Choice correct why="$e^x$ curves up in $x$ exactly as much as $\sin y$ curves down in $y$.">$`u = e^x \sin y`$</Choice>
+<Choice why={'$u_{yy} = 0$, but $u_{xx} = 6x$ is left over.'}>$`u = x^3`$</Choice>
+
+<Hint>
+
+Compute $`u_{xx} + u_{yy}`$ for each.
+
+</Hint>
+
+<Solution>
+
+- $`x^2 + y^2`$: $`2 + 2 = 4 \ne 0`$.
+- $`xy^2`$: $`0 + 2x \ne 0`$.
+- $`e^x \sin y`$: $`u_{xx} = e^x \sin y`$ and $`u_{yy} = -e^x \sin y`$, which add to $`0`$.
+- $`x^3`$: $`6x + 0 \ne 0`$.
+
+Solutions of Laplace's equation are called *harmonic functions*.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="heat-equation" difficulty="hard">
+
+Show that $`u(x, t) = e^{-k t}\sin x`$ satisfies the heat equation $`u_t = k\,u_{xx}`$ for any constant $`k > 0`$, and say in words what it does over time.
+
+<Hint>
+
+Get $`u_t`$ with $`x`$ fixed and $`u_{xx}`$ with $`t`$ fixed.
+
+</Hint>
+
+<Solution>
+
+```math
+u_t = -k e^{-kt}\sin x, \qquad u_x = e^{-kt}\cos x, \qquad u_{xx} = -e^{-kt}\sin x.
+```
+
+So $`k\,u_{xx} = -k e^{-kt}\sin x = u_t`$.
+
+A sine-shaped temperature profile whose amplitude decays: hot spots cool, cold spots warm, until the rod is uniform. Larger $`k`$, faster fade.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Adjoint models">
+
+Weather centres start each forecast by fitting the model's initial state to millions of observations. That needs the partial derivative of the misfit with respect to each of millions of starting values, and an *adjoint model* is the bookkeeping trick that gets them all in one backward run.
+
+</Callout>
+
+## What to remember
+
+$`f_x`$ is the slope you feel walking in the $`x`$-direction with everything else frozen. To compute it, treat the other variables as constants. Mixed partials agree for nice functions, which is a handy check.
+
+Partials only see along the axes. Next, the [tangent plane](/learn/multivariable/tangent-planes-and-chain-rule) sees every direction at once.

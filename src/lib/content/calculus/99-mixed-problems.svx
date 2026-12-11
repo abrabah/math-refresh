@@ -1,0 +1,685 @@
+---
+title: Mixed Problems
+description: Harder problems that each need ideas from two or more calculus lessons, with no label saying which.
+keywords: [review, practice, interleaving, mixed exercises, problem solving, capstone]
+minutes: 75
+section: Mixed problems
+prerequisites: [calculus/fundamental-theorem, calculus/substitution, calculus/lhopitals-rule]
+warmup: ['calculus/lhopitals-rule#e-cubed', 'calculus/fundamental-theorem#ftc1-chain', 'calculus/substitution#def-sub-1']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, P, M, Steps, Step } from '#components';
+	import PumpingTank from '#lib/demos/calculus/PumpingTank.svelte';
+	import ShellAboutLineXMinus1 from '#lib/demos/calculus/ShellAboutLineXMinus1.svelte';
+	import CircleOutsideCardioid from '#lib/demos/calculus/CircleOutsideCardioid.svelte';
+</script>
+
+Each problem below needs ideas from at least two lessons, and none of them tells you which. Choosing the tool is half the work, and it's the half that exercises at the end of a lesson quietly do for you.
+
+Give each one a real attempt before you open a hint. The hints point at a strategy, not at the answer.
+
+## Limits and derivatives
+
+<Exercise id="mix-1" params={{ p: { min: 2, max: 5, value: 3 }, q: { min: 2, max: 4, value: 2 } }} where="p*q <= 12" answer="e^(p*q)" difficulty="hard" builds={['calculus/limits-at-infinity', 'calculus/lhopitals-rule', 'calculus/derivatives-of-trig-exp-log']}
+	mistakes={[{ answer: 1, why: 'The base tends to 1 but the exponent grows without bound: $1^\\infty$ is indeterminate, not 1.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to\infty}\left(1 + \frac{{p}}{x}\right)^{{q}x}`} />.
+
+<Hint>
+
+The form is $`1^\infty`$. Take the logarithm first and find the limit of that.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`{q}x\ln\left(1 + \frac{{p}}{x}\right)`} /> is $`\infty\cdot 0`$. Rewrite it as a quotient so L'Hôpital applies.
+
+</Hint>
+
+<Steps>
+<Step answer="q*x*ln(1 + p/x)" vars={['x']} domain={[1, 5]}>What is the logarithm of the expression, as a function of $`x`$?</Step>
+<Step answer="p*q">What does that logarithm tend to as $`x \to \infty`$?</Step>
+</Steps>
+
+<Solution>
+
+Let $`L`$ be the limit. Then
+
+<M t={String.raw`\ln L = \lim_{x\to\infty}\frac{\ln\left(1 + {p}/x\right)}{1/({q}x)} \overset{0/0}{=} \lim_{x\to\infty}\frac{\dfrac{-{p}/x^2}{1 + {p}/x}}{-1/({q}x^2)} = \lim_{x\to\infty}\frac{{p*q}}{1 + {p}/x} = {p*q}.`} display />
+
+So <M t={String.raw`L = e^{{p*q}} \approx {e^(p*q)}`} digits={1} />. In general $`\left(1 + \frac{a}{x}\right)^{bx} \to e^{ab}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" answer={2} difficulty="hard" builds={['calculus/fundamental-theorem', 'calculus/lhopitals-rule', 'calculus/taylor-series']}>
+
+Find $`\displaystyle\lim_{x\to 0}\frac{\int_0^x \sin(t^2)\,dt}{x - \sin x}`$.
+
+<Hint>
+
+Both top and bottom go to 0. What is the derivative of the top with respect to $`x`$?
+
+</Hint>
+
+<Hint>
+
+After one round of L'Hôpital, compare the leading Taylor terms of what's left.
+
+</Hint>
+
+<Steps>
+<Step answer="sin(x^2)" vars={['x']}>What is the derivative of the top, $`\frac{d}{dx}\int_0^x \sin(t^2)\,dt`$?</Step>
+<Step answer="1/2">Near 0, $`1 - \cos x \approx c\,x^2`$. What is $`c`$?</Step>
+</Steps>
+
+<Solution>
+
+By the Fundamental Theorem, the top has derivative $`\sin(x^2)`$. One L'Hôpital step gives
+
+```math
+\lim_{x\to 0}\frac{\sin(x^2)}{1 - \cos x}.
+```
+
+Near 0, $`\sin(x^2) \approx x^2`$ and $`1 - \cos x \approx \frac{x^2}{2}`$, so the limit is $`\dfrac{x^2}{x^2/2} = 2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" params={{ a: { list: [0.8, 0.9, 0.95, 1.05, 1.1, 1.15, 1.2], value: 1.1 } }} answer="2 - 0.8*(a - 1)" difficulty="medium" builds={['calculus/implicit-differentiation', 'calculus/linear-approximation']}
+	mistakes={[{ answer: '2 + 0.8*(a - 1)', why: 'Check the sign of the slope: on this curve $y$ falls as $x$ rises through 1.' }]}>
+
+The curve $`x^2 + xy + y^2 = 7`$ passes through $`(1, 2)`$. Use the tangent line there to estimate $`y`$ on the curve when <M t={String.raw`x = {a}`} />.
+
+<Hint>
+
+You can't easily solve for $`y`$, so get the slope by differentiating both sides.
+
+</Hint>
+
+<Hint>
+
+Then <M t={String.raw`y \approx 2 + \frac{dy}{dx}\cdot({a - 1})`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="-(2x + y)/(x + 2y)" vars={['x', 'y']}>Differentiate implicitly. What is $`\frac{dy}{dx}`$ in terms of $`x`$ and $`y`$?</Step>
+<Step answer="-0.8">What is its value at $`(1, 2)`$?</Step>
+</Steps>
+
+<Solution>
+
+Differentiate implicitly:
+
+```math
+2x + y + x\frac{dy}{dx} + 2y\frac{dy}{dx} = 0
+\quad\Rightarrow\quad
+\frac{dy}{dx} = -\frac{2x + y}{x + 2y} = -\frac{4}{5} \text{ at } (1, 2).
+```
+
+So <M t={String.raw`y \approx 2 - 0.8 \cdot ({a - 1}) = {2 - 0.8*(a - 1)}`} />. The true value is <P e="(-a + sqrt(28 - 3*a^2))/2" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" params={{ q: { min: 50, max: 200, step: 10, value: 100 }, R: { min: 5, max: 20, value: 10 } }} answer="2*q/R" unit="cm²/s" difficulty="medium" builds={['calculus/related-rates', 'calculus/chain-rule']}
+	mistakes={[{ answer: 'q/(4*pi*R^2)', why: 'That is $dr/dt$, how fast the radius grows. The question asks about the surface area.' }]}>
+
+A child blows a big spherical soap bubble at <P e="q" /> cm³/s. How fast is its surface area growing when the radius is <P e="R" /> cm?
+
+<Steps>
+<Step answer="q/(4*pi*R^2)" unit="cm/s">How fast is the radius growing at that moment?</Step>
+<Step answer="8*pi*R" unit="cm">What is $`\frac{dS}{dr}`$ at that radius?</Step>
+</Steps>
+
+<Hint>
+
+You know $`\frac{dV}{dt}`$ and want $`\frac{dS}{dt}`$. Both depend on $`r`$, so find $`\frac{dr}{dt}`$ first.
+
+</Hint>
+
+<Hint>
+
+Differentiate $`V = \frac43\pi r^3`$ and $`S = 4\pi r^2`$ with respect to $`t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{dV}{dt} = 4\pi r^2\frac{dr}{dt} \;\Rightarrow\; \frac{dr}{dt} = \frac{{q}}{{4*R^2}\pi}\text{ cm/s}, \qquad \frac{dS}{dt} = 8\pi r\frac{dr}{dt} = 8\pi\cdot {R}\cdot\frac{{q}}{{4*R^2}\pi} = {2*q/R}\text{ cm}^2/\text{s}.`} display digits={2} />
+
+In general $`\frac{dS}{dt} = \frac{2}{r}\frac{dV}{dt}`$: big bubbles gain surface slowly.
+
+</Solution>
+
+</Exercise>
+
+## Using derivatives
+
+<Exercise id="mix-5" params={{ k: { min: 1.5, max: 5, step: 0.5, value: 2 } }} answer="2*k" difficulty="hard" builds={['calculus/optimization', 'calculus/extreme-values', 'calculus/differentiation-rules']}
+	mistakes={[{ answer: 2, why: "That is the best shape when roof, floor and wall cost the same per square metre. Here they don't." }]}>
+
+A cylindrical grain silo must hold 500 m³. Per square metre, its roof and floor cost <P e="k" /> times as much as its wall. For the cheapest silo, what is the ratio $`h/r`$ of height to radius?
+
+<Hint>
+
+Write the cost as a function of $`r`$ alone by using the volume to eliminate $`h`$.
+
+</Hint>
+
+<Hint>
+
+You don't need $`r`$ itself. Keep $`r^3`$ as a block and substitute it into $`h/r`$.
+
+</Hint>
+
+<Steps>
+<Step answer="1000/r + 2*k*pi*r^2" vars={['r']}>With the wall at 1 per m², write the cost $`C`$ as a function of $`r`$ alone.</Step>
+<Step answer="250/(k*pi)">At the minimum, what is $`r^3`$?</Step>
+</Steps>
+
+<Solution>
+
+With the wall at 1 per m², the cost is <M t={String.raw`C = 2\pi r h + {k}\cdot 2\pi r^2`} />. Using $`h = \dfrac{500}{\pi r^2}`$:
+
+<M t={String.raw`C(r) = \frac{1000}{r} + {2*k}\pi r^2, \qquad C'(r) = -\frac{1000}{r^2} + {4*k}\pi r = 0 \;\Rightarrow\; r^3 = \frac{{250/k}}{\pi}.`} display digits={2} />
+
+<M t={String.raw`C''(r) = \frac{2000}{r^3} + {4*k}\pi > 0`} />, so this is a minimum. Then
+
+<M t={String.raw`\frac{h}{r} = \frac{500}{\pi r^3} = \frac{500}{{250/k}} = {2*k}.`} display digits={2} />
+
+With equal prices the answer is 2. A pricier roof and floor make the silo taller and thinner.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-6" type="set" answer="2 - sqrt(2), 2 + sqrt(2)" difficulty="medium" builds={['calculus/curve-sketching', 'calculus/differentiation-rules', 'calculus/derivatives-of-trig-exp-log']}
+	mistakes={[
+		{ answer: '0, 2', why: "Those are where $f' = 0$: the turning points. Inflection points come from $f''$." },
+		{ answer: '2', why: "That is the peak, where $f' = 0$. Inflection points come from $f''$." }
+	]}>
+
+A photo posted on social media collects $`f(x) = x^2 e^{-x}`$ thousand likes per hour, $`x`$ hours after it goes up. At the inflection points the like rate is rising fastest or falling fastest. Find the times $`x`$ of all inflection points. Give exact values, separated by commas.
+
+<Hint>
+
+You need $`f''`$, which takes the product rule twice. Factor out $`e^{-x}`$ each time.
+
+</Hint>
+
+<Hint>
+
+$`e^{-x}`$ is never zero, so the sign of $`f''`$ comes from a quadratic. Check that it really changes sign.
+
+</Hint>
+
+<Steps>
+<Step answer="e^(-x)*(2x - x^2)" vars={['x']}>What is $`f'(x)`$?</Step>
+<Step answer="e^(-x)*(x^2 - 4x + 2)" vars={['x']}>What is $`f''(x)`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+f'(x) = e^{-x}(2x - x^2),
+\qquad
+f''(x) = e^{-x}\left(2 - 2x - 2x + x^2\right) = e^{-x}(x^2 - 4x + 2).
+```
+
+$`x^2 - 4x + 2 = 0`$ gives $`x = 2 \pm \sqrt2`$. Both are simple roots, so $`f''`$ changes sign at each: fastest rise at $`x \approx 0.586`$ h, fastest fall at $`x \approx 3.414`$ h, either side of the peak at 2 h.
+
+</Solution>
+
+</Exercise>
+
+## Integrals
+
+<Exercise id="mix-7" type="antiderivative" answer="2*e^(sqrt(x))*(sqrt(x) - 1)" difficulty="hard" builds={['calculus/substitution', 'calculus/integration-by-parts']}
+	mistakes={[{ answer: 'e^(sqrt(x))*(sqrt(x) - 1)', why: 'Check $dx$: with $u = \\sqrt{x}$, $dx = 2u\\,du$, not $u\\,du$.' }]}>
+
+Find $`\displaystyle\int e^{\sqrt{x}}\,dx`$.
+
+<Hint>
+
+The awkward part is $`\sqrt{x}`$. Substitute to get rid of it first.
+
+</Hint>
+
+<Hint>
+
+After $`u = \sqrt{x}`$ you get a polynomial times an exponential. One technique handles that.
+
+</Hint>
+
+<Steps>
+<Step answer="2u*e^u" vars={['u']}>Substitute $`u = \sqrt{x}`$. The integral becomes $`\int g(u)\,du`$. What is $`g(u)`$?</Step>
+<Step type="antiderivative" answer="2e^u*(u - 1)" vars={['u']}>Integrate by parts: what is $`\int g(u)\,du`$?</Step>
+</Steps>
+
+<Solution>
+
+Let $`u = \sqrt x`$, so $`x = u^2`$ and $`dx = 2u\,du`$:
+
+```math
+\int e^{\sqrt x}\,dx = \int 2u e^u\,du = 2\left(u e^u - \int e^u\,du\right) = 2e^u(u - 1) + C.
+```
+
+So the answer is $`2e^{\sqrt x}\left(\sqrt x - 1\right) + C`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-8" params={{ a: { min: 2, max: 6, value: 2 } }} answer="ln((a + 1)/(a - 1))/2" difficulty="hard" builds={['calculus/partial-fractions', 'calculus/improper-integrals', 'calculus/limits-at-infinity']}
+	mistakes={[{ answer: 'ln((a + 1)/(a - 1))', why: 'Check the partial-fraction coefficients: multiply back out and compare with $\\frac{1}{x^2 - 1}$.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_{{a}}^\infty \frac{dx}{x^2 - 1}`} />, or show it diverges.
+
+<Hint>
+
+The integrand behaves like $`\frac{1}{x^2}`$, so expect a finite answer. Split it into simpler fractions to find an antiderivative.
+
+</Hint>
+
+<Hint>
+
+Combine the two logarithms into one before letting the upper limit go to infinity.
+
+</Hint>
+
+<Steps>
+<Step answer="1/2">Write $`\dfrac{1}{x^2 - 1} = \dfrac{A}{x - 1} - \dfrac{A}{x + 1}`$. What is $`A`$?</Step>
+<Step type="antiderivative" answer="ln((x - 1)/(x + 1))/2" vars={['x']} domain={[2, 6]}>What is an antiderivative of $`\dfrac{1}{x^2 - 1}`$ for $`x > 1`$?</Step>
+</Steps>
+
+<Solution>
+
+$`\dfrac{1}{x^2 - 1} = \dfrac12\left(\dfrac{1}{x - 1} - \dfrac{1}{x + 1}\right)`$, so
+
+<M t={String.raw`\int_{{a}}^b \frac{dx}{x^2 - 1} = \frac12\left[\ln\frac{x - 1}{x + 1}\right]_{{a}}^b = \frac12\ln\frac{b - 1}{b + 1} - \frac12\ln\frac{{a-1}}{{a+1}}.`} display />
+
+As $`b\to\infty`$, $`\frac{b-1}{b+1}\to 1`$ and its log goes to 0. The integral is <M t={String.raw`\frac12\ln\frac{{a+1}}{{a-1}} \approx {log((a+1)/(a-1))/2}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-15" params={{ w: { min: 10, max: 12, step: 0.5, value: 12 }, k: { min: 0.8, max: 1.5, step: 0.1, value: 1.2 } }} answer="100/w + k" unit="s" difficulty="hard" builds={['calculus/fundamental-theorem', 'calculus/substitution', 'calculus/limits-at-infinity']}
+	mistakes={[{ answer: '100/w', why: 'That is the time at top speed all the way. The runner starts from rest.' }]}>
+
+A simple model of an elite 100 m sprinter has velocity <M t={String.raw`v(t) = {w}\left(1 - e^{-t/{k}}\right)`} /> m/s, $`t`$ seconds after the gun. What is the predicted time for 100 m, to two decimal places?
+
+<Hint>
+
+Distance run is $`\int_0^T v(t)\,dt`$. Find it as a formula in $`T`$.
+
+</Hint>
+
+<Hint>
+
+By the end of the race, <M t={String.raw`e^{-T/{k}}`} /> is tiny. Drop it and solve.
+
+</Hint>
+
+<Steps>
+<Step answer="w*(T - k + k*e^(-T/k))" vars={['T']} domain={[1, 10]}>What distance has the sprinter run after $`T`$ seconds?</Step>
+<Step answer="w*(T - k)" vars={['T']} domain={[1, 10]}>Drop the tiny exponential term. What is the distance now?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\int_0^T {w}\left(1 - e^{-t/{k}}\right)dt = {w}\Big[t + {k}e^{-t/{k}}\Big]_0^T = {w}\left(T - {k} + {k}e^{-T/{k}}\right).`} display />
+
+Set this to 100. With $`T`$ near <P e="100/w + k" digits={1} />, <M t={String.raw`{k}e^{-T/{k}} \approx {k*e^(-(100/w + k)/k)}`} digits={4} />, so <M t={String.raw`T \approx \frac{100}{{w}} + {k} \approx {100/w + k}`} digits={2} /> s. The <P e="k" /> s is the price of starting from rest: the runner loses <P e="k" /> s against someone already at top speed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-16" params={{ A: { min: 30, max: 80, step: 10, value: 50 }, g: { list: [1, 2, 3], value: 2 }, d: { list: [4, 5, 6, 7], value: 5 } }} answer="A/((d - g)/100)*(1 - e^(-(d - g)/5))" unit="million €" tol={0.005} difficulty="hard" builds={['calculus/fundamental-theorem', 'calculus/substitution', 'calculus/derivatives-of-trig-exp-log']}
+	mistakes={[{ answer: 'A/(g/100)*(e^(g/5) - 1)', why: 'That is the total cash earned. Each year must be discounted back to today first.' }]}>
+
+An offshore wind farm earns €<P e="A" money /> million in its first year, and its yearly income grows continuously at <P e="g" /> % a year as power prices rise. Investors discount future money continuously at <P e="d" /> % a year, so €1 at time $`t`$ is worth <M t={String.raw`e^{-{d/100}t}`} /> today. What is the present value of 20 years of income, in millions of euros?
+
+<Hint>
+
+The income rate is <M t={String.raw`{A}e^{{g/100}t}`} /> million euros per year. Multiply by the discount factor and integrate over $`[0, 20]`$.
+
+</Hint>
+
+<Hint>
+
+The two exponentials combine into one.
+
+</Hint>
+
+<Steps>
+<Step answer="(g - d)/100">The two exponentials combine into $`e^{ct}`$. What is $`c`$?</Step>
+<Step answer="A*e^((g - d)*t/100)" vars={['t']} domain={[0, 20]}>What is the discounted income rate, as a function of $`t`$?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\int_0^{20} {A}e^{{g/100}t}e^{-{d/100}t}\,dt = {A}\int_0^{20} e^{-{(d-g)/100}t}\,dt = \frac{{A}}{{(d-g)/100}}\left(1 - e^{-{(d-g)/5}}\right) \approx {A/((d-g)/100)*(1 - e^(-(d-g)/5))}.`} display digits={3} />
+
+About €<P e="A/((d - g)/100)*(1 - e^(-(d - g)/5))" money /> million, though the farm earns about €<P e="A/(g/100)*(e^(g/5) - 1)" money /> million in cash over those years. Discounting is why distant income counts for so little.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-9" answer="29*pi/30" difficulty="hard" builds={['calculus/area-between-curves', 'calculus/volumes']}
+	mistakes={[{ answer: '3*pi/10', why: 'That rotates about the $y$-axis. The axis is $x = -1$, so measure each shell radius from there.' }]}>
+
+The region between $`y = \sqrt{x}`$ and $`y = x^2`$ is rotated about the vertical line $`x = -1`$. Find the volume. Give an exact answer.
+
+<ShellAboutLineXMinus1 />
+
+<Hint>
+
+Find where the curves meet and which one is on top. That sets the limits and the height of each strip.
+
+</Hint>
+
+<Hint>
+
+Vertical strips parallel to the axis of rotation make shells. The shell radius is the distance to $`x = -1`$, not to $`x = 0`$.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[0, 1]}>At which $`x`$ values do the curves meet? Separate them with commas.</Step>
+<Step answer="(x + 1)*(sqrt(x) - x^2)" vars={['x']} domain={[0.1, 0.9]}>A shell at $`x`$ has volume $`2\pi\,g(x)\,dx`$. What is $`g(x)`$, radius times height?</Step>
+<Step answer="29/60">What is $`\displaystyle\int_0^1 g(x)\,dx`$?</Step>
+</Steps>
+
+<Solution>
+
+The curves meet at $`x = 0`$ and $`x = 1`$, with $`\sqrt x`$ on top. A shell at $`x`$ has radius $`x + 1`$ and height $`\sqrt x - x^2`$:
+
+```math
+\begin{aligned}
+V &= 2\pi\int_0^1 (x + 1)\left(\sqrt x - x^2\right)dx
+   = 2\pi\int_0^1 \left(x^{3/2} - x^3 + x^{1/2} - x^2\right)dx \\
+  &= 2\pi\left(\frac25 - \frac14 + \frac23 - \frac13\right) = 2\pi\cdot\frac{29}{60} = \frac{29\pi}{30} \approx 3.04.
+\end{aligned}
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-10" answer="39.2*pi" unit="kJ" difficulty="hard" builds={['calculus/physics-and-engineering-applications', 'calculus/volumes', 'calculus/the-definite-integral']}
+	mistakes={[
+		{ answer: '9.8*32*pi/3', why: 'A disc at depth $y$ only rises $y$ metres to reach the rim, not the full 2 m.' },
+		{ answer: '39200*pi', why: 'That is in joules. The question asks for kJ.' }
+	]}>
+
+A hemispherical fermentation vat of radius 2 m is full of grape juice (take its density as 1000 kg/m³, and $`g = 9.8`$ m/s²). How much work, in kJ, does it take to pump all the juice out over the rim?
+
+<PumpingTank shape="hemisphere" radius={2} />
+
+<Hint>
+
+Slice the juice into thin horizontal discs. Each disc has its own volume and its own lift distance.
+
+</Hint>
+
+<Hint>
+
+Measure $`y`$ downward from the rim. A disc at depth $`y`$ has radius $`\sqrt{4 - y^2}`$ and must rise $`y`$ metres.
+
+</Hint>
+
+<Steps>
+<Step answer="pi*(4 - y^2)" vars={['y']} domain={[0.1, 1.9]} unit="m²">A disc at depth $`y`$ below the rim: what is its area?</Step>
+<Step answer="4">What is $`\displaystyle\int_0^2 (4 - y^2)\,y\,dy`$?</Step>
+</Steps>
+
+<Solution>
+
+A disc at depth $`y`$ of thickness $`dy`$ has volume $`\pi(4 - y^2)\,dy`$ and is lifted $`y`$:
+
+```math
+W = \int_0^2 1000\cdot 9.8\cdot\pi(4 - y^2)\,y\,dy
+  = 9800\pi\left[2y^2 - \frac{y^4}{4}\right]_0^2
+  = 9800\pi\cdot 4 = 39\,200\pi \text{ J}.
+```
+
+That's $`39.2\pi \approx 123`$ kJ.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-17" params={{ mass: { list: [500, 800, 1000, 1500, 2000, 4500], value: 1000 } }} answer="3.986e14*mass*(1/6.371e6 - 1/6.771e6)/1e9" unit="GJ" tol={0.005} difficulty="hard" builds={['calculus/physics-and-engineering-applications', 'calculus/antiderivatives', 'calculus/linear-approximation']}
+	mistakes={[{ answer: 'mass*9.81*400000/1e9', why: 'That is $mgh$, which treats gravity as constant. It weakens on the way up: integrate $F(r)$.' }]}>
+
+A <P e="mass" /> kg satellite is lifted from Earth's surface ($`R = 6371`$ km) to the height of the International Space Station, 400 km up, against gravity $`F(r) = \dfrac{GMm}{r^2}`$ with $`GM = 3.986\times10^{14}`$ m³/s². How much work does that take, in GJ? (This ignores the extra energy needed to reach orbital speed.)
+
+<Hint>
+
+Integrate $`F(r)`$ from $`r = R`$ to $`r = R + h`$, in metres.
+
+</Hint>
+
+<Hint>
+
+Sanity check: with constant gravity, <M t={String.raw`mgh = {mass} \times 9.81 \times 400\,000 \approx {mass*9.81*400000/1e9}`} digits={1} /> GJ. Your answer should be a little less. Why?
+
+</Hint>
+
+<Steps>
+<Step answer="6.771e6" unit="m">What is $`R + h`$, in metres?</Step>
+<Step answer="1/6.371e6 - 1/6.771e6" tol={0.001}>The work is $`GMm\left(\frac1R - \frac{1}{R + h}\right)`$. What is the bracket, in 1/m?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`W = \int_R^{R+h}\frac{GMm}{r^2}\,dr = GMm\left(\frac1R - \frac{1}{R + h}\right) = 3.986\times10^{14}\times {mass}\left(\frac{1}{6.371\times10^6} - \frac{1}{6.771\times10^6}\right) \approx {3.986e14*mass*(1/6.371e6 - 1/6.771e6)/1e9}\times10^9 \text{ J}.`} display digits={2} />
+
+About <P e="3.986e14*mass*(1/6.371e6 - 1/6.771e6)/1e9" digits={2} /> GJ, 6 % less than $`mgh`$, because gravity weakens on the way up. The linear approximation of $`\frac1r`$ at $`R`$ gives back exactly $`mgh`$.
+
+</Solution>
+
+</Exercise>
+
+## Series
+
+<Exercise id="mix-11" difficulty="hard" builds={['calculus/taylor-series', 'calculus/convergence-tests', 'calculus/linear-approximation']}>
+
+Which of these series converges?
+
+<Choice why="For small u, sin u ≈ u, so the terms behave like 1/n: a harmonic series, which diverges.">$`\displaystyle\sum_{n=1}^\infty \sin\frac1n`$</Choice>
+<Choice correct why="1 − cos u ≈ u²/2, so the terms behave like 1/(2n²), a convergent p-series.">$`\displaystyle\sum_{n=1}^\infty \left(1 - \cos\frac1n\right)`$</Choice>
+<Choice why="For small u, eᵘ − 1 ≈ u, so the terms behave like 1/n and the series diverges, even though the terms go to 0.">$`\displaystyle\sum_{n=1}^\infty \left(e^{1/n} - 1\right)`$</Choice>
+<Choice why="ln(1 + u) ≈ u for small u, so this is like the harmonic series. It also telescopes to ln(N + 1), which grows without bound.">$`\displaystyle\sum_{n=1}^\infty \ln\left(1 + \frac1n\right)`$</Choice>
+
+<Steps>
+<Step answer="1/2">For small $`u`$, $`1 - \cos u \approx c\,u^2`$. What is $`c`$?</Step>
+<Step answer={2}>So $`1 - \cos\frac1n`$ behaves like $`\frac{c}{n^p}`$ for large $`n`$. What is $`p`$?</Step>
+</Steps>
+
+<Hint>
+
+All four terms go to 0, so that tells you nothing. Ask what each term looks like for large $`n`$.
+
+</Hint>
+
+<Hint>
+
+Replace $`\frac1n`$ by a small $`u`$ and use the first nonzero Taylor term of each function. Then compare with a $`p`$-series.
+
+</Hint>
+
+<Solution>
+
+For small $`u`$: $`\sin u \approx u`$, $`e^u - 1 \approx u`$, $`\ln(1 + u) \approx u`$, but $`1 - \cos u \approx \frac{u^2}{2}`$.
+
+So three series behave like $`\sum\frac1n`$ and diverge by limit comparison. Only $`1 - \cos\frac1n \approx \frac{1}{2n^2}`$ is comparable to a convergent $`p`$-series with $`p = 2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" params={{ b: { min: 2, max: 7, value: 3 } }} answer="b/(b - 1)^2" difficulty="hard" builds={['calculus/power-series', 'calculus/infinite-series', 'calculus/differentiation-rules']}
+	mistakes={[{ answer: 'b^2/(b - 1)^2', why: 'That is $\sum n x^{n-1}$. The series has $n x^n$: one more factor of $x$.' }]}>
+
+Find the exact sum <M t={String.raw`\displaystyle\sum_{n=1}^\infty \frac{n}{{b}^n}`} />.
+
+<Hint>
+
+This is not geometric, but it is a power series in <M t={String.raw`x = \frac{1}{{b}}`} />. Which known series has terms $`n x^n`$ after a small change?
+
+</Hint>
+
+<Hint>
+
+Differentiate the geometric series $`\sum x^n`$ term by term, then multiply by $`x`$.
+
+</Hint>
+
+<Steps>
+<Step answer="1/(1 - x)^2" vars={['x']} domain={[-0.5, 0.5]}>Differentiate $`\sum_{n=0}^\infty x^n = \frac{1}{1 - x}`$ term by term. What is $`\sum_{n=1}^\infty n x^{n-1}`$?</Step>
+<Step answer="x/(1 - x)^2" vars={['x']} domain={[-0.5, 0.5]}>So what is $`\sum_{n=1}^\infty n x^n`$?</Step>
+</Steps>
+
+<Solution>
+
+For $`|x| < 1`$,
+
+```math
+\sum_{n=0}^\infty x^n = \frac{1}{1 - x}
+\;\Rightarrow\;
+\sum_{n=1}^\infty n x^{n-1} = \frac{1}{(1 - x)^2}
+\;\Rightarrow\;
+\sum_{n=1}^\infty n x^n = \frac{x}{(1 - x)^2}.
+```
+
+At <M t={String.raw`x = \frac{1}{{b}}`} />: <M t={String.raw`\dfrac{1/{b}}{({b-1}/{b})^2} = \dfrac{{b}}{{(b-1)^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-18" params={{ H: { list: [0.8, 1.25, 1.8, 2.45, 3.2], value: 1.25 }, p: { list: [0.36, 0.49, 0.64, 0.81], value: 0.64 } }} answer="sqrt(H/5)*(1 + sqrt(p))/(1 - sqrt(p))" unit="s" difficulty="hard" builds={['calculus/infinite-series', 'calculus/antiderivatives']}
+	mistakes={[
+		{ answer: 'sqrt(H/5)/(1 - sqrt(p))', why: 'Each bounce after the first drop is a rise and a fall, so it takes twice its fall time.' },
+		{ answer: 'sqrt(H/5)*(1 + p)/(1 - p)', why: 'The heights shrink by that factor, but fall times go like the square root of the height.' }
+	]}>
+
+An object falls <P e="H" /> m onto a hard floor, and after each impact it rises to <P e="p*100" /> % of its previous height. Take $`g = 10`$ m/s² and ignore air resistance. In theory it bounces infinitely often. How long does it take to come to rest?
+
+<Hint>
+
+Integrate $`a = -g`$ twice: a fall from height $`h`$ takes $`\sqrt{2h/g}`$. What does multiplying $`h`$ by <P e="p" /> do to that time?
+
+</Hint>
+
+<Hint>
+
+Each bounce after the first drop is an up and a down. Add the times as a geometric series.
+
+</Hint>
+
+<Steps>
+<Step answer="sqrt(H/5)" unit="s">How long does the first fall take?</Step>
+<Step answer="sqrt(p)">Each fall takes how many times as long as the one before?</Step>
+</Steps>
+
+<Solution>
+
+The first fall takes <M t={String.raw`\sqrt{2 \times {H}/10} = {sqrt(H/5)}`} /> s. Heights shrink by <P e="p" />, so times shrink by <M t={String.raw`\sqrt{{p}} = {sqrt(p)}`} />. Each bounce takes twice its fall time:
+
+<M t={String.raw`T = {sqrt(H/5)} + 2\left({sqrt(H/5)}\times{sqrt(p)} + {sqrt(H/5)}\times{sqrt(p)}^2 + \cdots\right) = {sqrt(H/5)} + 2\cdot\frac{{sqrt(H/5)*sqrt(p)}}{1 - {sqrt(p)}} = {sqrt(H/5)*(1 + sqrt(p))/(1 - sqrt(p))} \text{ s}.`} display digits={3} />
+
+Infinitely many bounces in a finite time.
+
+</Solution>
+
+</Exercise>
+
+## Parametric and polar curves
+
+<Exercise id="mix-13" params={{ c: { min: 2, max: 6, value: 3 } }} answer="8*c^(5/2)/15" difficulty="hard" builds={['calculus/parametric-and-polar', 'calculus/area-between-curves', 'calculus/the-definite-integral']}
+	mistakes={[{ answer: '4*c^(5/2)/15', why: 'That is the half of the loop above the $x$-axis. The loop is symmetric: double it.' }]}>
+
+The curve $`x = t^2`$, <M t={String.raw`y = t^3 - {c}t`} /> crosses itself and forms a loop. Find the area inside the loop. Give an exact answer.
+
+<Hint>
+
+Find the two values of $`t`$ that land on the same point. That tells you where the loop starts and ends.
+
+</Hint>
+
+<Hint>
+
+Since $`t = \pm\sqrt x`$, the loop is the region between two ordinary curves $`y = f(x)`$ and $`y = -f(x)`$.
+
+</Hint>
+
+<Steps>
+<Step answer="sqrt(c)">The loop starts and ends at $`t = \pm t_0`$, where $`y = 0`$. What is $`t_0 > 0`$?</Step>
+<Step answer="sqrt(x)*(c - x)" vars={['x']} domain={[0.1, 1.9]}>For $`t = -\sqrt{x}`$, what is $`y`$ as a function of $`x`$? (That's the upper half of the loop.)</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`y = t(t^2 - {c}) = 0`} /> at <M t={String.raw`t = \pm\sqrt{{c}}`} />, both giving <M t={String.raw`({c}, 0)`} />. Between them, $`t = \pm\sqrt x`$ gives the two halves <M t={String.raw`y = \pm\sqrt x\,(x - {c})`} />, with $`x`$ from 0 to <P e="c" />. The upper half is <M t={String.raw`\sqrt x\,({c} - x)`} />:
+
+<M t={String.raw`A = 2\int_0^{{c}} \left({c}x^{1/2} - x^{3/2}\right)dx = 2\left[{2*c/3}x^{3/2} - \frac25 x^{5/2}\right]_0^{{c}} = 2\cdot\frac{4}{15}\,{c}^{5/2} = \frac{8\cdot {c}^{5/2}}{15} \approx {8*c^(5/2)/15}.`} display digits={2} />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-14" answer="pi" difficulty="hard" builds={['calculus/parametric-and-polar', 'calculus/trigonometric-integrals', 'calculus/area-between-curves']}
+	mistakes={[{ answer: 'pi/2', why: 'That is only the half above the $x$-axis. The region is symmetric: double it.' }]}>
+
+Find the area of the region inside the circle $`r = 3\cos\theta`$ and outside the cardioid $`r = 1 + \cos\theta`$.
+
+<CircleOutsideCardioid />
+
+<Hint>
+
+Set the two $`r`$'s equal to get the limits on $`\theta`$.
+
+</Hint>
+
+<Hint>
+
+Subtract the inner area from the outer one under a single integral, then reduce $`\cos^2\theta`$ with the half-angle identity.
+
+</Hint>
+
+<Steps>
+<Step answer="pi/3">The curves cross at $`\theta = \pm\theta_0`$. What is $`\theta_0`$?</Step>
+<Step answer="8cos(theta)^2 - 2cos(theta) - 1" vars={['theta']}>By symmetry, $`A = 2\cdot\frac12\int_0^{\theta_0} \left(r_\text{circle}^2 - r_\text{cardioid}^2\right)d\theta`$. Expand the integrand: what is $`r_\text{circle}^2 - r_\text{cardioid}^2`$?</Step>
+</Steps>
+
+<Solution>
+
+$`3\cos\theta = 1 + \cos\theta`$ gives $`\cos\theta = \frac12`$, so $`\theta = \pm\frac\pi3`$. The region is symmetric about the $`x`$-axis:
+
+```math
+\begin{aligned}
+A &= 2\cdot\frac12\int_0^{\pi/3}\left(9\cos^2\theta - (1 + \cos\theta)^2\right)d\theta
+   = \int_0^{\pi/3}\left(8\cos^2\theta - 2\cos\theta - 1\right)d\theta \\
+  &= \int_0^{\pi/3}\left(3 + 4\cos 2\theta - 2\cos\theta\right)d\theta
+   = \left[3\theta + 2\sin 2\theta - 2\sin\theta\right]_0^{\pi/3} \\
+  &= \pi + \sqrt3 - \sqrt3 = \pi.
+\end{aligned}
+```
+
+</Solution>
+
+</Exercise>
+
+If one of these stumped you, the "Builds on" links show which lesson to revisit. Come back to the problem a few days later and try it cold.

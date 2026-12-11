@@ -1,0 +1,561 @@
+---
+title: Chi-Square Tests
+description: Do counts fit a claimed distribution, and are two categorical variables related?
+keywords: [chi-square, chi squared, goodness of fit, test of independence, contingency table, homogeneity, expected counts, degrees of freedom, categorical data, Cramér's V]
+minutes: 40
+section: Inference
+prerequisites: [probability-statistics/hypothesis-testing, probability-statistics/t-tests-and-comparing-groups, probability-statistics/joint-distributions-and-correlation]
+warmup: ['probability-statistics/hypothesis-testing#z-stat', 'probability-statistics/joint-distributions-and-correlation#joint-marginal']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ChiSquareDice from '#lib/demos/probability-statistics/ChiSquareDice.svelte';
+	import ContingencyDegreesOfFreedom from '#lib/demos/probability-statistics/ContingencyDegreesOfFreedom.svelte';
+</script>
+
+A board-game café suspects one of its dice. They roll it 120 times and get 28 sixes, where 20 were expected. Loaded, or just luck?
+
+The data here are counts in categories, so there's no mean to test. You compare the counts you *observed* with the counts you'd *expect* if the claim were true. That's the *chi-square test* ($`\chi`$, "kai"), and it follows the usual [hypothesis-testing](/learn/probability-statistics/hypothesis-testing) recipe.
+
+## Measuring the gap between observed and expected
+
+If the die is fair, each *expected count* is $`120 \times \tfrac16 = 20`$.
+
+| face | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| observed $`O`$ | 15 | 18 | 22 | 16 | 21 | 28 |
+| expected $`E`$ | 20 | 20 | 20 | 20 | 20 | 20 |
+| $`O - E`$ | −5 | −2 | 2 | −4 | 1 | 8 |
+
+The differences always sum to zero, so square them, as with variance. Then divide by $`E`$: a gap of 8 means a lot when you expected 20 and nothing when you expected 2,000.
+
+<Callout type="definition" title="Chi-square statistic">
+
+```math
+\chi^2 = \sum_{\text{all categories}} \frac{(O - E)^2}{E},
+```
+
+where $`O`$ is an observed count and $`E`$ the count expected under the null hypothesis. 0 is a perfect match; bigger is worse.
+
+</Callout>
+
+For the die:
+
+```math
+\chi^2 = \frac{(-5)^2 + (-2)^2 + 2^2 + (-4)^2 + 1^2 + 8^2}{20} = \frac{25 + 4 + 4 + 16 + 1 + 64}{20} = \frac{114}{20} = 5.7.
+```
+
+<FadedExample title="Is the spinner fair?">
+<Line>A spinner with three equal sectors lands on red 36 times, blue 24 times and green 30 times in 90 spins.</Line>
+<Line answer="30" prompt="Expected count per colour =">If it is fair, each colour expects $`90/3 = 30`$.</Line>
+<Line answer="2.4" prompt="χ² =">$`\chi^2 = \dfrac{6^2 + (-6)^2 + 0^2}{30} = \dfrac{72}{30} = 2.4`$.</Line>
+<Line>On 2 df the 5% critical value is 5.99, so no evidence the spinner is unfair.</Line>
+</FadedExample>
+
+Is 5.7 big? Even a fair die never gives exactly 20 of each, so we need to know what fair dice typically produce.
+
+<Callout type="tip" title="Why divide by E?">
+
+A count expected to be $`E`$ typically misses by about $`\sqrt E`$. So $`(O - E)/\sqrt E`$ is roughly a $`z`$-score, and $`\chi^2`$ is a sum of squared $`z`$-scores.
+
+</Callout>
+
+## The chi-square distribution
+
+Under the null, with counts that aren't too small, the statistic roughly follows a *chi-square distribution*: the distribution of a sum of squared independent standard normals,
+
+```math
+Z_1^2 + Z_2^2 + \cdots + Z_k^2 \sim \chi^2_k, \qquad Z_i \sim N(0, 1) \text{ independent}.
+```
+
+$`k`$ is the *degrees of freedom* (df). The distribution is never negative and is skewed right. Its mean is $`k`$ and its variance $`2k`$, so a statistic near its df is entirely ordinary. Large values count against the null, so the p-value is always the right tail.
+
+With $`k`$ categories, $`\text{df} = k - 1`$: the counts must total $`n`$, so once five faces are known, the sixth is fixed. The die has 5 df.
+
+Roll a fair die in the demo and watch $`\chi^2`$ bounce around 5. Then load it and add rolls.
+
+<ChiSquareDice />
+
+With a fair die, *Repeat 1000 times* rejects about 5% of the time: the false-alarm rate you chose. Load it to $`P(\text{six}) = 0.25`$ and 60 rolls often miss it, while 600 almost never do.
+
+For the café: $`\chi^2 = 5.7`$ on 5 df, well under the 5% critical value of 11.07. The p-value is $`P(\chi^2_5 \ge 5.7) \approx 0.34`$, so a fair die does this badly a third of the time. 28 sixes proves nothing.
+
+<Callout type="definition" title="Chi-square goodness-of-fit test">
+
+1. **Hypotheses.** $`H_0`$: the category probabilities are $`p_1, \dots, p_k`$. $`H_1`$: they are not.
+2. **Expected counts.** $`E_i = n\,p_i`$.
+3. **Statistic.** $`\chi^2 = \sum (O_i - E_i)^2 / E_i`$.
+4. **Reference distribution.** $`\chi^2`$ with $`\text{df} = k - 1`$, minus one more for each parameter estimated from the data.
+5. **Decision.** Reject $`H_0`$ if $`\chi^2`$ exceeds the critical value, that is, if the right-tail p-value is below $`\alpha`$.
+
+</Callout>
+
+<Callout type="example" title="Mendel's peas">
+
+Mendel's genetics predicts four seed types (round-yellow, round-green, wrinkled-yellow, wrinkled-green) in the ratio $`9 : 3 : 3 : 1`$. In one experiment he counted 556 seeds:
+
+| type | RY | RG | WY | WG |
+| --- | --- | --- | --- | --- |
+| observed | 315 | 108 | 101 | 32 |
+| probability under $`H_0`$ | 9/16 | 3/16 | 3/16 | 1/16 |
+| expected | 312.75 | 104.25 | 104.25 | 34.75 |
+
+```math
+\chi^2 = \frac{2.25^2}{312.75} + \frac{3.75^2}{104.25} + \frac{(-3.25)^2}{104.25} + \frac{(-2.75)^2}{34.75} \approx 0.016 + 0.135 + 0.101 + 0.218 = 0.47.
+```
+
+On 3 df (critical value 7.81), the p-value is about 0.93. A very good fit.
+
+</Callout>
+
+<Callout type="history" title="Too good to be true?">
+
+Karl Pearson invented the test in 1900. In 1936 R. A. Fisher applied it to all of Mendel's experiments together and found the fit too good: a total that small would happen about 7 times in 100,000. Whether Mendel or an assistant tidied the data is still argued over. A suspiciously small $`\chi^2`$ is a warning sign too.
+
+</Callout>
+
+<Exercise id="gof-expected" params={{ n: { list: [100, 150, 200, 250, 300, 400], value: 200 } }} answer="0.24*n" difficulty="easy"
+	mistakes={[{ answer: 'n/6', why: 'That assumes the six colours are equally likely. Use the claimed share for blue.' }]}>
+
+A sweet maker claims its bags are 24% blue, 20% orange, 16% green, 14% yellow, 13% red and 13% brown. You open a bag of <P e="n" />. If the claim is true, how many blue do you expect?
+
+<Hint>
+
+Expected count = $`n \times p`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`E_{\text{blue}} = {n} \times 0.24 = {0.24*n}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gof-df" answer={5} difficulty="easy"
+	mistakes={[{ answer: 6, why: 'The counts must add up to the bag size, so the last category is not free.' }]}>
+
+A sweet maker claims fixed percentages for the six colours in its bags. How many degrees of freedom does the goodness-of-fit test of that claim have?
+
+<Hint>
+
+$`\text{df} = k - 1`$ with nothing estimated.
+
+</Hint>
+
+<Solution>
+
+$`\text{df} = 6 - 1 = 5`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gof-calls" answer={5.33} tol={0.005} difficulty="medium"
+	mistakes={[{ answer: 128, why: 'You summed the squared gaps but forgot to divide each by its expected count.' }]}>
+
+A small gym logs 120 visits in one week:
+
+| day | Mon | Tue | Wed | Thu | Fri |
+| --- | --- | --- | --- | --- | --- |
+| visits | 30 | 20 | 22 | 18 | 30 |
+
+Compute $`\chi^2`$ for the null hypothesis "visits are equally likely on each day".
+
+<Hint>
+
+Each day expects $`120/5 = 24`$.
+
+</Hint>
+
+<Hint>
+
+$`O - E`$ is $`6, -4, -2, -6, 6`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\chi^2 = \frac{6^2 + (-4)^2 + (-2)^2 + (-6)^2 + 6^2}{24} = \frac{36 + 16 + 4 + 36 + 36}{24} = \frac{128}{24} \approx 5.33.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gof-decision" difficulty="medium">
+
+A small gym tests whether its 120 visits in a week are equally likely on each of the five weekdays and gets $`\chi^2 \approx 5.33`$. The 5% critical value of $`\chi^2_4`$ is 9.49. What should the manager conclude?
+
+<Choice why="Rejecting needs $\chi^2$ above the critical value, and 5.33 is below 9.49.">Reject $`H_0`$: visits are not evenly spread</Choice>
+<Choice correct>Do not reject $`H_0`$: this week's data are consistent with an even spread</Choice>
+<Choice why="Not rejecting never proves the null. The data just can't rule it out.">Accept $`H_0`$: the data prove visits are evenly spread</Choice>
+<Choice why="Equal counts on two days are no problem. The test compares each count with its expected value.">The test can't be used, because Monday and Friday are equal</Choice>
+
+<Hint>
+
+Compare with the critical value, and remember what not rejecting means.
+
+</Hint>
+
+<Solution>
+
+$`5.33 < 9.49`$ ($`p \approx 0.25`$), so no evidence against an even spread. With 120 visits the test can't see a moderate Monday/Friday peak; several weeks of data would.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gof-benford" answer={9.74} tol={0.01} difficulty="hard">
+
+The first digits of many real financial amounts follow *Benford's law*: a leading 1 has probability $`\log_{10} 2 \approx 0.301`$, a 2 or 3 also $`\log_{10} 2`$, and 4 to 9 $`\log_{10} 2.5 \approx 0.398`$. An auditor takes 200 expense claims and finds leading digits 1: 40, 2 or 3: 70, 4 to 9: 90. Compute $`\chi^2`$ against Benford's law.
+
+<Steps>
+<Step answer="200*log10(2)" tol={0.005}>Under Benford's law, how many of the 200 claims should start with 1?</Step>
+<Step answer="(40 - 200*log10(2))^2/(200*log10(2))" tol={0.01}>What does the leading-1 category contribute to $`\chi^2`$?</Step>
+</Steps>
+
+<Hint>
+
+Expected counts are $`200 \times 0.301 \approx 60.2`$, 60.2 and $`200 \times 0.398 \approx 79.6`$.
+
+</Hint>
+
+<Solution>
+
+With $`E = 60.21, 60.21, 79.59`$:
+
+```math
+\chi^2 = \frac{(40 - 60.21)^2}{60.21} + \frac{(70 - 60.21)^2}{60.21} + \frac{(90 - 79.59)^2}{79.59} \approx 6.78 + 1.59 + 1.36 = 9.74.
+```
+
+On 2 df the 5% critical value is 5.99, so reject: too few claims start with 1. That doesn't prove fraud, but it tells the auditor which claims to read first.
+
+</Solution>
+
+</Exercise>
+
+## Two-way tables: the test of independence
+
+Now two categorical variables on the same people. 250 employees, by age and preferred way of working:
+
+| | Office | Hybrid | Remote | total |
+| --- | --- | --- | --- | --- |
+| Under 35 | 30 | 60 | 40 | 130 |
+| 35 and over | 50 | 50 | 20 | 120 |
+| total | 80 | 110 | 60 | 250 |
+
+This is a *contingency table*. The null hypothesis is that age and preference are independent. From [joint distributions](/learn/probability-statistics/joint-distributions-and-correlation), that means $`P(\text{row and column}) = P(\text{row}) \times P(\text{column})`$. Estimating from the margins:
+
+```math
+E = n \times \frac{\text{row total}}{n} \times \frac{\text{column total}}{n} = \frac{\text{row total} \times \text{column total}}{n}.
+```
+
+Under-35s preferring the office: $`130 \times 80 / 250 = 41.6`$. All of them:
+
+| | Office | Hybrid | Remote |
+| --- | --- | --- | --- |
+| Under 35 | 41.6 | 57.2 | 31.2 |
+| 35 and over | 38.4 | 52.8 | 28.8 |
+
+Same totals as the observed table, but both rows now split 32% / 44% / 24%.
+
+<Callout type="example" title="Is preference related to age?">
+
+**Statistic.** Add $`(O - E)^2/E`$ over all six cells:
+
+```math
+\begin{aligned}
+\chi^2 &= \frac{(30 - 41.6)^2}{41.6} + \frac{(60 - 57.2)^2}{57.2} + \frac{(40 - 31.2)^2}{31.2} + \frac{(50 - 38.4)^2}{38.4} + \frac{(50 - 52.8)^2}{52.8} + \frac{(20 - 28.8)^2}{28.8} \\
+&\approx 3.235 + 0.137 + 2.482 + 3.504 + 0.148 + 2.689 = 12.20.
+\end{aligned}
+```
+
+**Degrees of freedom.** With $`r`$ rows and $`c`$ columns, $`\text{df} = (r - 1)(c - 1) = (2 - 1)(3 - 1) = 2`$.
+
+**Decision.** $`12.20 > 5.99`$, the 5% critical value ($`p \approx 0.002`$). Preference is associated with age.
+
+**Where?** The big contributions: younger staff favour remote and avoid the office more than independence predicts, older staff the reverse. Hybrid is about as expected.
+
+</Callout>
+
+Why $`(r - 1)(c - 1)`$? With the totals fixed, choose two cells in the first row of a $`2 \times 3`$ table and the rest is forced.
+
+<ContingencyDegreesOfFreedom />
+
+<Callout type="definition" title="Chi-square test of independence">
+
+- $`H_0`$: the row and column variables are independent. $`H_1`$: they are associated.
+- Expected counts: $`E = (\text{row total})(\text{column total})/n`$.
+- Statistic: $`\chi^2 = \sum_{\text{all cells}} (O - E)^2/E`$, with $`\text{df} = (r - 1)(c - 1)`$.
+- Reject $`H_0`$ for large $`\chi^2`$ (right-tail p-value).
+
+</Callout>
+
+### Homogeneity: same arithmetic, different question
+
+Sometimes the rows are separate samples by design: 200 on a drug, 200 on placebo. Then you ask whether the column distribution is the same in every group, a *test of homogeneity*. The arithmetic is identical; only the wording changes.
+
+<Exercise id="indep-expected" params={{ a: { min: 24, max: 40, value: 30 }, b: { min: 10, max: 24, value: 18 } }} where="a - b >= 4" answer="200*(a + b)/400" difficulty="easy"
+	mistakes={[{ answer: 'a + b', why: 'That is everyone with side effects. Only half of the patients are on the drug.' }]}>
+
+200 patients get a new drug and 200 a placebo. Side effects: <P e="a" /> on the drug, <P e="b" /> on placebo.
+
+| | side effect | none | total |
+| --- | --- | --- | --- |
+| drug | <P e="a" /> | <P e="200 - a" /> | 200 |
+| placebo | <P e="b" /> | <P e="200 - b" /> | 200 |
+| total | <P e="a + b" /> | <P e="400 - a - b" /> | 400 |
+
+If side effects were unrelated to treatment, how many drug patients would you expect to report them?
+
+<Hint>
+
+$`E = (\text{row total})(\text{column total})/n`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`E = 200 \times {a + b} / 400 = {(a + b)/2}`} />: the overall side-effect rate, <P e="(a + b)/4" />%, of 200.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="indep-2x2" params={{ a: { min: 24, max: 40, value: 30 }, b: { min: 10, max: 24, value: 18 } }} where="a - b >= 4" answer="2*((a - b)/2)^2/((a + b)/2) + 2*((a - b)/2)^2/(200 - (a + b)/2)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '2*((a - b)/2)^2/((a + b)/2)', why: 'You left out the "none" column. Every cell of the table contributes to $\\chi^2$.' }]}>
+
+200 patients get a new drug and 200 a placebo:
+
+| | side effect | none | total |
+| --- | --- | --- | --- |
+| drug | <P e="a" /> | <P e="200 - a" /> | 200 |
+| placebo | <P e="b" /> | <P e="200 - b" /> | 200 |
+| total | <P e="a + b" /> | <P e="400 - a - b" /> | 400 |
+
+Compute $`\chi^2`$ for the test of independence.
+
+<Hint>
+
+Expected counts are <P e="(a + b)/2" /> and <P e="200 - (a + b)/2" /> in each row, and every cell is off by <P e="(a - b)/2" />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\chi^2 = 2 \times \frac{{((a - b)/2)^2}}{{(a + b)/2}} + 2 \times \frac{{((a - b)/2)^2}}{{200 - (a + b)/2}}`} />.
+
+</Hint>
+
+<Solution>
+
+Every <M t={String.raw`|O - E| = {(a - b)/2}`} />, so
+
+<M t={String.raw`\chi^2 = 2 \times \frac{{((a - b)/2)^2}}{{(a + b)/2}} + 2 \times \frac{{((a - b)/2)^2}}{{200 - (a + b)/2}} \approx {2*((a - b)/2)^2/((a + b)/2) + 2*((a - b)/2)^2/(200 - (a + b)/2)}`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="indep-2x2-decision" difficulty="medium">
+
+In a drug trial, 30 of 200 patients on the drug and 18 of 200 on placebo report side effects. The test of independence gives $`\chi^2 \approx 3.41`$ with 1 df, and the 5% critical value is 3.84. Which conclusion is correct?
+
+<Choice why="Sample rates always differ a little. The test says this gap could be chance.">The drug causes side effects, since 15% is more than 9%</Choice>
+<Choice correct>At the 5% level there is not enough evidence that the side-effect rate differs between drug and placebo</Choice>
+<Choice why="Failing to reject isn't evidence of no difference, especially with p this close to 0.05.">The drug has been shown to be as safe as the placebo</Choice>
+<Choice why="A test gives no probability that a hypothesis is true. 0.95 is just 1 minus the significance level.">The probability that the drug is safe is 0.95</Choice>
+
+<Hint>
+
+What does failing to reject let you say?
+
+</Hint>
+
+<Solution>
+
+$`3.41 < 3.84`$ ($`p \approx 0.065`$), so don't reject. That's not evidence of safety: p is close to 0.05 and a bigger trial might find a difference. In drug safety, keep watching.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="note" title="Connection to the two-proportion z-test">
+
+For a $`2 \times 2`$ table, $`\chi^2`$ is exactly the square of the two-proportion $`z`$ from [comparing groups](/learn/probability-statistics/t-tests-and-comparing-groups). Here $`z = 0.06 / \sqrt{0.12 \times 0.88 \times (\tfrac{1}{200} + \tfrac{1}{200})} \approx 1.846`$ and $`z^2 \approx 3.41`$; likewise $`3.84 = 1.96^2`$. The $`z`$ version also gives direction and an interval.
+
+</Callout>
+
+<Exercise id="indep-df" answer={6} difficulty="easy"
+	mistakes={[{ answer: 11, why: 'That treats the 12 cells as one list. With both sets of totals fixed, use (rows − 1) × (columns − 1).' }]}>
+
+A streaming service cross-tabulates plan (Basic, Standard, Premium, Family) against main device (phone, TV, laptop). How many degrees of freedom does the test of independence have?
+
+<Hint>
+
+$`\text{df} = (r - 1)(c - 1)`$.
+
+</Hint>
+
+<Solution>
+
+$`(4 - 1)(3 - 1) = 3 \times 2 = 6`$.
+
+</Solution>
+
+</Exercise>
+
+## Conditions and the small-count problem
+
+The chi-square distribution is an approximation, and it needs counts big enough for the CLT. Three rules:
+
+1. **Counts, not percentages.** Double every count and $`\chi^2`$ doubles, so percentages give nonsense.
+2. **Independent observations.** Each individual lands in one cell, once.
+3. **Expected counts of at least 5.** A looser version: none below 1, and no more than 20% below 5.
+
+If expected counts are too small, merge sparse categories, collect more data, or use an exact method such as *Fisher's exact test* for $`2 \times 2`$ tables.
+
+<Exercise id="small-counts" difficulty="medium">
+
+A festival organiser surveys 40 people and cross-tabulates ticket type (day or weekend) against favourite of four stages, a $`2 \times 4`$ table. Several expected counts are between 1.5 and 3. What is the most sensible action?
+
+<Choice why="The rule is about expected counts, and these are too small for the chi-square approximation.">Run the chi-square test anyway; the rule only concerns observed counts</Choice>
+<Choice correct>Combine sparse categories (or gather more data, or use an exact test) before relying on the chi-square p-value</Choice>
+<Choice why="The test needs raw counts. Percentages change $\chi^2$ without adding any information.">Convert the counts to percentages so they are all larger than 5</Choice>
+<Choice why="Doubling invents data: it doubles $\chi^2$ as if you had surveyed 80 people.">Double the counts to make the expected values large enough</Choice>
+
+<Hint>
+
+The rule is about expected counts.
+
+</Hint>
+
+<Solution>
+
+Small expected counts make the p-value unreliable. Merging the two smallest stages, surveying more people, more data or an exact test fix that. Percentages and doubling change the statistic without adding information.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="estimated-param-df" answer={4} difficulty="hard"
+	mistakes={[{ answer: 5, why: 'That is $k - 1$. The analyst also estimated $\\lambda$ from the same data.' }]}>
+
+A website counts server errors per hour over 500 hours, in categories 0, 1, 2, 3, 4 and "5 or more". To test for a Poisson distribution, the analyst estimates $`\lambda`$ from the same data and then computes expected counts. How many degrees of freedom should the test use?
+
+<Hint>
+
+Start from $`k - 1`$ and subtract one per estimated parameter.
+
+</Hint>
+
+<Hint>
+
+6 categories, 1 estimated parameter.
+
+</Hint>
+
+<Solution>
+
+$`\text{df} = k - 1 - (\text{number of estimated parameters}) = 6 - 1 - 1 = 4`$. Fitting $`\lambda`$ to the data shrinks the statistic, and losing a df compensates.
+
+</Solution>
+
+</Exercise>
+
+## What a chi-square test does and doesn't tell you
+
+<Callout type="warning" title="Common misinterpretations">
+
+- **Significant isn't strong.** Roll a die a million times and a 0.2-point bias shows up, though no player would notice. Look at the proportions.
+- **Association isn't causation.** Age might stand in for young children, commute or job role. See [statistical thinking](/learn/probability-statistics/statistical-thinking).
+- **Not significant isn't "no relationship".** Small samples have little power.
+- **It has no direction.** A big $`\chi^2`$ says something differs, not what. Look at the cell contributions.
+
+</Callout>
+
+For how strong an association is, use *Cramér's V*:
+
+```math
+V = \sqrt{\frac{\chi^2}{n\,(\min(r, c) - 1)}},
+```
+
+from 0 (none) to 1 (perfect), whatever the sample size. For working preference, $`V = \sqrt{12.20 / (250 \times 1)} \approx 0.22`$: real but modest. For tables with $`\min(r, c) = 2`$, roughly 0.1 is small, 0.3 medium and 0.5 large.
+
+<Callout type="engineering" title="Certifying dice">
+
+Goodness-of-fit tests are part of standard test suites for random number generators, and gaming regulators use them to certify dice and slot machines.
+
+</Callout>
+
+<Exercise id="cramers-v" answer={0.092} tol={0.02} difficulty="hard"
+	mistakes={[
+		{ answer: 'sqrt(25.4/1000)', why: 'Use the total sample size, all 3,000 shoppers, not one group.' },
+		{ answer: '25.4/3000', why: 'You forgot the square root.' }
+	]}>
+
+A supermarket tries a new snack in three shelf positions, with 1,000 randomly chosen shoppers passing each one (3,000 in all), and records whether each buys it. The test of homogeneity gives $`\chi^2 = 25.4`$ with 2 df, $`p`$ far below 0.001. Compute Cramér's V for this $`3 \times 2`$ table.
+
+<Hint>
+
+$`\min(r, c) - 1 = \min(3, 2) - 1 = 1`$.
+
+</Hint>
+
+<Hint>
+
+$`V = \sqrt{25.4 / 3000}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \sqrt{\frac{25.4}{3000 \times 1}} = \sqrt{0.00847} \approx 0.092.
+```
+
+Almost certainly real, but weak: purchase rates probably differ by a few points. For a supermarket, a few points can still be worth a lot.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="big-n-die" difficulty="hard">
+
+A casino regulator rolls a die 600,000 times and gets a goodness-of-fit p-value of 0.0004. The faces came up between 16.55% and 16.80% of the time. A newspaper says: *"Regulator proves casino dice are heavily loaded."* What's right and wrong about this?
+
+<Hint>
+
+Compare the percentages with $`\frac{1}{6} \approx 16.67\%`$.
+
+</Hint>
+
+<Hint>
+
+What does a huge sample do to a test's sensitivity? And is "proves" right for a p-value?
+
+</Hint>
+
+<Solution>
+
+**Right:** $`p = 0.0004`$ is strong evidence the die isn't exactly fair.
+
+**Wrong:** "heavily loaded" confuses significance with size. Every face is within about 0.13 points of 16.67%. 600,000 rolls can detect imperfections no player would notice. And a test gives evidence, not proof.
+
+A good report gives the proportions alongside the p-value and then asks whether a bias this small matters.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\chi^2 = \sum (O - E)^2 / E`$ measures how far counts are from what the null predicts. Its p-value is the right tail of a chi-square distribution, whose mean is its df.
+
+Goodness of fit: $`E_i = n p_i`$, $`\text{df} = k - 1`$. Two-way tables: $`E = \text{row} \times \text{column} / n`$, $`\text{df} = (r - 1)(c - 1)`$. Use raw counts and expected counts of at least 5.
+
+A significant result says something differs, not how much or why. Next: when both variables are numbers, fit a line.

@@ -1,0 +1,512 @@
+---
+title: Limits, Intuitively
+description: Where a function is heading, read from tables and graphs, and the three ways it can refuse to arrive.
+keywords: [limit, approaches, one-sided limit, left-hand limit, right-hand limit, does not exist, epsilon delta, hole, jump, oscillation]
+minutes: 35
+section: Limits & continuity
+prerequisites: [calculus/what-is-calculus, foundations/functions, foundations/algebraic-expressions]
+warmup: ['foundations/functions#piecewise-eval', 'foundations/algebraic-expressions#factor-trinomial', 'foundations/linear-equations-and-inequalities#tolerance-interval']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, Steps, Step, P, M } from '#components';
+	import LimitZoomExplorer from '#lib/demos/calculus/LimitZoomExplorer.svelte';
+	import OneSidedLimitExplorer from '#lib/demos/calculus/OneSidedLimitExplorer.svelte';
+	import EpsilonDeltaExplorer from '#lib/demos/calculus/EpsilonDeltaExplorer.svelte';
+</script>
+
+Type $`\dfrac{x^2 - 1}{x - 1}`$ into a spreadsheet at $`x = 1`$ and you get an error: $`\frac{0}{0}`$. Try $`0.999`$ and $`1.001`$ and you get $`1.999`$ and $`2.001`$. The function never arrives at 1, but it's obvious where it's going.
+
+Every derivative has this problem: a fraction that becomes $`\frac00`$ exactly where you care, as with the speedometer in [the last lesson](/learn/calculus/what-is-calculus). The fix is the *limit*, the value a function approaches.
+
+## Limits from tables
+
+Take $`f(x) = \dfrac{x^2 - 1}{x - 1}`$ and creep up on 1 from both sides:
+
+| $`x`$ | 0.9 | 0.99 | 0.999 | **1** | 1.001 | 1.01 | 1.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $`f(x)`$ | 1.9 | 1.99 | 1.999 | undefined | 2.001 | 2.01 | 2.1 |
+
+Both sides crowd around 2, and we write
+
+```math
+\lim_{x \to 1} \frac{x^2 - 1}{x - 1} = 2.
+```
+
+Here there's a reason: for $`x \ne 1`$, $`\frac{(x-1)(x+1)}{x-1} = x + 1`$. The graph is the line $`y = x + 1`$ with one point punched out, a *hole* at $`(1, 2)`$.
+
+<Callout type="definition" title="Limit (informal)">
+
+We write
+
+```math
+\lim_{x \to a} f(x) = L
+```
+
+if we can make $`f(x)`$ as close to $`L`$ as we like by taking $`x`$ close enough to $`a`$, but not equal to $`a`$. Then $`L`$ is the *limit* of $`f(x)`$ as $`x`$ approaches $`a`$, also written $`f(x) \to L`$ as $`x \to a`$.
+
+</Callout>
+
+"Not equal to $`a`$" is the whole point. A limit looks at the neighbourhood of $`a`$ and never at $`a`$ itself.
+
+Drag $`k`$ up to bring the probes closer to the hole ($`h = 10^{-k}`$), and tick the box to zoom with them. However far in you go, the graph is aiming at the hole.
+
+<LimitZoomExplorer />
+
+<Callout type="example" title="A limit that is hard to guess">
+
+What is $`\lim_{x\to 0} \dfrac{\sin x}{x}`$, in radians? Nothing cancels, so tabulate:
+
+| $`x`$ | 1 | 0.5 | 0.1 | 0.01 | 0.001 |
+| --- | --- | --- | --- | --- | --- |
+| $`\frac{\sin x}{x}`$ | 0.84147 | 0.95885 | 0.99833 | 0.99998 | 0.9999998 |
+
+The function is even, so the left side matches. The evidence says 1. You'll prove it in [computing limits](/learn/calculus/computing-limits), and it's what makes the derivative of $`\sin x`$ work.
+
+</Callout>
+
+<Exercise id="table-limit" params={{ a: { min: 2, max: 9, value: 3 } }} answer="2*a" difficulty="easy"
+	mistakes={[{ answer: '0', why: 'Putting the point in gives $0/0$, which says nothing about where the function is heading. Simplify first.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to {a}} \frac{x^2 - {a^2}}{x - {a}}`} />.
+
+<Hint>
+
+Factor the top: <M t={String.raw`x^2 - {a^2} = (x - {a})(x + {a})`} />.
+
+</Hint>
+
+<Solution>
+
+For <M t={String.raw`x \ne {a}`} />,
+
+<M t={String.raw`\frac{x^2 - {a^2}}{x - {a}} = \frac{(x-{a})(x+{a})}{x-{a}} = x + {a},`} display />
+
+which approaches <P e="2*a" />. A table agrees: <M t={'f({a - 0.01}) = {2*a - 0.01}'} />, <M t={'f({a + 0.01}) = {2*a + 0.01}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sqrt-table" params={{ a: { list: [2, 3, 4, 5], value: 2 } }} answer="1/(2*a)" difficulty="medium">
+
+Using a calculator, estimate <M t={String.raw`\displaystyle\lim_{x\to 0} \frac{\sqrt{x + {a^2}} - {a}}{x}`} />. Give an exact value if you recognise it.
+
+<Hint>
+
+At $`x = 0.001`$ it's about <P e="(sqrt(0.001 + a^2) - a)/0.001" digits={6} />, at $`x = -0.001`$ about <P e="(sqrt(-0.001 + a^2) - a)/(-0.001)" digits={6} />.
+
+</Hint>
+
+<Solution>
+
+| $`x`$ | −0.01 | −0.001 | 0.001 | 0.01 |
+| --- | --- | --- | --- | --- |
+| $`f(x)`$ | <P e="(sqrt(-0.01 + a^2) - a)/(-0.01)" digits={6} /> | <P e="(sqrt(-0.001 + a^2) - a)/(-0.001)" digits={7} /> | <P e="(sqrt(0.001 + a^2) - a)/0.001" digits={7} /> | <P e="(sqrt(0.01 + a^2) - a)/0.01" digits={6} /> |
+
+The limit is <M t={String.raw`\frac{1}{{2*a}}`} />. Next lesson you'll prove it with the conjugate <M t={String.raw`\sqrt{x+{a^2}} + {a}`} />.
+
+</Solution>
+
+</Exercise>
+
+## The value at the point doesn't matter
+
+These three agree everywhere except at $`x = 1`$:
+
+- $`f(x) = x + 1`$, with $`f(1) = 2`$,
+- $`g(x) = \dfrac{x^2 - 1}{x - 1}`$, undefined at $`x = 1`$,
+- $`h(x) = x + 1`$ for $`x \ne 1`$, but $`h(1) = 5`$.
+
+All three have limit 2 at 1. The limit is where the function is heading, the value is where it is. When they match, as for $`f`$, the function is *continuous* there, which gets [its own lesson](/learn/calculus/continuity).
+
+<Exercise id="value-vs-limit" params={{ a: { min: 2, max: 5, value: 2 }, b: { min: 0, max: 3, value: 1 } }} answer="a^2" difficulty="easy"
+	mistakes={[{ answer: 'b', why: 'That is the value at the point itself. A limit only looks at nearby inputs.' }]}>
+
+Let $`g(x) = x^2`$ for <M t={String.raw`x \ne {a}`} /> and <M t={'g({a}) = {b}'} />. What is <M t={String.raw`\displaystyle\lim_{x \to {a}} g(x)`} />?
+
+<Hint>
+
+Ignore <M t={'x = {a}'} /> itself and look nearby.
+
+</Hint>
+
+<Solution>
+
+Near <P e="a" />, <M t={String.raw`g(x) = x^2 \to {a^2}`} />. The odd value <M t={'g({a}) = {b}'} /> plays no part.
+
+</Solution>
+
+</Exercise>
+
+## One-sided limits
+
+A car park charges €3 per hour or part of an hour, so $`t`$ hours cost $`P(t) = 3\lceil t\rceil`$, where $`\lceil t \rceil`$ rounds up. At 1 h 59 min you owe €6. A minute past 2 h you owe €9. The graph is a staircase that jumps at every whole hour.
+
+<Callout type="definition" title="One-sided limits">
+
+- *Left-hand limit:* $`\displaystyle\lim_{x\to a^-} f(x) = L`$ means $`f(x)`$ approaches $`L`$ as $`x`$ approaches $`a`$ from the left ($`x \lt a`$).
+- *Right-hand limit:* $`\displaystyle\lim_{x\to a^+} f(x) = L`$ means $`f(x)`$ approaches $`L`$ as $`x`$ approaches $`a`$ from the right ($`x \gt a`$).
+
+</Callout>
+
+<Callout type="theorem" title="Two-sided from one-sided">
+
+$`\displaystyle\lim_{x\to a} f(x) = L`$ if and only if both one-sided limits exist and equal $`L`$:
+
+```math
+\lim_{x\to a^-} f(x) = \lim_{x\to a^+} f(x) = L.
+```
+
+</Callout>
+
+Green approaches $`x = 1`$ from the left, red from the right. Look for the function where they disagree.
+
+<OneSidedLimitExplorer />
+
+<Callout type="example" title="The sign function">
+
+Let $`f(x) = \dfrac{|x|}{x}`$. For $`x \gt 0`$ it's 1, for $`x \lt 0`$ it's $`-1`$:
+
+```math
+\lim_{x\to0^-} \frac{|x|}{x} = -1, \qquad \lim_{x\to0^+} \frac{|x|}{x} = 1,
+```
+
+so $`\lim_{x\to 0} \frac{|x|}{x}`$ does not exist.
+
+</Callout>
+
+<FunctionPlot fns={[{ fn: 'abs(x)/x', label: '|x|/x', domain: [-4, -0.0001] }, { fn: 'abs(x)/x', domain: [0.0001, 4], color: '#3d7dd8' }]} bbox={[-4, 2, 4, -2]} caption="|x|/x jumps from −1 to 1 at x = 0." />
+
+<Exercise id="parking-right" params={{ c: { list: [3, 2, 4], value: 3 }, n: { min: 1, max: 5, value: 2 } }} answer="c*(n + 1)" unit="€" difficulty="easy"
+	mistakes={[{ answer: 'c*n', why: 'That is what you pay just before the hour, the limit from the left.' }]}>
+
+For the car-park fee <M t={String.raw`P(t) = {c}\lceil t \rceil`} /> (euros, $`t`$ in hours), find <M t={String.raw`\displaystyle\lim_{t\to {n}^+} P(t)`} />.
+
+<Hint>
+
+At <P e="n + 0.01" /> hours, how many started hours do you pay for?
+
+</Hint>
+
+<Solution>
+
+For <M t={String.raw`{n} \lt t \le {n + 1}`} /> you pay €<P e="c*(n + 1)" money />, so the right-hand limit is <P e="c*(n + 1)" />. From the left it's <P e="c*n" />, so there's no two-sided limit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="piecewise-left" answer={6} difficulty="easy"
+	mistakes={[{ answer: '5', why: 'That comes from $x^2 - 4$, the formula for $x \\ge 3$. From the left, $x$ stays below 3.' }]}>
+
+Let
+
+```math
+h(x) = \begin{cases} 2x & x \lt 3 \\ x^2 - 4 & x \ge 3. \end{cases}
+```
+
+Find $`\displaystyle\lim_{x\to 3^-} h(x)`$.
+
+<Hint>
+
+From the left only the top formula counts.
+
+</Hint>
+
+<Solution>
+
+For $`x \lt 3`$, $`h(x) = 2x \to 6`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="piecewise-two-sided" difficulty="medium">
+
+For the same $`h`$, what is $`\displaystyle\lim_{x\to 3} h(x)`$?
+
+<Choice why="That is only the left-hand limit. A two-sided limit needs both sides to agree.">6</Choice>
+<Choice why="That is the right-hand limit, and also $h(3)$, but the left side heads somewhere else.">5</Choice>
+<Choice why="A limit is not the average of the two one-sided limits.">5.5</Choice>
+<Choice correct>It does not exist</Choice>
+
+<Hint>
+
+Work out the right-hand limit from the bottom formula and compare.
+
+</Hint>
+
+<Solution>
+
+From the right, $`x^2 - 4 \to 5`$. From the left, 6. They differ, so no limit. $`h(3) = 5`$ exists, but a value can't rescue a limit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="delivery-left" params={{ T: { list: [50, 40, 60, 80], value: 50 }, f: { list: [5, 4, 6], value: 5 } }} answer="T + f" unit="€" difficulty="easy"
+	mistakes={[{ answer: 'T', why: 'That is the limit from the right, where delivery is free.' }]}>
+
+A supermarket charges €<P e="f" money /> delivery on orders under €<P e="T" money /> and nothing from €<P e="T" money /> up, so a basket of $`x`$ euros costs <M t={'C(x) = x + {f}'} /> for <M t={String.raw`x \lt {T}`} /> and $`C(x) = x`$ for <M t={String.raw`x \ge {T}`} />. Find <M t={String.raw`\displaystyle\lim_{x\to {T}^-} C(x)`} />.
+
+<Hint>
+
+Just below €<P e="T" money />, which formula applies?
+
+</Hint>
+
+<Solution>
+
+For <M t={String.raw`x \lt {T}`} />, <M t={String.raw`C(x) = x + {f} \to {T + f}`} />. From the right the limit is <P e="T" />, so a €<P e="T - 0.01" money /> basket costs more than a €<P e="T" money /> one, and adding a €1 lemon saves you money.
+
+</Solution>
+
+</Exercise>
+
+## When limits fail
+
+There are three usual ways, and it pays to recognise them on sight.
+
+1. **Jumps.** Both one-sided limits exist but differ, like the car park or $`\frac{|x|}{x}`$.
+2. **Blow-ups.** At $`x = \pm 0.1, \pm 0.01, \pm 0.001`$, $`\frac{1}{x^2}`$ gives $`100, 10\,000, 1\,000\,000`$. We write $`\lim_{x\to 0} \frac1{x^2} = \infty`$, which describes *how* the limit fails. $`\infty`$ is not a number. More in [limits at infinity](/learn/calculus/limits-at-infinity).
+3. **Oscillation.** As $`x \to 0`$, $`\frac1x`$ passes through infinitely many multiples of $`2\pi`$, so $`\sin\frac1x`$ sweeps between $`-1`$ and $`1`$ infinitely often and settles on nothing.
+
+<FunctionPlot fns={[{ fn: 'sin(1/x)', label: 'sin(1/x)' }]} bbox={[-0.6, 1.5, 0.6, -1.5]} caption="sin(1/x) wiggles faster and faster near 0. No limit there." />
+
+<Callout type="warning" title="Tables can lie">
+
+$`\sin\frac{\pi}{x}`$ at $`x = 0.1, 0.01, 0.001`$ gives $`\sin(10\pi) = \sin(100\pi) = \sin(1000\pi) = 0`$. Looks like a limit of 0. But at $`x = \frac25, \frac29, \frac2{13}, \ldots`$ it's exactly 1, and there's no limit at all. Tables give evidence, not certainty, which is why the next lesson does it exactly.
+
+</Callout>
+
+<Exercise id="sign-limit" difficulty="easy">
+
+What is $`\displaystyle\lim_{x\to 0} \frac{|x|}{x}`$?
+
+<Choice why="The function is never 0: it is $1$ or $-1$ everywhere except at 0.">0</Choice>
+<Choice why="That is only the right-hand limit; from the left the function is $-1$.">1</Choice>
+<Choice why="That is only the left-hand limit; from the right the function is $1$.">−1</Choice>
+<Choice correct>It does not exist</Choice>
+
+<Hint>
+
+Compare the two one-sided limits.
+
+</Hint>
+
+<Solution>
+
+Left gives $`-1`$, right gives $`1`$. They differ, so no limit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="blow-up" difficulty="medium">
+
+Which best describes $`f(x) = \dfrac{1}{(x-2)^2}`$ as $`x \to 2`$?
+
+<Choice why="A tiny denominator makes the fraction huge, not tiny.">The limit is 0</Choice>
+<Choice why="That is $f(0)$. The limit is about $x$ near 2, where the denominator is near 0.">The limit is $`\frac14`$</Choice>
+<Choice correct>The values grow without bound from both sides: $`\lim_{x\to2} f(x) = \infty`$, so no finite limit exists</Choice>
+<Choice why="That happens for $1/(x-2)$; squaring makes the denominator positive on both sides.">The left limit is $`-\infty`$ and the right limit is $`+\infty`$</Choice>
+
+<Hint>
+
+Near 2, the denominator is tiny and positive on both sides.
+
+</Hint>
+
+<Solution>
+
+A square is never negative, so $`f`$ is huge and positive on both sides: $`f(2.01) = f(1.99) = 10\,000`$. So $`\lim_{x\to2} f(x) = \infty`$ and no finite limit exists.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="table-trap" difficulty="medium">
+
+A student gets $`\cos\frac{2\pi}{x} = 1`$ at $`x = 0.1, 0.01, 0.001`$ and concludes the limit at 0 is 1. Right?
+
+<Choice why="A table only samples a few inputs, and these all happen to land on peaks of the cosine.">Yes: three values agreeing is convincing evidence</Choice>
+<Choice correct>No: for example at $`x = \frac{2}{2k+1}`$ the value is $`-1`$, so the function oscillates and the limit does not exist</Choice>
+<Choice why="Cosine of a huge angle doesn't shrink; it keeps swinging between $-1$ and $1$.">No: the limit is 0</Choice>
+
+<Hint>
+
+Can you pick $`x`$ so that $`\frac{2\pi}{x}`$ is an odd multiple of $`\pi`$?
+
+</Hint>
+
+<Solution>
+
+At $`x = \frac{2}{2k+1}`$, $`\cos((2k+1)\pi) = -1`$, and these $`x`$ also approach 0. The table only sampled the peaks.
+
+</Solution>
+
+</Exercise>
+
+## Making it precise: the ε–δ definition
+
+"As close as we like" is vague. Cauchy and Weierstrass, in the 1800s, made it a game.
+
+- The challenger picks an output tolerance $`\varepsilon \gt 0`$: "get $`f(x)`$ within $`\varepsilon`$ of $`L`$."
+- You reply with an input tolerance $`\delta \gt 0`$: "whenever $`x`$ is within $`\delta`$ of $`a`$ (and $`x \ne a`$), it is."
+
+If you can always reply, however small $`\varepsilon`$ gets, the limit is $`L`$.
+
+<Callout type="definition" title="Limit (precise)">
+
+$`\displaystyle\lim_{x\to a} f(x) = L`$ means: for every $`\varepsilon \gt 0`$ there is a $`\delta \gt 0`$ such that
+
+```math
+0 \lt |x - a| \lt \delta \quad\Longrightarrow\quad |f(x) - L| \lt \varepsilon.
+```
+
+</Callout>
+
+Play it for $`\lim_{x\to 2} x^2 = 4`$. Pick $`\varepsilon`$ (orange band), then find a $`\delta`$ (blue strip) that keeps the thick part of the graph inside the band. Smaller $`\varepsilon`$ forces smaller $`\delta`$, but there's always one.
+
+<EpsilonDeltaExplorer />
+
+<Callout type="example" title="An ε–δ proof">
+
+Prove $`\lim_{x\to 2}(3x - 1) = 5`$.
+
+Given $`\varepsilon \gt 0`$, we need $`|(3x - 1) - 5| \lt \varepsilon`$, and
+
+```math
+|(3x - 1) - 5| = |3x - 6| = 3|x - 2|.
+```
+
+So $`|x - 2| \lt \frac{\varepsilon}{3}`$ is enough. Choose $`\delta = \frac{\varepsilon}{3}`$: then $`0 \lt |x - 2| \lt \delta`$ gives $`3|x-2| \lt 3\delta = \varepsilon`$. Whatever $`\varepsilon`$ they name, $`\varepsilon/3`$ wins.
+
+</Callout>
+
+<Callout type="engineering" title="ε–δ is a tolerance spec">
+
+A machinist must turn a shaft to within 0.01 mm of 25 mm. That's $`\varepsilon`$. How precisely must she set the tool to guarantee it? That's $`\delta`$. Every error budget is an ε–δ question in overalls.
+
+</Callout>
+
+<Exercise id="eps-delta-linear" params={{ m: { list: [3, 2, 4, 5], value: 3 }, eps: { list: [0.06, 0.1, 0.12], value: 0.06 } }} answer="eps/m" difficulty="medium"
+	mistakes={[
+		{ answer: 'eps', why: 'That is the allowed error in the voltage. The sensor multiplies every error in position by its slope.' },
+		{ answer: 'eps*m', why: 'The slope magnifies position errors, so the position must be held tighter than the voltage, not looser.' }
+	]}>
+
+A position sensor outputs <M t={'V = {m}x - 1'} /> volts when its plunger is pushed in $`x`$ mm, so <M t={String.raw`V \to {2*m - 1}`} /> as $`x \to 2`$. The reading must stay within <M t={String.raw`\varepsilon = {eps}`} /> V of <P e="2*m - 1" /> V. What is the largest $`\delta`$ (in mm) such that every $`x`$ within $`\delta`$ of 2 does it?
+
+<Hint>
+
+When is <M t={'{m}|x - 2|'} /> less than <P e="eps" />?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`|V - {2*m - 1}| = {m}|x - 2| \lt {eps}`} /> means <M t={String.raw`|x - 2| \lt {eps/m}`} digits={4} />, so <M t={String.raw`\delta = {eps/m}`} digits={4} /> mm.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eps-delta-square" answer="sqrt(5) - 2" difficulty="hard">
+
+For $`\lim_{x\to 2} x^2 = 4`$, the challenger picks $`\varepsilon = 1`$. Find the exact largest $`\delta`$ that works.
+
+<Steps>
+<Step answer="sqrt(5)">The values $`x^2`$ must stay below 5. Up to which $`x`$ (just above 2) is that true?</Step>
+<Step answer="sqrt(3)">They must also stay above 3. Down to which $`x`$ (just below 2)?</Step>
+<Step answer="sqrt(5) - 2">Which of the two ends is closer to 2, and how far is it?</Step>
+</Steps>
+
+<Hint>
+
+You need $`3 \lt x^2 \lt 5`$, so $`\sqrt3 \lt x \lt \sqrt5`$.
+
+</Hint>
+
+<Hint>
+
+$`(2 - \delta, 2 + \delta)`$ must fit inside $`(\sqrt3, \sqrt5)`$. Which end is closer to 2?
+
+</Hint>
+
+<Solution>
+
+The ends are $`2 - \sqrt3 \approx 0.268`$ and $`\sqrt5 - 2 \approx 0.236`$ away. The symmetric interval must fit, so
+
+```math
+\delta = \sqrt5 - 2 \approx 0.236.
+```
+
+The curve is steeper on the right, so that side is the bottleneck.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eps-delta-tile" answer="sqrt(404) - 20" unit="cm" difficulty="hard">
+
+A square floor tile of side $`x`$ cm has area $`x^2`$, and the spec is $`400 \pm 4`$ cm². What is the largest $`\delta`$ such that every side within $`\delta`$ of 20 cm meets the spec? Give it exactly or to 4 decimal places.
+
+<Steps>
+<Step answer="sqrt(404)" unit="cm">Up to which side length is the area below 404 cm²?</Step>
+<Step answer="sqrt(396)" unit="cm">Down to which side length is it above 396 cm²?</Step>
+</Steps>
+
+<Hint>
+
+You need $`396 \lt x^2 \lt 404`$. Which end of $`(\sqrt{396}, \sqrt{404})`$ is closer to 20?
+
+</Hint>
+
+<Solution>
+
+$`20 - \sqrt{396} \approx 0.1003`$ and $`\sqrt{404} - 20 \approx 0.0998`$. The symmetric interval must fit inside both, so
+
+```math
+\delta = \sqrt{404} - 20 \approx 0.0998 \text{ cm},
+```
+
+just under a millimetre. As with $`x^2`$ near 2, the steeper side sets the limit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eps-delta-proof" difficulty="hard">
+
+Write an ε–δ proof that $`\displaystyle\lim_{x\to 1}(2x + 3) = 5`$.
+
+<Hint>
+
+Write $`|(2x + 3) - 5|`$ in terms of $`|x - 1|`$.
+
+</Hint>
+
+<Solution>
+
+Let $`\varepsilon \gt 0`$. Then
+
+```math
+|(2x+3) - 5| = |2x - 2| = 2|x - 1|.
+```
+
+Choose $`\delta = \frac{\varepsilon}{2}`$. If $`0 \lt |x - 1| \lt \delta`$, then $`|(2x+3) - 5| \lt 2\delta = \varepsilon`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`\lim_{x\to a} f(x) = L`$: $`f(x)`$ gets as close to $`L`$ as you like for $`x`$ near $`a`$, with $`x \ne a`$. $`f(a)`$ is irrelevant.
+- The two-sided limit exists exactly when both one-sided limits exist and agree.
+- Limits fail by jumping, blowing up or oscillating. Tables suggest, they don't prove.
+- ε–δ turns "close" into a game of tolerances.
+
+Tables are slow and sometimes wrong. [Computing limits](/learn/calculus/computing-limits) gives you the exact tools.

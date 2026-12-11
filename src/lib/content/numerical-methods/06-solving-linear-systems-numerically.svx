@@ -1,0 +1,616 @@
+---
+title: Solving Linear Systems Numerically
+description: Elimination as LU, why you always pivot, and how many digits the condition number lets you keep.
+keywords: [Gaussian elimination, LU decomposition, partial pivoting, forward substitution, back substitution, condition number, matrix norm, Hilbert matrix, residual, backward stability]
+minutes: 45
+section: Linear algebra & ODEs
+prerequisites: [linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/matrix-inverse, numerical-methods/floating-point-and-errors]
+warmup: ['linear-algebra/linear-systems-and-gaussian-elimination#sys-back-sub', 'linear-algebra/matrix-inverse#inv-2x2', 'numerical-methods/floating-point-and-errors#kappa-minus-one']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import EliminationStepper from '#lib/demos/numerical-methods/EliminationStepper.svelte';
+	import IllConditionedLines from '#lib/demos/numerical-methods/IllConditionedLines.svelte';
+	import EliminationActiveBlock from '#lib/demos/numerical-methods/EliminationActiveBlock.svelte';
+</script>
+
+To check a bridge, an engineer cuts it into a mesh of small elements. Each element links a few unknown displacements with a few linear equations, and a realistic model ends up with a million unknowns in
+
+```math
+A\mathbf{x} = \mathbf{b}.
+```
+
+You can do [Gaussian elimination](/learn/linear-algebra/linear-systems-and-gaussian-elimination) by hand. At a million unknowns, three new worries appear: how much it costs, whether rounding errors blow up, and how wrong the answer gets if the data are slightly off. The answers are LU factorisation, pivoting and the condition number.
+
+<Callout type="warning" title="Don't use Cramer's rule or the inverse">
+
+Cramer's rule by cofactor expansion takes about $`n!`$ operations: $`1.6 \times 10^{25}`$ for $`n = 25`$. Forming $`A^{-1}`$ and multiplying is feasible but about three times the work of elimination, and less accurate. Never form the inverse.
+
+</Callout>
+
+## Triangular systems are easy
+
+If the matrix is *upper triangular* (zeros below the diagonal), solve from the bottom up:
+
+```math
+\begin{aligned}
+2x_1 + x_2 + x_3 &= 5\\
+-8x_2 - 2x_3 &= -12\\
+x_3 &= 2
+\end{aligned}
+```
+
+$`x_3 = 2`$, then $`x_2 = 1`$, then $`x_1 = 1`$. That's *back substitution*:
+
+```math
+x_i = \frac{1}{u_{ii}}\Bigl(b_i - \sum_{j = i+1}^{n} u_{ij}\, x_j\Bigr), \qquad i = n, n-1, \ldots, 1.
+```
+
+Lower triangular systems go top down, by *forward substitution*. Either costs about $`n^2`$ floating-point operations (*flops*). Cheap.
+
+```python
+def back_substitution(U, b):
+    n = len(b)
+    x = [0.0] * n
+    for i in range(n - 1, -1, -1):
+        s = b[i] - sum(U[i][j] * x[j] for j in range(i + 1, n))
+        x[i] = s / U[i][i]
+    return x
+```
+
+## Elimination is a factorisation
+
+Eliminate on
+
+```math
+A = \begin{pmatrix} 2 & 1 & 1 \\ 4 & -6 & 0 \\ -2 & 7 & 2 \end{pmatrix}, \qquad
+\mathbf{b} = \begin{pmatrix} 5 \\ -2 \\ 9 \end{pmatrix}.
+```
+
+The first *pivot* is $`a_{11} = 2`$. Subtract $`\ell_{21} = 2`$ times row 1 from row 2 and $`\ell_{31} = -1`$ times row 1 from row 3:
+
+```math
+\begin{pmatrix} 2 & 1 & 1 \\ 0 & -8 & -2 \\ 0 & 8 & 3 \end{pmatrix}.
+```
+
+Next pivot $`-8`$, multiplier $`\ell_{32} = -1`$:
+
+```math
+U = \begin{pmatrix} 2 & 1 & 1 \\ 0 & -8 & -2 \\ 0 & 0 & 1 \end{pmatrix}.
+```
+
+Now write the multipliers into a lower triangular matrix with ones on the diagonal:
+
+```math
+L = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & -1 & 1 \end{pmatrix}.
+```
+
+Multiply them and you get $`LU = A`$. Always.
+
+<FadedExample title="LU of a 2 × 2 matrix">
+<Line>$`A = \begin{pmatrix} 2 & 1 \\ 6 & 5 \end{pmatrix}`$, pivot $`a_{11} = 2`$.</Line>
+<Line answer="3" prompt="multiplier l21 =">$`\ell_{21} = 6/2 = 3`$.</Line>
+<Line answer="2" prompt="new entry u22 =">Row 2 minus 3 times row 1: $`5 - 3 \cdot 1 = 2`$.</Line>
+<Line>So $`L = \begin{pmatrix} 1 & 0 \\ 3 & 1 \end{pmatrix}`$ and $`U = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}`$.</Line>
+</FadedExample>
+
+<Callout type="theorem" title="LU factorisation">
+
+If Gaussian elimination on $`A`$ runs without needing row swaps, it produces $`A = LU`$, where $`U`$ is the upper triangular result of elimination and $`L`$ is unit lower triangular (ones on the diagonal) with the multipliers $`\ell_{ij}`$ below the diagonal.
+
+</Callout>
+
+So solving $`A\mathbf{x} = \mathbf{b}`$ becomes three steps:
+
+1. **Factor** $`A = LU`$ once: about $`\tfrac{2}{3}n^3`$ flops.
+2. **Forward:** solve $`L\mathbf{y} = \mathbf{b}`$, about $`n^2`$ flops.
+3. **Back:** solve $`U\mathbf{x} = \mathbf{y}`$, about $`n^2`$ flops.
+
+Here $`\mathbf{y} = (5, -12, 2)`$ and then $`\mathbf{x} = (1, 1, 2)`$. The expensive step never touches $`\mathbf{b}`$. Fifty load cases on the same bridge? Factor once, then fifty cheap triangular solves.
+
+```python
+def lu(A):
+    """LU without pivoting (for illustration). Returns L, U with A = L U."""
+    n = len(A)
+    U = [row[:] for row in A]
+    L = [[float(i == j) for j in range(n)] for i in range(n)]
+    for k in range(n - 1):              # for each pivot column
+        for i in range(k + 1, n):       # for each row below the pivot
+            L[i][k] = U[i][k] / U[k][k]
+            for j in range(k, n):
+                U[i][j] -= L[i][k] * U[k][j]
+    return L, U
+```
+
+### Where $`\tfrac{2}{3}n^3`$ comes from
+
+<EliminationActiveBlock />
+
+Eliminating column $`k`$ updates an $`(n-k) \times (n-k)`$ block at 2 flops per entry:
+
+```math
+\sum_{k=1}^{n-1} 2(n-k)^2 \approx 2 \cdot \frac{n^3}{3} = \frac{2}{3}n^3.
+```
+
+| $`n`$ | flops $`\approx \tfrac{2}{3}n^3`$ | time at $`10^{10}`$ flops/s |
+| --- | --- | --- |
+| 1 000 | $`6.7 \times 10^{8}`$ | 0.07 s |
+| 10 000 | $`6.7 \times 10^{11}`$ | about a minute |
+| 1 000 000 | $`6.7 \times 10^{17}`$ | about two years |
+
+Cubic growth is brutal. Luckily, big physics matrices are mostly zeros, and the next lesson exploits that.
+
+<Exercise id="flop-count" params={{ n: { list: [2000, 1000, 3000, 5000, 500], value: 2000 } }} answer="2/3*n^3" tol={0.01} difficulty="easy"
+	mistakes={[{ answer: 'n^3', why: 'Close in spirit, but the count for elimination is $\\tfrac{2}{3}n^3$.' }]}>
+
+About how many flops does Gaussian elimination need for a dense system with <M t={String.raw`n = {n}`} />? (Type e.g. `5e9`.)
+
+<Hint>
+
+$`\tfrac{2}{3}n^3`$ with <M t={String.raw`n^3 = {n^3/10^floor(log10(n^3))} \times 10^{{floor(log10(n^3))}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tfrac{2}{3} \cdot {n}^3 \approx {2/3*n^3/10^floor(log10(2/3*n^3))} \times 10^{{floor(log10(2/3*n^3))}}`} digits={2} />. At about $`10^{10}`$ flops a second on one fast core, that's <P e="2/3*n^3/1e10" digits={2} /> s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lu-2x2" type="matrix" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 1, max: 4, value: 1 }, k: { min: 2, max: 3, value: 2 }, d: { min: 1, max: 9, value: 4 } }} where="d - k*b != 0" answer={[['a', 'b'], [0, 'd - k*b']]} difficulty="easy"
+	mistakes={[{ answer: [[1, 0], ['k', 1]], why: 'That is $L$, which holds the multiplier. $U$ is what is left after elimination.' }]}>
+
+Find $`U`$ in the LU factorisation of <M t={String.raw`A = \begin{pmatrix} {a} & {b} \\ {k*a} & {d} \end{pmatrix}`} />. Enter it as `[[a, b], [c, d]]`.
+
+<Hint>
+
+The multiplier is <M t={String.raw`\ell_{21} = {k*a}/{a}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\ell_{21} = {k}`} />; row 2 minus <P e="k" /> times row 1 is <M t={String.raw`(0, {d - k*b})`} />.
+
+<M t={String.raw`L = \begin{pmatrix} 1 & 0 \\ {k} & 1 \end{pmatrix}, \qquad U = \begin{pmatrix} {a} & {b} \\ 0 & {d - k*b} \end{pmatrix}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="reuse-lu" type="vector" params={{ b1: { min: -4, max: 6, value: 4 }, b2: { min: -4, max: 6, value: 2 }, b3: { min: -2, max: 6, value: 3 } }} answer={['(b1 + (3*b2 - 4*b1 + 2*b3)/8 - (b3 - b1 + b2))/2', '-(3*b2 - 4*b1 + 2*b3)/8', 'b3 - b1 + b2']} difficulty="medium">
+
+The matrix $`A = \begin{pmatrix} 2 & 1 & 1 \\ 4 & -6 & 0 \\ -2 & 7 & 2 \end{pmatrix}`$ factors as
+
+```math
+L = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & -1 & 1 \end{pmatrix}, \qquad
+U = \begin{pmatrix} 2 & 1 & 1 \\ 0 & -8 & -2 \\ 0 & 0 & 1 \end{pmatrix}.
+```
+
+Use them to solve <M t={String.raw`A\mathbf{x} = ({b1}, {b2}, {b3})`} />. Enter $`\mathbf{x}`$ as `x1, x2, x3`.
+
+<Hint>
+
+Forward first: $`y_1 = b_1`$, $`y_2 = b_2 - 2y_1`$, $`y_3 = b_3 + y_1 + y_2`$.
+
+</Hint>
+
+<Hint>
+
+You should get <M t={String.raw`\mathbf{y} = ({b1}, {b2 - 2*b1}, {b3 - b1 + b2})`} />; now back-substitute with $`U`$.
+
+</Hint>
+
+<Solution>
+
+Forward: <M t={String.raw`\mathbf{y} = ({b1}, {b2 - 2*b1}, {b3 - b1 + b2})`} />. Back: <M t={String.raw`x_3 = {b3 - b1 + b2}`} />; <M t={String.raw`-8x_2 - 2({b3 - b1 + b2}) = {b2 - 2*b1} \Rightarrow x_2 = {-(3*b2 - 4*b1 + 2*b3)/8}`} />; <M t={String.raw`2x_1 + ({-(3*b2 - 4*b1 + 2*b3)/8}) + ({b3 - b1 + b2}) = {b1} \Rightarrow x_1 = {(b1 + (3*b2 - 4*b1 + 2*b3)/8 - (b3 - b1 + b2))/2}`} />. No new elimination needed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="many-rhs" params={{ n: { list: [1000, 2000, 500], value: 1000 }, m: { list: [100, 50, 200, 20], value: 100 } }} answer="2/3*n^3 + m*2*n^2" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 'm*(2/3*n^3 + 2*n^2)', why: 'That factors the matrix again for every load case. The point of LU is to factor once.' }]}>
+
+A footbridge model has a <M t={String.raw`{n} \times {n}`} /> stiffness matrix $`A`$, and the engineer checks <P e="m" /> load cases (crowds, wind, a parade on one side…), each a different right-hand side $`\mathbf{b}`$. Counting $`\tfrac{2}{3}n^3`$ per factorisation and $`2n^2`$ per pair of triangular solves, how many flops if you factor once?
+
+<Hint>
+
+One factorisation plus <P e="m" /> pairs of triangular solves.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tfrac{2}{3}({n})^3 + {m} \cdot 2 ({n})^2 \approx {(2/3*n^3 + m*2*n^2)/10^floor(log10(2/3*n^3 + m*2*n^2))} \times 10^{{floor(log10(2/3*n^3 + m*2*n^2))}}.`} digits={3} display />
+
+Re-eliminating for every load case would cost about <P e="m*2/3*n^3/(2/3*n^3 + m*2*n^2)" digits={0} /> times as much.
+
+</Solution>
+
+</Exercise>
+
+## Pivoting: never divide by something small
+
+A zero pivot stops elimination, but a row swap fixes that. A merely *small* pivot is far more dangerous, because nothing stops.
+
+<Callout type="example" title="A tiny pivot in 3-digit arithmetic">
+
+Solve, rounding every result to 3 significant digits,
+
+```math
+\begin{aligned}
+10^{-4}\,x + y &= 1\\
+x + y &= 2.
+\end{aligned}
+```
+
+The true answer is $`x \approx y \approx 1`$.
+
+**Without pivoting:** $`\ell_{21} = 10^{4}`$. Row 2 becomes $`(1 - 10^4)\,y = 2 - 10^4`$, and both sides round to $`-1.00 \times 10^{4}`$. So $`y = 1`$, then $`10^{-4}x = 0`$, so $`x = 0`$. Completely wrong.
+
+**With pivoting** (swap first): $`\ell_{21} = 10^{-4}`$, row 2 rounds to $`1.00\,y = 1.00`$, so $`y = 1`$ and $`x = 1`$.
+
+</Callout>
+
+The multiplier $`10^4`$ inflated row 1 until row 2's information, $`x + y = 2`$, was rounded away. Double precision does the same with a pivot of $`10^{-20}`$.
+
+<Callout type="definition" title="Partial pivoting">
+
+Before eliminating column $`k`$, pick the entry on or below the diagonal with the largest absolute value and swap its row into the pivot position. Every multiplier then has $`\lvert \ell_{ij}\rvert \le 1`$, so no row is ever amplified.
+
+The swaps are recorded in a permutation matrix $`P`$, giving
+
+```math
+PA = LU.
+```
+
+</Callout>
+
+This is what `numpy.linalg.solve` and MATLAB's backslash do. In practice it's *backward stable*: the computed $`\hat{\mathbf{x}}`$ exactly solves a nearby system $`(A + \Delta A)\hat{\mathbf{x}} = \mathbf{b}`$ with $`\lVert\Delta A\rVert`$ around $`u\lVert A\rVert`$.
+
+Try the "tiny pivot" preset with and without pivoting, and "zero pivot" without.
+
+<EliminationStepper />
+
+<Exercise id="which-pivot" difficulty="easy">
+
+The first column is $`(2, -7, 5)`$. With partial pivoting, which row becomes the pivot row?
+
+<Choice why="Partial pivoting always searches the column; being in place is no reason to keep a small pivot.">Row 1, because it is already in place</Choice>
+<Choice correct>Row 2</Choice>
+<Choice why="Pivoting compares absolute values: |−7| = 7 beats 5.">Row 3, because 5 is the largest entry</Choice>
+<Choice why="In exact arithmetic maybe, but in floating point a small pivot makes huge multipliers that swamp the data.">It doesn't matter</Choice>
+
+<Hint>
+
+Compare absolute values.
+
+</Hint>
+
+<Solution>
+
+$`\lvert -7\rvert = 7`$ is largest, so row 2. The multipliers $`2/(-7)`$ and $`5/(-7)`$ are both at most 1 in size.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pivot-multipliers" type="vector" params={{ a1: { min: 1, max: 3, value: 2 }, a2: { min: 4, max: 6, value: 4 }, a3: { min: -3, max: -1, value: -1 } }} answer={['a1/a2', 'a3/a2']} difficulty="medium"
+	mistakes={[{ answer: ['a2/a1', 'a3/a1'], why: 'You kept row 1 as the pivot row. Partial pivoting first swaps in the entry of largest size.' }]}>
+
+Apply one step of partial pivoting to <M t={String.raw`A = \begin{pmatrix} {a1} & 1 & 0 \\ {a2} & 3 & 1 \\ {a3} & 2 & 5 \end{pmatrix}`} />. After choosing the pivot row, what are the two multipliers for the rows below it, top to bottom?
+
+<Hint>
+
+The largest entry in column 1 is <P e="a2" />, so swap rows 1 and 2.
+
+</Hint>
+
+<Hint>
+
+The rows below now start with <P e="a1" /> and <P e="a3" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\ell_{21} = \frac{{a1}}{{a2}} = {a1/a2}, \qquad \ell_{31} = \frac{{a3}}{{a2}} = {a3/a2}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+## Conditioning: how sensitive is the answer?
+
+No algorithm can beat the problem itself. Take
+
+```math
+\begin{aligned}
+x + y &= 2\\
+x + 1.0001\,y &= 2.0001
+\end{aligned}
+\qquad\Longrightarrow\qquad x = y = 1.
+```
+
+Change the second right-hand side to $`2.0002`$, a 0.005% nudge, and the answer jumps to $`x = 0`$, $`y = 2`$. The lines are nearly parallel, so their crossing slides a long way. Nudge one below.
+
+<IllConditionedLines />
+
+<Callout type="definition" title="Norms and the condition number">
+
+The *infinity norm* of a vector is its largest entry in absolute value, $`\lVert \mathbf{x}\rVert_\infty = \max_i \lvert x_i\rvert`$. The matching *matrix norm* is the largest absolute row sum,
+
+```math
+\lVert A\rVert_\infty = \max_i \sum_j \lvert a_{ij}\rvert,
+```
+
+the most $`A`$ can stretch a vector: $`\lVert A\mathbf{x}\rVert \le \lVert A\rVert\,\lVert\mathbf{x}\rVert`$. The *condition number* of an invertible matrix is
+
+```math
+\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert \;\ge\; 1.
+```
+
+</Callout>
+
+<Callout type="theorem" title="Perturbation bound">
+
+If $`A\mathbf{x} = \mathbf{b}`$ and $`A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}`$, then
+
+```math
+\frac{\lVert\Delta\mathbf{x}\rVert}{\lVert\mathbf{x}\rVert} \;\le\; \kappa(A)\, \frac{\lVert\Delta\mathbf{b}\rVert}{\lVert\mathbf{b}\rVert}.
+```
+
+A similar bound holds for perturbations of $`A`$ itself.
+
+</Callout>
+
+Proof in two lines: $`\lVert\Delta\mathbf{x}\rVert \le \lVert A^{-1}\rVert\lVert\Delta\mathbf{b}\rVert`$ and $`\lVert\mathbf{b}\rVert \le \lVert A\rVert\lVert\mathbf{x}\rVert`$. Divide.
+
+<Callout type="key" title="Rule of thumb">
+
+If $`\kappa(A) \approx 10^{k}`$, expect to lose about $`k`$ digits. In double precision a stable solver gives roughly $`16 - k`$.
+
+</Callout>
+
+For the nearly parallel lines,
+
+```math
+A = \begin{pmatrix} 1 & 1 \\ 1 & 1.0001 \end{pmatrix}, \quad
+A^{-1} = \frac{1}{0.0001}\begin{pmatrix} 1.0001 & -1 \\ -1 & 1 \end{pmatrix},
+```
+
+so $`\kappa_\infty(A) \approx 2.0001 \times 20\,001 \approx 40\,004`$. A relative change of $`5 \times 10^{-5}`$ in $`\mathbf{b}`$ became a relative change of 1 in $`\mathbf{x}`$, inside the bound of 2.
+
+### The Hilbert matrix
+
+The *Hilbert matrix* $`H_n`$, with $`h_{ij} = 1/(i + j - 1)`$, turns up in polynomial least squares and is the textbook villain. Solve $`H_n\mathbf{x} = \mathbf{b}`$ with pivoting, where the true answer is all ones:
+
+| $`n`$ | $`\kappa_\infty(H_n)`$ | max error in $`\hat{\mathbf{x}}`$ | max residual $`\lvert\mathbf{b} - H_n\hat{\mathbf{x}}\rvert`$ |
+| --- | --- | --- | --- |
+| 3 | $`7.5 \times 10^{2}`$ | $`1 \times 10^{-14}`$ | $`2 \times 10^{-16}`$ |
+| 5 | $`9.4 \times 10^{5}`$ | $`6 \times 10^{-13}`$ | $`4 \times 10^{-16}`$ |
+| 8 | $`3.4 \times 10^{10}`$ | $`4 \times 10^{-7}`$ | $`4 \times 10^{-16}`$ |
+| 10 | $`3.5 \times 10^{13}`$ | $`3 \times 10^{-4}`$ | $`2 \times 10^{-16}`$ |
+| 12 | $`4.1 \times 10^{16}`$ | $`0.36`$ | $`9 \times 10^{-16}`$ |
+
+Digits lost track $`\log_{10}\kappa`$. At $`n = 12`$ none are left.
+
+### Residual versus error
+
+Now look at the last column. The *residual* $`\mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}`$ is tiny every time, even when $`\hat{\mathbf{x}}`$ is garbage. Backward stability promises a nearby system; ill-conditioning means nearby systems have very different answers.
+
+<Callout type="warning" title="A small residual does not mean a small error">
+
+The residual is easy to compute; the error is what you care about:
+
+```math
+\frac{\lVert \mathbf{x} - \hat{\mathbf{x}}\rVert}{\lVert\mathbf{x}\rVert} \;\le\; \kappa(A)\,\frac{\lVert\mathbf{r}\rVert}{\lVert\mathbf{b}\rVert}.
+```
+
+Check `numpy.linalg.cond` (or the cheap estimate `rcond`) before trusting a solution.
+
+</Callout>
+
+<Exercise id="matrix-norm" params={{ a: { min: 1, max: 4, value: 1 }, b: { min: -5, max: -1, value: -2 }, c: { min: -4, max: 4, value: 3 }, d: { min: 1, max: 5, value: 4 } }} where="max(abs(a) + abs(b), abs(c) + abs(d)) != max(abs(a) + abs(c), abs(b) + abs(d))" answer="max(abs(a) + abs(b), abs(c) + abs(d))" difficulty="easy"
+	mistakes={[{ answer: 'max(abs(a) + abs(c), abs(b) + abs(d))', why: 'Those are column sums, which give the 1-norm. The ∞-norm sums across rows.' }]}>
+
+Compute $`\lVert A\rVert_\infty`$ for <M t={String.raw`A = \begin{pmatrix} {a} & {b} \\ {c} & {d} \end{pmatrix}`} />.
+
+<Hint>
+
+Largest sum of absolute values across a row.
+
+</Hint>
+
+<Solution>
+
+Row sums <P e="abs(a) + abs(b)" /> and <P e="abs(c) + abs(d)" />, so $`\lVert A\rVert_\infty = `$ <P e="max(abs(a) + abs(b), abs(c) + abs(d))" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cond-2x2" params={{ k: { list: [4, 3, 2, 5, 6], value: 4 } }} answer="(2 + 10^(-k))^2/10^(-k)" tol={0.001} difficulty="medium"
+	mistakes={[{ answer: '10^k', why: 'That is only $1/\\det A$. Multiply $\\lVert A\\rVert_\\infty$ by $\\lVert A^{-1}\\rVert_\\infty$.' }]}>
+
+Compute $`\kappa_\infty(A)`$ for <M t={String.raw`A = \begin{pmatrix} 1 & 1 \\ 1 & {1 + 10^(-k)} \end{pmatrix}`} />.
+
+<Hint>
+
+$`\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \dfrac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}`$, with <M t={String.raw`ad - bc = {10^(-k)}`} />.
+
+</Hint>
+
+<Hint>
+
+The largest row sum of $`A^{-1}`$ is <M t={String.raw`({1 + 10^(-k)} + 1)/{10^(-k)}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\kappa_\infty(A) = {2 + 10^(-k)} \times {(2 + 10^(-k))/10^(-k)} \approx {(2 + 10^(-k))^2/10^(-k)}.`} digits={0} display />
+
+Expect to lose about <P e="round(log10((2 + 10^(-k))^2/10^(-k)))" /> digits.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="survey-sightlines" params={{ K: { list: [40000, 10000, 2000, 100000], value: 40000 }, k: { list: [6, 5, 7], value: 6 } }} answer="K*10^(-k)" tol={0.01} difficulty="medium">
+
+A surveyor fixes a marker where two nearly parallel sight lines cross. The $`2 \times 2`$ system has <M t={String.raw`\kappa_\infty \approx {K}`} />, and the measured right-hand side is good to a relative error of <M t={String.raw`10^{-{k}}`} />. What is the worst-case relative error in the computed position?
+
+<Hint>
+
+Use $`\dfrac{\lVert\Delta\mathbf{x}\rVert}{\lVert\mathbf{x}\rVert} \le \kappa(A)\dfrac{\lVert\Delta\mathbf{b}\rVert}{\lVert\mathbf{b}\rVert}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{K} \times 10^{-{k}} = {K*10^(-k)}`} />, so up to <P e="100*K*10^(-k)" />%. Excellent instruments, poor geometry. Surveyors and GPS receivers both prefer lines that cross at wide angles for this reason.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="digits-left" params={{ p: { list: [10, 4, 6, 11, 12], value: 10 } }} answer="16 - p" tol={0.2} difficulty="medium"
+	mistakes={[{ answer: 'p', why: 'That is how many digits you lose, not how many are left.' }]}>
+
+<M t={String.raw`\kappa(A) \approx 10^{{p}}`} />. Solving in double precision with a stable method, about how many correct significant digits will $`\mathbf{x}`$ have?
+
+<Hint>
+
+Start from 16 and lose one per power of ten in $`\kappa`$.
+
+</Hint>
+
+<Solution>
+
+About <M t={String.raw`16 - {p} = {16 - p}`} />. Compare the Hilbert matrices in the table.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="det-vs-cond" difficulty="medium">
+
+The $`20 \times 20`$ matrix $`A = 0.1\,I`$ has $`\det A = 10^{-20}`$. What can you say about solving $`A\mathbf{x} = \mathbf{b}`$?
+
+<Choice why="The determinant scales with the entries; multiply A by 10 and it becomes 1. It says nothing about sensitivity.">It is badly ill-conditioned, since the determinant is almost zero</Choice>
+<Choice correct>It is perfectly conditioned: $`\kappa(A) = 1`$</Choice>
+<Choice why="1e-20 is far above the smallest double, and A is diagonal with entries 0.1: nothing is singular.">It is singular in floating point</Choice>
+<Choice why="A is already diagonal; there is nothing to eliminate, so no pivoting is needed.">Pivoting is required to solve it accurately</Choice>
+
+<Hint>
+
+What is $`A^{-1}`$?
+
+</Hint>
+
+<Solution>
+
+$`A^{-1} = 10\,I`$, so $`\kappa = 0.1 \times 10 = 1`$, the best possible. The determinant just tracks the size of the entries. Judge closeness to singular by $`\kappa`$, never by $`\det`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="residual-check" difficulty="medium">
+
+Your relative residual is $`10^{-16}`$. A colleague says the answer must be good to 16 digits. What's the right response?
+
+<Choice why="The residual measures how well x satisfies the equations, not how close x is to the true solution.">Agreed: the residual equals the relative error</Choice>
+<Choice correct>Only if $`A`$ is well-conditioned; the relative error can be as large as $`\kappa(A) \times 10^{-16}`$</Choice>
+<Choice why="Backwards: the error can be up to κ(A) times larger than the residual.">The residual is always larger than the error, so the answer is even better</Choice>
+<Choice why="It is meaningful: it tells you the algorithm was backward stable. It just doesn't bound the error alone.">The residual is meaningless for floating-point computations</Choice>
+
+<Hint>
+
+A small residual means you solved a nearby problem exactly.
+
+</Hint>
+
+<Hint>
+
+Which quantity multiplies the residual in the error bound?
+
+</Hint>
+
+<Solution>
+
+The error can be $`\kappa(A)`$ times the residual. For $`H_{12}`$ the residual was $`10^{-16}`$ and the error 36%.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Exploit the structure">
+
+Stiffness and covariance matrices are symmetric positive definite, and for those the *Cholesky* factorisation $`A = LL^{\mathsf{T}}`$ does half the work of LU with no pivoting at all. LAPACK, behind NumPy and MATLAB, picks it for you if you tell it the matrix is SPD.
+
+</Callout>
+
+<Exercise id="implement-plu" difficulty="hard">
+
+Implement LU **with partial pivoting**: return a permutation (as a list of row indices), $`L`$ and $`U`$ with $`PA = LU`$, plus `solve(P, L, U, b)`. Test it on the tiny-pivot system $`\varepsilon x + y = 1`$, $`x + y = 2`$ with $`\varepsilon = 10^{-20}`$, and on Hilbert matrices with true solution $`(1, \ldots, 1)`$ for $`n = 4, 8, 12`$.
+
+<Hint>
+
+Store $`L`$ and $`U`$ in one array, each multiplier where it zeroes an entry, and swap whole rows.
+
+</Hint>
+
+<Hint>
+
+To solve, permute $`\mathbf{b}`$ first: $`L\mathbf{y} = P\mathbf{b}`$.
+
+</Hint>
+
+<Solution>
+
+```python
+def plu(A):
+    n = len(A)
+    M = [row[:] for row in A]          # will hold L (below diag) and U
+    perm = list(range(n))
+    for k in range(n - 1):
+        p = max(range(k, n), key=lambda i: abs(M[i][k]))
+        M[k], M[p] = M[p], M[k]
+        perm[k], perm[p] = perm[p], perm[k]
+        for i in range(k + 1, n):
+            M[i][k] /= M[k][k]          # multiplier, |l| <= 1
+            for j in range(k + 1, n):
+                M[i][j] -= M[i][k] * M[k][j]
+    return perm, M
+
+def plu_solve(perm, M, b):
+    n = len(b)
+    y = [b[p] for p in perm]
+    for i in range(n):                  # forward, unit diagonal
+        y[i] -= sum(M[i][j] * y[j] for j in range(i))
+    x = y[:]
+    for i in range(n - 1, -1, -1):      # backward
+        x[i] = (x[i] - sum(M[i][j] * x[j] for j in range(i + 1, n))) / M[i][i]
+    return x
+
+perm, M = plu([[1e-20, 1], [1, 1]])
+print(plu_solve(perm, M, [1, 2]))       # [1.0, 1.0]
+```
+
+Hilbert errors come out near $`10^{-13}`$, $`10^{-7}`$ and $`10^{-1}`$, with residuals all around $`10^{-16}`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Elimination is $`A = LU`$: $`\tfrac{2}{3}n^3`$ flops once, then $`O(n^2)`$ per right-hand side. Always pivot, so multipliers stay at most 1. The condition number $`\kappa(A) = \lVert A\rVert\lVert A^{-1}\rVert`$ costs you about $`\log_{10}\kappa`$ digits, a small residual doesn't mean a small error, and the determinant tells you nothing about conditioning.
+
+At $`n^3`$, a million unknowns is hopeless. Next: [iterative methods](/learn/numerical-methods/iterative-methods), which only ever multiply by $`A`$.

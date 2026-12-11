@@ -1,0 +1,465 @@
+---
+title: Nonhomogeneous Equations
+description: Push a system from outside and its response is free motion plus forced motion.
+keywords: [nonhomogeneous equation, forcing, particular solution, complementary solution, transient, steady state, undetermined coefficients, modification rule, resonance, superposition, variation of parameters, Wronskian]
+minutes: 45
+section: Second-order equations
+prerequisites: [differential-equations/second-order-linear-homogeneous, calculus/integration-by-parts]
+warmup: ['differential-equations/second-order-linear-homogeneous#char-roots', 'differential-equations/second-order-linear-homogeneous#ivp-real']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ForcedResponse from '#lib/demos/differential-equations/ForcedResponse.svelte';
+</script>
+
+A washing machine on spin is an off-balance load on a sprung drum. As it speeds up there's a moment when the whole machine shudders and starts walking across the floor. Faster still, it calms down.
+
+The drum wants to vibrate its own way, and the spinning load pushes it at another rhythm. In equations, the push is a right-hand side:
+
+```math
+a\,y'' + b\,y' + c\,y = g(t).
+```
+
+## Free motion plus forced motion
+
+<Callout type="theorem" title="General solution of a nonhomogeneous linear equation">
+
+If $`y_p`$ is any one solution of $`ay'' + by' + cy = g(t)`$ (a *particular solution*) and $`y_h = c_1y_1 + c_2y_2`$ is the general solution of the homogeneous equation $`ay'' + by' + cy = 0`$ (the *complementary solution*), then the general solution is
+
+```math
+y = y_h + y_p = c_1y_1 + c_2y_2 + y_p.
+```
+
+</Callout>
+
+The proof is one line: $`L[y - y_p] = g - g = 0`$, so $`y - y_p`$ is a homogeneous solution.
+
+So: solve the homogeneous equation, find one particular solution by any means (guessing allowed), add them, and only then apply the initial conditions.
+
+<Callout type="warning">
+
+Apply initial conditions to $`y_h + y_p`$, never to $`y_h`$ alone. The particular solution contributes to $`y(0)`$ and $`y'(0)`$ too.
+
+</Callout>
+
+## Transient and steady state
+
+With damping, $`y_h`$ is a fading *transient* and $`y_p`$ the *steady state* that remains. The demo drives $`y'' + by' + 4y = \cos\omega t`$ and shows both parts. Change $`y(0)`$ and only the transient moves. Lower $`b`$ and the transient lingers. Slide $`\omega`$ towards 2, the undamped natural frequency, and the steady state balloons: *resonance*, the washing machine walking.
+
+<ForcedResponse />
+
+## Method 1: undetermined coefficients
+
+Polynomials, exponentials, sines and cosines keep their shape when you differentiate them. So for those inputs, guess a $`y_p`$ shaped like $`g`$ and solve for the coefficients.
+
+<Callout type="key" title="Guesses for undetermined coefficients">
+
+| If $`g(t)`$ is | try $`y_p = `$ |
+| --- | --- |
+| a constant $`k`$ | $`A`$ |
+| a polynomial of degree $`n`$ | $`A_nt^n + \dots + A_1t + A_0`$ (all powers) |
+| $`ke^{st}`$ | $`Ae^{st}`$ |
+| $`k\cos\omega t`$ or $`k\sin\omega t`$ | $`A\cos\omega t + B\sin\omega t`$ (both!) |
+| $`e^{st}\cos\omega t`$ or $`e^{st}\sin\omega t`$ | $`e^{st}(A\cos\omega t + B\sin\omega t)`$ |
+| $`(\text{polynomial}) \times e^{st}`$ | $`(\text{full polynomial of same degree}) \times e^{st}`$ |
+
+*Modification rule:* if any term of your guess already solves the homogeneous equation, multiply the guess by $`t`$ (by $`t^2`$ if it still overlaps, as with a repeated root).
+
+*Sums:* if $`g = g_1 + g_2`$, find particular solutions for each and add them.
+
+</Callout>
+
+<Callout type="example" title="Example 1: exponential forcing">
+
+Find a particular solution of $`y'' - y = e^{2t}`$.
+
+Guess $`y_p = Ae^{2t}`$, so $`y_p'' = 4Ae^{2t}`$:
+
+```math
+4Ae^{2t} - Ae^{2t} = 3Ae^{2t} = e^{2t} \;\Rightarrow\; A = \tfrac13.
+```
+
+General solution: $`y = c_1e^{t} + c_2e^{-t} + \tfrac13 e^{2t}`$.
+
+</Callout>
+
+<FadedExample title="A particular solution of y'' − 4y = e³ᵗ">
+<Line>The input is $`e^{3t}`$, and 3 is not a root of $`r^2 - 4 = 0`$, so guess $`y_p = Ae^{3t}`$.</Line>
+<Line answer="9" prompt="y_p'' = (?)·A·e^(3t), where ? =">Then $`y_p'' = 9Ae^{3t}`$.</Line>
+<Line answer="1/5" prompt="A =">Substituting, $`9Ae^{3t} - 4Ae^{3t} = 5Ae^{3t} = e^{3t}`$, so $`A = \tfrac15`$.</Line>
+<Line>General solution: $`y = c_1e^{2t} + c_2e^{-2t} + \tfrac15 e^{3t}`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Example 2: sinusoidal forcing">
+
+Find the steady state of $`y'' + y' + 4y = \cos 2t`$.
+
+Guess $`y_p = A\cos 2t + B\sin 2t`$, with $`y_p' = -2A\sin 2t + 2B\cos 2t`$ and $`y_p'' = -4A\cos 2t - 4B\sin 2t`$. Collect terms:
+
+```math
+\begin{aligned}
+\cos 2t:&\quad -4A + 2B + 4A = 2B = 1, \\
+\sin 2t:&\quad -4B - 2A + 4B = -2A = 0.
+\end{aligned}
+```
+
+So $`y_p = \tfrac12\sin 2t`$. A cosine went in and a sine came out, a quarter period late. That's why the guess needs both.
+
+</Callout>
+
+<Exercise id="uc-constant" params={{ F: { min: 2, max: 12, step: 2, value: 4 }, q: { min: 2, max: 6, value: 2 } }} answer="F/q" difficulty="easy"
+	mistakes={[{ answer: 'F', why: "A constant has $y_p' = y_p'' = 0$, but the $y$ term still multiplies it by its coefficient." }]}>
+
+Find a particular solution of <M t={String.raw`y'' + 3y' + {q}y = {F}`} />.
+
+<Hint>
+
+Try a constant $`y_p = A`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{q}A = {F}`} />, so <M t={String.raw`y_p = {F/q}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="luggage-scale" params={{ m: { min: 1, max: 5, step: 0.5, value: 2 }, k: { list: [245, 490, 980], value: 490 } }} answer="100*9.8*m/k" unit="cm" difficulty="easy"
+	mistakes={[{ answer: '9.8*m/k', why: 'That is the stretch in metres; the question asks for centimetres.' }]}>
+
+You hang a <P e="m" /> kg suitcase on a spring luggage scale with <M t={String.raw`k = {k}`} /> N/m. Its stretch $`x`$ (in metres) obeys <M t={String.raw`{m}x'' + 0.5x' + {k}x = {9.8*m}`} />. Where does the pointer settle, in centimetres?
+
+<Hint>
+
+The steady state is a constant particular solution, $`x_p = A`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}A = {9.8*m}`} />, so <M t={String.raw`A = {9.8*m/k}`} digits={4} /> m <M t={String.raw`= {100*9.8*m/k}`} digits={2} /> cm. The constant forcing is the bag's weight, and $`x_p`$ is the static stretch $`mg/k`$; the transient is the pointer's wobble on the way.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="uc-exp" params={{ s: [2, 4] }} answer="e^(s*t)/(s^2 - 1)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'e^(s*t)/s^2', why: 'You dropped the $-y$ term: it subtracts $A$ times the exponential.' }]}>
+
+Without looking at Example 1, find a particular solution of <M t={String.raw`y'' - y = e^{{s}t}`} />.
+
+<Hint>
+
+Try <M t={String.raw`y_p = Ae^{{s}t}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{s^2}A - A = 1`} />, so <M t={String.raw`y_p = \tfrac{1}{{s^2 - 1}}e^{{s}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="uc-cos" params={{ q: { min: 2, max: 9, value: 4 }, k: { min: 1, max: 6, value: 3 } }} answer="k/(q - 1)*cos(t)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'k/q*cos(t)', why: "You left out $y_p''$: differentiating $\\cos t$ twice gives $-\\cos t$, which also contributes." }]}>
+
+Find a particular solution of <M t={String.raw`y'' + {q}y = {k}\cos t`} />.
+
+<Hint>
+
+With no $`y'`$ term, $`A\cos t`$ alone is enough.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`-A + {q}A = {k}`} />, so <M t={String.raw`A = {k/(q - 1)}`} digits={3} /> and <M t={String.raw`y_p = {k/(q - 1)}\cos t`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="uc-poly" params={{ b: { min: 1, max: 5, value: 2 }, m: [1, 4] }} answer="m*t - b*m" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'm*t', why: "Without the constant $B$, the $y'$ term leaves a constant on the left that nothing cancels." }]}>
+
+Find a particular solution of <M t={String.raw`y'' + {b}y' + y = {m}t`} />.
+
+<Hint>
+
+Try $`y_p = At + B`$; you need $`B`$ even though the input has no constant.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{b}A + At + B = {m}t`} />, so <M t={String.raw`A = {m}`} />, <M t={String.raw`B = {-b*m}`} />: <M t={String.raw`y_p = {m}t - {b*m}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="uc-superposition" params={{ s: [1, 3] }} answer="t + e^(s*t)/(s^2 + 1)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(s*t)/(s^2 + 1)', why: 'That handles the exponential only. The $t$ on the right needs its own particular solution, added on.' }]}>
+
+Find a particular solution of <M t={String.raw`y'' + y = t + e^{{s}t}`} />.
+
+<Hint>
+
+Handle $`t`$ and <M t={String.raw`e^{{s}t}`} /> separately, then add.
+
+</Hint>
+
+<Solution>
+
+$`t`$ gives $`y_{p1} = t`$, and <M t={String.raw`Ce^{{s}t}`} /> gives <M t={String.raw`{s^2 + 1}C = 1`} />. So <M t={String.raw`y_p = t + \tfrac{1}{{s^2 + 1}}e^{{s}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="uc-full-ivp" params={{ F: { list: [2, 4, 6, 8, 10], value: 4 } }} answer="F/2 - F*e^(-t) + F/2*e^(-2t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'F/2', why: 'That is only the steady state. The initial conditions go on $y_h + y_p$ and fix the transient.' }]}>
+
+You step onto an old dial bathroom scale. The needle's deflection $`y`$ (in cm, $`t`$ in tenths of a second) obeys <M t={String.raw`y'' + 3y' + 2y = {F}`} />, starting from $`y(0) = 0`$, $`y'(0) = 0`$. Find $`y(t)`$.
+
+<Steps>
+<Step answer="F/2">What constant particular solution $`y_p`$ works?</Step>
+<Step answer="-F">With $`y = c_1e^{-t} + c_2e^{-2t} + y_p`$, what is $`c_1`$?</Step>
+<Step answer="F/2">And $`c_2`$?</Step>
+</Steps>
+
+<Hint>
+
+$`y_h = c_1e^{-t} + c_2e^{-2t}`$ and <M t={String.raw`y_p = {F/2}`} />; apply the conditions to the sum.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{F/2} + c_1 + c_2 = 0`} /> and $`-c_1 - 2c_2 = 0`$ give <M t={String.raw`c_2 = {F/2}`} />, <M t={String.raw`c_1 = {-F}`} />:
+
+<M t={String.raw`y = {F/2} - {F}e^{-t} + {F/2}e^{-2t}.`} display />
+
+The needle creeps up to <P e="F/2" /> cm without overshooting: the step response of an overdamped system.
+
+</Solution>
+
+</Exercise>
+
+## When the guess fails
+
+Try $`y_p = Ae^{t}`$ in $`y'' - 3y' + 2y = e^{t}`$ and you get $`0 = 1`$. The roots are 1 and 2, so $`e^{t}`$ already solves the homogeneous equation and can't produce anything on the right. Multiply by $`t`$: $`y_p = Ate^{t}`$ works, with $`A = -1`$.
+
+The case that matters most is *undamped resonance*. Force $`y'' + \omega_0^2y = \cos\omega_0 t`$ at its own natural frequency and the modified guess gives
+
+```math
+y_p = \frac{t}{2\omega_0}\sin\omega_0 t.
+```
+
+The amplitude grows without limit. In a real structure, something breaks first, or damping steps in.
+
+<Exercise id="uc-modify-choice" difficulty="medium">
+
+What is the correct form of the guess for $`y_p`$ in $`y'' - 3y' + 2y = e^{t}`$?
+
+<Choice why="$e^t$ already solves the homogeneous equation, so substituting it gives $0$ on the left.">$`Ae^{t}`$</Choice>
+<Choice correct>$`Ate^{t}`$</Choice>
+<Choice why="You only need $t^2$ when the exponent is a double root; here 1 is a simple root.">$`At^2e^{t}`$</Choice>
+<Choice why="The guess follows the shape of the forcing, an exponential, not a sinusoid.">$`A\cos t + B\sin t`$</Choice>
+
+<Hint>
+
+Does $`e^{t}`$ solve the homogeneous equation?
+
+</Hint>
+
+<Solution>
+
+Roots 1 and 2, so $`e^{t}`$ overlaps once: $`Ate^{t}`$. You'd need $`t^2`$ only if 1 were a double root.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="uc-resonance" params={{ w: [2, 5] }} answer="t/(2*w)*sin(w*t)" vars={['t']} difficulty="hard"
+	mistakes={[{ answer: 't/2*sin(w*t)', why: 'The resonance amplitude divides by $2\omega_0$, not by 2.' }]}>
+
+In scaled units, a tuning fork with negligible damping, driven by a loudspeaker at exactly its natural frequency, obeys <M t={String.raw`y'' + {w^2}y = \cos {w}t`} /> with $`y(0) = 0`$, $`y'(0) = 0`$. Find the displacement $`y(t)`$ of a prong tip.
+
+<Steps>
+<Step answer="w">What is the natural frequency $`\omega_0`$?</Step>
+<Step answer="t/(2*w)*sin(w*t)" vars={['t']}>What particular solution $`y_p`$ does the resonance formula give?</Step>
+<Step answer={0}>With $`y = c_1\cos\omega_0 t + c_2\sin\omega_0 t + y_p`$ and the initial conditions, what is $`c_2`$?</Step>
+</Steps>
+
+<Hint>
+
+The forcing hits the natural frequency <P e="w" />, so use the resonance formula with <M t={String.raw`\omega_0 = {w}`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`y = c_1\cos {w}t + c_2\sin {w}t + \tfrac{t}{{2*w}}\sin {w}t`} />; now apply the conditions.
+
+</Hint>
+
+<Solution>
+
+$`c_1 = 0`$, and since $`y_p'(0) = 0`$, $`c_2 = 0`$:
+
+<M t={String.raw`y = \frac{t}{{2*w}}\sin {w}t,`} display />
+
+growing steadily from rest until the real fork's small damping caps it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="steady-amp" params={{ b: { list: [0.5, 1, 2, 4], value: 1 }, w: { min: 2, max: 4, value: 2 } }} answer="1/(b*w)" difficulty="medium"
+	mistakes={[{ answer: '1/b', why: "Differentiating $\\sin\\omega t$ brings out a factor $\\omega$, so the damping term is $b\\omega B$, not $bB$." }]}>
+
+In scaled units, a loudspeaker cone driven by a pure tone at its natural frequency obeys <M t={String.raw`y'' + {b}y' + {w^2}y = \cos {w}t`} />. What is its steady-state amplitude? Then predict what halving the damping, to <M t={String.raw`y'' + {b/2}y' + {w^2}y = \cos {w}t`} />, would do to it.
+
+<Hint>
+
+Try <M t={String.raw`y_p = A\cos {w}t + B\sin {w}t`} />; the $`\cos`$ terms from $`y''`$ and <M t={String.raw`{w^2}y`} /> cancel.
+
+</Hint>
+
+<Solution>
+
+The guess gives <M t={String.raw`{b*w}B = 1`} />, $`A = 0`$, so <M t={String.raw`y_p = {1/(b*w)}\sin {w}t`} digits={4} /> and the amplitude is <P e="1/(b*w)" digits={4} />. At the natural frequency the spring and inertia terms cancel, so only damping limits the response: amplitude $`1/(b\omega)`$. Halving $`b`$ doubles it to <P e="2/(b*w)" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+## Method 2: variation of parameters
+
+For $`g(t) = \sec t`$ or $`\ln t`$, no guess works. *Variation of parameters*, Lagrange's method, always does, if you can do the integrals.
+
+Let the constants vary: $`y_p = u_1(t)y_1 + u_2(t)y_2`$. Impose $`u_1'y_1 + u_2'y_2 = 0`$ to tidy things up, substitute into $`y'' + p(t)y' + q(t)y = g(t)`$ (leading coefficient 1), and you're left with
+
+```math
+\begin{aligned}
+u_1'y_1 + u_2'y_2 &= 0, \\
+u_1'y_1' + u_2'y_2' &= g.
+\end{aligned}
+```
+
+Cramer's rule finishes it.
+
+<Callout type="theorem" title="Variation of parameters">
+
+For $`y'' + p(t)y' + q(t)y = g(t)`$ with fundamental solutions $`y_1, y_2`$ and Wronskian $`W = y_1y_2' - y_1'y_2`$:
+
+```math
+y_p = -y_1\int\frac{y_2\,g}{W}\,dt \;+\; y_2\int\frac{y_1\,g}{W}\,dt.
+```
+
+</Callout>
+
+<Callout type="example" title="Example 3: a forcing that defeats guessing">
+
+Solve $`y'' + y = \sec t`$ on $`-\pi/2 < t < \pi/2`$.
+
+$`y_1 = \cos t`$, $`y_2 = \sin t`$, $`W = 1`$.
+
+```math
+\begin{aligned}
+u_1 &= -\int \sin t\sec t\,dt = -\int\tan t\,dt = \ln(\cos t), \\
+u_2 &= \int \cos t\sec t\,dt = \int 1\,dt = t.
+\end{aligned}
+```
+
+So $`y_p = \cos t\,\ln(\cos t) + t\sin t`$.
+
+</Callout>
+
+<Exercise id="vop-hard" answer="t*e^t*ln(t)" vars={['t']} difficulty="hard">
+
+Use variation of parameters to find a particular solution of $`y'' - 2y' + y = \dfrac{e^{t}}{t}`$ for $`t > 0`$. Drop any terms that solve the homogeneous equation.
+
+<Steps>
+<Step answer="e^(2t)" vars={['t']}>With $`y_1 = e^{t}`$ and $`y_2 = te^{t}`$, what is the Wronskian $`W`$?</Step>
+<Step answer="-t" vars={['t']}>What is $`u_1 = -\int y_2 g / W\,dt`$ (no constant)?</Step>
+<Step answer="ln(t)" vars={['t']}>And $`u_2 = \int y_1 g / W\,dt`$?</Step>
+</Steps>
+
+<Hint>
+
+$`y_1 = e^{t}`$, $`y_2 = te^{t}`$ and $`W = e^{2t}`$.
+
+</Hint>
+
+<Hint>
+
+$`\dfrac{y_2g}{W} = 1`$ and $`\dfrac{y_1g}{W} = \dfrac1t`$.
+
+</Hint>
+
+<Solution>
+
+$`u_1 = -t`$ and $`u_2 = \ln t`$, so
+
+```math
+y_p = -t\cdot e^{t} + \ln t\cdot te^{t} = te^{t}\ln t - te^{t}.
+```
+
+$`-te^{t}`$ is homogeneous, so $`y_p = te^{t}\ln t`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vop-derive" difficulty="hard">
+
+Check that $`y_p = \cos t\ln(\cos t) + t\sin t`$ satisfies $`y'' + y = \sec t`$.
+
+<Hint>
+
+$`\dfrac{d}{dt}\ln(\cos t) = -\tan t`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+y_p' &= -\sin t\ln(\cos t) + \cos t\cdot(-\tan t) + \sin t + t\cos t = -\sin t\ln(\cos t) + t\cos t, \\
+y_p'' &= -\cos t\ln(\cos t) - \sin t\cdot(-\tan t) + \cos t - t\sin t \\
+&= -\cos t\ln(\cos t) + \frac{\sin^2 t}{\cos t} + \cos t - t\sin t.
+\end{aligned}
+```
+
+So $`y_p'' + y_p = \dfrac{\sin^2 t + \cos^2 t}{\cos t} = \sec t`$. ✓
+
+</Solution>
+
+</Exercise>
+
+<Callout type="tip" title="Which method?">
+
+- Constant coefficients and polynomial, exponential or trig forcing: undetermined coefficients. Fast and mechanical.
+- Anything else, as long as you know $`y_1, y_2`$: variation of parameters.
+- Switches and hammer blows with initial conditions: usually Laplace. See [solving ODEs with Laplace](/learn/complex-transforms/solving-odes-with-laplace).
+
+</Callout>
+
+<Callout type="engineering">
+
+AC circuit analysis only ever computes the steady state, with phasors, because the transient is gone within milliseconds. That's this lesson's split, used every working day.
+
+</Callout>
+
+## What to remember
+
+Solution = homogeneous + one particular, and initial conditions go on the sum. Guess $`y_p`$ shaped like $`g`$, with both sine and cosine, and multiply by $`t`$ if it overlaps $`y_h`$. Forcing at the natural frequency with no damping grows without bound. Variation of parameters handles everything else.
+
+Next: springs and circuits, the two classic vibrating systems.

@@ -1,0 +1,477 @@
+---
+title: Green's Theorem
+description: Walk around the edge of a region and learn what's going on inside.
+keywords: [Green's theorem, circulation, flux, curl, divergence, positive orientation, planimeter, shoelace formula, area, source, sink, rotation, vortex]
+minutes: 40
+section: Vector calculus
+prerequisites: [multivariable/vector-fields-and-line-integrals, multivariable/double-integrals, multivariable/polar-coordinates-in-integrals]
+warmup: ['multivariable/vector-fields-and-line-integrals#circulation-r2', 'multivariable/double-integrals#area-region', 'multivariable/polar-coordinates-in-integrals#half-disc-y']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import GreenDemo from '#lib/demos/multivariable/GreenDemo.svelte';
+	import CirculationSquare from '#lib/demos/multivariable/CirculationSquare.svelte';
+	import CancellingEdges from '#lib/demos/multivariable/CancellingEdges.svelte';
+	import OutwardNormal from '#lib/demos/multivariable/OutwardNormal.svelte';
+	import RegionWithHole from '#lib/demos/multivariable/RegionWithHole.svelte';
+	import PolarRegion from '#lib/demos/multivariable/PolarRegion.svelte';
+</script>
+
+A *planimeter* is a 19th-century brass instrument for measuring areas on drawings. You trace the outline of a shape with a pointer, and a little wheel reads off the area inside. It never touches the interior.
+
+The maths behind it is *Green's theorem*: a line integral around a closed curve equals a double integral over the region inside. It's the fundamental theorem of calculus, one dimension up.
+
+## Orientation
+
+A *simple closed curve* is a loop that doesn't cross itself. It's *positively oriented* when you walk it counter-clockwise, with the region always on your left. All loops here are positive unless stated, written $`\oint_C`$.
+
+## Circulation and curl
+
+Let $`\mathbf F = (P, Q)`$ be the velocity of a flowing fluid, and drop in a tiny paddle wheel. Does it spin? Take a tiny square of side $`h`$ centred at $`(x, y)`$ and add up the circulation edge by edge:
+
+- bottom edge (moving right) and top edge (moving left) contribute about $`h\,P(x, y - \tfrac h2) - h\,P(x, y + \tfrac h2) \approx -h^2\,P_y`$;
+- right edge (moving up) and left edge (moving down) contribute about $`h\,Q(x + \tfrac h2, y) - h\,Q(x - \tfrac h2, y) \approx h^2\,Q_x`$.
+
+<CirculationSquare />
+
+So the circulation is about $`(Q_x - P_y)\,h^2`$.
+
+<Callout type="definition" title="Curl in the plane">
+
+The **(scalar) curl** of $`\mathbf F = (P, Q)`$ is
+
+```math
+\operatorname{curl}\mathbf F = \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}.
+```
+
+It is the **circulation per unit area** at a point. If $`\operatorname{curl}\mathbf F > 0`$, a paddle wheel there spins counter-clockwise; if $`< 0`$, clockwise; if $`= 0`$, the flow is **irrotational** there.
+
+</Callout>
+
+Now tile a region $`D`$ with tiny squares and add all their circulations. Each inside edge belongs to two squares, walked in opposite directions, so it cancels. Only the outer boundary survives.
+
+<CancellingEdges />
+
+<Callout type="theorem" title="Green's theorem (circulation form)">
+
+Let $`C`$ be a positively oriented, piecewise smooth, simple closed curve enclosing the region $`D`$, and let $`P, Q`$ have continuous partial derivatives on an open region containing $`D`$. Then
+
+```math
+\oint_C P\,dx + Q\,dy = \iint_D\left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)dA.
+```
+
+**Circulation around the boundary = total curl inside.**
+
+</Callout>
+
+The swirl $`(-y, x)`$ has curl 2 everywhere, so its circulation round any loop is twice the area. That's what we got [last lesson](/learn/multivariable/vector-fields-and-line-integrals) for both circles.
+
+<Callout type="example" title="Replacing a line integral by a double integral">
+
+$`\oint_C x^4\,dx + xy\,dy`$ around the triangle $`(0, 0)`$, $`(1, 0)`$, $`(0, 1)`$. Instead of three edges: $`Q_x - P_y = y`$, so
+
+```math
+\oint_C x^4\,dx + xy\,dy = \int_0^1\!\!\int_0^{1-x}y\,dy\,dx = \int_0^1\tfrac12(1 - x)^2\,dx = \frac16.
+```
+
+</Callout>
+
+<FadedExample title="∮ (x² − 2y) dx + (3x + y) dy around the rectangle [0, 2] × [0, 1]">
+<Line answer="5" prompt="Q_x − P_y =">$`Q_x - P_y = 3 - (-2) = 5`$.</Line>
+<Line answer="10" prompt="the integral =">A constant 5 over area 2: $`\iint_D 5\,dA = 10`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="An integral that looks impossible">
+
+$`\oint_C(3y - e^{\sin x})\,dx + \left(7x + \sqrt{y^4 + 1}\right)dy`$ around $`x^2 + y^2 = 9`$.
+
+The ugly parts vanish on differentiating: $`e^{\sin x}`$ has no $`y`$, $`\sqrt{y^4 + 1}`$ has no $`x`$. $`Q_x - P_y = 7 - 3 = 4`$, so the answer is $`4\cdot9\pi = 36\pi`$.
+
+</Callout>
+
+<Exercise id="curl-compute" answer="1 - x^2" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: 'x^2 - 1', why: 'The order is $Q_x - P_y$, not $P_y - Q_x$.' }, { answer: '2x*y - 2y', why: 'That is $P_x + Q_y$, the divergence.' }]}>
+
+Compute the scalar curl of $`\mathbf F = (x^2y,\ x - y^2)`$.
+
+<Hint>
+
+$`Q_x - P_y`$.
+
+</Hint>
+
+<Solution>
+
+$`1 - x^2`$. Wheels spin counter-clockwise for $`\lvert x\rvert < 1`$, clockwise outside.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="green-circle" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 2, max: 6, value: 5 }, R: { min: 1, max: 3, value: 2 } }} where="a != b" answer="(a + b)*pi*R^2" difficulty="medium"
+	mistakes={[{ answer: '(b - a)*pi*R^2', why: 'Check the sign of $P_y$: subtracting a negative adds.' }]}>
+
+Use Green's theorem on <M t={String.raw`\oint_C(\cos x - {a}y)\,dx + ({b}x + e^y)\,dy`} />, with $`C`$ the circle of radius <P e="R" /> about the origin, counter-clockwise.
+
+<Hint>
+
+$`\cos x`$ and $`e^y`$ drop out of $`Q_x - P_y`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'Q_x - P_y = {b} + {a} = {a + b}'} />, times area <M t={String.raw`{R^2}\pi`} />: <M t={String.raw`{(a + b)*R^2}\pi \approx {(a + b)*pi*R^2}`} digits={1} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="green-half-ring" answer="14/3" difficulty="hard"
+	mistakes={[{ answer: 3, why: 'In polar coordinates $dA = r\\,dr\\,d\\theta$: the extra $r$ is missing.' }]}>
+
+Evaluate $`\oint_C y^2\,dx + 3xy\,dy`$, where $`C`$ bounds the upper half of the ring $`1 \le x^2 + y^2 \le 4`$, positively oriented.
+
+<PolarRegion rIn={1} rOut={2} from={0} to={180} oriented />
+
+<Steps>
+<Step answer="y" type="expr" vars={['x', 'y']}>What is $`Q_x - P_y`$?</Step>
+<Step answer="7/3">In polar form the integral splits. What is $`\int_1^2 r^2\,dr`$?</Step>
+</Steps>
+
+<Hint>
+
+$`Q_x - P_y = y`$; go polar.
+
+</Hint>
+
+<Hint>
+
+$`\int_0^\pi\int_1^2(r\sin\theta)\,r\,dr\,d\theta`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\iint_D y\,dA = \int_0^\pi\!\!\int_1^2 r^2\sin\theta\,dr\,d\theta = \left(\int_0^\pi\sin\theta\,d\theta\right)\left(\int_1^2r^2\,dr\right) = 2\cdot\frac73 = \frac{14}{3}.
+```
+
+Four boundary pieces, one double integral.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mesocyclone" params={{ v: { list: [10, 15, 20, 25, 30], value: 20 }, km: { list: [0.5, 1, 2], value: 1 } }} answer="2*v/(1000*km)" difficulty="medium"
+	mistakes={[{ answer: '2*v/km', why: 'Work in metres: the radius is in km but the speed in m/s.' }, { answer: 'v/(1000*km)', why: 'Circulation is speed times circumference, $2\\pi R$, and the area is $\\pi R^2$: a factor 2 survives.' }]}>
+
+Doppler radar shows the wind blowing round a thunderstorm at <P e="v" /> m/s, tangent to a circle of radius <P e="km" /> km, counter-clockwise. Use Green's theorem to find the average curl of the wind inside the circle, in s⁻¹.
+
+<Hint>
+
+Average curl = circulation ÷ area.
+
+</Hint>
+
+<Solution>
+
+Circulation: <M t={String.raw`{v} \times 2\pi({1000*km}) = {2000*v*km}\pi`} /> m²/s. Area: <M t={String.raw`\pi({1000*km})^2 = {10^6*km^2}\pi`} /> m². Average curl <M t={'= {2*v/(1000*km)}'} /> s⁻¹. A rotating storm cell this strong is called a mesocyclone, and it's what forecasters watch for before tornadoes.
+
+</Solution>
+
+</Exercise>
+
+## Measuring area from the boundary
+
+Pick any $`P, Q`$ with $`Q_x - P_y = 1`$ and Green's theorem gives the area:
+
+```math
+\text{Area}(D) = \oint_C x\,dy = -\oint_C y\,dx = \frac12\oint_C(x\,dy - y\,dx).
+```
+
+The planimeter's wheel computes something like $`\oint x\,dy`$ mechanically as you trace.
+
+<Callout type="example" title="Area of an ellipse">
+
+With $`x = a\cos t`$, $`y = b\sin t`$:
+
+```math
+\frac12\oint_C(x\,dy - y\,dx) = \frac12\int_0^{2\pi}\big(a\cos t\cdot b\cos t + b\sin t\cdot a\sin t\big)\,dt = \frac12\int_0^{2\pi}ab\,dt = \pi ab.
+```
+
+</Callout>
+
+For a polygon with corners listed counter-clockwise, the same formula becomes the *shoelace formula*, which surveyors and graphics software use constantly:
+
+```math
+\text{Area} = \frac12\sum_{i=1}^n\left(x_iy_{i+1} - x_{i+1}y_i\right), \qquad (x_{n+1}, y_{n+1}) = (x_1, y_1).
+```
+
+<Exercise id="ellipse-area" answer="pi*a*b" vars={['a', 'b']} difficulty="easy">
+
+Use $`\text{Area} = \oint_C x\,dy`$ with $`x = a\cos t`$, $`y = b\sin t`$, $`0 \le t \le 2\pi`$, to find the ellipse's area.
+
+<Hint>
+
+The integrand becomes $`ab\cos^2t`$.
+
+</Hint>
+
+<Solution>
+
+$`ab\cdot\pi = \pi ab`$. With $`a = b = r`$, that's $`\pi r^2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="shoelace" params={{ u: { min: 0, max: 3, value: 1 }, v: { min: 4, max: 7, value: 5 } }} answer="(12 + 4*v - 3*u)/2" difficulty="medium"
+	mistakes={[{ answer: '12 + 4*v - 3*u', why: 'The shoelace sum still needs the factor one half.' }]}>
+
+A plot of land has corners $`(0, 0)`$, $`(4, 0)`$, $`(4, 3)`$, <M t={'({u}, {v})'} />, counter-clockwise, in hectometres. Find its area with the shoelace formula.
+
+<Hint>
+
+Do the four consecutive pairs, wrapping from the last corner back to the first.
+
+</Hint>
+
+<Solution>
+
+The four terms $`x_iy_{i+1} - x_{i+1}y_i`$ are
+
+<M t={String.raw`(0,0)\to(4,0):\ 0, \qquad (4,0)\to(4,3):\ 12, \qquad (4,3)\to({u},{v}):\ {4*v} - {3*u} = {4*v - 3*u}, \qquad ({u},{v})\to(0,0):\ 0.`} display />
+
+<M t={String.raw`\tfrac12({12 + 4*v - 3*u}) = {(12 + 4*v - 3*u)/2}`} /> hm², so <P e="(12 + 4*v - 3*u)/2" /> hectares.
+
+</Solution>
+
+</Exercise>
+
+## Flux and divergence
+
+Circulation is flow along the boundary. Flux is flow across it: how much fluid leaves per second. For a counter-clockwise curve with $`\mathbf T\,ds = (dx, dy)`$, the outward normal is $`\mathbf n\,ds = (dy, -dx)`$, the tangent turned 90° clockwise. So the *outward flux* is
+
+```math
+\oint_C\mathbf F\cdot\mathbf n\,ds = \oint_C P\,dy - Q\,dx.
+```
+
+<OutwardNormal />
+
+Green's theorem, with $`-Q`$ playing $`P`$ and $`P`$ playing $`Q`$, gives:
+
+<Callout type="theorem" title="Green's theorem (flux form)">
+
+```math
+\oint_C\mathbf F\cdot\mathbf n\,ds = \iint_D\left(\frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}\right)dA.
+```
+
+**Outward flux across the boundary = total divergence inside.**
+
+</Callout>
+
+<Callout type="definition" title="Divergence in the plane">
+
+The **divergence** of $`\mathbf F = (P, Q)`$ is
+
+```math
+\operatorname{div}\mathbf F = \frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}.
+```
+
+It is the **net outflow per unit area** at a point. Positive divergence means a **source** (fluid is being created or expanding there); negative means a **sink**; zero means the flow is **incompressible** there.
+
+</Callout>
+
+Drag and resize the circle: the paired numbers always agree. The rotation has circulation but no flux, the source the reverse. The surprise is the shear $`(y, 0)`$: no visible swirl, yet curl $`-1`$ and circulation round every circle.
+
+<GreenDemo />
+
+| Field | $`\operatorname{curl}`$ | $`\operatorname{div}`$ | What it does |
+| --- | --- | --- | --- |
+| $`(-y, x)`$ | $`2`$ | $`0`$ | rotates, no expansion |
+| $`(x, y)`$ | $`0`$ | $`2`$ | expands, no rotation |
+| $`(y, 0)`$ | $`-1`$ | $`0`$ | shears: layers slide past each other |
+| $`(x, -y)`$ | $`0`$ | $`0`$ | stretches one way, squeezes the other |
+
+<Exercise id="div-compute" answer="2x*y - 2y" vars={['x', 'y']} difficulty="easy"
+	mistakes={[{ answer: '1 - x^2', why: 'That is $Q_x - P_y$, the curl. Divergence is $P_x + Q_y$.' }]}>
+
+Compute the divergence of $`\mathbf F = (x^2y,\ x - y^2)`$.
+
+<Hint>
+
+$`P_x + Q_y`$.
+
+</Hint>
+
+<Solution>
+
+$`2xy - 2y`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="flux-source" params={{ R: { list: [1, 1.5, 2, 2.5], value: 1 } }} answer="2*pi*R^2" unit="m²/h" difficulty="easy">
+
+A pool of self-levelling floor compound spreads over a concrete floor with surface velocity $`\mathbf F = (x, y)`$ m/h ($`x, y`$ in metres). At the moment its edge is the circle of radius <P e="R" /> m about the origin, its area grows at the rate of the outward flux of $`\mathbf F`$ across that circle. Find it.
+
+<Hint>
+
+$`\operatorname{div}\mathbf F = 2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2\cdot{R^2}\pi = {2*R^2}\pi \approx {2*pi*R^2}`} digits={1} /> m²/h. Directly: on the circle $`\mathbf F`$ points straight out with length <P e="R" />, so the edge moves out at <P e="R" /> m/h across a circumference of <M t={String.raw`{2*R}\pi`} /> m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="flux-square" params={{ a: { min: 1, max: 4, value: 1 } }} answer="2*a^3" difficulty="medium">
+
+Find the outward flux of $`\mathbf F = (x^2, y^2)`$ across the boundary of the square <M t={String.raw`[0, {a}]\times[0, {a}]`} />.
+
+<Hint>
+
+Integrate $`2x + 2y`$ over the square.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\iint (2x + 2y)\,dA = {a^3} + {a^3} = {2*a^3}.`} display />
+
+Edge check: <P e="a^3" /> out of the right edge, <P e="a^3" /> out of the top; on the other two the field runs along the edge.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="curl-div-zero" difficulty="medium">
+
+Which field has both zero curl and zero divergence everywhere?
+
+<Choice why="It has zero divergence, but it rotates: curl 2.">$`(-y, x)`$</Choice>
+<Choice why="No rotation, but it spreads out: divergence 2.">$`(x, y)`$</Choice>
+<Choice correct>$`(x, -y)`$</Choice>
+<Choice why="A shear has hidden rotation: $Q_x - P_y = 0 - 1 = -1$.">$`(y, 0)`$</Choice>
+
+<Hint>
+
+Check the table.
+
+</Hint>
+
+<Solution>
+
+$`(x, -y)`$: curl $`0 - 0`$, divergence $`1 - 1`$. It's flow into a corner, in along $`y`$ and out along $`x`$, and it's the gradient of the harmonic function $`\tfrac12(x^2 - y^2)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="paddle-wheel" difficulty="easy">
+
+A paddle wheel sits in a river where $`\operatorname{curl}\mathbf F = -0.3`$ s⁻¹. What does it do?
+
+<Choice why="Counter-clockwise needs positive curl. This one is negative.">Spins counter-clockwise</Choice>
+<Choice correct>Spins clockwise</Choice>
+<Choice why="Drifting apart is divergence. Curl is about spinning, and it isn't zero here.">Doesn't spin, but drifts away from the point</Choice>
+<Choice why="Curl alone decides the spin. Divergence is about expansion.">Nothing can be said without the divergence</Choice>
+
+<Hint>
+
+Positive curl means counter-clockwise.
+
+</Hint>
+
+<Solution>
+
+Clockwise, at half the curl: 0.15 rad/s. Near a bank, where the water slows, straight-line flow still turns the wheel.
+
+</Solution>
+
+</Exercise>
+
+## Regions with holes
+
+Green's theorem still works with holes, provided the whole boundary keeps the region on your left: outer curve counter-clockwise, inner curves clockwise. That settles the vortex from last lesson.
+
+<RegionWithHole />
+
+<Exercise id="vortex-ellipse" answer="2pi" difficulty="hard"
+	mistakes={[{ answer: 0, why: 'Green gives 0 only if the curl is fine everywhere inside. The origin is inside the ellipse.' }]}>
+
+$`\mathbf F = \left(\dfrac{-y}{x^2 + y^2},\ \dfrac{x}{x^2 + y^2}\right)`$ has curl $`0`$ everywhere except the origin, where it's undefined. Find $`\oint_C\mathbf F\cdot d\mathbf r`$ around the ellipse $`\frac{x^2}{9} + \frac{y^2}{4} = 1`$, counter-clockwise.
+
+<Steps>
+<Step answer={0}>Cut out a small circle $`S`$ around the origin. What is $`\iint\operatorname{curl}\mathbf F\,dA`$ over the region between $`S`$ and the ellipse?</Step>
+<Step answer="2pi">What is the circulation round $`S`$, counter-clockwise?</Step>
+</Steps>
+
+<Hint>
+
+Cut out a small circle $`S`$ of radius $`a`$ around the origin.
+
+</Hint>
+
+<Hint>
+
+Between the curves the curl is 0, and $`\oint_S = 2\pi`$ for any radius.
+
+</Hint>
+
+<Solution>
+
+On the region between $`C`$ and $`S`$ the curl is zero, so
+
+```math
+\oint_C\mathbf F\cdot d\mathbf r - \oint_S\mathbf F\cdot d\mathbf r = \iint_R 0\,dA = 0
+```
+
+with both counter-clockwise. On $`S`$, $`\mathbf F = \frac{1}{a^2}(-y, x)`$, circulation $`\frac{1}{a^2}\cdot2\pi a^2 = 2\pi`$. So the ellipse gives $`2\pi`$, as does every loop once round the origin.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="green-conservative" difficulty="hard">
+
+Use Green's theorem to explain why $`(P, Q)`$ with $`P_y = Q_x`$ on a region without holes must be conservative.
+
+<Hint>
+
+Conservative means zero around every closed curve.
+
+</Hint>
+
+<Solution>
+
+For any simple closed $`C`$, its inside $`D`$ is in the region (no holes), so
+
+```math
+\oint_C P\,dx + Q\,dy = \iint_D(Q_x - P_y)\,dA = \iint_D 0\,dA = 0.
+```
+
+Zero round every loop means conservative. (Self-crossing loops split into simple ones.) With a hole, $`D`$ may contain a bad point, as the vortex shows.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Measuring a field by walking round it">
+
+Walk round a field with a GPS app and it tells you the area. It logs points along your path and applies the shoelace formula to them: Green's theorem, without ever setting foot inside.
+
+</Callout>
+
+## What to remember
+
+Circulation round the edge is total curl inside: $`\oint_C P\,dx + Q\,dy = \iint_D(Q_x - P_y)\,dA`$. Flux out through the edge is total divergence inside: $`\oint_C\mathbf F\cdot\mathbf n\,ds = \iint_D(P_x + Q_y)\,dA`$. The reason is the same both times: inside edges cancel. Keep the region on your left.
+
+In 3D the edge of a surface is a curve and the edge of a solid is a surface. That's [Stokes' theorem and the divergence theorem](/learn/multivariable/surface-integrals-divergence-and-stokes).

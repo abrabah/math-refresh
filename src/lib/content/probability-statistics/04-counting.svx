@@ -1,0 +1,497 @@
+---
+title: Counting
+description: Permutations, combinations, and why 23 people are enough to share a birthday.
+keywords: [counting, combinatorics, multiplication principle, permutations, combinations, factorial, binomial coefficient, n choose k, birthday problem, lottery, poker, sampling without replacement]
+minutes: 40
+section: Describing data & probability
+prerequisites: [probability-statistics/probability-basics, foundations/exponents-and-roots]
+warmup: ['probability-statistics/probability-basics#heart', 'probability-statistics/probability-basics#at-least-one-head', 'foundations/exponents-and-roots#product-law']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import BirthdayProblem from '#lib/demos/probability-statistics/BirthdayProblem.svelte';
+	import OrderedVsUnordered from '#lib/demos/probability-statistics/OrderedVsUnordered.svelte';
+	import OutfitTree from '#lib/demos/probability-statistics/OutfitTree.svelte';
+	import CountingSlots from '#lib/demos/probability-statistics/CountingSlots.svelte';
+	import BoardSample from '#lib/demos/probability-statistics/BoardSample.svelte';
+</script>
+
+How many people do you need in a room before a shared birthday is more likely than not? Half of 365 feels about right. The answer is 23. A football match, 22 players plus the referee, is a coin flip.
+
+The trick is that we think about our own birthday. But 23 people make 253 pairs, and every pair is a chance. With equally likely outcomes, $`P(A) = |A| / |S|`$, so probability often comes down to counting carefully.
+
+## The multiplication principle
+
+<Callout type="theorem" title="Multiplication principle">
+
+If a task consists of a sequence of $`k`$ steps, where step 1 can be done in $`n_1`$ ways, step 2 in $`n_2`$ ways (whatever happened in step 1), and so on, then the whole task can be done in
+
+```math
+n_1 \times n_2 \times \cdots \times n_k \text{ ways.}
+```
+
+</Callout>
+
+Think of a tree: $`n_1`$ branches, each splitting $`n_2`$ ways, and so on. Count the leaves.
+
+<OutfitTree />
+
+<Callout type="example" title="Passwords">
+
+Eight characters, each a lowercase letter or digit (36 options): $`36^8 \approx 2.8 \times 10^{12}`$ passwords. Allow capitals too (62 options) and it's $`62^8 \approx 2.2 \times 10^{14}`$, about 78 times more work for an attacker trying them all.
+
+</Callout>
+
+The number of options at each step must not depend on earlier choices, though which options are left may. That's how we count without repetition.
+
+When a task can be done in one of several mutually exclusive ways, add instead: a code that is 3 letters or 4 digits has $`26^3 + 10^4 = 27\,576`$ possibilities. That's the **addition principle**.
+
+<Exercise id="outfits" params={{ a: { min: 3, max: 7, value: 4 }, b: { min: 2, max: 5, value: 3 }, c: { min: 2, max: 4, value: 2 } }} answer="a*b*c" difficulty="easy"
+	mistakes={[{ answer: 'a + b + c', why: 'Add when you pick one item from any category. Here you pick one from each, so the choices multiply.' }]}>
+
+You pack <P e="a" /> shirts, <P e="b" /> pairs of trousers and <P e="c" /> pairs of shoes. How many outfits (one of each) can you make?
+
+<Hint>
+
+One choice from each category.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a} \times {b} \times {c} = {a*b*c}`} /> outfits.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pin-no-repeat" params={{ n: { min: 3, max: 6, value: 4 } }} answer="permutations(10, n)" difficulty="easy">
+
+A <P e="n" />-digit PIN uses the digits 0–9, giving <M t={'10^{n} = {10^n}'} /> PINs. How many have no repeated digit?
+
+<Hint>
+
+10 choices for the first digit. How many for the second?
+
+</Hint>
+
+<Solution>
+
+Multiply <P e="n" /> factors, one fewer choice each time: <M t={String.raw`10 \times 9 \times \cdots \times {11 - n} = {permutations(10, n)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dna-codons" answer={64} difficulty="easy">
+
+DNA is written in four letters, the bases A, C, G and T, and the cell reads it three bases at a time. Each triple, called a codon, is an ordered string like ATG, and bases may repeat. How many different codons are there?
+
+<Hint>
+
+Three positions, four choices at each.
+
+</Hint>
+
+<Solution>
+
+$`4 \times 4 \times 4 = 64`$. That's more than enough to code for the 20 amino acids, which is why several codons code for the same one.
+
+</Solution>
+
+</Exercise>
+
+## Permutations: arrangements where order matters
+
+Five people can stand in a line in $`5 \times 4 \times 3 \times 2 \times 1 = 120`$ ways. That product comes up so often it gets a name.
+
+<Callout type="definition" title="Factorial">
+
+For a positive integer $`n`$, **n factorial** is
+
+```math
+n! = n \times (n-1) \times \cdots \times 2 \times 1,
+```
+
+the number of ways to arrange $`n`$ distinct objects in a row. By convention $`0! = 1`$: there is exactly one way to arrange nothing.
+
+</Callout>
+
+Factorials explode. $`10! = 3\,628\,800`$, and $`52! \approx 8 \times 10^{67}`$ orders a deck of cards. A well-shuffled deck is almost certainly in an order no deck has ever been in before.
+
+Often only some objects get placed. Gold, silver and bronze among 8 finalists: $`8 \times 7 \times 6 = 336`$ ways.
+
+<CountingSlots
+	slots={[
+		{ label: 'gold', n: 8, note: '8 finalists', class: 'fill-gold gold' },
+		{ label: 'silver', n: 7, note: '7 left', class: 'fill-blue muted' },
+		{ label: 'bronze', n: 6, note: '6 left', class: 'fill-orange orange' }
+	]}
+	result="336"
+	alt="Three boxes in a row labelled gold, silver and bronze, containing 8, 7 and 6, with multiplication signs between them and = 336 at the end. Under them: 8 finalists, 7 left, 6 left."
+	caption="Each medal has one fewer finalist to choose from than the one before."
+/>
+
+<Callout type="definition" title="Permutations">
+
+The number of ordered arrangements of $`k`$ objects chosen from $`n`$ distinct objects (no repetition) is
+
+```math
+P(n, k) = n \times (n-1) \times \cdots \times (n - k + 1) = \frac{n!}{(n-k)!}.
+```
+
+Other notations: $`{}_nP_k`$, $`P^n_k`$, $`n^{\underline{k}}`$.
+
+</Callout>
+
+The $`(n-k)!`$ just cancels the unwanted tail: $`\frac{8!}{5!} = 8 \cdot 7 \cdot 6`$.
+
+<Exercise id="podium" params={{ n: { min: 6, max: 20, value: 10 } }} answer="n*(n - 1)*(n - 2)" difficulty="easy"
+	mistakes={[{ answer: 'combinations(n, 3)', why: 'Gold, silver, bronze is a ranking, so order matters: swapping two medallists gives a different result.' }, { answer: 'n^3', why: 'One runner cannot win two medals, so each medal has one fewer runner to choose from.' }]}>
+
+<P e="n" /> runners are in a race. In how many ways can gold, silver and bronze be awarded (no ties)?
+
+<Hint>
+
+<P e="n" /> can win gold; how many are left for silver?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P({n}, 3) = {n} \times {n - 1} \times {n - 2} = {n*(n - 1)*(n - 2)}`} />.
+
+</Solution>
+
+</Exercise>
+
+### Arrangements with repeated objects
+
+How many "words" can you make from BOOK? Label the O's $`O_1`$ and $`O_2`$ and there are $`4! = 24`$. But swapping them changes nothing, so each word was counted twice: $`24 / 2 = 12`$.
+
+In general, $`n`$ objects with $`n_1`$ of one kind, $`n_2`$ of another, …, $`n_r`$ of the last kind can be arranged in
+
+```math
+\frac{n!}{n_1!\, n_2! \cdots n_r!} \text{ ways.}
+```
+
+<Exercise id="mississippi" answer={34650} difficulty="medium">
+
+How many distinct arrangements are there of the letters in MISSISSIPPI?
+
+<Hint>
+
+M ×1, I ×4, S ×4, P ×2, 11 letters in all.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{11!}{1!\,4!\,4!\,2!} = \frac{39\,916\,800}{1 \cdot 24 \cdot 24 \cdot 2} = \frac{39\,916\,800}{1152} = 34\,650.
+```
+
+</Solution>
+
+</Exercise>
+
+## Combinations: selections where order doesn't matter
+
+Ham, olives and mushrooms is the same pizza in any order. When order doesn't matter, we count **combinations**.
+
+Same trick as BOOK: count ordered selections, then divide out the over-counting. Each group of $`k`$ shows up in $`k!`$ orders. Below, each row is one combination and its chips are its orderings.
+
+<OrderedVsUnordered />
+
+<Callout type="definition" title="Combinations (binomial coefficient)">
+
+The number of ways to choose $`k`$ objects from $`n`$ distinct objects, ignoring order, is
+
+```math
+\binom{n}{k} = \frac{P(n,k)}{k!} = \frac{n!}{k!\,(n-k)!}.
+```
+
+It is read "**n choose k**", and also written $`C(n, k)`$ or $`{}_nC_k`$.
+
+</Callout>
+
+<Callout type="example" title="Computing a binomial coefficient">
+
+A 3-person committee from 10 people:
+
+```math
+\binom{10}{3} = \frac{10 \times 9 \times 8}{3 \times 2 \times 1} = \frac{720}{6} = 120.
+```
+
+Never compute the full factorials. Write the top $`k`$ factors of $`n!`$ over $`k!`$ and cancel.
+
+</Callout>
+
+A few facts worth knowing:
+
+- $`\binom{n}{0} = \binom{n}{n} = 1`$, and $`\binom{n}{1} = n`$.
+- **Symmetry:** $`\binom{n}{k} = \binom{n}{n-k}`$. Picking the 3 on the committee is picking the 7 who aren't.
+- **Pascal's rule:** $`\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}`$, which builds Pascal's triangle. You'll prove it at the end.
+
+<Exercise id="committee" params={{ n: { min: 8, max: 15, value: 10 }, k: { list: [2, 3, 4], value: 3 } }} answer="combinations(n, k)" difficulty="easy"
+	mistakes={[{ answer: 'permutations(n, k)', why: 'That counts ordered picks. A group is the same whatever order its members were picked in, so divide by the orderings.' }]}>
+
+A book club of <P e="n" /> picks <P e="k" /> members to organise the summer party. How many different groups are possible?
+
+<Hint>
+
+Does the order of picking matter?
+
+</Hint>
+
+<Solution>
+
+No, so <M t={String.raw`\binom{n}{k} = \frac{{permutations(n, k)}}{{factorial(k)}} = {combinations(n, k)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="order-matters" difficulty="easy">
+
+In which situation should you count permutations rather than combinations?
+
+<Choice why="Ham then olives is the same pizza as olives then ham, so order doesn't matter.">Choosing 3 pizza toppings from a menu of 12</Choice>
+<Choice why="Your ticket wins whatever order the balls come out in.">Choosing 6 lottery numbers from 1 to 49</Choice>
+<Choice correct>Choosing a president, a secretary and a treasurer from 20 club members</Choice>
+<Choice why="A poker hand is the same hand however the cards were dealt.">Choosing 5 cards from a deck for a poker hand</Choice>
+
+<Hint>
+
+If you swap two chosen items, is the result different?
+
+</Hint>
+
+<Solution>
+
+Swapping president and secretary changes the outcome, so the roles make order matter: $`P(20, 3) = 6840`$.
+
+</Solution>
+
+</Exercise>
+
+## Counting to find probabilities
+
+<Callout type="example" title="The lottery">
+
+In a 6/49 lottery, 6 numbers are drawn from 1–49. The number of possible draws is
+
+```math
+\binom{49}{6} = \frac{49 \cdot 48 \cdot 47 \cdot 46 \cdot 45 \cdot 44}{6!} = 13\,983\,816.
+```
+
+One of them matches your ticket: $`P(\text{jackpot}) = 1/13\,983\,816 \approx 7.2 \times 10^{-8}`$.
+
+</Callout>
+
+<Callout type="example" title="Quality control: sampling without replacement">
+
+A box of 20 circuit boards has 3 defective. An inspector tests 4 at random. What's the chance she finds no defective board?
+
+- All samples: $`\binom{20}{4} = 4845`$.
+- Samples drawn only from the 17 good boards: $`\binom{17}{4} = 2380`$.
+
+```math
+P(\text{no defectives}) = \frac{\binom{17}{4}}{\binom{20}{4}} = \frac{2380}{4845} \approx 0.491.
+```
+
+With 15% of the box bad, a sample of 4 misses all of them about half the time. Small samples are weak inspectors.
+
+</Callout>
+
+<BoardSample />
+
+<FadedExample title="3 eggs from a box of 12 with 2 cracked">
+<Line>You pick 3 eggs at random from 12, of which 2 are cracked. What is the chance none is cracked?</Line>
+<Line answer="220" prompt="All samples: 12 choose 3 =">All samples: $`\binom{12}{3} = \frac{12 \cdot 11 \cdot 10}{6} = 220`$.</Line>
+<Line answer="120" prompt="Samples of good eggs only: 10 choose 3 =">From the 10 good eggs only: $`\binom{10}{3} = 120`$.</Line>
+<Line>$`P(\text{none cracked}) = \frac{120}{220} = \frac{6}{11} \approx 0.545`$.</Line>
+</FadedExample>
+
+When the selection comes from several groups, choose from each and multiply: 2 of 6 women and 1 of 4 men is $`\binom{6}{2}\binom{4}{1} = 15 \cdot 4 = 60`$ ways.
+
+<Exercise id="lottery" answer="1/13983816" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: '1/10068347520', why: 'That counts the draws in order, but your ticket wins whatever order the numbers come out in.' }]}>
+
+What is the probability of winning a 6/49 lottery jackpot with one ticket? (You may type a fraction.)
+
+<Hint>
+
+One of the $`\binom{49}{6}`$ equally likely draws matches.
+
+</Hint>
+
+<Solution>
+
+$`1 / \binom{49}{6} = 1/13\,983\,816 \approx 7.15 \times 10^{-8}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="qc-at-least-one" answer="2465/4845" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '2380/4845', why: 'That is the chance of no defective board. "At least one" is its complement.' }]}>
+
+In the circuit-board example (20 boards, 3 defective, sample of 4), what is the probability that the inspector finds at least one defective board?
+
+<Hint>
+
+Complement of the example's answer.
+
+</Hint>
+
+<Solution>
+
+```math
+P(\text{at least one}) = 1 - \frac{2380}{4845} = \frac{2465}{4845} \approx 0.509.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="committee-mixed" params={{ w: { min: 4, max: 8, value: 6 }, m: { min: 3, max: 6, value: 4 } }} answer="combinations(w, 2)*m/combinations(w + m, 3)" difficulty="medium"
+	mistakes={[{ answer: 'combinations(w, 2)*m', why: 'That is the number of such teams. Divide by the number of all possible teams.' }]}>
+
+A team of 3 is chosen at random from <P e="w" /> women and <P e="m" /> men. What is the probability that it has exactly 2 women and 1 man?
+
+<Hint>
+
+Favourable teams: (ways to choose 2 women) × (ways to choose 1 man).
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P = \frac{\binom{w}{2}\binom{m}{1}}{\binom{w + m}{3}} = \frac{{combinations(w, 2)} \cdot {m}}{{combinations(w + m, 3)}} = \frac{{combinations(w, 2)*m}}{{combinations(w + m, 3)}} \approx {combinations(w, 2)*m/combinations(w + m, 3)}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="full-house" answer="3744/2598960" tol={0.005} difficulty="hard">
+
+A poker hand is 5 cards from a 52-card deck, so there are $`\binom{52}{5} = 2\,598\,960`$ hands. A full house is three cards of one rank and two of another (say three kings and two 7s). What is the probability of being dealt one?
+
+<Hint>
+
+Pick the triple's rank and 3 of its 4 suits, then a different rank for the pair and 2 of its suits.
+
+</Hint>
+
+<Hint>
+
+$`13 \cdot \binom{4}{3} \cdot 12 \cdot \binom{4}{2}`$.
+
+</Hint>
+
+<Steps>
+<Step answer={52}>In how many ways can you choose the triple: its rank and 3 of its 4 suits?</Step>
+<Step answer={72}>Then, in how many ways can you choose the pair from the other ranks?</Step>
+<Step answer={3744}>How many full-house hands is that in all?</Step>
+</Steps>
+
+<Solution>
+
+```math
+13 \cdot \binom{4}{3} \cdot 12 \cdot \binom{4}{2} = 13 \cdot 4 \cdot 12 \cdot 6 = 3744.
+```
+
+So $`P = 3744 / 2\,598\,960 \approx 0.00144`$, about 1 hand in 694. It's $`13 \cdot 12`$, not $`\binom{13}{2}`$, because kings full of 7s isn't 7s full of kings.
+
+</Solution>
+
+</Exercise>
+
+## The birthday problem
+
+Back to the opening. Assume 365 equally likely birthdays (ignoring 29 February and seasons, which barely matter). A list of $`n`$ birthdays has $`365^n`$ equally likely possibilities.
+
+Count the complement, all different: $`365 \times 364 \times \cdots`$ down to $`365 - n + 1`$, which is $`P(365, n)`$. So
+
+```math
+P(\text{at least one shared}) = 1 - \frac{365 \times 364 \times \cdots \times (365 - n + 1)}{365^n}.
+```
+
+At $`n = 23`$ that's $`1 - 0.4927 = 0.5073`$. Slide $`n`$ and run the simulation to see the formula hold.
+
+<BirthdayProblem />
+
+The pairs explain it: $`\binom{23}{2} = 253`$ of them, each matching with chance $`1/365`$. They aren't independent, so you can't just multiply, but 253 chances is a lot more than the 22 you were picturing.
+
+<Exercise id="birthday-30" params={{ n: { min: 15, max: 50, value: 30 } }} answer="1 - permutations(365, n)/365^n" tol={0.002} difficulty="medium"
+	mistakes={[{ answer: '1 - (364/365)^(n - 1)', why: 'That is the chance that someone shares one particular person’s birthday. Any pair counts.' }]}>
+
+What is the probability that at least two people in a class of <P e="n" /> share a birthday? Use the formula or the demo.
+
+<Hint>
+
+<M t={String.raw`1 - \frac{365 \cdot 364 \cdots {366 - n}}{365^{n}}`} />, or set the slider to <P e="n" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1 - \prod_{i=0}^{n - 1} \frac{365 - i}{365} \approx 1 - {permutations(365, n)/365^n} = {1 - permutations(365, n)/365^n}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Hash collisions">
+
+The same maths says how soon two different files get the same hash. With $`N`$ possible hash values, a collision becomes likely after about $`\sqrt{N}`$ items, so with a 64-bit hash you should expect a collision after roughly $`2^{32} \approx 4`$ billion items, not $`2^{64}`$. Exploiting this is called a *birthday attack*.
+
+</Callout>
+
+## Summary of the four counting situations
+
+Choosing $`k`$ items from $`n`$:
+
+| | order matters | order doesn't matter |
+| --- | --- | --- |
+| **no repetition** | $`\dfrac{n!}{(n-k)!}`$ (permutations) | $`\dbinom{n}{k}`$ (combinations) |
+| **repetition allowed** | $`n^k`$ (multiplication principle) | $`\dbinom{n+k-1}{k}`$ (multisets) |
+
+The bottom-right corner covers 3 scoops from 5 flavours with repeats: $`\binom{7}{3} = 35`$. Rarely needed, but now you know where it lives.
+
+<Exercise id="pascal-proof" difficulty="hard">
+
+Give a counting argument (a "story proof") for Pascal's rule:
+
+```math
+\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}.
+```
+
+<Hint>
+
+Count committees of $`k`$ from $`n`$ people, and ask whether one particular person, Zoe, is on it.
+
+</Hint>
+
+<Solution>
+
+The left side counts $`k`$-person committees from $`n`$ people. Each either includes Zoe or doesn't:
+
+- **With Zoe:** the other $`k - 1`$ come from the remaining $`n - 1`$: $`\binom{n-1}{k-1}`$ ways.
+- **Without Zoe:** all $`k`$ come from the other $`n - 1`$: $`\binom{n-1}{k}`$ ways.
+
+Add them by the addition principle. ∎
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Multiply the options at each step. Divide by the orderings you don't care about.
+- Order matters: $`\frac{n!}{(n-k)!}`$. Order doesn't: $`\binom{n}{k}`$.
+- "At least one" still means "1 minus none". And pairs grow much faster than people.
+
+What happens to a probability when you learn something new, like a positive test result? [Conditional Probability and Bayes](/learn/probability-statistics/conditional-probability-and-bayes) is next.

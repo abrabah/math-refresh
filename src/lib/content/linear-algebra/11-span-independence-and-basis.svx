@@ -1,0 +1,506 @@
+---
+title: Span, Independence and Basis
+description: What a set of vectors can build, which ones are spare, and how many you really need.
+keywords: [span, linear combination, linear independence, linear dependence, basis, dimension, coordinates, change of basis, standard basis]
+minutes: 45
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/vector-spaces-and-subspaces, linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/determinants]
+warmup: ['linear-algebra/linear-systems-and-gaussian-elimination#sys-3x3', 'linear-algebra/determinants#det-3x3', 'linear-algebra/vector-spaces-and-subspaces#vs-in-plane']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import SpanIn3D from '#lib/demos/linear-algebra/SpanIn3D.svelte';
+	import BasisCoordinates from '#lib/demos/linear-algebra/BasisCoordinates.svelte';
+</script>
+
+Every colour on your screen is mixed from red, green and blue light. With only red and green you can't make any blue. And a yellow lamp would be wasted, because yellow is already red plus green.
+
+Those three remarks are this lesson: *span* (what you can build), *linear independence* (nothing wasted) and *basis* (the smallest complete kit). Together they answer how many numbers you really need to describe something.
+
+## Span
+
+A *linear combination* of $`\mathbf{v}_1, \ldots, \mathbf{v}_k`$ is any $`c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k`$ ([vectors](/learn/linear-algebra/vectors)).
+
+<Callout type="definition" title="Span">
+
+The *span* of $`\mathbf{v}_1, \ldots, \mathbf{v}_k`$ is the set of all their linear combinations:
+
+```math
+\operatorname{span}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\} = \{\, c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k : c_1, \ldots, c_k \in \mathbb{R} \,\}.
+```
+
+The span is always a subspace: it contains $`\mathbf{0}`$ (take all $`c_i = 0`$), and combinations of combinations are again combinations. If the span is all of $`V`$, we say the vectors *span* $`V`$.
+
+</Callout>
+
+In $`\mathbb{R}^3`$ one nonzero vector spans a line, two non-parallel ones a plane. Make $`\mathbf{v}_2`$ parallel to $`\mathbf{v}_1`$ and watch the plane fold to a line; then add a third vector that sticks out of the plane.
+
+<SpanIn3D />
+
+### Is a vector in the span?
+
+That's the same as asking whether $`c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{b}`$ has a solution. Stand the vectors up as columns of $`A`$ and solve $`A\mathbf{c} = \mathbf{b}`$ by [Gaussian elimination](/learn/linear-algebra/linear-systems-and-gaussian-elimination).
+
+<Callout type="example" title="Testing membership">
+
+Let $`\mathbf{v}_1 = (1, 0, 1)`$ and $`\mathbf{v}_2 = (0, 1, 1)`$. Is $`(2, 3, 5)`$ in their span? And $`(1, 1, 1)`$?
+
+```math
+a\begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix} + b\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} a \\ b \\ a + b \end{bmatrix}.
+```
+
+For $`(2, 3, 5)`$: $`a = 2`$, $`b = 3`$, and $`a + b = 5`$ matches. Yes, $`(2,3,5) = 2\mathbf{v}_1 + 3\mathbf{v}_2`$.
+
+For $`(1, 1, 1)`$: $`a = b = 1`$ would need a third component of 2. No.
+
+The span is the plane $`z = x + y`$.
+
+</Callout>
+
+<Exercise id="sib-coeffs" answer={['m', 'n']} difficulty="easy"
+	params={{ m: { min: 1, max: 6, value: 5 }, n: { min: 1, max: 4, value: 1 } }}
+	where="m != n"
+	mistakes={[{ answer: ['n', 'm'], why: 'Right numbers, wrong order: enter $a$, the number of $(1, 1)$ moves, first.' }]}>
+
+A piece in a board game has two moves: $`(1, 1)`$, one right and one up, or $`(2, -1)`$, two right and one down. How many of each, $`a`$ and $`b`$, take it from the start to <M t={'({m + 2*n}, {m - n})'} />? Solve <M t={'a(1, 1) + b(2, -1) = ({m + 2*n}, {m - n})'} /> and enter $`a, b`$.
+
+<Hint>
+
+Subtract <M t={'a - b = {m - n}'} /> from <M t={'a + 2b = {m + 2*n}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'3b = {3*n}'} />, so <M t={'b = {n}'} /> and <M t={'a = {m}'} />. Check: <M t={'{m}(1,1) + {n}(2,-1) = ({m + 2*n}, {m - n})'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-span-k" answer="p + q" difficulty="easy"
+	params={{ p: { min: -3, max: 5, value: 1 }, q: { min: -3, max: 5, value: 2 } }}
+	where="p != 0 and q != 0 and p + q != 0"
+	mistakes={[{ answer: 'p*q', why: 'The third component of $a(1, 0, 1) + b(0, 1, 1)$ is $a + b$, not $ab$.' }]}>
+
+For which $`k`$ is <M t={'({p}, {q}, k)'} /> in $`\operatorname{span}\{(1, 0, 1), (0, 1, 1)\}`$?
+
+<Hint>
+
+$`a(1, 0, 1) + b(0, 1, 1) = (a, b, a + b)`$, so the first two components fix $`a`$ and $`b`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'a = {p}'} /> and <M t={'b = {q}'} />, so <M t={'k = {p} + {q} = {p + q}'} />, and indeed <M t={String.raw`({p}, {q}, {p + q}) = {p}\cdot(1,0,1) + {q}\cdot(0,1,1)`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-power-bowl" answer={[2, 1]} difficulty="medium"
+	mistakes={[{ answer: [1, 2], why: 'Right numbers, wrong order: give the ingots of alloy A first.' }]}>
+
+A foundry makes a bronze casting from whole ingots of two alloys. Per ingot, (tin, copper, zinc) is $`(5, 27, 3)`$ kg for alloy A and $`(10, 4, 4)`$ kg for alloy B. The casting needs $`(20, 58, 10)`$ kg. How many ingots of each? Enter `A, B`.
+
+<Hint>
+
+Solve $`a(5, 27, 3) + b(10, 4, 4) = (20, 58, 10)`$: three equations, two unknowns.
+
+</Hint>
+
+<Hint>
+
+The tin and zinc equations give $`a + 2b = 4`$ and $`3a + 4b = 10`$.
+
+</Hint>
+
+<Solution>
+
+From $`a + 2b = 4`$ and $`3a + 4b = 10`$: $`a = 2`$, $`b = 1`$. The copper checks out: $`2\cdot27 + 4 = 58`$. The target lies in the span of the two alloys; a target of $`(20, 60, 10)`$ wouldn't, and no mix of these ingots could hit it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-span-shape" difficulty="easy">
+
+What is $`\operatorname{span}\{(1, 2), (-2, -4)\}`$ in $`\mathbb{R}^2`$?
+
+<Choice why="The span holds every combination, not just the zero one; any nonzero vector contributes all its multiples.">Only the zero vector</Choice>
+<Choice correct why="The second vector is a multiple of the first, so it adds no new direction.">A line through the origin</Choice>
+<Choice why="Two vectors reach the whole plane only if they aren't parallel. Is one a multiple of the other?">All of $`\mathbb{R}^2`$</Choice>
+<Choice why="A span is always a subspace, so it is closed under addition and can't be two separate lines.">Two separate lines</Choice>
+
+<Hint>
+
+Is one vector a multiple of the other?
+
+</Hint>
+
+<Solution>
+
+$`(-2, -4) = -2(1, 2)`$, so the span is just the line $`y = 2x`$.
+
+</Solution>
+
+</Exercise>
+
+## Linear independence: no redundancy
+
+That second vector was spare: it already lay in the span of the first. Independence pins down "nothing spare".
+
+<Callout type="definition" title="Linear independence">
+
+Vectors $`\mathbf{v}_1, \ldots, \mathbf{v}_k`$ are *linearly independent* if the only way to combine them into the zero vector is the trivial way:
+
+```math
+c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_k\mathbf{v}_k = \mathbf{0} \quad\Longrightarrow\quad c_1 = c_2 = \cdots = c_k = 0.
+```
+
+Otherwise they are *linearly dependent*: some nontrivial combination gives $`\mathbf{0}`$.
+
+</Callout>
+
+Why talk about $`\mathbf{0}`$? Because a nontrivial zero combination with, say, $`c_2 \ne 0`$ can be solved for $`\mathbf{v}_2`$:
+
+```math
+\mathbf{v}_2 = -\frac{c_1}{c_2}\mathbf{v}_1 - \frac{c_3}{c_2}\mathbf{v}_3 - \cdots
+```
+
+So dependent means some vector can be dropped without shrinking the span. Independent means each one adds a new direction.
+
+<Callout type="key" title="Quick facts">
+
+- Two vectors are dependent exactly when one is a multiple of the other.
+- Any set containing $`\mathbf{0}`$ is dependent, since $`1\cdot\mathbf{0} = \mathbf{0}`$.
+- More than $`n`$ vectors in $`\mathbb{R}^n`$ are always dependent.
+- $`n`$ vectors in $`\mathbb{R}^n`$ are independent exactly when the square matrix with those columns has $`\det \ne 0`$.
+
+</Callout>
+
+The general test: put the vectors in columns, row reduce, and look for a pivot in every column. A free variable means dependence.
+
+<Callout type="example" title="A dependent triple">
+
+Are $`(1, 2, 3)`$, $`(4, 5, 6)`$, $`(7, 8, 9)`$ independent?
+
+```math
+\begin{bmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9 \end{bmatrix}
+\to
+\begin{bmatrix} 1 & 4 & 7 \\ 0 & -3 & -6 \\ 0 & -6 & -12 \end{bmatrix}
+\to
+\begin{bmatrix} 1 & 4 & 7 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{bmatrix}.
+```
+
+No pivot in column 3, so they're dependent. With $`c_3 = 1`$ we get $`c_2 = -2`$ and $`c_1 = -4c_2 - 7c_3 = 1`$:
+
+```math
+1\cdot(1,2,3) - 2\cdot(4,5,6) + 1\cdot(7,8,9) = (0,0,0).
+```
+
+The middle vector is the average of the other two.
+
+</Callout>
+
+<Exercise id="sib-dep-2" answer="r" difficulty="easy"
+	params={{ c: { min: 2, max: 5, value: 2 }, r: { min: -4, max: 5, value: 3 } }}
+	where="r != 0 and r != 1"
+	mistakes={[{ answer: 'c*r', why: 'Dependent means $(1, k)$ is a multiple of the second vector, not equal to it: compare the ratios of the components.' }]}>
+
+For which $`k`$ are $`(1, k)`$ and <M t={'({c}, {c*r})'} /> linearly dependent?
+
+<Hint>
+
+Dependent means one is a multiple of the other.
+
+</Hint>
+
+<Solution>
+
+<M t={'({c}, {c*r}) = {c}({1}, {r})'} />, so <M t={'k = {r}'} />. Or: <M t={String.raw`\det\begin{bmatrix} 1 & {c} \\ k & {c*r} \end{bmatrix} = {c*r} - {c}k = 0`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-dep-3" answer="3*s + 4*t" difficulty="medium"
+	params={{ s: { min: 1, max: 4, value: 2 }, t: { min: -2, max: 3, value: 1 } }}
+	where="t != 0"
+	mistakes={[{ answer: '-(3*s + 4*t)', why: 'Sign slip: in the cofactor expansion along the first row, the middle term gets a minus sign.' }]}>
+
+For which $`k`$ are $`(1, 2, 3)`$, $`(0, 1, 4)`$ and <M t={'({s}, {2*s + t}, k)'} /> linearly dependent?
+
+<Hint>
+
+Set the determinant of the matrix with these rows to zero.
+
+</Hint>
+
+<Hint>
+
+Along the first row: <M t={String.raw`1\cdot(k - {4*(2*s + t)}) - 2\cdot(0 - {4*s}) + 3\cdot(0 - {s})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\det\begin{bmatrix} 1 & 2 & 3 \\ 0 & 1 & 4 \\ {s} & {2*s + t} & k \end{bmatrix} = (k - {4*(2*s + t)}) + {8*s} - {3*s} = k - {3*s + 4*t}.`} display />
+
+So <M t={'k = {3*s + 4*t}'} />, and then <M t={'({s}, {2*s + t}, {3*s + 4*t}) = {s}(1, 2, 3) + {t}(0, 1, 4)'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-indep-choice" difficulty="medium">
+
+Which set is linearly independent?
+
+<Choice why={'No two of them are parallel, but three vectors in $\\mathbb{R}^2$ are always dependent.'}>$`(1, 2),\ (3, 4),\ (5, 6)`$ in $`\mathbb{R}^2`$</Choice>
+<Choice why={'Any set containing the zero vector is dependent: $1 \\cdot \\mathbf{0}$ is a nontrivial combination giving $\\mathbf{0}$.'}>$`(0, 0, 0),\ (1, 2, 3)`$</Choice>
+<Choice correct why="The matrix with these columns is triangular with 1s on the diagonal, so its determinant is 1.">$`(1, 0, 0),\ (1, 1, 0),\ (1, 1, 1)`$</Choice>
+<Choice why="Check for multiples: the second vector is $-2$ times the first.">$`(1, -1, 2),\ (-2, 2, -4)`$</Choice>
+
+<Hint>
+
+Run down the quick facts, then try a determinant.
+
+</Hint>
+
+<Solution>
+
+- Three vectors in $`\mathbb{R}^2`$: dependent.
+- Contains $`\mathbf{0}`$: dependent.
+- $`(-2, 2, -4) = -2(1, -1, 2)`$: dependent.
+- The matrix with columns $`(1,0,0), (1,1,0), (1,1,1)`$ is upper triangular with determinant $`1 \ne 0`$: independent.
+
+</Solution>
+
+</Exercise>
+
+## Basis and dimension
+
+<Callout type="definition" title="Basis">
+
+A *basis* of a vector space $`V`$ is a set of vectors $`\mathbf{b}_1, \ldots, \mathbf{b}_n`$ that
+
+1. spans $`V`$ (enough vectors to build everything), and
+2. is linearly independent (no vector is wasted).
+
+</Callout>
+
+The *standard basis* of $`\mathbb{R}^n`$ is $`\mathbf{e}_1, \ldots, \mathbf{e}_n`$, the columns of the identity. It's far from the only one: any two non-parallel vectors are a basis of $`\mathbb{R}^2`$.
+
+<Callout type="theorem" title="Dimension is well defined">
+
+All bases of a vector space have the same number of vectors. That number is the *dimension* of the space, written $`\dim V`$.
+
+</Callout>
+
+Why: in a space spanned by $`n`$ vectors, any $`n+1`$ are dependent. So an independent set is never bigger than a spanning set, and two bases, each playing both roles, must be the same size.
+
+| Space | A basis | Dimension |
+| --- | --- | --- |
+| $`\mathbb{R}^n`$ | $`\mathbf{e}_1, \ldots, \mathbf{e}_n`$ | $`n`$ |
+| a plane through $`\mathbf{0}`$ in $`\mathbb{R}^3`$ | any two non-parallel vectors in it | $`2`$ |
+| $`P_2`$ (polynomials of degree $`\le 2`$) | $`1, x, x^2`$ | $`3`$ |
+| $`M_{2\times2}`$ | the four matrices with a single 1 | $`4`$ |
+| $`\{\mathbf{0}\}`$ | the empty set | $`0`$ |
+
+A handy bonus: in dimension $`n`$, any $`n`$ independent vectors span, and any $`n`$ spanning vectors are independent. So for $`n`$ vectors in $`\mathbb{R}^n`$, one test suffices, usually the determinant.
+
+<Callout type="example" title="A basis for a plane">
+
+Find a basis and the dimension of $`W = \{(x, y, z) : x - 2y + z = 0\}`$.
+
+Solve $`x = 2y - z`$ with $`y, z`$ free:
+
+```math
+\begin{bmatrix} x \\ y \\ z \end{bmatrix} = \begin{bmatrix} 2y - z \\ y \\ z \end{bmatrix} = y\begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix} + z\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix}.
+```
+
+$`(2, 1, 0)`$ and $`(-1, 0, 1)`$ span $`W`$ and aren't parallel. $`\dim W = 2`$: one basis vector per free parameter.
+
+</Callout>
+
+<Exercise id="sib-dim-sym" answer={3} difficulty="medium"
+	mistakes={[{ answer: 4, why: 'That counts all $2\\times2$ matrices; in a symmetric one the two off-diagonal entries are the same number.' }]}>
+
+A strawberry farm summarises how its berries' weight and sugar content vary with a covariance matrix, which is symmetric: $`\begin{bmatrix} a & b \\ b & c \end{bmatrix}`$ (two variances and one covariance). What is the dimension of the space of symmetric $`2\times2`$ matrices, that is, how many numbers must the farm store?
+
+<Hint>
+
+Count the free numbers.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{bmatrix} a & b \\ b & c \end{bmatrix} = a\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} + b\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} + c\begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}.
+```
+
+Three independent spanning matrices, so dimension 3.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-dim-poly" answer={2} difficulty="medium"
+	mistakes={[{ answer: 3, why: 'That is $\\dim P_2$; the condition $p(1) = 0$ ties the coefficients together, so count the free ones after it.' }]}>
+
+What is the dimension of $`W = \{p \in P_2 : p(1) = 0\}`$?
+
+<Hint>
+
+With $`p(x) = a + bx + cx^2`$, $`p(1) = 0`$ is one linear equation in $`a, b, c`$.
+
+</Hint>
+
+<Solution>
+
+$`a + b + c = 0`$, so $`a = -b - c`$ and
+
+```math
+p(x) = -b - c + bx + cx^2 = b(x - 1) + c(x^2 - 1).
+```
+
+Basis $`x - 1, x^2 - 1`$, so $`\dim W = 2`$. One condition, one dimension lost.
+
+</Solution>
+
+</Exercise>
+
+## Coordinates
+
+Fix a basis $`\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}`$. Every vector can be written in exactly one way as
+
+```math
+\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n.
+```
+
+It exists because the basis spans, and it's unique because two versions would subtract to a nontrivial zero combination. The weights are the *coordinates of $`\mathbf{x}`$ relative to $`\mathcal{B}`$*, written $`[\mathbf{x}]_{\mathcal{B}} = (c_1, \ldots, c_n)`$.
+
+Ordinary coordinates use the standard basis. Another basis gives a skewed grid, and coordinates count steps along it. Drag things around:
+
+<BasisCoordinates />
+
+<Callout type="example" title="Coordinates in a new basis">
+
+Let $`\mathcal{B} = \{(1, 1), (1, -1)\}`$ and $`\mathbf{x} = (3, 1)`$. Solve $`c_1(1, 1) + c_2(1, -1) = (3, 1)`$:
+
+```math
+c_1 + c_2 = 3, \qquad c_1 - c_2 = 1 \quad\Longrightarrow\quad c_1 = 2,\ c_2 = 1.
+```
+
+So $`[\mathbf{x}]_{\mathcal{B}} = (2, 1)`$: two steps along $`(1,1)`$, one along $`(1,-1)`$.
+
+</Callout>
+
+With $`P_{\mathcal B}`$ the matrix whose columns are the basis vectors,
+
+```math
+\mathbf{x} = P_{\mathcal{B}}\,[\mathbf{x}]_{\mathcal{B}}
+\qquad\text{and}\qquad
+[\mathbf{x}]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}\,\mathbf{x}.
+```
+
+This *change-of-coordinates matrix* is invertible because its columns are a basis.
+
+Coordinates also make abstract spaces concrete. In the basis $`1, x, x^2`$, the polynomial $`4 - x + 7x^2`$ is just $`(4, -1, 7)`$. Pick a basis and every $`n`$-dimensional space behaves like $`\mathbb{R}^n`$.
+
+<Exercise id="sib-coords" answer={['g', 'h']} difficulty="medium"
+	params={{ g: { min: -2, max: 4, value: 1 }, h: { min: -2, max: 4, value: 2 } }}
+	where="g != 0 and h != 0 and g != h"
+	mistakes={[{ answer: ['g + 3*h', '2*g + h'], why: 'Those are the screen coordinates you started from; the grid coordinates are the weights on the two basis vectors.' }, { answer: ['h', 'g'], why: 'Right numbers, wrong order: the weight on $(1, 2)$ comes first.' }]}>
+
+A strategy game draws its map on a skewed grid: one step along a row moves $`(1, 2)`$ on screen, one step along a column moves $`(3, 1)`$. A tree is drawn at <M t={'({g + 3*h}, {2*g + h})'} />. Find its grid coordinates, that is, the coordinates of <M t={String.raw`\mathbf{x} = ({g + 3*h}, {2*g + h})`} /> relative to the basis $`\mathcal{B} = \{(1, 2), (3, 1)\}`$.
+
+<Hint>
+
+Solve <M t={'c_1 + 3c_2 = {g + 3*h}'} /> and <M t={'2c_1 + c_2 = {2*g + h}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'c_1 = {g + 3*h} - 3c_2'} />, so <M t={'2({g + 3*h} - 3c_2) + c_2 = {2*g + h}'} />, giving <M t={'-5c_2 = {-5*h}'} />, so <M t={'c_2 = {h}'} /> and <M t={'c_1 = {g}'} />. Check: <M t={String.raw`{g}\cdot(1,2) + {h}\cdot(3,1) = ({g + 3*h}, {2*g + h})`} />. Game engines do this every time you click a tile.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sib-coords-poly" answer={[0, 4, -1]} difficulty="hard">
+
+Find the coordinates of $`p(t) = 3 + 2t - t^2`$ relative to the basis $`\{1,\ 1 + t,\ (1 + t)^2\}`$ of $`P_2`$.
+
+<Hint>
+
+Expand $`a + b(1 + t) + c(1 + t)^2`$ and match it to $`3 + 2t - t^2`$.
+
+</Hint>
+
+<Hint>
+
+Match $`t^2`$ first, then $`t`$, then constants.
+
+</Hint>
+
+<Steps>
+<Step answer={-1}>Match the $`t^2`$ terms. What is $`c`$, the weight on $`(1 + t)^2`$?</Step>
+<Step answer={4}>The $`t`$ terms give $`b + 2c = 2`$. What is $`b`$?</Step>
+</Steps>
+
+<Solution>
+
+The right-hand side is $`(a + b + c) + (b + 2c)t + ct^2`$, so $`c = -1`$, then $`b + 2c = 2`$ gives $`b = 4`$, and $`a + b + c = 3`$ gives $`a = 0`$.
+
+Coordinates $`(0, 4, -1)`$. Check: $`4(1 + t) - (1 + 2t + t^2) = 3 + 2t - t^2`$. It's the Taylor expansion about $`t = -1`$ in disguise.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Changing basis to compress">
+
+JPEG converts each pixel from RGB to a basis of brightness plus two colour-difference coordinates (YCbCr). Your eyes care much more about brightness than colour detail, so the two colour coordinates can be stored at lower resolution. Writing the image in a basis of waves goes further: most coordinates come out tiny and can be dropped ([Fourier series](/learn/complex-transforms/fourier-series)).
+
+</Callout>
+
+<Exercise id="sib-redundant" difficulty="medium">
+
+Suppose $`\mathbf{v}_3 = 2\mathbf{v}_1 - \mathbf{v}_2`$. Prove that $`\operatorname{span}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\} = \operatorname{span}\{\mathbf{v}_1, \mathbf{v}_2\}`$.
+
+<Hint>
+
+Show each span sits inside the other; one direction is immediate.
+
+</Hint>
+
+<Solution>
+
+Any combination of $`\mathbf{v}_1, \mathbf{v}_2`$ is a combination of all three with weight $`0`$ on $`\mathbf{v}_3`$.
+
+Conversely, substitute for $`\mathbf{v}_3`$:
+
+```math
+c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = (c_1 + 2c_3)\mathbf{v}_1 + (c_2 - c_3)\mathbf{v}_2.
+```
+
+Dropping dependent vectors one by one like this is a way to trim a spanning set down to a basis.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Span: everything you can build. Always a subspace.
+- Independent: only the trivial combination gives $`\mathbf{0}`$. Test with pivots, or $`\det \ne 0`$ when square.
+- A basis spans and is independent; its size is the dimension.
+- Coordinates in a basis are unique: $`\mathbf{x} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}`$.
+
+Next, the two spaces hiding in every matrix, and the law linking their sizes: [rank and null space](/learn/linear-algebra/rank-and-null-space).

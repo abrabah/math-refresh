@@ -1,0 +1,489 @@
+---
+title: Spread and Shape
+description: Two data sets with the same mean can look nothing alike. Here's how to measure the difference.
+keywords: [variance, standard deviation, range, quartiles, interquartile range, IQR, box plot, five-number summary, outliers, skewness, percentile, spread, dispersion]
+minutes: 40
+section: Describing data & probability
+prerequisites: [probability-statistics/describing-data, foundations/exponents-and-roots]
+warmup: ['probability-statistics/describing-data#mean-basic', 'probability-statistics/describing-data#median-even']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, Plotly, P, M, FadedExample, Line } from '#components';
+	import DraggableDataPlot from '#lib/demos/probability-statistics/DraggableDataPlot.svelte';
+	import DeliveryBoxPlot from '#lib/demos/probability-statistics/DeliveryBoxPlot.svelte';
+
+	const lineA = [499, 501, 500, 498, 502, 500, 501, 499, 500, 500];
+	const lineB = [480, 515, 495, 520, 505, 490, 510, 485, 500, 500];
+	const boxData = [
+		{ type: 'box', x: lineA, name: 'Scale A', boxpoints: 'all', jitter: 0.4, pointpos: 0, quartilemethod: 'exclusive', marker: { color: '#3d7dd8' } },
+		{ type: 'box', x: lineB, name: 'Scale B', boxpoints: 'all', jitter: 0.4, pointpos: 0, quartilemethod: 'exclusive', marker: { color: '#e05d5d' } }
+	];
+	const boxLayout = {
+		xaxis: { title: { text: 'reading (g)' }, range: [475, 525] },
+		showlegend: false,
+		margin: { l: 70, r: 20, t: 10, b: 45 }
+	};
+</script>
+
+A weights-and-measures inspector puts the same 500 g test weight on two shop scales, ten times each:
+
+| | readings (g) | mean |
+| --- | --- | --- |
+| Scale A | 499, 501, 500, 498, 502, 500, 501, 499, 500, 500 | 500 |
+| Scale B | 480, 515, 495, 520, 505, 490, 510, 485, 500, 500 | 500 |
+
+Same mean. Yet scale B short-changes some customers by 20 g and gives 20 g away to others, and the inspector is about to take it out of service. We need a number for **spread**: how far values typically sit from the centre.
+
+<Plotly data={boxData} layout={boxLayout} height={240} caption="Same mean, very different consistency. Each dot is a reading; the boxes are box plots, explained below." />
+
+There are two toolkits. Variance and standard deviation go with the mean. Quartiles, the IQR and box plots go with the median.
+
+## The range
+
+The crudest measure of spread is the **range**:
+
+```math
+\text{range} = \max - \min.
+```
+
+Scale A's range is $`502 - 498 = 4`$ g; scale B's is $`520 - 480 = 40`$ g. Handy, but it depends on just the two most extreme values, and it tends to grow as you collect more data.
+
+<Exercise id="range" params={{ lo: { min: 1, max: 6, value: 3 }, hi: { min: 13, max: 24, value: 15 } }} answer="hi - lo" difficulty="easy">
+
+Daily highs over five days were 12, 7, <P e="lo" />, <P e="hi" /> and 9 °C. What is the range?
+
+<Hint>
+
+Largest minus smallest.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\max - \min = {hi} - {lo} = {hi - lo}`} /> °C.
+
+</Solution>
+
+</Exercise>
+
+## Deviations, variance and standard deviation
+
+Look at each value's **deviation** from the mean, $`x_i - \bar{x}`$. Averaging them is useless, because they always sum to zero. You could take absolute values, but squaring gives much friendlier algebra, so that's what everyone does.
+
+<Callout type="definition" title="Variance and standard deviation">
+
+For a **population** of $`N`$ values with mean $`\mu`$:
+
+```math
+\sigma^2 = \frac{1}{N}\sum_{i=1}^{N} (x_i - \mu)^2, \qquad \sigma = \sqrt{\sigma^2}.
+```
+
+For a **sample** of $`n`$ values with mean $`\bar{x}`$:
+
+```math
+s^2 = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2, \qquad s = \sqrt{s^2}.
+```
+
+$`\sigma^2`$ and $`s^2`$ are the **variance**. $`\sigma`$ (Greek "sigma") and $`s`$ are the **standard deviation** (SD).
+
+</Callout>
+
+Variance is in squared units (g² for the scales, which means nothing to anyone), so we take the root. Think of the SD as the typical distance of a value from the mean.
+
+<Callout type="example" title="Computing a standard deviation step by step">
+
+Treat 2, 4, 4, 4, 5, 5, 7, 9 as a population.
+
+1. Mean: $`\mu = \frac{2+4+4+4+5+5+7+9}{8} = \frac{40}{8} = 5`$.
+2. Deviations $`x_i - \mu`$: $`-3, -1, -1, -1, 0, 0, 2, 4`$. They sum to 0, as promised.
+3. Squared deviations: $`9, 1, 1, 1, 0, 0, 4, 16`$, with sum $`32`$.
+4. Variance: $`\sigma^2 = \frac{32}{8} = 4`$.
+5. Standard deviation: $`\sigma = \sqrt{4} = 2`$.
+
+As a sample, divide by $`n - 1 = 7`$ instead: $`s^2 = \frac{32}{7} \approx 4.571`$ and $`s \approx 2.138`$.
+
+</Callout>
+
+<FadedExample title="Population SD of 2, 3, 6, 8, 11">
+<Line>Mean: $`\mu = \frac{30}{5} = 6`$.</Line>
+<Line>Deviations: $`-4, -3, 0, 2, 5`$.</Line>
+<Line answer="54" prompt="Sum of squared deviations =">Squares $`16, 9, 0, 4, 25`$, with sum $`54`$.</Line>
+<Line answer="10.8" prompt="Population variance =">$`\sigma^2 = \frac{54}{5} = 10.8`$.</Line>
+<Line>$`\sigma = \sqrt{10.8} \approx 3.29`$.</Line>
+</FadedExample>
+
+### Why divide by n − 1?
+
+A sample's values huddle closer to their own mean $`\bar{x}`$ than to the true mean $`\mu`$, because $`\bar{x}`$ was computed from them. Dividing by $`n`$ would underestimate the population variance on average. Dividing by $`n - 1`$, **Bessel's correction**, removes that bias exactly; you'll prove it in [Sampling and Estimation](/learn/probability-statistics/sampling-and-estimation).
+
+Another view: the deviations sum to zero, so once you know $`n - 1`$ of them the last is forced. The sample variance has $`n - 1`$ **degrees of freedom**.
+
+Rule of thumb: a whole population gets $`N`$, a sample (nearly always) gets $`n - 1`$. Spreadsheets call them `STDEV.P` and `STDEV.S`, calculators $`\sigma_n`$ and $`\sigma_{n-1}`$.
+
+The scales: A has $`s \approx 1.15`$ g, B $`s \approx 12.9`$ g. Scale B's readings typically miss by about 13 g.
+
+<Exercise id="pop-variance" params={{ a: { min: 1, max: 6, value: 1 }, d: { min: 1, max: 4, value: 2 } }} answer="1.25*d^2" difficulty="easy"
+	mistakes={[{ answer: '5*d^2/3', why: 'You divided by $n - 1$. For a population, divide by $N$.' }, { answer: 'sqrt(1.25)*d', why: "That's the standard deviation. The variance is the value before the square root." }]}>
+
+Find the population variance of <P e="a" />, <P e="a + d" />, <P e="a + 2*d" />, <P e="a + 3*d" />.
+
+<Hint>
+
+The mean is <P e="a + 1.5*d" />; square each deviation from it.
+
+</Hint>
+
+<Solution>
+
+Deviations <M t={'{-1.5*d}, {-0.5*d}, {0.5*d}, {1.5*d}'} />, squares <M t={'{2.25*d^2}, {0.25*d^2}, {0.25*d^2}, {2.25*d^2}'} />, sum <M t={'{5*d^2}'} />. Variance <M t={'= {5*d^2}/4 = {1.25*d^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sample-sd" params={{ p: { min: 2, max: 5, value: 2 }, m: { min: 6, max: 12, value: 6 } }} where="m - p >= 1" answer="sqrt((2*p^2 + 2)/4)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: 'sqrt((2*p^2 + 2)/5)', why: 'You divided by $n$. A sample divides by $n - 1$.' }, { answer: '(2*p^2 + 2)/4', why: "That's the variance $s^2$. Take its square root." }]}>
+
+Five randomly chosen hens laid <P e="m - p" />, <P e="m + p" />, <P e="m" />, <P e="m - 1" /> and <P e="m + 1" /> eggs over ten days. Find the sample standard deviation $`s`$.
+
+<Hint>
+
+The mean is <P e="m" />; divide the sum of squared deviations by $`n - 1 = 4`$.
+
+</Hint>
+
+<Hint>
+
+Don't forget the square root.
+
+</Hint>
+
+<Solution>
+
+Deviations from <M t={String.raw`\bar{x} = {m}`} />: <M t={'{-p}, {p}, 0, -1, 1'} />. Squares sum to <P e="2*p^2 + 2" />.
+
+<M t={String.raw`s^2 = \frac{{2*p^2 + 2}}{5 - 1} = {(2*p^2 + 2)/4}, \qquad s = \sqrt{{(2*p^2 + 2)/4}} \approx {sqrt((2*p^2 + 2)/4)} \text{ eggs.}`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+## A shortcut formula
+
+Expanding the square gives a version that only needs running totals $`\sum x`$ and $`\sum x^2`$:
+
+```math
+\sigma^2 = \frac{1}{N}\sum x_i^2 - \mu^2 \qquad\text{("mean of the squares minus the square of the mean")},
+```
+
+and for a sample
+
+```math
+s^2 = \frac{\sum x_i^2 - n\bar{x}^2}{n - 1}.
+```
+
+Check on 2, 4, 4, 4, 5, 5, 7, 9: $`\sum x^2 = 4 + 16 \cdot 3 + 25 \cdot 2 + 49 + 81 = 232`$, so $`\sigma^2 = 232/8 - 5^2 = 29 - 25 = 4`$. ✓
+
+<Callout type="warning">
+
+When the mean is large next to the spread (readings near 500 g, SD 1 g), the shortcut subtracts two huge, nearly equal numbers and floating-point arithmetic loses precision. Software avoids it for that reason.
+
+</Callout>
+
+<Exercise id="shortcut-variance" params={{ h: { min: 5, max: 9, value: 6 }, v: { min: 1, max: 4, step: 0.5, value: 2.5 } }} answer="v" difficulty="medium"
+	mistakes={[{ answer: '0.8*v', why: 'You divided by $n$. For a sample variance, divide by $n - 1$.' }]}>
+
+A sleep tracker keeps only running totals, not the raw data. Over a sample of $`n = 5`$ nights it has stored <M t={String.raw`\sum x = {5*h}`} /> hours and <M t={String.raw`\sum x^2 = {5*h^2 + 4*v}`} />. What is the sample variance $`s^2`$ (in hours²)?
+
+<Hint>
+
+Start with <M t={String.raw`\bar{x} = {5*h}/5`} />.
+
+</Hint>
+
+<Solution>
+
+The mean is <M t={String.raw`\bar{x} = {h}`} /> hours a night, so
+
+<M t={String.raw`s^2 = \frac{{5*h^2 + 4*v} - 5 \cdot {h}^2}{5 - 1} = \frac{{5*h^2 + 4*v} - {5*h^2}}{4} = {v}.`} display />
+
+Two running totals are all the device ever needs to store.
+
+</Solution>
+
+</Exercise>
+
+## Explore: what makes the standard deviation big?
+
+The coloured lines are deviations from the mean, and the pink band is mean ± 1 SD. Squeeze the dots together, then fling one far out: squaring makes a single outlier count heavily. Finally slide every dot 3 units right and watch the SD not move.
+
+<DraggableDataPlot spread values={[3, 5, 6, 7, 7, 8, 9, 10, 12, 14]} min={0} max={30} />
+
+## Shifting and scaling data
+
+That last experiment is what a unit conversion does.
+
+<Callout type="theorem" title="Linear transformations">
+
+If every value is transformed as $`y = a x + b`$, then
+
+```math
+\bar{y} = a\bar{x} + b, \qquad s_y = |a|\, s_x, \qquad s_y^2 = a^2 s_x^2 .
+```
+
+Adding a constant shifts the centre but leaves the spread unchanged. Multiplying by $`a`$ multiplies the spread by $`|a|`$ (the variance by $`a^2`$).
+
+</Callout>
+
+Adding $`b`$ moves the mean too, so no deviation changes. Multiplying by $`a`$ stretches every deviation by $`a`$.
+
+<Exercise id="shift-scale-choice" difficulty="easy">
+
+A teacher adds 5 bonus points to every student's exam score. What happens?
+
+<Choice why="The SD measures distances between values and the mean, and those don't change when everything moves together.">The mean and the standard deviation both increase by 5</Choice>
+<Choice correct>The mean increases by 5; the standard deviation is unchanged</Choice>
+<Choice why="Every score goes up, so their mean must go up too.">The mean is unchanged; the standard deviation increases by 5</Choice>
+<Choice why="Squaring belongs to multiplying data by a constant, and only for the variance. Adding a constant changes no deviation.">The mean increases by 5; the standard deviation increases by 25</Choice>
+
+<Hint>
+
+Does adding 5 change the distances between values?
+
+</Hint>
+
+<Solution>
+
+Everything moves up 5, including the mean. The gaps stay put, so the SD is unchanged.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="celsius-fahrenheit" params={{ mu: { min: 10, max: 25, value: 15 }, sd: { min: 2, max: 8, value: 4 } }} answer="1.8*sd" unit="°F" difficulty="medium"
+	mistakes={[{ answer: '1.8*sd + 32', why: 'Adding 32 shifts every value and the mean alike, so it leaves the spread alone.' }]}>
+
+A variable $`X`$ has mean <P e="mu" /> and standard deviation <P e="sd" /> (in °C). Converting to Fahrenheit gives $`Y = 1.8X + 32`$. What is the standard deviation of $`Y`$, in °F?
+
+<Hint>
+
+Does the $`+32`$ change the spread?
+
+</Hint>
+
+<Solution>
+
+Only the 1.8 matters: <M t={String.raw`s_Y = 1.8 \times {sd} = {1.8*sd}`} /> °F. The mean becomes <M t={String.raw`1.8 \cdot {mu} + 32 = {1.8*mu + 32}`} /> °F.
+
+</Solution>
+
+</Exercise>
+
+## Measuring in standard deviations
+
+The SD makes a natural ruler. A **z-score**, $`z = (x - \bar{x})/s`$, says how many SDs a value sits from the mean, so you can compare values on different scales. In many bell-shaped data sets about two thirds of values lie within 1 SD and about 95% within 2 SD. The [normal distribution](/learn/probability-statistics/normal-distribution) lesson makes that precise.
+
+<Exercise id="sds-below" params={{ sd: { min: 2, max: 6, value: 4 }, k: { min: 3, max: 15, value: 10 } }} where="k/sd >= 1 and k/sd <= 4" answer="-k/sd" difficulty="medium"
+	mistakes={[{ answer: 'k/sd', why: 'The reading is below the mean, so its z-score is negative.' }]}>
+
+A third shop scale reads the inspector's 500 g test weight with mean 500 g and standard deviation <P e="sd" /> g. One reading shows <P e="500 - k" /> g. What is its z-score, i.e. how many standard deviations from the mean is it? (Give a negative number for below the mean.)
+
+<Hint>
+
+(value − mean) ÷ standard deviation.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`z = \frac{{500 - k} - 500}{{sd}} = {-k/sd}.`} digits={3} display />
+
+Anything beyond about 2 SDs is unusual for bell-shaped data and worth a look.
+
+</Solution>
+
+</Exercise>
+
+## Percentiles and quartiles
+
+The median's partners are **percentiles**. The $`p`$th percentile has about $`p\%`$ of the data at or below it: a child at the 90th percentile for height is taller than about 90% of children that age.
+
+The **quartiles** cut sorted data into quarters: $`Q_1`$, the **first quartile** (25th percentile), $`Q_2`$, the median (50th), and $`Q_3`$, the **third quartile** (75th).
+
+<Callout type="definition" title="Quartiles (median-of-halves method)">
+
+1. Sort the data and find the median.
+2. Split the data into a lower half and an upper half. If $`n`$ is odd, leave the median itself out of both halves.
+3. $`Q_1`$ is the median of the lower half, and $`Q_3`$ is the median of the upper half.
+
+The **interquartile range** is $`\text{IQR} = Q_3 - Q_1`$, the spread of the middle 50% of the data.
+
+</Callout>
+
+<Callout type="note">
+
+Spreadsheets, calculators and Python each use slightly different quartile conventions, which disagree a little on small data sets. This course uses the method above.
+
+</Callout>
+
+<Callout type="example" title="Quartiles of delivery times">
+
+A courier's last 11 delivery times (minutes), sorted: 12, 15, 17, 18, 20, 21, 22, 24, 25, 27, 48.
+
+- $`n = 11`$ is odd, so the median is the 6th value, 21.
+- Lower half 12, 15, 17, 18, 20 gives $`Q_1 = 17`$.
+- Upper half 22, 24, 25, 27, 48 gives $`Q_3 = 25`$.
+- $`\text{IQR} = 25 - 17 = 8`$ minutes.
+
+The 48 doesn't affect the IQR at all. Like the median, it's **resistant**.
+
+</Callout>
+
+<Exercise id="iqr" params={{ a: { min: 4, max: 5, value: 4 }, b: { min: 11, max: 14, value: 12 } }} answer="b - a" difficulty="medium"
+	mistakes={[{ answer: 19, why: "That's the range, max minus min. The IQR uses the quartiles." }]}>
+
+A bus route's last ten journeys arrived 1, 3, <P e="a" />, 6, 7, 8, 10, <P e="b" />, 15 and 20 minutes late. Find the IQR, in minutes.
+
+<Hint>
+
+With ten values, each half is five values.
+
+</Hint>
+
+<Solution>
+
+Lower half 1, 3, <P e="a" />, 6, 7 gives <M t={'Q_1 = {a}'} />. Upper half 8, 10, <P e="b" />, 15, 20 gives <M t={'Q_3 = {b}'} />. <M t={String.raw`\text{IQR} = {b} - {a} = {b - a}`} /> minutes: the middle half of journeys spans a <P e="b - a" />-minute window of lateness.
+
+</Solution>
+
+</Exercise>
+
+## Outliers and box plots
+
+John Tukey's rule of thumb uses the IQR to flag outliers.
+
+<Callout type="definition" title="The 1.5 × IQR rule">
+
+A value is a potential **outlier** if it lies below the **lower fence** $`Q_1 - 1.5\,\text{IQR}`$ or above the **upper fence** $`Q_3 + 1.5\,\text{IQR}`$.
+
+</Callout>
+
+For the deliveries, $`1.5 \times 8 = 12`$, so the fences are $`17 - 12 = 5`$ and $`25 + 12 = 37`$. The 48 is flagged. Wrong address? Broken van? An outlier is a reason to ask questions, not a licence to delete it.
+
+The **five-number summary** is min, $`Q_1`$, median, $`Q_3`$, max. A **box plot** draws it: a **box** from $`Q_1`$ to $`Q_3`$ with a line at the median, **whiskers** out to the most extreme non-outliers, and outliers as separate dots. Here are the deliveries:
+
+<DeliveryBoxPlot />
+
+Back in the demo above, drag a dot past the fence and it becomes a red open circle.
+
+<Exercise id="fence" params={{ q: { min: 10, max: 30, value: 20 }, w: { min: 6, max: 16, step: 2, value: 10 } }} answer="q + 2.5*w" difficulty="medium"
+	mistakes={[{ answer: 'q + 2*w', why: 'You added one IQR to $Q_3$. The fence is 1.5 IQRs above it.' }, { answer: 'q - 1.5*w', why: "That's the lower fence, below $Q_1$. The question asks for the upper one." }]}>
+
+Daily website visits (in hundreds) have <M t={'Q_1 = {q}'} /> and <M t={'Q_3 = {q + w}'} />. What is the upper fence of the 1.5 × IQR rule? Would a day with <P e="q + 2.5*w + 3" /> hundred visits be flagged?
+
+<Hint>
+
+Add $`1.5 \times \text{IQR}`$ to $`Q_3`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\text{IQR} = {w}`} />, so the upper fence is <M t={String.raw`{q + w} + 1.5 \cdot {w} = {q + 2.5*w}`} />. A day with <P e="q + 2.5*w + 3" /> is above it and gets flagged.
+
+</Solution>
+
+</Exercise>
+
+## Shape: skewness in a box plot
+
+A symmetric data set has its median mid-box and whiskers of similar length. Right skew pushes the median towards $`Q_1`$ and stretches the right whisker; left skew is the mirror image.
+
+Box plots are best for comparing groups side by side, like the two scales at the top. Their weakness: a bimodal data set can produce a perfectly ordinary box, so look at a histogram too.
+
+<Exercise id="boxplot-skew" difficulty="medium">
+
+In a box plot of household incomes, the median line is close to the left edge of the box, the right whisker is much longer than the left one, and there are several outlier dots on the right. Which is most likely true?
+
+<Choice why="Symmetric data has its median mid-box and whiskers of similar length, not one long whisker.">The data is symmetric and the mean ≈ median</Choice>
+<Choice correct>The data is right-skewed and the mean is greater than the median</Choice>
+<Choice why="Skew is named after the tail, and here the long whisker and the outliers are on the right.">The data is left-skewed and the mean is less than the median</Choice>
+<Choice why="Whiskers stop at the most extreme non-outliers; the separate dots are the outliers.">The data has no outliers once the whiskers are included</Choice>
+
+<Hint>
+
+The long whisker points along the tail.
+
+</Hint>
+
+<Solution>
+
+A long tail of high incomes on the right: right skew, which pulls the mean above the median.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Spotting odd card payments">
+
+A simple fraud rule at a bank flags any card payment more than 3 standard deviations above a customer's usual spending. For bell-shaped data that's a rare event, so it's worth a text asking "was this you?".
+
+</Callout>
+
+## Choosing a summary
+
+| Data | Centre | Spread |
+| --- | --- | --- |
+| roughly symmetric, no extreme outliers | mean | standard deviation |
+| skewed, or with outliers | median | IQR (and the five-number summary) |
+
+And plot the data anyway.
+
+<Exercise id="compare-sd-iqr" difficulty="hard">
+
+A data set of nine values has median 50, IQR 10 and standard deviation 6. A data-entry error changes the largest value from 62 to 620. For each of the median, IQR and standard deviation, say whether it changes a lot, a little, or not at all. Explain why.
+
+<Hint>
+
+Which depend only on the order of the values?
+
+</Hint>
+
+<Solution>
+
+- **Median:** not at all. The 5th value is still the 5th value.
+- **IQR:** not at all. With $`n = 9`$, $`Q_3`$ is the mean of the 7th and 8th values; the 9th doesn't enter.
+- **Standard deviation:** a lot. The mean jumps by $`558/9 = 62`$, and the wrong value's squared deviation is enormous. The SD goes well over 150.
+
+That's what "resistant" means in practice.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-squares" difficulty="medium">
+
+Explain why we can't measure spread by simply averaging the deviations $`x_i - \bar{x}`$, and how the variance gets around it.
+
+<Hint>
+
+What do the deviations always add up to?
+
+</Hint>
+
+<Solution>
+
+The deviations always sum to zero, so their average is 0 whatever the spread. Squaring makes every term non-negative, so nothing cancels and big deviations count heavily. The square root then brings us back to the original units.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Standard deviation: the typical distance from the mean. Divide by $`n - 1`$ for a sample.
+- Shifting data leaves the SD alone; scaling by $`a`$ scales it by $`|a|`$.
+- IQR and box plots go with the median and shrug off outliers. Flag outliers with the 1.5 × IQR fences, then ask why they're there.
+
+So far we've described data we already have. [Probability Basics](/learn/probability-statistics/probability-basics) asks how likely outcomes are before we see them.

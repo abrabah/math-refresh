@@ -1,0 +1,451 @@
+---
+title: Area and Riemann Sums
+description: Fill the area under a curve with rectangles, then make them thinner and thinner.
+keywords: [area under a curve, Riemann sum, left sum, right sum, midpoint sum, sigma notation, numerical integration, distance from velocity]
+minutes: 35
+section: Integrals
+prerequisites: [foundations/sequences-and-summation, calculus/limits-at-infinity]
+warmup: ['foundations/sequences-and-summation#sigma-evaluate', 'foundations/sequences-and-summation#gauss-200', 'calculus/limits-at-infinity#hz-equal']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import RiemannSumExplorer from '#lib/demos/calculus/RiemannSumExplorer.svelte';
+</script>
+
+Your odometer is broken, but a dashcam filmed the speedometer. Every ten seconds you can read the speed. How far did you drive?
+
+At constant speed, distance is speed × time: the area of a rectangle on a speed–time graph. Your speed wasn't constant, but over ten seconds it didn't change much. So pretend it was, one rectangle per window, and add them up.
+
+Chop, use rectangles, add. Push that to infinitely thin rectangles and you get the exact area under a curve.
+
+## Distance is area under the velocity curve
+
+<Callout type="example" title="Estimating distance from samples">
+
+A car pulls away from rest. Its speed every 10 seconds:
+
+| $`t`$ (s) | 0 | 10 | 20 | 30 | 40 | 50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| $`v`$ (m/s) | 0 | 12 | 20 | 25 | 28 | 30 |
+
+Use the speed at the start of each window and you get $`10\,(0 + 12 + 20 + 25 + 28) = 850`$ m. Use the speed at the end and you get $`10\,(12 + 20 + 25 + 28 + 30) = 1150`$ m.
+
+The car is speeding up, so the start speeds are too slow and the end speeds too fast. The truth is somewhere between 850 and 1150 m.
+
+</Callout>
+
+Each "speed × 10 s" is a rectangle under the graph. More frequent readings mean thinner rectangles that hug the curve, and both estimates close in on the area under it.
+
+<Exercise id="cyclist-left" answer={490} unit="m" difficulty="easy"
+	mistakes={[
+		{ answer: 570, why: 'That uses the speed at the end of each window, not the start.' },
+		{ answer: 24.5, why: 'Each speed lasts 20 seconds: multiply by the width of the window.' }
+	]}>
+
+A cyclist's speed is recorded every 20 seconds:
+
+| $`t`$ (s) | 0 | 20 | 40 | 60 | 80 |
+| --- | --- | --- | --- | --- | --- |
+| $`v`$ (m/s) | 4 | 6 | 7 | 7.5 | 8 |
+
+Estimate the distance covered in the 80 seconds using the speed at the start of each 20-second window.
+
+<Hint>
+
+The four start speeds are 4, 6, 7 and 7.5 m/s.
+
+</Hint>
+
+<Solution>
+
+```math
+20\,(4 + 6 + 7 + 7.5) = 20 \times 24.5 = 490 \text{ m}.
+```
+
+End speeds give 570 m, so the truth is in between.
+
+</Solution>
+
+</Exercise>
+
+## Sigma notation
+
+Writing out fifty rectangles gets old, so we use *sigma notation* (see [sequences and summation](/learn/foundations/sequences-and-summation)):
+
+```math
+\sum_{i=1}^{n} a_i = a_1 + a_2 + \dots + a_n.
+```
+
+The *index* $`i`$ runs from 1 to $`n`$, and you add $`a_i`$ for each one. So $`\sum_{i=1}^{4} i^2 = 1 + 4 + 9 + 16 = 30`$. Constants come out and sums split, just like integrals.
+
+<Callout type="theorem" title="Useful sums">
+
+```math
+\sum_{i=1}^{n} 1 = n, \qquad
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}, \qquad
+\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}, \qquad
+\sum_{i=1}^{n} i^3 = \left(\frac{n(n+1)}{2}\right)^2.
+```
+
+</Callout>
+
+The formula for $`\sum i`$ is the pairing trick from [sequences and summation](/learn/foundations/sequences-and-summation): $`1 + n`$, $`2 + (n-1)`$ and so on give $`n/2`$ pairs of $`n + 1`$.
+
+<Exercise id="sigma-linear" params={{ n: { min: 6, max: 20, value: 10 }, a: { min: 2, max: 5, value: 2 }, b: { min: 1, max: 5, value: 1 } }}
+	answer="a*n*(n+1)/2 + b*n" difficulty="easy"
+	mistakes={[{ answer: 'a*n*(n+1)/2 + b', why: 'The constant is added once for every term: $\\sum_{i=1}^{n} 1 = n$, not 1.' }]}>
+
+Compute <M t={String.raw`\displaystyle\sum_{i=1}^{{n}} ({a}i + {b})`} />.
+
+<Hint>
+
+Split it into <M t={String.raw`{a}\sum i + {b}\sum 1`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sum_{i=1}^{{n}}({a}i + {b}) = {a}\cdot\frac{{n}\cdot {n+1}}{2} + {b}\cdot {n} = {a*n*(n+1)/2} + {b*n} = {a*n*(n+1)/2 + b*n}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sigma-squares" params={{ k: { min: 8, max: 30, value: 20 } }} answer="k*(k+1)*(2k+1)/6" difficulty="easy"
+	mistakes={[{ answer: 'k*(k+1)/2', why: 'That counts one orange per layer side. Each layer is a square, so you need the sum of the squares.' }]}>
+
+A greengrocer stacks oranges in a square pyramid: one on top, a 2 × 2 layer under it, then 3 × 3, down to a <P e="k" /> × <P e="k" /> base. How many oranges are in the stack? (That's <M t={String.raw`\displaystyle\sum_{i=1}^{{k}} i^2`} />.)
+
+<Hint>
+
+Use $`\frac{n(n+1)(2n+1)}{6}`$ with <M t={String.raw`n = {k}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sum_{i=1}^{{k}} i^2 = \frac{{k} \cdot {k+1} \cdot {2*k+1}}{6} = \frac{{k*(k+1)*(2*k+1)}}{6} = {k*(k+1)*(2*k+1)/6} \text{ oranges}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Riemann sums
+
+The general recipe, for $`f(x) \ge 0`$ on $`[a, b]`$:
+
+1. Chop $`[a, b]`$ into $`n`$ equal pieces of width
+   ```math
+   \Delta x = \frac{b - a}{n}.
+   ```
+   The dividing points are $`x_i = a + i\,\Delta x`$, from $`x_0 = a`$ to $`x_n = b`$.
+2. Pick a sample point $`x_i^*`$ in each piece $`[x_{i-1}, x_i]`$.
+3. Build a rectangle of height $`f(x_i^*)`$ and width $`\Delta x`$ on each piece.
+4. Add up the areas.
+
+<Callout type="definition" title="Riemann sum">
+
+The *Riemann sum* of $`f`$ on $`[a, b]`$ with $`n`$ equal pieces is
+
+```math
+S_n = \sum_{i=1}^{n} f(x_i^*)\,\Delta x.
+```
+
+The three standard choices of sample point are
+
+- *left sum* $`L_n`$: $`x_i^* = x_{i-1}`$, the left end of each piece;
+- *right sum* $`R_n`$: $`x_i^* = x_i`$, the right end;
+- *midpoint sum* $`M_n`$: $`x_i^* = \frac{x_{i-1} + x_i}{2}`$, the middle.
+
+</Callout>
+
+Pick a function and a sample point, then drag $`n`$. Watch which method's error shrinks fastest.
+
+<RiemannSumExplorer />
+
+<Callout type="example" title="Three sums for x² on [0, 2]">
+
+With $`n = 4`$, $`\Delta x = 0.5`$ and the dividing points are $`0, 0.5, 1, 1.5, 2`$.
+
+```math
+\begin{aligned}
+L_4 &= 0.5\,\big(f(0) + f(0.5) + f(1) + f(1.5)\big) = 0.5\,(0 + 0.25 + 1 + 2.25) = 1.75, \\
+R_4 &= 0.5\,\big(f(0.5) + f(1) + f(1.5) + f(2)\big) = 0.5\,(0.25 + 1 + 2.25 + 4) = 3.75, \\
+M_4 &= 0.5\,\big(f(0.25) + f(0.75) + f(1.25) + f(1.75)\big) = 0.5\,(0.0625 + 0.5625 + 1.5625 + 3.0625) = 2.625.
+\end{aligned}
+```
+
+The exact area is $`\frac83 \approx 2.667`$, as we'll prove shortly. Left and right are off by about 1. The midpoint is off by 0.04.
+
+</Callout>
+
+<FadedExample title="Right sum R₄ for 2x + 1 on [0, 2]">
+<Line>Four pieces of $`[0, 2]`$.</Line>
+<Line answer="0.5" prompt="Δx =">$`\Delta x = \frac{2 - 0}{4} = 0.5`$.</Line>
+<Line>The right endpoints are $`0.5, 1, 1.5, 2`$, where $`f`$ is $`2, 3, 4, 5`$.</Line>
+<Line answer="7" prompt="R₄ =">$`R_4 = 0.5\,(2 + 3 + 4 + 5) = 7`$.</Line>
+</FadedExample>
+
+<Exercise id="left-sum-basic" params={{ c: { min: 1, max: 6, value: 1 } }} answer="5 + 3*c" difficulty="easy"
+	mistakes={[{ answer: '14 + 3*c', why: 'You used the right endpoints 1, 2, 3. The left sum starts at the left end of each piece.' }]}>
+
+Compute the left sum $`L_3`$ for <M t={String.raw`f(x) = x^2 + {c}`} /> on $`[0, 3]`$.
+
+<Hint>
+
+$`\Delta x = 1`$ and the left endpoints are $`0, 1, 2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L_3 = 1\cdot\big(f(0) + f(1) + f(2)\big) = {c} + {1+c} + {4+c} = {5+3*c}.`} display />
+
+The exact area is <P e="9 + 3*c" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="midpoint-reciprocal" answer={1.0897546897546897} tol={0.001} difficulty="medium"
+	mistakes={[{ answer: 2.1795093795093794, why: 'That is the sum of the heights. Each rectangle is only $\\Delta x$ wide.' }]}>
+
+Compute the midpoint sum $`M_4`$ for $`f(x) = \dfrac1x`$ on $`[1, 3]`$. Give at least three decimal places.
+
+<Hint>
+
+$`\Delta x = 0.5`$, so the midpoints are $`1.25, 1.75, 2.25, 2.75`$.
+
+</Hint>
+
+<Solution>
+
+```math
+M_4 = 0.5\left(\frac{1}{1.25} + \frac{1}{1.75} + \frac{1}{2.25} + \frac{1}{2.75}\right) = 0.5\,(0.8 + 0.5714 + 0.4444 + 0.3636) \approx 1.0898.
+```
+
+The exact area is $`\ln 3 \approx 1.0986`$, so four rectangles are within 1%.
+
+</Solution>
+
+</Exercise>
+
+### Over or under?
+
+Try $`e^{-x}`$ in the demo. It's falling, so each left rectangle takes the highest point of its piece and pokes above the curve. Left overestimates, right underestimates. For a rising function, swap them.
+
+<Callout type="key">
+
+- $`f`$ increasing on $`[a, b]`$: $`L_n \le \text{area} \le R_n`$.
+- $`f`$ decreasing on $`[a, b]`$: $`R_n \le \text{area} \le L_n`$.
+
+The gap between them is $`\lvert f(b) - f(a) \rvert\,\Delta x`$, which goes to zero as $`n`$ grows.
+
+</Callout>
+
+<Exercise id="over-under" difficulty="medium">
+
+A parked car has a slow puncture. As the tyre pressure drops, the leak rate $`r(t)`$ (litres of air per minute) falls steadily. A mechanic estimates the air lost in the first hour with a left Riemann sum, using readings every 5 minutes. Her estimate is:
+
+<Choice correct>Too high: an overestimate</Choice>
+<Choice why="That would be true for a rising rate. Here each window starts at its highest rate.">Too low: an underestimate</Choice>
+<Choice why="Frequent readings shrink the error but don't remove it while the rate keeps changing inside each window.">Exactly right, because the readings are frequent</Choice>
+<Choice why="Knowing the rate only falls is enough to tell the direction of the error.">Impossible to say without the data</Choice>
+
+<Hint>
+
+In each window, is the starting rate the biggest or the smallest?
+
+</Hint>
+
+<Solution>
+
+The rate is falling, so each window starts at its highest rate. Every left rectangle is too tall, and the sum overestimates.
+
+</Solution>
+
+</Exercise>
+
+## From approximation to exact area
+
+The exact area is what the sums approach as the rectangles get infinitely thin:
+
+```math
+\text{Area} = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x.
+```
+
+For continuous functions the limit exists and doesn't care which sample points you use. Here's one done exactly.
+
+<Callout type="example" title="The exact area under x² from 0 to 2">
+
+With right endpoints, $`\Delta x = \frac{2}{n}`$ and $`x_i = \frac{2i}{n}`$, so $`f(x_i) = \frac{4i^2}{n^2}`$.
+
+```math
+\begin{aligned}
+R_n &= \sum_{i=1}^{n} \frac{4i^2}{n^2}\cdot\frac{2}{n} = \frac{8}{n^3}\sum_{i=1}^{n} i^2
+     = \frac{8}{n^3}\cdot\frac{n(n+1)(2n+1)}{6} \\
+    &= \frac{4}{3}\cdot\frac{(n+1)(2n+1)}{n^2}
+     = \frac43\left(1 + \frac1n\right)\left(2 + \frac1n\right).
+\end{aligned}
+```
+
+Let $`n \to \infty`$ and the $`\frac1n`$ terms vanish:
+
+```math
+\text{Area} = \lim_{n\to\infty} R_n = \frac43 \cdot 1 \cdot 2 = \frac83.
+```
+
+With $`n = 4`$ the formula gives $`\frac43 \cdot \frac54 \cdot \frac94 = 3.75`$, matching $`R_4`$.
+
+</Callout>
+
+Archimedes found the area under a parabola in much this way, over 2000 years ago. It works, but you need a sum formula every time. The [fundamental theorem](/learn/calculus/fundamental-theorem) will make all this unnecessary.
+
+<Exercise id="rn-formula" params={{ b: { min: 2, max: 10, step: 2, value: 4 } }} answer="b^2*(n+1)/(2*n)" vars={['n']} difficulty="medium"
+	mistakes={[{ answer: 'b^2/2', why: 'That is the limit as $n \\to \\infty$. The question wants $R_n$ for a finite $n$.' }]}>
+
+For $`f(x) = x`$ on <M t={String.raw`[0, {b}]`} />, find a formula for the right sum $`R_n`$ in terms of $`n`$.
+
+<Hint>
+
+Each term is <M t={String.raw`\frac{{b}i}{n}\cdot\frac{{b}}{n} = \frac{{b^2} i}{n^2}`} />.
+
+</Hint>
+
+<Hint>
+
+Use $`\sum_{i=1}^{n} i = \frac{n(n+1)}{2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R_n = \frac{{b^2}}{n^2}\sum_{i=1}^{n} i = \frac{{b^2}}{n^2}\cdot\frac{n(n+1)}{2} = \frac{{b^2/2}(n+1)}{n}.`} display />
+
+It tends to <P e="b^2/2" />, the area of the triangle with base <P e="b" /> and height <P e="b" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exact-cubic" params={{ b: { min: 2, max: 5, value: 2 } }} answer="b^4/4" difficulty="hard">
+
+Use right sums and a limit to find the exact area under $`f(x) = x^3`$ between $`x = 0`$ and <M t={String.raw`x = {b}`} />.
+
+<Hint>
+
+Each term is <M t={String.raw`\frac{{b^3}i^3}{n^3}\cdot\frac{{b}}{n} = \frac{{b^4} i^3}{n^4}`} />.
+
+</Hint>
+
+<Hint>
+
+Use $`\sum i^3 = \frac{n^2(n+1)^2}{4}`$, then let $`n \to \infty`$.
+
+</Hint>
+
+<Steps>
+<Step answer="b/n" vars={['n']}>What is $`\Delta x`$, in terms of $`n`$?</Step>
+<Step answer="b^4*(n+1)^2/(4*n^2)" vars={['n']}>Add up the terms: what is $`R_n`$ as a formula in $`n`$?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`R_n = \frac{{b^4}}{n^4}\sum_{i=1}^{n} i^3 = \frac{{b^4}}{n^4}\cdot\frac{n^2(n+1)^2}{4} = \frac{{b^4}(n+1)^2}{4n^2} = \frac{{b^4}}{4}\left(1 + \frac1n\right)^2 \;\xrightarrow{n\to\infty}\; {b^4/4}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## How fast do they improve?
+
+The three sums for $`x^2`$ on $`[0, 2]`$, exact area $`2.666\ldots`$:
+
+| $`n`$ | $`L_n`$ | $`R_n`$ | $`M_n`$ | error of $`L_n`$ | error of $`M_n`$ |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 1.7500 | 3.7500 | 2.6250 | 0.9167 | 0.0417 |
+| 10 | 2.2800 | 3.0800 | 2.6600 | 0.3867 | 0.0067 |
+| 100 | 2.6268 | 2.7068 | 2.666600 | 0.0399 | 0.000067 |
+| 1000 | 2.6627 | 2.6707 | 2.666666 | 0.0040 | 0.0000007 |
+
+Ten times the rectangles: the left error drops about 10-fold, the midpoint error about 100-fold. Left and right errors go like $`\frac1n`$, midpoint like $`\frac{1}{n^2}`$. On each piece, the bit of midpoint rectangle above the curve roughly cancels the gap below it.
+
+<Exercise id="midpoint-rate" difficulty="medium">
+
+For a smooth function, a midpoint sum with $`n = 50`$ has an error of about $`0.004`$. Roughly what error do you expect with $`n = 100`$?
+
+<Choice why="More rectangles always help a smooth function: the error shrinks with n.">About 0.004 (no change)</Choice>
+<Choice why="Halving is how left and right sums improve. The midpoint error goes like 1/n², not 1/n.">About 0.002</Choice>
+<Choice correct>About 0.001</Choice>
+<Choice why="That is a tenfold drop, what you'd get from about 3 times as many rectangles, not 2.">About 0.0004</Choice>
+
+<Hint>
+
+What does doubling $`n`$ do to $`\frac{1}{n^2}`$?
+
+</Hint>
+
+<Solution>
+
+It divides it by 4, so about 0.001. A left sum would only halve.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solar-energy" answer={10.2} unit="kWh" difficulty="medium">
+
+A rooftop solar installation reports its power output (in kW) every hour from 6:00 to 12:00:
+
+| time | 6:00 | 7:00 | 8:00 | 9:00 | 10:00 | 11:00 | 12:00 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| power (kW) | 0 | 1.2 | 2.5 | 3.1 | 2.4 | 1.0 | 0 |
+
+(A cloud passed after 9:00.) Estimate the energy produced from 6:00 to 12:00 with a left Riemann sum.
+
+<Hint>
+
+Each rectangle is the power at the start of the hour times 1 h.
+
+</Hint>
+
+<Solution>
+
+```math
+1\,\text{h} \times (0 + 1.2 + 2.5 + 3.1 + 2.4 + 1.0) \text{ kW} = 10.2 \text{ kWh}.
+```
+
+The right sum also gives 10.2, because both end readings are zero. The power rises and falls, so neither sum is guaranteed high or low.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-midpoint" difficulty="hard">
+
+Sketch an increasing, upward-curving function like $`x^2`$ on one piece $`[x_{i-1}, x_i]`$, with its left, right and midpoint rectangles. Use it to explain (a) why left underestimates and right overestimates, and (b) why the midpoint is so much better.
+
+<Hint>
+
+For (b), draw the tangent at the midpoint and find the area under it over the piece.
+
+</Hint>
+
+<Solution>
+
+(a) $`f`$ is increasing, so $`f(x_{i-1})`$ is the lowest value on the piece and $`f(x_i)`$ the highest. The left rectangle sits under the curve, the right one over it.
+
+(b) The tangent at the midpoint $`m`$ is straight, so over a symmetric piece its bits above and below $`f(m)`$ cancel: the area under it is exactly $`f(m)\,\Delta x`$. So the only error is the thin gap between curve and tangent, which is proportional to $`\Delta x^3`$ per piece (its width is $`\Delta x`$, its height grows like $`\Delta x^2`$). Over $`n = \frac{b-a}{\Delta x}`$ pieces that adds up to something proportional to $`(b-a)\,\Delta x^2`$, an error like $`\frac{1}{n^2}`$ instead of $`\frac1n`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Chop $`[a, b]`$ into pieces of width $`\Delta x = \frac{b-a}{n}`$ and add up $`f(x_i^*)\,\Delta x`$. The exact area is the limit as $`n \to \infty`$, and distance is the area under velocity.
+
+For a monotonic function the truth lies between $`L_n`$ and $`R_n`$. The midpoint sum is far better, with error like $`\frac{1}{n^2}`$.
+
+We've assumed $`f \ge 0`$. Next, [the definite integral](/learn/calculus/the-definite-integral) gives the limit a name, $`\int_a^b f(x)\,dx`$, and deals with curves that dip below the axis.

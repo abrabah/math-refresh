@@ -1,0 +1,540 @@
+---
+title: The Dot Product
+description: One number from two vectors that knows their lengths and the angle between them.
+keywords: [dot product, scalar product, inner product, length, norm, unit vector, angle, cosine, orthogonal, perpendicular, projection, work, cosine similarity, Cauchy-Schwarz]
+minutes: 35
+section: Vectors & systems
+prerequisites: [linear-algebra/vectors, foundations/right-triangle-trigonometry]
+warmup: ['linear-algebra/vectors#vec-walk', 'foundations/right-triangle-trigonometry#ramp-angle']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import DotProductProjection from '#lib/demos/linear-algebra/DotProductProjection.svelte';
+	import VectorDifferenceTriangle from '#lib/demos/linear-algebra/VectorDifferenceTriangle.svelte';
+	import BlockOnRamp from '#lib/demos/linear-algebra/BlockOnRamp.svelte';
+	import SledRope from '#lib/demos/linear-algebra/SledRope.svelte';
+</script>
+
+You drag a sled with a rope angled up from the snow. Some of your pull moves the sled forward. The rest just tries to lift it. How much of your effort actually counts?
+
+One small calculation answers that, and it turns out to know about lengths, angles and right angles too.
+
+## The definition
+
+<Callout type="definition" title="Dot product">
+
+The **dot product** (or scalar product) of $`\mathbf u = (u_1, \dots, u_n)`$ and $`\mathbf v = (v_1, \dots, v_n)`$ is the number
+
+```math
+\mathbf u \cdot \mathbf v = u_1v_1 + u_2v_2 + \cdots + u_nv_n.
+```
+
+Multiply matching components, then add.
+
+</Callout>
+
+<Callout type="example" title="Two quick ones">
+
+```math
+\begin{bmatrix} 1 \\ 3 \\ -2 \end{bmatrix} \cdot \begin{bmatrix} 4 \\ -1 \\ 5 \end{bmatrix} = (1)(4) + (3)(-1) + (-2)(5) = 4 - 3 - 10 = -9.
+```
+
+And $`(3, 4)\cdot(4, -3) = 12 - 12 = 0`$. Keep an eye on that zero.
+
+</Callout>
+
+The answer is a number, not a vector, hence "scalar product". It behaves much like ordinary multiplication:
+
+| Rule | In symbols |
+| --- | --- |
+| Symmetric | $`\mathbf u\cdot\mathbf v = \mathbf v\cdot\mathbf u`$ |
+| Distributive | $`\mathbf u\cdot(\mathbf v + \mathbf w) = \mathbf u\cdot\mathbf v + \mathbf u\cdot\mathbf w`$ |
+| Scalars pull out | $`(c\mathbf u)\cdot\mathbf v = c\,(\mathbf u\cdot\mathbf v)`$ |
+| Positive | $`\mathbf v\cdot\mathbf v \ge 0`$, and $`= 0`$ only if $`\mathbf v = \mathbf 0`$ |
+
+<Exercise id="dot-compute" answer="a1*b1 + a2*b2 + a3*b3" difficulty="easy"
+	params={{ a1: { min: -3, max: 4, value: 2 }, a2: { min: -3, max: 3, value: -1 }, a3: { min: -3, max: 4, value: 3 }, b1: { min: -3, max: 5, value: 4 }, b2: { min: -3, max: 3, value: 0 }, b3: { min: -4, max: 3, value: -2 } }}
+	where="a1*b1 + a2*b2 + a3*b3 != 0">
+
+Compute <M t={String.raw`({a1}, {a2}, {a3})\cdot({b1}, {b2}, {b3})`} />.
+
+<Hint>
+
+Three products, then add.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a1})({b1}) + ({a2})({b2}) + ({a3})({b3}) = {a1*b1} + {a2*b2} + {a3*b3} = {a1*b1 + a2*b2 + a3*b3}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dot-receipt" answer="3.2*c + 2.5*r + 4*j" unit="€" difficulty="easy"
+	params={{ c: { min: 1, max: 5, value: 3 }, r: { min: 1, max: 4, value: 2 }, j: { min: 1, max: 3, value: 1 } }}>
+
+A café order is <P e="c" /> coffees, <P e="r" /> croissants and <P e="j" /> juices, so the quantity vector is <M t={String.raw`\mathbf q = ({c}, {r}, {j})`} />. The prices are $`\mathbf p = (3.20, 2.50, 4.00)`$ euros. The bill is $`\mathbf q\cdot\mathbf p`$. How much is it?
+
+<Hint>
+
+Quantity times price for each item, then add.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{c}(3.20) + {r}(2.50) + {j}(4.00) = {3.2*c} + {2.5*r} + {4*j} = {3.2*c + 2.5*r + 4*j}`} /> euros. Every till receipt is a dot product.
+
+</Solution>
+
+</Exercise>
+
+## Length and unit vectors
+
+Dot a vector with itself and you get the sum of its squared components. That's Pythagoras:
+
+```math
+\mathbf v\cdot\mathbf v = v_1^2 + \cdots + v_n^2 = \lVert\mathbf v\rVert^2,
+\qquad\text{so}\qquad
+\lVert\mathbf v\rVert = \sqrt{\mathbf v\cdot\mathbf v}.
+```
+
+The *distance* between points $`P`$ and $`Q`$ is $`\lVert Q - P\rVert`$.
+
+A *unit vector* has length 1, so it's pure direction. Divide any nonzero vector by its length to *normalise* it:
+
+```math
+\hat{\mathbf v} = \frac{\mathbf v}{\lVert\mathbf v\rVert}.
+```
+
+For instance $`(1, 2, 2)`$ has length 3, so its direction is $`\left(\tfrac13, \tfrac23, \tfrac23\right)`$.
+
+<Exercise id="dot-length" answer={3} unit="m" difficulty="easy"
+	mistakes={[{ answer: 9, why: "That's the squared length $\\mathbf v\\cdot\\mathbf v$; one step to go." }]}>
+
+A climber reaches from one hold to the next: 2 m east, 1 m south and 2 m up, so the displacement is $`\mathbf v = (2, -1, 2)`$. How far apart are the holds?
+
+<Hint>
+
+Square, add, square-root.
+
+</Hint>
+
+<Solution>
+
+$`\lVert\mathbf v\rVert = \sqrt{4 + 1 + 4} = \sqrt 9 = 3`$ m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dot-unit" answer={['a/sqrt(a*a + b*b)', 'b/sqrt(a*a + b*b)']} difficulty="easy"
+	params={{ a: { min: -12, max: 12, value: 3 }, b: { min: -12, max: 12, value: -4 } }}
+	where="a != 0 and b != 0 and sqrt(a*a + b*b) == round(sqrt(a*a + b*b))"
+	mistakes={[{ answer: ['a', 'b'], why: 'That vector points the right way but is longer than 1; a unit vector has length 1.' }]}>
+
+In a video game, the joystick reports a velocity of <M t={'({a}, {b})'} />. To turn the character to face that way, the game needs the unit vector in that direction. Find it. Type it as `x, y` (decimals or fractions like `3/5` both work).
+
+<Hint>
+
+Divide each component by the length.
+
+</Hint>
+
+<Solution>
+
+The length is <M t={String.raw`\sqrt{{a^2}+{b^2}} = {sqrt(a*a + b*b)}`} />, so it's <M t={String.raw`\tfrac{1}{{sqrt(a*a + b*b)}}({a}, {b}) \approx ({a/sqrt(a*a + b*b)}, {b/sqrt(a*a + b*b)})`} digits={4} />. Games normalise like this every frame, so pushing the stick diagonally doesn't make you run faster.
+
+</Solution>
+
+</Exercise>
+
+## The angle between two vectors
+
+Here's the surprise. A recipe of multiply-and-add, with no geometry in it at all, measures angles.
+
+<Callout type="theorem" title="Geometric form of the dot product">
+
+If $`\theta`$ is the angle between nonzero vectors $`\mathbf u`$ and $`\mathbf v`$ (with $`0 \le \theta \le 180°`$), then
+
+```math
+\mathbf u\cdot\mathbf v = \lVert\mathbf u\rVert\,\lVert\mathbf v\rVert\cos\theta,
+\qquad\text{so}\qquad
+\cos\theta = \frac{\mathbf u\cdot\mathbf v}{\lVert\mathbf u\rVert\,\lVert\mathbf v\rVert}.
+```
+
+</Callout>
+
+Why? Put the vectors tail to tail. The third side of the triangle is $`\mathbf u - \mathbf v`$, and the law of cosines says
+
+```math
+\lVert\mathbf u - \mathbf v\rVert^2 = \lVert\mathbf u\rVert^2 + \lVert\mathbf v\rVert^2 - 2\lVert\mathbf u\rVert\lVert\mathbf v\rVert\cos\theta.
+```
+
+<VectorDifferenceTriangle />
+
+Now expand the left side with the dot product rules:
+
+```math
+(\mathbf u - \mathbf v)\cdot(\mathbf u - \mathbf v) = \mathbf u\cdot\mathbf u - 2\,\mathbf u\cdot\mathbf v + \mathbf v\cdot\mathbf v = \lVert\mathbf u\rVert^2 - 2\,\mathbf u\cdot\mathbf v + \lVert\mathbf v\rVert^2.
+```
+
+The squared lengths cancel, and what's left is the theorem. Drag the vectors and watch the angle and the sign move together.
+
+<DotProductProjection />
+
+Lengths are positive, so the sign of the dot product is the sign of $`\cos\theta`$:
+
+| $`\mathbf u\cdot\mathbf v`$ | angle $`\theta`$ | meaning |
+| --- | --- | --- |
+| positive | acute, $`\theta < 90°`$ | they point roughly the same way |
+| zero | right angle, $`\theta = 90°`$ | perpendicular |
+| negative | obtuse, $`\theta > 90°`$ | they point roughly in opposite directions |
+
+<Callout type="example" title="Finding an angle">
+
+Take $`\mathbf u = (2, 2, 1)`$ and $`\mathbf v = (0, 3, 4)`$.
+
+```math
+\mathbf u\cdot\mathbf v = 0 + 6 + 4 = 10, \quad \lVert\mathbf u\rVert = \sqrt{9} = 3, \quad \lVert\mathbf v\rVert = \sqrt{25} = 5.
+```
+
+So $`\cos\theta = \dfrac{10}{15} = \dfrac23`$ and $`\theta \approx 48.2°`$.
+
+</Callout>
+
+<FadedExample title="The angle between (2, 1, 2) and (1, 2, 2)">
+<Line answer="8" prompt="u · v =">$`\mathbf u\cdot\mathbf v = 2 + 2 + 4 = 8`$.</Line>
+<Line>Both lengths are $`\sqrt{4 + 1 + 4} = 3`$.</Line>
+<Line answer="8/9" prompt="cos θ =">$`\cos\theta = \dfrac{8}{3 \cdot 3} = \dfrac89`$.</Line>
+<Line>So $`\theta = \arccos\tfrac89 \approx 27.3°`$.</Line>
+</FadedExample>
+
+<Exercise id="dot-angle" answer={60} unit="°" difficulty="medium"
+	mistakes={[{ answer: 0.5, why: "That's $\\cos\\theta$, not the angle itself." }]}>
+
+Find the angle between $`\mathbf u = (1, 0, 1)`$ and $`\mathbf v = (0, 1, 1)`$, in degrees.
+
+<Hint>
+
+Get the dot product and both lengths, then $`\cos\theta`$.
+
+</Hint>
+
+<Hint>
+
+$`\cos\theta = \tfrac12`$. Which angle is that?
+
+</Hint>
+
+<Solution>
+
+$`\mathbf u\cdot\mathbf v = 1`$ and both lengths are $`\sqrt2`$, so $`\cos\theta = \tfrac12`$ and $`\theta = 60°`$.
+
+These are two face diagonals of a cube meeting at a corner. With the diagonal joining their tips they make an equilateral triangle, so 60° had to be right.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dot-sign" difficulty="easy">
+
+The angle between $`\mathbf u = (3, -1)`$ and $`\mathbf v = (2, 5)`$ is…
+
+<Choice correct why="The dot product is $6 - 5 = 1$: positive, so acute, though only just.">acute (less than 90°)</Choice>
+<Choice why="Exactly 90° needs a dot product of exactly 0; here the products don't quite cancel.">exactly 90°</Choice>
+<Choice why="A negative component in one vector doesn't make the angle obtuse; only the sign of the whole dot product counts.">obtuse (more than 90°)</Choice>
+
+<Hint>
+
+Only the sign of $`\mathbf u\cdot\mathbf v`$ matters.
+
+</Hint>
+
+<Solution>
+
+$`6 - 5 = 1 > 0`$, so acute, though only just: about 86.6°.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dot-triangle" answer="acos(((b1-1)*(c1-1) + (b2-1)*(c2-1))/(sqrt((b1-1)^2 + (b2-1)^2)*sqrt((c1-1)^2 + (c2-1)^2)))*180/pi" unit="°" difficulty="medium"
+	params={{ b1: { min: 2, max: 6, value: 4 }, b2: { min: 0, max: 4, value: 2 }, c1: { min: 0, max: 4, value: 2 }, c2: { min: 2, max: 6, value: 4 } }}
+	where="(b1-1)*(c2-1) - (b2-1)*(c1-1) > 0 and (b1-1)*(c1-1) + (b2-1)*(c2-1) != 0"
+	mistakes={[{ answer: 'acos((b1*c1 + b2*c2)/(sqrt(b1^2 + b2^2)*sqrt(c1^2 + c2^2)))*180/pi', why: 'You used the position vectors of $B$ and $C$, which measure angles at the origin; she stands at $A$.' }]}>
+
+On a football pitch gridded in units of 10 m, a midfielder stands at $`A = (1, 1)`$ with teammates at <M t={'B = ({b1}, {b2})'} /> and <M t={'C = ({c1}, {c2})'} />. Through what angle must she turn to look from one teammate to the other? Give degrees (a decimal like `53.13` is fine).
+
+<Hint>
+
+It's the angle between $`\overrightarrow{AB}`$ and $`\overrightarrow{AC}`$. The 10 m scale doesn't change angles.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\overrightarrow{AB} = ({b1-1}, {b2-1})`} /> and <M t={String.raw`\overrightarrow{AC} = ({c1-1}, {c2-1})`} />.
+
+</Hint>
+
+<Solution>
+
+The dot product is <P e="(b1-1)*(c1-1) + (b2-1)*(c2-1)" /> and the lengths are <M t={String.raw`\sqrt{{(b1-1)^2 + (b2-1)^2}}`} /> and <M t={String.raw`\sqrt{{(c1-1)^2 + (c2-1)^2}}`} />, so
+
+<M t={String.raw`\cos\theta = \frac{{(b1-1)*(c1-1) + (b2-1)*(c2-1)}}{\sqrt{{(b1-1)^2 + (b2-1)^2}}\,\sqrt{{(c1-1)^2 + (c2-1)^2}}}, \qquad \theta \approx {acos(((b1-1)*(c1-1) + (b2-1)*(c2-1))/(sqrt((b1-1)^2 + (b2-1)^2)*sqrt((c1-1)^2 + (c2-1)^2)))*180/pi}°.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+## Orthogonality
+
+<Callout type="definition" title="Orthogonal vectors">
+
+Vectors $`\mathbf u`$ and $`\mathbf v`$ are **orthogonal** (perpendicular) when $`\mathbf u\cdot\mathbf v = 0`$. We write $`\mathbf u\perp\mathbf v`$.
+
+</Callout>
+
+If you remember one test from this lesson, make it this one. Perpendicularity in any dimension costs a few multiplications, no trigonometry. By convention $`\mathbf 0`$ is orthogonal to everything.
+
+Bonus: expand $`\lVert\mathbf u + \mathbf v\rVert^2 = \lVert\mathbf u\rVert^2 + 2\,\mathbf u\cdot\mathbf v + \lVert\mathbf v\rVert^2`$. For orthogonal vectors the middle term dies and you get Pythagoras in any dimension: $`\lVert\mathbf u + \mathbf v\rVert^2 = \lVert\mathbf u\rVert^2 + \lVert\mathbf v\rVert^2`$.
+
+<Callout type="tip" title="A perpendicular vector for free">
+
+In the plane, $`(a, b)`$ is perpendicular to $`(-b, a)`$, since $`-ab + ba = 0`$. Swap the components, flip one sign, and you've rotated by 90°.
+
+</Callout>
+
+<Exercise id="dot-orthogonal-k" answer="n/(m + 2)" difficulty="medium"
+	params={{ m: { min: 1, max: 6, value: 3 }, n: { min: 2, max: 9, value: 4 } }}
+	where="mod(n, m + 2) != 0"
+	mistakes={[{ answer: '-n/(m + 2)', why: 'Sign slip: the third components multiply to $-{n}$, so the $k$ terms must add up to $+{n}$.' }]}>
+
+Find $`k`$ so that <M t={'(k, {m}, -1)'} /> and <M t={'(2, k, {n})'} /> are orthogonal.
+
+<Hint>
+
+Set the dot product to zero.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2k + {m}k - {n} = 0`} />, so <M t={String.raw`k = \frac{n}{m+2} \approx {n/(m+2)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="theorem" title="Cauchy–Schwarz and triangle inequalities">
+
+For all vectors $`\mathbf u, \mathbf v`$ in $`\mathbb R^n`$:
+
+```math
+\lvert\mathbf u\cdot\mathbf v\rvert \le \lVert\mathbf u\rVert\,\lVert\mathbf v\rVert
+\qquad\text{and}\qquad
+\lVert\mathbf u + \mathbf v\rVert \le \lVert\mathbf u\rVert + \lVert\mathbf v\rVert.
+```
+
+The first is $`\lvert\cos\theta\rvert \le 1`$, and in $`\mathbb R^n`$ it's what makes the angle formula legal. The second says the straight route is never longer than the detour.
+
+</Callout>
+
+## Projection: how much of v points along u?
+
+Back to the sled. Shine a light straight down onto the direction of travel and look at the shadow of your pull $`\mathbf F`$. That shadow is the useful part, the *projection*. It's the green arrow in the demo.
+
+In general, project a vector $`\mathbf v`$ onto the direction of $`\mathbf u`$. With $`\hat{\mathbf u}`$ the unit vector along $`\mathbf u`$, the shadow's signed length is $`\lVert\mathbf v\rVert\cos\theta = \mathbf v\cdot\hat{\mathbf u}`$. Point it along $`\hat{\mathbf u}`$ and tidy up:
+
+<Callout type="definition" title="Projection">
+
+The **scalar component** of $`\mathbf v`$ along $`\mathbf u`$ and the **projection** of $`\mathbf v`$ onto $`\mathbf u`$ are
+
+```math
+\operatorname{comp}_{\mathbf u}\mathbf v = \frac{\mathbf u\cdot\mathbf v}{\lVert\mathbf u\rVert},
+\qquad
+\operatorname{proj}_{\mathbf u}\mathbf v = \frac{\mathbf u\cdot\mathbf v}{\mathbf u\cdot\mathbf u}\,\mathbf u.
+```
+
+The leftover $`\mathbf v - \operatorname{proj}_{\mathbf u}\mathbf v`$ is orthogonal to $`\mathbf u`$, so every vector splits into a part along $`\mathbf u`$ and a part perpendicular to it.
+
+</Callout>
+
+<Callout type="example" title="Splitting a vector">
+
+Project $`\mathbf v = (1, 3)`$ onto $`\mathbf u = (2, 1)`$.
+
+```math
+\mathbf u\cdot\mathbf v = 2 + 3 = 5,\qquad \mathbf u\cdot\mathbf u = 4 + 1 = 5,\qquad
+\operatorname{proj}_{\mathbf u}\mathbf v = \tfrac55\,(2, 1) = (2, 1).
+```
+
+The leftover is $`(1, 3) - (2, 1) = (-1, 2)`$, and $`(-1, 2)\cdot(2, 1) = 0`$ as promised.
+
+</Callout>
+
+<Callout type="example" title="A block on a ramp">
+
+A 10 kg block sits on a 30° ramp. Its weight is $`\mathbf W = (0, -98)`$ N (with $`g = 9.8`$), and down the slope is $`\hat{\mathbf d} = (\cos 30°, -\sin 30°)`$:
+
+```math
+\mathbf W\cdot\hat{\mathbf d} = 0\cdot\cos30° + (-98)(-\sin30°) = 98 \cdot 0.5 = 49 \text{ N}.
+```
+
+<BlockOnRamp />
+
+That's what friction must hold back. The rest presses the block into the ramp.
+
+</Callout>
+
+<Exercise id="dot-proj" answer={['(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1', '(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2']} difficulty="medium"
+	params={{ u1: { min: 1, max: 5, value: 4 }, u2: { min: -2, max: 4, value: 2 }, v1: { min: -2, max: 4, value: 2 }, v2: { min: 1, max: 4, value: 3 } }}
+	where="u1*v1 + u2*v2 != 0 and u2 != 0 and u1*v2 - u2*v1 != 0"
+	mistakes={[{ answer: ['(u1*v1 + u2*v2)/sqrt(u1*u1 + u2*u2)*u1', '(u1*v1 + u2*v2)/sqrt(u1*u1 + u2*u2)*u2'], why: 'You divided by $\\lVert\\mathbf u\\rVert$ once; multiplying by $\\mathbf u$ itself needs a second division, so use $\\mathbf u\\cdot\\mathbf u$.' }]}>
+
+A runway points along <M t={String.raw`\mathbf u = ({u1}, {u2})`} /> and the wind is <M t={String.raw`\mathbf v = ({v1}, {v2})`} /> m/s. The part of the wind along the runway is $`\operatorname{proj}_{\mathbf u}\mathbf v`$. Find it. Type it as `x, y`.
+
+<Hint>
+
+The answer is a multiple of $`\mathbf u`$; find $`\mathbf u\cdot\mathbf v`$ and $`\mathbf u\cdot\mathbf u`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{proj}_{\mathbf u}\mathbf v = \frac{{u1*v1 + u2*v2}}{{u1*u1 + u2*u2}}({u1}, {u2}) \approx ({(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1}, {(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2}) \text{ m/s}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dot-perp-part" answer={['v1 - (u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1', 'v2 - (u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2']} difficulty="medium"
+	params={{ u1: { min: 1, max: 5, value: 4 }, u2: { min: -2, max: 4, value: 2 }, v1: { min: -2, max: 4, value: 2 }, v2: { min: 1, max: 4, value: 3 } }}
+	where="u1*v1 + u2*v2 != 0 and u2 != 0 and u1*v2 - u2*v1 != 0"
+	mistakes={[{ answer: ['(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1', '(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2'], why: 'That is the part along the runway, the projection; the crosswind is what is left of $\\mathbf v$.' }]}>
+
+A runway points along <M t={String.raw`\mathbf u = ({u1}, {u2})`} /> and the wind is <M t={String.raw`\mathbf v = ({v1}, {v2})`} /> m/s. Pilots worry most about the *crosswind*, the part of $`\mathbf v`$ perpendicular to $`\mathbf u`$. Find that vector. Type it as `x, y`.
+
+<Hint>
+
+Subtract the projection <M t={String.raw`\operatorname{proj}_{\mathbf u}\mathbf v \approx ({(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1}, {(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2})`} digits={3} /> from $`\mathbf v`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({v1}, {v2}) - ({(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1}, {(u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2}) = ({v1 - (u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u1}, {v2 - (u1*v1 + u2*v2)/(u1*u1 + u2*u2)*u2})`} digits={3} />. Check: its dot product with $`\mathbf u`$ is 0.
+
+</Solution>
+
+</Exercise>
+
+## Work
+
+A constant force $`\mathbf F`$ pushing an object through a displacement $`\mathbf d`$ does *work*
+
+```math
+W = \mathbf F\cdot\mathbf d = \lVert\mathbf F\rVert\,\lVert\mathbf d\rVert\cos\theta.
+```
+
+Only the part of the force along the motion counts. Carry a suitcase across a level floor and, in this sense, you've done no work at all. Your arms may disagree.
+
+<Exercise id="dot-work" answer="200*sqrt(3)" unit="J" difficulty="medium"
+	mistakes={[{ answer: 400, why: 'Only the part of the pull along the ground does work; the angle is missing.' }, { answer: 200, why: 'You used $\\sin 30°$; the part along the motion is the adjacent side, so it needs cosine.' }]}>
+
+You pull a sled 8 m across flat snow. The rope makes 30° with the ground and its tension is 50 N. How much work do you do? (An exact form like `200*sqrt(3)` or a decimal is fine.)
+
+<SledRope />
+
+<Hint>
+
+Use $`W = \lVert\mathbf F\rVert\,\lVert\mathbf d\rVert\cos\theta`$ with $`\theta = 30°`$.
+
+</Hint>
+
+<Solution>
+
+$`W = 50 \cdot 8 \cdot \cos 30° = 200\sqrt3 \approx 346.4`$ J. A horizontal rope would give 400 J for the same tension.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Shading in 3D graphics">
+
+A matte surface looks bright in proportion to $`\hat{\mathbf n}\cdot\hat{\mathbf l}`$, where $`\hat{\mathbf n}`$ is its unit normal and $`\hat{\mathbf l}`$ points at the lamp. Face the light: 1, full brightness. Edge-on: 0, dark. Your graphics card does this for every pixel of every frame.
+
+</Callout>
+
+The same formula, divided by the lengths, is *cosine similarity*: how alike two long vectors are, regardless of size. Search engines use it to compare documents.
+
+<Exercise id="dot-cosine-sim" answer="7/sqrt(84)" difficulty="hard">
+
+Two documents become word-count vectors over (*matrix*, *film*, *math*, *vector*): $`\mathbf d_1 = (3, 0, 1, 2)`$ and $`\mathbf d_2 = (1, 1, 0, 2)`$. Compute their cosine similarity $`\dfrac{\mathbf d_1\cdot\mathbf d_2}{\lVert\mathbf d_1\rVert\,\lVert\mathbf d_2\rVert}`$. A decimal to 3 places is fine.
+
+<Steps>
+<Step answer={7}>What is $`\mathbf d_1\cdot\mathbf d_2`$?</Step>
+<Step answer="sqrt(14)">What is $`\lVert\mathbf d_1\rVert`$?</Step>
+<Step answer="sqrt(6)">What is $`\lVert\mathbf d_2\rVert`$?</Step>
+</Steps>
+
+<Hint>
+
+Four dimensions, same recipe: four products, added.
+
+</Hint>
+
+<Hint>
+
+$`\mathbf d_1\cdot\mathbf d_2 = 7`$.
+
+</Hint>
+
+<Solution>
+
+$`\mathbf d_1\cdot\mathbf d_2 = 7`$, $`\lVert\mathbf d_1\rVert = \sqrt{14}`$, $`\lVert\mathbf d_2\rVert = \sqrt6`$. So
+
+```math
+\cos\theta = \frac{7}{\sqrt{14}\sqrt6} = \frac{7}{\sqrt{84}} \approx 0.764.
+```
+
+About 40° apart in word space: fairly similar.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dot-pythagoras-proof" difficulty="hard">
+
+Show that $`\lVert\mathbf u + \mathbf v\rVert^2 + \lVert\mathbf u - \mathbf v\rVert^2 = 2\lVert\mathbf u\rVert^2 + 2\lVert\mathbf v\rVert^2`$ for all vectors $`\mathbf u, \mathbf v`$. What does it say about a parallelogram?
+
+<Hint>
+
+Write each squared length as a dot product, such as $`(\mathbf u + \mathbf v)\cdot(\mathbf u + \mathbf v)`$, and expand.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+\lVert\mathbf u + \mathbf v\rVert^2 &= \mathbf u\cdot\mathbf u + 2\,\mathbf u\cdot\mathbf v + \mathbf v\cdot\mathbf v,\\
+\lVert\mathbf u - \mathbf v\rVert^2 &= \mathbf u\cdot\mathbf u - 2\,\mathbf u\cdot\mathbf v + \mathbf v\cdot\mathbf v.
+\end{aligned}
+```
+
+Add them and the cross terms cancel. The diagonals of a parallelogram are $`\mathbf u \pm \mathbf v`$, so the squares of the two diagonals equal the squares of the four sides: the *parallelogram law*.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\mathbf u\cdot\mathbf v`$ is multiply-and-add, and it equals $`\lVert\mathbf u\rVert\lVert\mathbf v\rVert\cos\theta`$. Zero means perpendicular, in any dimension. $`\sqrt{\mathbf v\cdot\mathbf v}`$ is the length.
+
+Projection splits a vector into a part along $`\mathbf u`$ and a part at right angles. Next, the cross product, which takes two vectors in 3D and hands back a third, perpendicular to both.

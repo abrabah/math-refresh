@@ -1,0 +1,469 @@
+---
+title: Implication, Quantifiers and Proof
+description: What "if" really promises, "for all" and "there exists", and how proofs are built.
+keywords: [implication, conditional, converse, contrapositive, inverse, necessary, sufficient, quantifier, for all, there exists, predicate, proof, contradiction, counterexample, modus ponens]
+minutes: 40
+section: Logic & sets
+prerequisites: [boolean-algebra/truth-tables-and-equivalence, boolean-algebra/propositional-logic]
+warmup: ['boolean-algebra/propositional-logic#promise-broken', 'boolean-algebra/truth-tables-and-equivalence#equiv-implication', 'boolean-algebra/truth-tables-and-equivalence#negate-implication']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout } from '#components';
+	import ImplicationExplorer from '#lib/demos/boolean-algebra/ImplicationExplorer.svelte';
+	import QuantifierPlayground from '#lib/demos/boolean-algebra/QuantifierPlayground.svelte';
+	import RainWetEuler from '#lib/demos/boolean-algebra/RainWetEuler.svelte';
+	import QuantifierOrderArrows from '#lib/demos/boolean-algebra/QuantifierOrderArrows.svelte';
+</script>
+
+Your insurance says: "If the damage is caused by a storm, it is covered." A reversing lorry flattens your fence. Does the policy say you're *not* covered? Not in that sentence. It only talks about storms.
+
+Plenty of arguments, legal and technical, come from reading "if" as "if and only if", or turning an "if" round. This lesson pins down the conditional, adds "all" and "some", and puts both to work in proofs.
+
+## The conditional, revisited
+
+$`P \to Q`$ makes a claim only about the cases where $`P`$ holds. When $`P`$ is false the conditional is automatically true, or **vacuously true**. "Every unicorn in this room is purple" is true, because there are none.
+
+<Callout type="definition" title="Converse, inverse, contrapositive">
+
+For the conditional $`P \to Q`$:
+
+- the **converse** is $`Q \to P`$,
+- the **inverse** is $`\lnot P \to \lnot Q`$,
+- the **contrapositive** is $`\lnot Q \to \lnot P`$.
+
+</Callout>
+
+Which of these say the same as the original? Find out before reading on.
+
+<ImplicationExplorer />
+
+<Callout type="theorem" title="A conditional is equivalent to its contrapositive">
+
+```math
+P \to Q \;\equiv\; \lnot Q \to \lnot P
+```
+
+The converse and the inverse are equivalent to each other, but **not** to the original.
+
+</Callout>
+
+Proof: $`\lnot Q \to \lnot P \equiv \lnot\lnot Q \lor \lnot P \equiv \lnot P \lor Q \equiv P \to Q`$. "If it's a square, it's a rectangle" matches "if it's not a rectangle, it's not a square". The converse, "every rectangle is a square", is plainly false.
+
+<Callout type="warning" title="Two classic fallacies">
+
+From "if it rains, the ground is wet" you **cannot** conclude:
+
+- "The ground is wet, so it rained." That's **affirming the consequent**, using the converse. Maybe the sprinkler was on.
+- "It didn't rain, so the ground is dry." That's **denying the antecedent**, using the inverse.
+
+You *can* conclude "the ground is dry, so it didn't rain". The valid patterns have names: from $`P \to Q`$ and $`P`$, get $`Q`$ (**modus ponens**); from $`P \to Q`$ and $`\lnot Q`$, get $`\lnot P`$ (**modus tollens**).
+
+</Callout>
+
+<RainWetEuler />
+
+<Exercise id="contrapositive" difficulty="easy">
+
+What is the contrapositive of "If a number is divisible by 6, then it is divisible by 3"?
+
+<Choice why="That only swaps the parts: the converse, which 9 breaks.">If a number is divisible by 3, then it is divisible by 6.</Choice>
+<Choice why="That only negates the parts: the inverse, which 9 breaks.">If a number is not divisible by 6, then it is not divisible by 3.</Choice>
+<Choice correct>If a number is not divisible by 3, then it is not divisible by 6.</Choice>
+<Choice why="That is the negation of the statement, not an equivalent form.">A number is divisible by 6 and not divisible by 3.</Choice>
+
+<Hint>
+
+Swap *and* negate.
+
+</Hint>
+
+<Solution>
+
+$`\lnot Q \to \lnot P`$: not divisible by 3, so not by 6. True, like the original. The others are the converse (9 breaks it), the inverse and the negation.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fallacy" difficulty="easy">
+
+"If the server is overloaded, the page loads slowly. The page is loading slowly. Therefore the server is overloaded." Is this argument valid?
+
+<Choice why="Modus ponens goes from $P$ to $Q$. Here we start from $Q$, the slow page.">Yes, it's modus ponens.</Choice>
+<Choice why="Modus tollens starts from not-$Q$, a page that loads fast.">Yes, it's modus tollens.</Choice>
+<Choice correct>No, it affirms the consequent.</Choice>
+<Choice why="Denying the antecedent would start from &quot;the server is not overloaded&quot;.">No, it denies the antecedent.</Choice>
+
+<Hint>
+
+It goes from $`Q`$ back to $`P`$.
+
+</Hint>
+
+<Solution>
+
+It quietly uses the converse $`Q \to P`$. A slow connection or a huge image would also do it. Anyone who has debugged a production outage has met this fallacy.
+
+</Solution>
+
+</Exercise>
+
+## Necessary and sufficient
+
+All of these mean $`P \to Q`$:
+
+- if $`P`$, then $`Q`$
+- $`Q`$ if $`P`$
+- $`P`$ only if $`Q`$
+- $`P`$ is **sufficient** for $`Q`$ (having $`P`$ is enough to guarantee $`Q`$)
+- $`Q`$ is **necessary** for $`P`$ (you can't have $`P`$ without $`Q`$)
+- $`Q`$ whenever $`P`$
+
+"$`P`$ is necessary and sufficient for $`Q`$" is $`P \leftrightarrow Q`$. Definitions are secretly biconditionals: "a number is *even* if it is divisible by 2" means "if and only if".
+
+<Exercise id="only-if" difficulty="medium">
+
+"You can vote only if you are registered." With $`V`$ = "you can vote" and $`R`$ = "you are registered", which is the correct translation?
+
+<Choice correct>$`V \to R`$</Choice>
+<Choice why="That reads &quot;only if&quot; as &quot;if&quot;; it would let every registered person vote.">$`R \to V`$</Choice>
+<Choice why="&quot;Only if&quot; gives one direction. Registered people who still can't vote don't break the sentence.">$`V \leftrightarrow R`$</Choice>
+<Choice why="That is the contrapositive of $R \to V$, so it reverses the direction too.">$`\lnot V \to \lnot R`$</Choice>
+
+<Hint>
+
+Which situation does the sentence rule out?
+
+</Hint>
+
+<Solution>
+
+It rules out voting while unregistered, $`V \land \lnot R`$, and $`V \to R`$ rules out exactly that. Registration is necessary, not sufficient: a registered 15-year-old still can't vote.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="iff-bool" type="bool" answer="PQ + P'Q'" vars={['P','Q']} placeholder="e.g. PQ + P'Q'" difficulty="medium"
+	mistakes={[{ answer: "PQ' + P'Q", why: 'That passes when the bits differ, which is XOR. The lock wants them to agree.' }]}>
+
+A digital door lock checks your code one bit at a time: $`P`$ is the bit you typed and $`Q`$ the stored bit, and the bit passes when $`P \leftrightarrow Q`$. Write that test using only AND, OR and NOT.
+
+<Hint>
+
+It's true when $`P`$ and $`Q`$ agree.
+
+</Hint>
+
+<Hint>
+
+Both true, or both false.
+
+</Hint>
+
+<Solution>
+
+$`(P \land Q) \lor (\lnot P \land \lnot Q)`$, typed `PQ + P'Q'`. Also right: $`(\lnot P \lor Q) \land (\lnot Q \lor P)`$. In hardware this is the XNOR gate, and a row of them compares whole codes.
+
+</Solution>
+
+</Exercise>
+
+## Predicates and quantifiers
+
+"$`x`$ is even" has no truth value until you pick $`x`$. A sentence like this is a **predicate**, $`P(x)`$, and $`x`$ ranges over an agreed set called the **domain**.
+
+<Callout type="definition" title="Quantifiers">
+
+- **Universal quantifier:** $`\forall x\; P(x)`$, "for all $`x`$, $`P(x)`$". True if $`P(x)`$ holds for **every** $`x`$ in the domain.
+- **Existential quantifier:** $`\exists x\; P(x)`$, "there exists an $`x`$ such that $`P(x)`$". True if $`P(x)`$ holds for **at least one** $`x`$ in the domain.
+
+</Callout>
+
+The domain matters: $`\exists x\,(x^2 = 2)`$ is true in the reals and false in the whole numbers.
+
+In the playground, one **counterexample** kills a "for all", and one **witness** proves a "there exists".
+
+<QuantifierPlayground />
+
+"All $`P`$s are $`Q`$s" is $`\forall x\,(P(x) \to Q(x))`$, with an arrow. "Some $`P`$ is a $`Q`$" is $`\exists x\,(P(x) \land Q(x))`$, with an AND. Swap them and things go wrong: $`\exists x\,(P(x) \to Q(x))`$ is true as soon as anything *isn't* a $`P`$.
+
+Set P to "is prime" and Q to "is odd". "Every prime is odd" fails on 2 alone. Remove 2 from the domain and it becomes true.
+
+### Negating quantified statements
+
+"Every student passed" is false if one student failed. "Some student passed" is false only if all failed. De Morgan again:
+
+<Callout type="theorem" title="Negating quantifiers">
+
+```math
+\lnot\, \forall x\; P(x) \;\equiv\; \exists x\; \lnot P(x)
+\qquad\qquad
+\lnot\, \exists x\; P(x) \;\equiv\; \forall x\; \lnot P(x)
+```
+
+To negate, flip each quantifier and push the NOT inside.
+
+</Callout>
+
+<Exercise id="negate-forall" difficulty="easy">
+
+What is the negation of "Every train today was on time"?
+
+<Choice why="That claims far more than needed. One late train already makes the original false.">Every train today was late.</Choice>
+<Choice correct>At least one train today was late.</Choice>
+<Choice why="That is the same as &quot;every train was late&quot;, much stronger than the negation.">No train today was on time.</Choice>
+<Choice why="That can be true at the same time as the original, so it isn't its negation.">Some trains today were on time.</Choice>
+
+<Hint>
+
+$`\lnot\,\forall x\; P(x) \equiv \exists x\; \lnot P(x)`$.
+
+</Hint>
+
+<Solution>
+
+At least one train was late. "Every train was late" claims far more than needed, a common slip.
+
+</Solution>
+
+</Exercise>
+
+### Nested quantifiers
+
+With several quantifiers, **order matters**. Over the integers:
+
+- $`\forall x\; \exists y\; (y > x)`$: for every number there's a bigger one. True: take $`y = x + 1`$.
+- $`\exists y\; \forall x\; (y > x)`$: some number beats every number. False, since $`y > y`$ fails.
+
+In the first, $`y`$ may depend on $`x`$. "Everyone has someone they trust" is not "there's someone everyone trusts".
+
+<QuantifierOrderArrows />
+
+<Exercise id="negate-donor" difficulty="medium">
+
+A transplant registry claims: "Every patient on the waiting list has at least one compatible donor." Which statement is its negation?
+
+<Choice correct>There is a patient on the list with no compatible donor.</Choice>
+<Choice why="Too strong: one patient without a donor already breaks the claim.">No patient on the list has a compatible donor.</Choice>
+<Choice why="That swaps the roles of patients and donors; the claim is about each patient.">There is a donor who is compatible with no patient.</Choice>
+<Choice why="That negates only the inner part and keeps &quot;every patient&quot;; both quantifiers must flip.">Every patient has at least one incompatible donor.</Choice>
+
+<Hint>
+
+The claim is $`\forall p\; \exists d\; \text{Compatible}(d, p)`$. Flip each quantifier as the NOT passes.
+
+</Hint>
+
+<Solution>
+
+$`\exists p\; \forall d\; \lnot\text{Compatible}(d, p)`$: some patient matches nobody. One such patient is enough to make the claim false.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="example" title="Negating a nested statement">
+
+"Every lock has a key that opens it":
+
+```math
+\lnot\,\forall \ell\; \exists k\; \text{Opens}(k, \ell)
+\;\equiv\; \exists \ell\; \lnot\,\exists k\; \text{Opens}(k, \ell)
+\;\equiv\; \exists \ell\; \forall k\; \lnot\text{Opens}(k, \ell).
+```
+
+There's a lock no key opens. Each quantifier flips as the NOT passes it.
+
+</Callout>
+
+<Exercise id="nested-order" difficulty="medium">
+
+The domain is all real numbers. Which statement is **true**?
+
+<Choice why="Here one $y$ must work for every $x$ at once; the order of the quantifiers matters.">$`\exists y\; \forall x\; (x + y = 0)`$</Choice>
+<Choice correct>$`\forall x\; \exists y\; (x + y = 0)`$</Choice>
+<Choice why="Every pair would have to add to zero; $x = y = 1$ doesn't.">$`\forall x\; \forall y\; (x + y = 0)`$</Choice>
+<Choice why="One of them is true: when $y$ may depend on $x$, pick $y = -x$.">None of them</Choice>
+
+<Hint>
+
+Where may $`y`$ depend on $`x`$?
+
+</Hint>
+
+<Solution>
+
+$`\forall x\; \exists y`$ is true with $`y = -x`$. The first needs one $`y`$ cancelling every $`x`$: $`x = 0`$ forces $`y = 0`$, which fails at $`x = 1`$. The third fails at $`x = y = 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="negate-nested" difficulty="hard">
+
+A function $`f`$ is *bounded* if $`\exists M\; \forall x\; |f(x)| \le M`$. Which statement says that $`f`$ is **not** bounded?
+
+<Choice why="You flipped only the first quantifier; the $\forall x$ must become $\exists x$ too.">$`\forall M\; \forall x\; |f(x)| > M`$</Choice>
+<Choice why="You flipped only the second quantifier; the $\exists M$ must become $\forall M$ too.">$`\exists M\; \exists x\; |f(x)| > M`$</Choice>
+<Choice correct>$`\forall M\; \exists x\; |f(x)| > M`$</Choice>
+<Choice why="Swapping the order changes the meaning: no single value $|f(x)|$ can beat every $M$.">$`\exists x\; \forall M\; |f(x)| > M`$</Choice>
+
+<Hint>
+
+Flip each quantifier as the NOT moves in, then negate the inequality.
+
+</Hint>
+
+<Solution>
+
+```math
+\lnot\,\exists M\; \forall x\; |f(x)| \le M \;\equiv\; \forall M\; \lnot\,\forall x\; |f(x)| \le M \;\equiv\; \forall M\; \exists x\; |f(x)| > M.
+```
+
+Whatever bound you offer, $`f`$ beats it somewhere. For $`x^2`$, take $`x = M + 1`$. The last option is impossible: no single $`|f(x)|`$ exceeds every $`M`$.
+
+</Solution>
+
+</Exercise>
+
+## Proof techniques
+
+A **proof** is a chain of statements, each an assumption, a known fact or a valid consequence of earlier ones, ending at what you want. Most theorems look like $`\forall x\,(P(x) \to Q(x))`$, and a few strategies cover most of them.
+
+### Direct proof
+
+Assume $`P`$ and reason forward to $`Q`$.
+
+<Callout type="example" title="Direct proof">
+
+**Claim.** If $`m`$ and $`n`$ are odd integers, then $`m + n`$ is even.
+
+**Proof.** Write $`m = 2a + 1`$ and $`n = 2b + 1`$. Then
+
+```math
+m + n = 2a + 2b + 2 = 2(a + b + 1),
+```
+
+which is even. ∎
+
+Turning "odd" into "$`2a + 1`$" is usually the first move.
+
+</Callout>
+
+### Proof by contrapositive
+
+Since $`P \to Q \equiv \lnot Q \to \lnot P`$, you can assume $`\lnot Q`$ and derive $`\lnot P`$. Handy when $`\lnot Q`$ gives you more to hold on to.
+
+<Callout type="example" title="Proof by contrapositive">
+
+**Claim.** For an integer $`n`$, if $`n^2`$ is even, then $`n`$ is even.
+
+From $`n^2 = 2k`$ it's hard to say anything about $`n`$. So prove instead: if $`n`$ is odd, $`n^2`$ is odd.
+
+**Proof.** Let $`n = 2a + 1`$. Then $`n^2 = 4a^2 + 4a + 1 = 2(2a^2 + 2a) + 1`$, which is odd. ∎
+
+</Callout>
+
+### Proof by contradiction
+
+Assume the statement is false and derive something impossible, $`R \land \lnot R`$. A true assumption can't do that, so the statement holds.
+
+<Callout type="example" title="√2 is irrational">
+
+**Claim.** There are no integers $`p, q`$ with $`\sqrt 2 = p/q`$.
+
+**Proof.** Suppose there were, with $`p/q`$ in lowest terms. Then $`p^2 = 2q^2`$ is even, so $`p`$ is even (previous example): $`p = 2r`$. Then $`4r^2 = 2q^2`$, so $`q^2 = 2r^2`$ and $`q`$ is even too, and the fraction wasn't in lowest terms. ∎
+
+</Callout>
+
+### Counterexamples
+
+One counterexample disproves a "for all". No number of examples proves one.
+
+<Exercise id="euler-prime" answer={40} difficulty="medium"
+	mistakes={[{ answer: '41', why: '41 is a counterexample, but there is a smaller one.' }]}>
+
+Euler noticed that $`n^2 + n + 41`$ is prime for $`n = 0, 1, 2, 3, \ldots`$: you get 41, 43, 47, 53, 61, … What is the smallest whole number $`n \ge 0`$ that is a counterexample to "$`n^2 + n + 41`$ is prime for all $`n`$"?
+
+<Hint>
+
+Look for an $`n`$ that makes $`n^2 + n`$ a multiple of 41.
+
+</Hint>
+
+<Hint>
+
+At $`n = 40`$, $`n^2 + n = 40 \cdot 41`$.
+
+</Hint>
+
+<Solution>
+
+$`40^2 + 40 + 41 = 41 \cdot 41 = 1681`$, not prime. Every $`n`$ from 0 to 39 gives a prime, so the answer is 40. Forty confirming cases, and the claim is still false.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="proof-direct" difficulty="medium">
+
+Prove: if $`n`$ is an even integer, then $`n^2`$ is divisible by 4.
+
+<Hint>
+
+Write $`n = 2k`$ and square it.
+
+</Hint>
+
+<Solution>
+
+$`n = 2k`$, so $`n^2 = 4k^2`$, which is 4 times an integer. ∎
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="proof-contrapositive" difficulty="hard">
+
+Prove by contrapositive: for integers $`a`$ and $`b`$, if $`ab`$ is odd, then both $`a`$ and $`b`$ are odd.
+
+<Hint>
+
+By De Morgan, "not (both odd)" is "$`a`$ even or $`b`$ even".
+
+</Hint>
+
+<Hint>
+
+Handle the two cases separately.
+
+</Hint>
+
+<Solution>
+
+Contrapositive: if $`a`$ or $`b`$ is even, $`ab`$ is even.
+
+- $`a = 2k`$: then $`ab = 2(kb)`$ is even.
+- $`b = 2k`$: then $`ab = 2(ak)`$ is even.
+
+∎ That's a contrapositive with a **proof by cases** inside.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Tests are examples, not proofs">
+
+A passing unit test is one example. A failing one is a counterexample, and proves a bug. No pile of passing tests proves a function right for every input; that takes formal verification, where a computer checks every step of a proof about the program.
+
+</Callout>
+
+## What to remember
+
+- $`P \to Q`$ equals its contrapositive $`\lnot Q \to \lnot P`$, never its converse.
+- "$`P`$ only if $`Q`$" is $`P \to Q`$. To negate a quantifier, flip it and push the NOT in. Order matters.
+- Direct, contrapositive, contradiction, cases. One counterexample kills a "for all".
+
+Next: sets and Venn diagrams, which are logic in a different costume.

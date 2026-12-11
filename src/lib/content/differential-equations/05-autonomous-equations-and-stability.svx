@@ -1,0 +1,355 @@
+---
+title: Autonomous Equations and Stability
+description: Read the long-run behaviour of y' = f(y) without solving it, tipping points included.
+keywords: [autonomous equation, equilibrium, critical point, phase line, stable, unstable, semi-stable, linearisation, bifurcation, saddle-node, pitchfork, harvesting, tipping point, Allee effect]
+minutes: 40
+section: First-order equations
+prerequisites: [differential-equations/modelling-with-first-order-equations, differential-equations/separable-equations]
+warmup: ['differential-equations/separable-equations#sep-equilibria', 'differential-equations/modelling-with-first-order-equations#logistic-max-rate']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import PhaseLine from '#lib/demos/differential-equations/PhaseLine.svelte';
+</script>
+
+The cod off Newfoundland were fished for centuries. In 1992 the stock collapsed and the fishery was shut, and decades later it still hasn't fully recovered.
+
+You can see how that kind of tipping point happens with a first-order equation and a pencil, without ever solving the equation.
+
+## Equations that ignore the clock
+
+<Callout type="definition" title="Autonomous equation">
+
+A first-order ODE is *autonomous* if the right-hand side depends only on the unknown, not on time:
+
+```math
+\frac{dy}{dt} = f(y).
+```
+
+</Callout>
+
+Logistic growth, cooling in a room at fixed temperature and falling with drag are all autonomous. The law is the same today as tomorrow, and that buys two things.
+
+First, shift any solution in time and you get another: $`y(t - c)`$. Second, the sign of $`y'`$ depends only on $`y`$, so a solution can't turn round without hitting a value where $`f = 0`$, and for smooth $`f`$ it never reaches one in finite time. Every solution is constant or strictly monotone.
+
+## Equilibria and the phase line
+
+<Callout type="definition" title="Equilibrium">
+
+A number $`y^*`$ with $`f(y^*) = 0`$ is an *equilibrium* (or *critical point*, or *fixed point*). The constant function $`y(t) = y^*`$ is then a solution.
+
+</Callout>
+
+Between neighbouring equilibria $`f`$ keeps one sign, so solutions only go one way. Draw the $`y`$-axis, mark the equilibria, and put an arrow on each gap: up where $`f > 0`$, down where $`f < 0`$. That's the *phase line*.
+
+<Callout type="example" title="The logistic phase line">
+
+For $`y' = y(1 - y)`$ the equilibria are $`0`$ and $`1`$.
+
+- $`y < 0`$: $`f < 0`$, arrow down, away from 0.
+- $`0 < y < 1`$: $`f > 0`$, arrow up, towards 1.
+- $`y > 1`$: $`f < 0`$, arrow down, towards 1.
+
+Every positive start ends at 1. That's the whole long-run story.
+
+</Callout>
+
+<FadedExample title="Phase line for y' = 4 − y²">
+<Line answer={[-2, 2]} type="set" prompt="Equilibria (both, comma-separated):">$`4 - y^2 = 0`$ at $`y = -2`$ and $`y = 2`$.</Line>
+<Line answer={4} prompt="f(0) =">Between them $`f(0) = 4 > 0`$: arrow up.</Line>
+<Line answer={-5} prompt="f(3) =">Above 2, $`f(3) = -5 < 0`$: arrow down. Below −2 it's negative too.</Line>
+<Line>Arrows point into 2 and away from −2: $`y = 2`$ is stable, $`y = -2`$ unstable.</Line>
+</FadedExample>
+
+<Callout type="definition" title="Stability">
+
+An equilibrium $`y^*`$ is
+
+- *stable* (an attractor, or sink) if solutions starting near it approach it: arrows on both sides point towards it;
+- *unstable* (a repeller, or source) if arrows on both sides point away;
+- *semi-stable* if solutions approach from one side and leave on the other.
+
+</Callout>
+
+In the demo, the top panel is the graph of $`f(y)`$ and the bottom shows the solutions. Curves head for filled dots and flee hollow ones.
+
+<PhaseLine />
+
+<Exercise id="equilibria-set" params={{ a: { min: -3, max: 3, value: 1 }, b: { min: 1, max: 6, value: 3 } }} where="a < b and a != 0 and a + b != 0" answer={['a', 'b']} type="set" difficulty="easy"
+	mistakes={[{ answer: ['-a', '-b'], why: 'Check the signs: $(y - p)(y - q) = 0$ gives $y = p$ and $y = q$.' }]}>
+
+Find all equilibria of <M t={String.raw`y' = y^2 - {a + b}y + {a*b}`} />.
+
+<Hint>
+
+Factor the quadratic.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(y - {a})(y - {b}) = 0`} />, so <M t={String.raw`y^* = {a}`} /> and <M t={String.raw`y^* = {b}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="equilibria-stability" difficulty="easy">
+
+For $`y' = y^2 - 4y + 3`$, which statement is true?
+
+<Choice correct why="The parabola crosses the axis going down at 1 and going up at 3.">$`y = 1`$ is stable and $`y = 3`$ is unstable.</Choice>
+<Choice why="Reversed: an equilibrium is stable when $f$ goes from positive to negative through it, as at $y = 1$.">$`y = 1`$ is unstable and $`y = 3`$ is stable.</Choice>
+<Choice why="Between neighbouring equilibria the arrows point one way, so they can't both pull solutions in.">Both are stable.</Choice>
+<Choice why="Semi-stable needs $f$ to keep its sign through the equilibrium, but both roots here are simple, so $f$ changes sign.">Both are semi-stable.</Choice>
+
+<Hint>
+
+Check the sign of $`f`$ at $`y = 0`$, 2 and 4.
+
+</Hint>
+
+<Solution>
+
+$`f(0) = 3`$, $`f(2) = -1`$, $`f(4) = 3`$. Arrows point into 1 and out of 3.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="limit-sine" answer="pi" difficulty="medium"
+	mistakes={[{ answer: 0, why: 'Between $0$ and $\\pi$, $\\sin y > 0$, so $y$ increases away from 0.' }]}>
+
+Let $`y' = \sin y`$ with $`y(0) = 1`$. What is $`\lim_{t\to\infty} y(t)`$? Give an exact value.
+
+<Hint>
+
+Which two multiples of $`\pi`$ surround 1, and which way is the arrow between them?
+
+</Hint>
+
+<Solution>
+
+Between $`0`$ and $`\pi`$, $`\sin y > 0`$, so $`y`$ climbs and can't cross $`\pi`$. The limit is $`\pi`$.
+
+</Solution>
+
+</Exercise>
+
+## The derivative test
+
+Checking signs works, but the slope of $`f`$ at the equilibrium is quicker. Put $`y = y^* + u`$ with $`u`$ small; since $`f(y^*) = 0`$,
+
+```math
+u' = f(y^* + u) \approx f(y^*) + f'(y^*)\,u = f'(y^*)\,u.
+```
+
+So $`u(t) \approx u_0e^{f'(y^*)t}`$: plain exponential growth or decay.
+
+<Callout type="theorem" title="Linear stability test">
+
+Let $`y^*`$ be an equilibrium of $`y' = f(y)`$.
+
+- If $`f'(y^*) < 0`$, $`y^*`$ is stable, and small deviations decay like $`e^{-\lvert f'(y^*)\rvert t}`$.
+- If $`f'(y^*) > 0`$, $`y^*`$ is unstable.
+- If $`f'(y^*) = 0`$, the test is inconclusive; go back to the sign chart.
+
+</Callout>
+
+On the graph of $`f`$: stable where the curve crosses the axis going down, unstable going up. $`1/\lvert f'(y^*)\rvert`$ is the time constant for settling back.
+
+<Callout type="example" title="When the test is inconclusive">
+
+$`y' = y(y - 2)^2`$ has equilibria $`0`$ and $`2`$, with $`f'(y) = (y-2)^2 + 2y(y-2)`$.
+
+- $`f'(0) = 4 > 0`$: unstable.
+- $`f'(2) = 0`$: no verdict. But $`f > 0`$ on both sides of 2, so solutions arrive from below and leave above. Semi-stable.
+
+</Callout>
+
+<Exercise id="linearise-rate" params={{ c: [2, 6] }} answer="-c" difficulty="medium"
+	mistakes={[{ answer: 'c', why: 'Check the sign: the derivative of $-e^y$ is $-e^y$.' }, { answer: 'log(c)', why: 'That is the equilibrium $y^*$ itself. The question asks for the slope $f\'(y^*)$ there.' }]}>
+
+<M t={String.raw`y' = {c} - e^{y}`} /> has one equilibrium. Compute $`f'(y^*)`$ there.
+
+<Hint>
+
+The equilibrium solves <M t={String.raw`e^{y} = {c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y^* = \ln {c}`} /> and $`f'(y) = -e^{y}`$, so <M t={String.raw`f'(y^*) = -{c}`} />. Stable, with disturbances dying like <M t={String.raw`e^{-{c}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="classify-allee" difficulty="medium">
+
+Some species breed badly when they're too rare; that's the *Allee effect*. A model is $`y' = y(1 - y)(y - a)`$ with $`0 < a < 1`$. Classify the equilibria $`0`$, $`a`$ and $`1`$.
+
+<Choice why="Reversed. Just above 0 (below $a$) the factor $y - a$ is negative, so $f < 0$ and solutions fall back to 0.">0 unstable, $`a`$ stable, 1 unstable</Choice>
+<Choice correct why="That's the Allee threshold: below $a$ the population dies out.">0 stable, $`a`$ unstable, 1 stable</Choice>
+<Choice why="Semi-stable needs $f$ to keep its sign through 0, but $f$ changes sign there: positive below, negative above.">0 semi-stable, $`a`$ unstable, 1 stable</Choice>
+<Choice why="Between neighbouring stable equilibria there must be an unstable one: arrows can't point into both ends of a gap and also away from the middle.">all three are stable</Choice>
+
+<Hint>
+
+Check the sign of each factor on each interval, or try the "Allee effect" preset.
+
+</Hint>
+
+<Solution>
+
+Signs of $`f`$ from left to right: $`+, -, +, -`$. So 0 and 1 attract and $`a`$ repels. Fall below $`a`$ and the population dies out on its own.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sis-cold" params={{ N: { list: [500, 800, 1000, 1200, 2000], value: 1000 }, b: { list: [0.25, 0.3, 0.4, 0.5], value: 0.3 }, g: { list: [0.05, 0.1, 0.15], value: 0.1 } }} answer="N*(1 - g/b)" unit="students" difficulty="medium"
+	mistakes={[{ answer: 'N', why: 'That ignores the players who drop out; set the whole right-hand side to zero.' }]}>
+
+A playground craze spreads among the <P e="N" /> students of a school: players recruit friends who aren't playing, <P e="100*g" />% of players drop it each day, and those who drop it can be recruited again. The number playing obeys <M t={String.raw`I' = {b}\,I\left(1 - \dfrac{I}{{N}}\right) - {g}\,I`} /> ($`t`$ in days). If a few students start it, how many are playing in the long run?
+
+<Hint>
+
+Factor out $`I`$ to find the equilibria, then check which one is stable.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`I\left({b - g} - \tfrac{{b}}{{N}}\,I\right) = 0`} /> gives $`I = 0`$ or <M t={String.raw`I = {N}\left(1 - \tfrac{{g}}{{b}}\right) \approx {N*(1 - g/b)}`} digits={0} />. Here <M t={String.raw`f'(0) = {b - g} > 0`} />, so zero is unstable, and at the other equilibrium <M t={String.raw`f' = -{b - g} < 0`} />: stable. The craze never dies out: about <P e="N*(1 - g/b)" digits={0} /> students are playing at any time.
+
+</Solution>
+
+</Exercise>
+
+## Concavity for free
+
+Differentiate $`y' = f(y)`$ once more: $`y'' = f'(y)\,f(y)`$. Solutions bend the other way where $`f'(y) = 0`$, at the peaks and valleys of $`f`$. For the logistic curve that's the middle of the S, at $`K/2`$.
+
+<Exercise id="logistic-inflection" params={{ K: { list: [6, 8, 10, 12, 20, 50], value: 10 } }} answer="K/2" difficulty="easy"
+	mistakes={[{ answer: 'K', why: 'That is the stable equilibrium the curve levels off at. Inflection is where $f\'(y) = 0$.' }]}>
+
+At what $`y`$ do the S-shaped solutions of <M t={String.raw`y' = y(1 - y/{K})`} /> have their inflection point?
+
+<Hint>
+
+Inflection points sit where $`f'(y) = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f'(y) = 1 - 2y/{K} = 0`} /> at <M t={String.raw`y = {K/2}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Tipping points
+
+Back to the cod. Logistic growth with a fixed annual quota $`H`$:
+
+```math
+P' = rP\left(1 - \frac{P}{K}\right) - H.
+```
+
+The quota slides the parabola down. Pick "Logistic with harvesting" in the demo and raise $`h`$ slowly. Two equilibria, a healthy stable stock and an unstable threshold below it, creep together, merge at $`h = 1/4`$, and vanish. Past that, every population collapses, however big.
+
+A qualitative change from a smooth change in a parameter is a *bifurcation*. Two equilibria colliding and disappearing is a *saddle-node bifurcation*. The critical quota is the top of the parabola, $`H_c = rK/4`$, last lesson's maximum sustainable yield. Overshoot it and trimming the quota a little won't bring the healthy state back, because it no longer exists.
+
+<Callout type="tip" title="Bifurcation diagrams">
+
+Plot the equilibria against the parameter, solid where stable and dashed where unstable. For harvesting you get a sideways parabola, $`y^* = \tfrac12\left(1 \pm \sqrt{1 - 4h}\right)`$, ending at $`h = \tfrac14`$. The "Pitchfork" preset, $`y' = py - y^3`$, gives a pitchfork: one stable state for $`p < 0`$ splits into two at $`y = \pm\sqrt p`$ when $`p > 0`$.
+
+</Callout>
+
+<Exercise id="critical-harvest" params={{ r: { list: [0.2, 0.3, 0.4, 0.5, 0.6], value: 0.4 }, K: { list: [2000, 4000, 5000, 8000, 10000], value: 5000 } }} answer="r*K/4" unit="fish/year" difficulty="medium"
+	mistakes={[{ answer: 'r*K', why: 'The growth $rP(1 - P/K)$ peaks at $P = K/2$, not at $P = K$, where it is zero.' }, { answer: 'r*K/2', why: 'At $P = K/2$ the factor $1 - P/K$ is $\\tfrac12$ too. Did you leave it out?' }]}>
+
+A stock obeys <M t={String.raw`P' = {r}\,P\left(1 - \dfrac{P}{{K}}\right) - H`} />. What is the largest constant harvest $`H`$ it can survive?
+
+<Hint>
+
+Find the maximum of the unharvested parabola.
+
+</Hint>
+
+<Solution>
+
+The maximum is at <M t={String.raw`P = {K/2}`} />: <M t={String.raw`{r} \cdot {K/2} \cdot \tfrac12 = {r*K/4}`} /> fish per year.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="harvest-threshold" answer={1250} unit="fish" difficulty="hard"
+	mistakes={[{ answer: 3750, why: 'That is the healthy, stable equilibrium. The threshold is the other one.' }]}>
+
+A stock obeys $`P' = 0.4\,P\left(1 - \dfrac{P}{5000}\right) - 375`$, a fixed quota of 375 fish per year. Below which population does it collapse?
+
+<Steps>
+<Step answer={4687500}>Equilibria solve $`0.4P(1 - P/5000) = 375`$. Multiplied by $`12\,500`$ this is $`P^2 - 5000P + c = 0`$. What is $`c`$?</Step>
+<Step answer={[1250, 3750]} type="set">Solve it: which two populations are equilibria?</Step>
+<Step answer={3750}>Which of the two is stable? (Check the sign of $`P'`$ between them.)</Step>
+</Steps>
+
+<Hint>
+
+Solve $`0.4P(1 - P/5000) = 375`$; multiplying by $`12\,500`$ gives a tidy quadratic.
+
+</Hint>
+
+<Hint>
+
+$`P^2 - 5000P + 4\,687\,500 = 0`$.
+
+</Hint>
+
+<Solution>
+
+$`P = \dfrac{5000 \pm 2500}{2}`$, so 1250 or 3750. The upper one is stable and the lower one is the threshold: below 1250 fish the stock collapses.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pitchfork-explain" difficulty="hard">
+
+For $`y' = py - y^3`$, describe the equilibria and their stability for $`p < 0`$, $`p = 0`$ and $`p > 0`$, using the derivative test where you can. Then check with the "Pitchfork" preset.
+
+<Hint>
+
+$`py - y^3 = y(p - y^2)`$ and $`f'(y) = p - 3y^2`$.
+
+</Hint>
+
+<Solution>
+
+- $`p < 0`$: only $`y = 0`$, with $`f'(0) = p < 0`$: stable.
+- $`p = 0`$: still only 0. The test fails, but $`-y^3`$ pushes back from both sides, so it's stable, just slowly.
+- $`p > 0`$: $`0`$ becomes unstable ($`f'(0) = p`$), and $`\pm\sqrt p`$ are stable ($`f' = -2p`$).
+
+That's buckling: a column under growing load stays straight, then bows left or right.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Designing for stability">
+
+A thermostat is built so its set-point is a stable equilibrium with a steep negative $`f'(y^*)`$, which means a short time constant. Push $`f'`$ towards zero and the room takes ages to settle after you open a window.
+
+</Callout>
+
+## What to remember
+
+For $`y' = f(y)`$, find where $`f = 0`$ and draw arrows. $`f'(y^*) < 0`$ means stable, $`> 0`$ unstable, $`= 0`$ go back to the signs. Slide a parameter and equilibria can merge and vanish; that's a tipping point.
+
+Most equations can't be solved by hand at all. Next: Euler's method, which solves them by computer.

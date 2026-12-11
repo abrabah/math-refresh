@@ -1,0 +1,589 @@
+---
+title: Linear Systems and Gaussian Elimination
+description: One method that solves any linear system and tells you whether to expect zero, one or infinitely many answers.
+keywords: [linear system, system of equations, Gaussian elimination, Gauss-Jordan, row operations, augmented matrix, echelon form, reduced row echelon form, RREF, pivot, free variable, back substitution, consistent, inconsistent, homogeneous]
+minutes: 45
+section: Vectors & systems
+prerequisites: [foundations/systems-of-equations, linear-algebra/vectors]
+warmup: ['foundations/systems-of-equations#elimination-scale', 'linear-algebra/vectors#lin-comb-solve']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import TwoLineSystem from '#lib/demos/linear-algebra/TwoLineSystem.svelte';
+	import RowReductionStepper from '#lib/demos/linear-algebra/RowReductionStepper.svelte';
+	import ParallelBranchCircuit from '#lib/demos/linear-algebra/ParallelBranchCircuit.svelte';
+	import ThreePlanesCases from '#lib/demos/linear-algebra/ThreePlanesCases.svelte';
+</script>
+
+A 12-volt battery drives current through a 2 Ω resistor, which then splits into parallel branches of 3 Ω and 6 Ω. What flows in each wire?
+
+<ParallelBranchCircuit />
+
+Kirchhoff's laws give three equations in three currents:
+
+```math
+\begin{aligned}
+I_1 - I_2 - I_3 &= 0 &&\text{(current in = current out at the junction)}\\
+2I_1 + 3I_2 &= 12 &&\text{(voltage around the first loop)}\\
+3I_2 - 6I_3 &= 0 &&\text{(the two branches see the same voltage)}
+\end{aligned}
+```
+
+A real circuit board gives thousands of these, and the software that solves them runs on a method you can do with a pencil: *Gaussian elimination*.
+
+## Linear equations and their solutions
+
+A *linear equation* in $`x_1, \dots, x_n`$ looks like
+
+```math
+a_1x_1 + a_2x_2 + \cdots + a_nx_n = b,
+```
+
+with numbers for $`a_i`$ and $`b`$. No $`x^2`$, no $`xy`$. A *system* is several at once, and a *solution* satisfies all of them; the *solution set* is every solution.
+
+### The geometric picture
+
+With two unknowns, each equation is a line and a solution is a point on every line. Two lines cross once, run parallel, or coincide. Try to make all three happen below.
+
+<TwoLineSystem />
+
+With three unknowns, each equation is a plane. Three planes can meet at a point, like the corner of a room, or along a line, like pages at a book's spine, or nowhere.
+
+<ThreePlanesCases />
+
+That's the whole menu, in any dimension:
+
+<Callout type="theorem" title="Number of solutions">
+
+A system of linear equations has either
+
+- **no solution** (it is **inconsistent**),
+- **exactly one** solution, or
+- **infinitely many** solutions.
+
+Never exactly 2, or 17.
+
+</Callout>
+
+You'll prove it at the end. A system with at least one solution is *consistent*.
+
+<Exercise id="sys-2x2" answer={['s', 'r']} unit="km/h" difficulty="easy"
+	params={{ s: { min: 5, max: 12, value: 6 }, r: { min: 1, max: 4, value: 4 } }}
+	where="s > r + 1"
+	mistakes={[{ answer: ['r', 's'], why: "You've swapped them: going downstream the current adds to the boat's speed, so the boat is the faster one." }]}>
+
+A rowing boat does <P e="s + r" /> km/h downstream and <P e="s - r" /> km/h upstream. With $`x`$ the boat's speed in still water and $`y`$ the river's speed, that's <M t={'x + y = {s + r}'} /> and <M t={'x - y = {s - r}'} />. Solve, and type the answer as `x, y`.
+
+<Hint>
+
+Add the equations and $`y`$ disappears.
+
+</Hint>
+
+<Solution>
+
+<M t={'2x = {2*s}'} />, so <M t={'x = {s}'} /> and <M t={'y = {r}'} />: the crew rows at <P e="s" /> km/h against a <P e="r" /> km/h current.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-parallel" difficulty="easy">
+
+How many solutions does $`2x + 4y = 6`$, $`x + 2y = 5`$ have?
+
+<Choice correct why="Same left-hand side up to a factor 2, different right-hand sides: parallel lines.">None</Choice>
+<Choice why="Two lines meet once only if their slopes differ; doubling the second equation shows these have the same slope.">Exactly one</Choice>
+<Choice why="That needs the same line twice, but doubling the second equation gives 10 on the right, not 6.">Infinitely many</Choice>
+
+<Hint>
+
+Double the second equation and compare.
+
+</Hint>
+
+<Solution>
+
+Doubled, the second says $`2x + 4y = 10`$, while the first says 6. Same slope, different intercepts: parallel lines, no solution.
+
+</Solution>
+
+</Exercise>
+
+## Elimination: the idea
+
+Gaussian elimination is the school trick, adding a multiple of one equation to another to knock out an unknown, done in a fixed order. Three moves are allowed:
+
+<Callout type="definition" title="Elementary row operations">
+
+1. **Swap** two equations (rows): $`R_i \leftrightarrow R_j`$.
+2. **Scale** an equation by a **nonzero** number: $`R_i \to cR_i`$, $`c \ne 0`$.
+3. **Replace** an equation by itself plus a multiple of another: $`R_i \to R_i + cR_j`$.
+
+Each can be undone by another of the same kind, so the solution set never changes.
+
+</Callout>
+
+Why nonzero? Multiplying by 0 turns an equation into $`0 = 0`$. That throws information away for good, and can let in extra solutions.
+
+### The augmented matrix
+
+The numbers carry all the information, so line them up in a grid, a *matrix*, with the right-hand sides after a bar. That's the *augmented matrix*:
+
+```math
+\begin{aligned}
+x + y + z &= 6\\
+2x + y - z &= 1\\
+x - y + 2z &= 5
+\end{aligned}
+\qquad\longleftrightarrow\qquad
+\left[\begin{array}{rrr|r} 1 & 1 & 1 & 6\\ 2 & 1 & -1 & 1\\ 1 & -1 & 2 & 5 \end{array}\right].
+```
+
+One row per equation, one column per unknown.
+
+<Callout type="example" title="Elimination, step by step">
+
+The plan: zeros below the diagonal, one column at a time, then solve from the bottom.
+
+The top-left 1 is the first *pivot*. Use it to clear column 1:
+
+```math
+\xrightarrow[R_3 \to R_3 - R_1]{R_2 \to R_2 - 2R_1}
+\left[\begin{array}{rrr|r} 1 & 1 & 1 & 6\\ 0 & -1 & -3 & -11\\ 0 & -2 & 1 & -1 \end{array}\right]
+```
+
+Now $`-1`$ in row 2 is the pivot. Clear below it:
+
+```math
+\xrightarrow{R_3 \to R_3 - 2R_2}
+\left[\begin{array}{rrr|r} 1 & 1 & 1 & 6\\ 0 & -1 & -3 & -11\\ 0 & 0 & 7 & 21 \end{array}\right]
+```
+
+That staircase is *echelon form*. Read it back as equations and work upwards, which is *back substitution*:
+
+```math
+7z = 21 \Rightarrow z = 3, \qquad -y - 3(3) = -11 \Rightarrow y = 2, \qquad x + 2 + 3 = 6 \Rightarrow x = 1.
+```
+
+The planes meet at $`(1, 2, 3)`$. Check in the original equations: arithmetic slips are how this usually goes wrong.
+
+</Callout>
+
+<FadedExample title="Your turn: the same moves on a new system">
+<Line>Solve $`x + y + z = 3`$, $`2x + 3y + z = 6`$, $`x - y + 2z = 2`$. Clear column 1 with $`R_2 \to R_2 - 2R_1`$ and $`R_3 \to R_3 - R_1`$: $`\left[\begin{array}{rrr|r} 1 & 1 & 1 & 3\\ 0 & 1 & -1 & 0\\ 0 & -2 & 1 & -1 \end{array}\right]`$.</Line>
+<Line answer="2" prompt="To clear below the pivot 1 in row 2: R3 → R3 + c·R2 with c =">Use $`R_3 \to R_3 + 2R_2`$: $`\left[\begin{array}{rrr|r} 1 & 1 & 1 & 3\\ 0 & 1 & -1 & 0\\ 0 & 0 & -1 & -1 \end{array}\right]`$.</Line>
+<Line answer="1" prompt="Back substitution, last row first: z =">The last row says $`-z = -1`$, so $`z = 1`$.</Line>
+<Line>Then $`y - 1 = 0`$ gives $`y = 1`$, and $`x + 1 + 1 = 3`$ gives $`x = 1`$. The solution is $`(1, 1, 1)`$.</Line>
+</FadedExample>
+
+<Exercise id="sys-row-op" difficulty="easy">
+
+Which of these is **not** an allowed row operation?
+
+<Choice why="Adding any multiple of another row is allowed, even a large or negative one; subtract it again to undo.">$`R_2 \to R_2 - 5R_1`$</Choice>
+<Choice why="Swapping rows only reorders the equations, and swapping back undoes it.">$`R_1 \leftrightarrow R_3`$</Choice>
+<Choice correct>$`R_2 \to 0\cdot R_2`$</Choice>
+<Choice why="Scaling by a negative fraction is fine; only the scale factor 0 is banned.">$`R_3 \to -\tfrac12 R_3`$</Choice>
+
+<Hint>
+
+Which one can't be undone?
+
+</Hint>
+
+<Solution>
+
+Multiplying by 0 wipes out an equation for good. Scaling must be by a nonzero number.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-back-sub" answer={['a', 'b', 'c']} difficulty="easy"
+	params={{ a: { min: -3, max: 5, value: 3 }, b: { min: -3, max: 4, value: 1 }, c: { min: -3, max: 3, value: 2 } }}
+	where="c != 0">
+
+This augmented matrix is already in echelon form. Solve by back substitution and type the solution as `x, y, z`.
+
+<M t={String.raw`\left[\begin{array}{rrr|r} 1 & 2 & -1 & {a + 2*b - c}\\ 0 & 1 & 3 & {b + 3*c}\\ 0 & 0 & 2 & {2*c} \end{array}\right]`} display />
+
+<Hint>
+
+The last row says <M t={'2z = {2*c}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'z = {c}'} />, then <M t={'y + {3*c} = {b + 3*c}'} /> gives <M t={'y = {b}'} />, then <M t={'x + {2*b} - {c} = {a + 2*b - c}'} /> gives <M t={'x = {a}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-circuit" answer={[3, 2, 1]} unit="A" difficulty="medium">
+
+Solve the circuit equations $`I_1 - I_2 - I_3 = 0`$, $`2I_1 + 3I_2 = 12`$, $`3I_2 - 6I_3 = 0`$. Type the currents as `I1, I2, I3`.
+
+<ParallelBranchCircuit />
+
+<Hint>
+
+Write the augmented matrix, with 0 for missing unknowns, and start with $`R_2 \to R_2 - 2R_1`$.
+
+</Hint>
+
+<Hint>
+
+Then dividing row 3 by 3 and swapping it with row 2 keeps the numbers small.
+
+</Hint>
+
+<Solution>
+
+```math
+\left[\begin{array}{rrr|r} 1 & -1 & -1 & 0\\ 2 & 3 & 0 & 12\\ 0 & 3 & -6 & 0 \end{array}\right]
+\xrightarrow{R_2 - 2R_1}
+\left[\begin{array}{rrr|r} 1 & -1 & -1 & 0\\ 0 & 5 & 2 & 12\\ 0 & 3 & -6 & 0 \end{array}\right]
+\xrightarrow[R_2 \leftrightarrow R_3]{\frac13 R_3}
+\left[\begin{array}{rrr|r} 1 & -1 & -1 & 0\\ 0 & 1 & -2 & 0\\ 0 & 5 & 2 & 12 \end{array}\right]
+\xrightarrow{R_3 - 5R_2}
+\left[\begin{array}{rrr|r} 1 & -1 & -1 & 0\\ 0 & 1 & -2 & 0\\ 0 & 0 & 12 & 12 \end{array}\right]
+```
+
+$`I_3 = 1`$, $`I_2 = 2`$, $`I_1 = 3`$ A. Sanity check: 3 Ω and 6 Ω in parallel act like 2 Ω, so 12 V across 4 Ω gives 3 A.
+
+</Solution>
+
+</Exercise>
+
+## Echelon forms
+
+The first nonzero entry of each nonzero row is its *leading entry*, or *pivot*.
+
+<Callout type="definition" title="Row echelon form (REF)">
+
+A matrix is in **row echelon form** if
+
+1. all rows consisting entirely of zeros are at the bottom, and
+2. each pivot is strictly to the right of the pivot in the row above it (so all entries below a pivot are zero).
+
+It is in **reduced row echelon form (RREF)** if, in addition,
+
+3. every pivot equals 1, and
+4. each pivot is the only nonzero entry in its column.
+
+</Callout>
+
+```math
+\text{REF: }\left[\begin{array}{rrrr|r} \boxed{2} & 1 & -1 & 3 & 4\\ 0 & \boxed{5} & 2 & 0 & 1\\ 0 & 0 & 0 & \boxed{-3} & 6\\ 0 & 0 & 0 & 0 & 0 \end{array}\right]
+\qquad
+\text{RREF: }\left[\begin{array}{rrrr|r} \boxed{1} & 0 & 2 & 0 & 4\\ 0 & \boxed{1} & -1 & 0 & 1\\ 0 & 0 & 0 & \boxed{1} & 6\\ 0 & 0 & 0 & 0 & 0 \end{array}\right]
+```
+
+Reaching REF is *Gaussian elimination*. Carrying on to RREF, scaling pivots to 1 and clearing above them, is *Gauss–Jordan elimination*. Echelon forms aren't unique, but the RREF and the pivot positions are.
+
+Pick an example below, or type your own, and step through one row operation at a time.
+
+<RowReductionStepper />
+
+<Exercise id="sys-is-rref" difficulty="medium">
+
+Which matrix is in **reduced** row echelon form?
+
+<Choice why="A staircase isn't enough: in RREF every pivot is 1 and has zeros above it, and here the second pivot is 2 with a 2 above it.">$`\begin{bmatrix} 1 & 2 & 0 \\ 0 & 2 & 1 \end{bmatrix}`$</Choice>
+<Choice why="The pivots must step down to the right; here the lower row's pivot is to the left of the upper one's.">$`\begin{bmatrix} 0 & 1 & 3 \\ 1 & 0 & 2 \end{bmatrix}`$</Choice>
+<Choice correct why="Nonzero numbers are allowed in a column without a pivot.">$`\begin{bmatrix} 1 & 0 & 5 \\ 0 & 1 & -2 \end{bmatrix}`$</Choice>
+<Choice why="That's echelon form, but reduced also needs zeros above each pivot, and there's a 3 above the second one.">$`\begin{bmatrix} 1 & 3 & 0 \\ 0 & 1 & 4 \end{bmatrix}`$</Choice>
+
+<Hint>
+
+Check for pivots of 1, a staircase, and zeros above and below every pivot.
+
+</Hint>
+
+<Solution>
+
+The first has a pivot of 2 with a nonzero entry above it. The second's pivots go the wrong way. The fourth has a 3 above a pivot. The third passes; the 5 and −2 sit in a pivot-free column, which is allowed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-3x3" answer={['p', 'q', 'r']} difficulty="medium"
+	params={{ p: { min: -3, max: 4, value: 2 }, q: { min: -3, max: 3, value: -1 }, r: { min: -3, max: 4, value: 3 } }}
+	where="r != 0">
+
+Solve by elimination. Type the solution as `x, y, z`.
+
+<M t={String.raw`\begin{aligned} x + y + z &= {p + q + r}\\ 2x - y + z &= {2*p - q + r}\\ x + 3y - 2z &= {p + 3*q - 2*r} \end{aligned}`} display />
+
+<Hint>
+
+Start with $`R_2 \to R_2 - 2R_1`$ and $`R_3 \to R_3 - R_1`$.
+
+</Hint>
+
+<Hint>
+
+To dodge fractions, then use $`R_3 \to 3R_3 + 2R_2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\left[\begin{array}{rrr|r} 1 & 1 & 1 & {p + q + r}\\ 2 & -1 & 1 & {2*p - q + r}\\ 1 & 3 & -2 & {p + 3*q - 2*r} \end{array}\right] \to \left[\begin{array}{rrr|r} 1 & 1 & 1 & {p + q + r}\\ 0 & -3 & -1 & {-3*q - r}\\ 0 & 2 & -3 & {2*q - 3*r} \end{array}\right] \xrightarrow{R_3 \to 3R_3 + 2R_2} \left[\begin{array}{rrr|r} 1 & 1 & 1 & {p + q + r}\\ 0 & -3 & -1 & {-3*q - r}\\ 0 & 0 & -11 & {-11*r} \end{array}\right]`} display />
+
+<M t={'z = {r}'} />, then <M t={'y = {q}'} />, then <M t={'x = {p}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-coffee-blend" answer={['m', 'n', 'n']} unit="kg" difficulty="medium"
+	params={{ m: { min: 2, max: 8, value: 4 }, n: { min: 1, max: 4, value: 3 } }}>
+
+A roaster makes <P e="m + 2*n" /> kg of house blend from Brazilian beans at €10/kg, Colombian at €14/kg and Ethiopian at €20/kg. The beans cost €<P e="10*m + 34*n" money /> in total, and there is as much Colombian as Ethiopian. How many kg of each? Type them as `brazil, colombia, ethiopia`.
+
+<Hint>
+
+Three equations: total mass, total cost, and $`y = z`$ (or $`y - z = 0`$).
+
+</Hint>
+
+<Hint>
+
+Substitute $`y = z`$ into the other two to get two equations in $`x`$ and $`y`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'x + y + z = {m + 2*n}'} />, <M t={'10x + 14y + 20z = {10*m + 34*n}'} />, $`y = z`$. Then <M t={'x + 2y = {m + 2*n}'} /> and <M t={'10x + 34y = {10*m + 34*n}'} />. Subtract 10 times the first from the second: <M t={'14y = {14*n}'} />, so <M t={'y = z = {n}'} /> and <M t={'x = {m}'} /> kg. Check: <M t={'{10*m} + {14*n} + {20*n} = {10*m + 34*n}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Reading the solution set
+
+Once you're in echelon form the answer is sitting there. Pivot columns belong to *basic variables*. The rest belong to *free variables*, which can be anything.
+
+<Callout type="theorem" title="Existence and uniqueness">
+
+Row reduce the augmented matrix to echelon form.
+
+1. If some row reads $`[\,0\ \ 0\ \cdots\ 0 \mid b\,]`$ with $`b \ne 0`$, the system is **inconsistent**: that row says $`0 = b`$.
+2. Otherwise the system is consistent, and
+   - with **no free variables** the solution is **unique**;
+   - with **at least one free variable** there are **infinitely many** solutions, one for each choice of the free variables.
+
+</Callout>
+
+<Callout type="example" title="Infinitely many solutions">
+
+The stepper's "Infinitely many" example, $`x + 2y - z = 3`$, $`2x + 4y + z = 9`$, $`3x + 6y = 12`$, reduces to
+
+```math
+\left[\begin{array}{rrr|r} 1 & 2 & 0 & 4\\ 0 & 0 & 1 & 1\\ 0 & 0 & 0 & 0 \end{array}\right].
+```
+
+Pivots in columns 1 and 3, so $`y`$ is free. Call it $`s`$ and solve each row for its pivot: $`x = 4 - 2s`$, $`z = 1`$.
+
+```math
+\begin{bmatrix} x \\ y \\ z \end{bmatrix} = \begin{bmatrix} 4 \\ 0 \\ 1 \end{bmatrix} + s\begin{bmatrix} -2 \\ 1 \\ 0 \end{bmatrix}, \qquad s \in \mathbb R.
+```
+
+That's a [line](/learn/linear-algebra/lines-and-planes) in the form $`\mathbf p + s\,\mathbf d`$, and the three planes share it. This *parametric vector form* is how infinite solution sets are written.
+
+</Callout>
+
+<Callout type="example" title="No solution">
+
+For $`x + y + z = 2`$, $`x + 2y + 3z = 5`$, $`2x + 3y + 4z = 9`$, elimination produces $`[\,0\ \ 0\ \ 0 \mid 2\,]`$, which says $`0 = 2`$. The first two equations add up to $`2x + 3y + 4z = 7`$, so the third never stood a chance.
+
+</Callout>
+
+<Exercise id="sys-free-var" answer={['5 - 2*k', '3 + k', 'k']} difficulty="medium"
+	params={{ k: { list: [-3, -2, -1, 1, 2, 3, 4], value: 2 } }}
+	mistakes={[{ answer: ['5 + 2*k', '3 - k', 'k'], why: 'Moving the $z$ terms to the right-hand side flips their signs.' }]}>
+
+A system in $`x, y, z`$ has the reduced augmented matrix below. With the free variable $`z = t`$, find the solution for <M t={'t = {k}'} />. Type it as `x, y, z`.
+
+```math
+\left[\begin{array}{rrr|r} 1 & 0 & 2 & 5\\ 0 & 1 & -1 & 3\\ 0 & 0 & 0 & 0 \end{array}\right]
+```
+
+<Hint>
+
+Row 1 is $`x + 2z = 5`$ and row 2 is $`y - z = 3`$.
+
+</Hint>
+
+<Solution>
+
+$`x = 5 - 2t`$, $`y = 3 + t`$, $`z = t`$, so <M t={'t = {k}'} /> gives <M t={'({5 - 2*k}, {3 + k}, {k})'} />. The whole set is the line $`(5, 3, 0) + t\,(-2, 1, 1)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-k-inconsistent" answer="m*n" difficulty="medium"
+	params={{ m: { min: 2, max: 5, value: 2 }, n: { min: 2, max: 4, value: 2 } }}
+	mistakes={[{ answer: 'm', why: "Matching the $y$ coefficient isn't enough: the $x$ coefficients are in ratio $1 : {n}$, so the $y$ ones must be too." }]}>
+
+For which $`k`$ does <M t={'x + {m}y = 3'} />, <M t={'{n}x + ky = 5'} /> have **no** solution?
+
+<Hint>
+
+Do <M t={String.raw`R_2 \to R_2 - {n}R_1`} /> and look at what's left.
+
+</Hint>
+
+<Solution>
+
+The second row becomes <M t={String.raw`(k - {m*n})\,y = {5 - 3*n}`} />. At <M t={'k = {m*n}'} /> that's <M t={'0 = {5 - 3*n}'} />, and the lines are parallel. So <M t={'k = {m*n}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-wide" difficulty="medium">
+
+A system has 3 equations and 5 unknowns. Which outcomes are possible?
+
+<Choice why="A unique solution needs a pivot in every one of the 5 columns, but 3 rows hold at most 3 pivots.">Only a unique solution</Choice>
+<Choice why="With at most 3 pivots for 5 unknowns there are always free variables, so a consistent system can't have just one solution.">Unique solution or no solution</Choice>
+<Choice correct>No solution or infinitely many solutions</Choice>
+<Choice why="Uniqueness needs no free variables, impossible with 5 unknowns and at most 3 pivots.">Any of the three outcomes</Choice>
+
+<Hint>
+
+At most one pivot per row: how many of the 5 columns can have one?
+
+</Hint>
+
+<Solution>
+
+At most 3 pivots, so at least 2 free variables. Consistent means infinitely many; inconsistent is also possible. More unknowns than equations never gives a unique solution.
+
+</Solution>
+
+</Exercise>
+
+### Homogeneous systems
+
+A system with every right-hand side 0 is *homogeneous*. All zeros, the *trivial solution*, always works, so the question is whether there are others. There are exactly when there's a free variable.
+
+## Linear systems in the wild
+
+<Callout type="note" title="Elimination on a computer">
+
+Elimination on $`n`$ equations costs about $`\tfrac23 n^3`$ arithmetic operations, so a laptop does a 1000 × 1000 system in a fraction of a second. Real software also swaps in the largest available pivot in each column, called *partial pivoting*, because dividing by tiny numbers blows up rounding errors.
+
+</Callout>
+
+<Exercise id="sys-parabola" answer={['a0', 'b0', 'c0']} difficulty="medium"
+	params={{ a0: { min: 1, max: 6, value: 3 }, b0: { min: -3, max: 3, value: -1 }, c0: { min: 1, max: 3, value: 2 } }}
+	where="a0 != c0 and a0 + b0 + c0 > 0 and b0 + 3*c0 > 0"
+	mistakes={[{ answer: ['c0', 'b0', 'a0'], why: 'Here $a$ is the constant term and $c$ multiplies $x^2$; check the order.' }]}>
+
+A new podcast gets <P e="a0 + b0 + c0" />, <P e="a0 + 2*b0 + 4*c0" /> and <P e="a0 + 3*b0 + 9*c0" /> thousand downloads in months 1, 2 and 3. Find the parabola $`y = a + bx + cx^2`$ through <M t={'(1, {a0 + b0 + c0})'} />, <M t={'(2, {a0 + 2*b0 + 4*c0})'} /> and <M t={'(3, {a0 + 3*b0 + 9*c0})'} />. Enter $`a, b, c`$.
+
+<Hint>
+
+Each point gives one equation; <M t={'(2, {a0 + 2*b0 + 4*c0})'} /> gives <M t={'a + 2b + 4c = {a0 + 2*b0 + 4*c0}'} />.
+
+</Hint>
+
+<Hint>
+
+Subtract the first equation from the other two.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\left[\begin{array}{rrr|r} 1 & 1 & 1 & {a0 + b0 + c0}\\ 1 & 2 & 4 & {a0 + 2*b0 + 4*c0}\\ 1 & 3 & 9 & {a0 + 3*b0 + 9*c0} \end{array}\right] \to \left[\begin{array}{rrr|r} 1 & 1 & 1 & {a0 + b0 + c0}\\ 0 & 1 & 3 & {b0 + 3*c0}\\ 0 & 2 & 8 & {2*b0 + 8*c0} \end{array}\right] \xrightarrow{R_3 - 2R_2} \left[\begin{array}{rrr|r} 1 & 1 & 1 & {a0 + b0 + c0}\\ 0 & 1 & 3 & {b0 + 3*c0}\\ 0 & 0 & 2 & {2*c0} \end{array}\right]`} display />
+
+<M t={'c = {c0}'} />, <M t={'b = {b0}'} />, <M t={'a = {a0}'} />: <M t={'y = {a0} + {b0}x + {c0}x^2'} />. It predicts <P e="a0 + 4*b0 + 16*c0" /> thousand downloads in month 4, if the growth keeps its shape, which it rarely does for long.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-chemistry" answer={[1, 5, 3, 4]} difficulty="hard">
+
+Balance the burning of propane: $`x\,\mathrm{C_3H_8} + y\,\mathrm{O_2} \to z\,\mathrm{CO_2} + w\,\mathrm{H_2O}`$. Find the smallest positive whole numbers and enter them as `x, y, z, w`.
+
+<Steps>
+<Step answer={3}>Take $`x = 1`$. Counting carbon atoms, what is $`z`$?</Step>
+<Step answer={4}>Counting hydrogen atoms, what is $`w`$?</Step>
+<Step answer={5}>Now count oxygen atoms. What is $`y`$?</Step>
+</Steps>
+
+<Hint>
+
+One equation per element: carbon gives $`3x = z`$, hydrogen $`8x = 2w`$, oxygen $`2y = 2z + w`$.
+
+</Hint>
+
+<Hint>
+
+It's homogeneous with one free variable, so set $`x = 1`$.
+
+</Hint>
+
+<Solution>
+
+With $`x = 1`$: $`z = 3`$, $`w = 4`$, and $`2y = 10`$, so $`y = 5`$.
+
+```math
+\mathrm{C_3H_8} + 5\,\mathrm{O_2} \to 3\,\mathrm{CO_2} + 4\,\mathrm{H_2O}.
+```
+
+Every multiple $`(t, 5t, 3t, 4t)`$ balances too.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sys-two-solutions" difficulty="hard">
+
+Show that a linear system can't have exactly two solutions. If $`\mathbf p`$ and $`\mathbf q`$ are different solutions, show that every $`\mathbf p + t(\mathbf q - \mathbf p)`$ is a solution too.
+
+<Hint>
+
+Write each equation as $`\mathbf a\cdot\mathbf x = b`$, with $`\mathbf a`$ holding the coefficients.
+
+</Hint>
+
+<Hint>
+
+Distribute: $`\mathbf a\cdot(\mathbf p + t(\mathbf q - \mathbf p)) = \mathbf a\cdot\mathbf p + t(\mathbf a\cdot\mathbf q - \mathbf a\cdot\mathbf p)`$.
+
+</Hint>
+
+<Solution>
+
+For any equation $`\mathbf a\cdot\mathbf x = b`$ we have $`\mathbf a\cdot\mathbf p = \mathbf a\cdot\mathbf q = b`$, so
+
+```math
+\mathbf a\cdot\big(\mathbf p + t(\mathbf q - \mathbf p)\big) = \mathbf a\cdot\mathbf p + t\,(\mathbf a\cdot\mathbf q - \mathbf a\cdot\mathbf p) = b + t\,(b - b) = b.
+```
+
+Since $`\mathbf q - \mathbf p \ne \mathbf 0`$, each $`t`$ gives a different point. Two solutions drag the whole line through them along.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Zero, one or infinitely many: there's no fourth option. Row operations (swap, nonzero scale, add a multiple) never change the solutions, and they take you to echelon form.
+
+A row saying $`0 = b`$ with $`b \ne 0`$ means no solution. Otherwise free variables mean infinitely many, and none means exactly one.
+
+So far matrices have been bookkeeping. Next they become things you can add and multiply.

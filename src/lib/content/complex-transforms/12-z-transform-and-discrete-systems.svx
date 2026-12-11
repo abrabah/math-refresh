@@ -1,0 +1,557 @@
+---
+title: The z-Transform and Discrete Systems
+description: Laplace for sampled signals, where the unit circle replaces the imaginary axis.
+keywords: [z-transform, difference equation, discrete-time system, unit delay, digital filter, FIR, IIR, moving average, unit circle, stability, notch filter, inverse z-transform, sampling]
+minutes: 45
+section: Laplace & z-transforms
+prerequisites: [complex-transforms/transfer-functions-and-stability, complex-transforms/discrete-fourier-transform-and-fft, foundations/sequences-and-summation]
+warmup: ['complex-transforms/transfer-functions-and-stability#tf-poles', 'foundations/sequences-and-summation#infinite-third', 'complex-transforms/discrete-fourier-transform-and-fft#alias-7k']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, P, M, Steps, Step } from '#components';
+	import ZPlaneFilter from '#lib/demos/complex-transforms/ZPlaneFilter.svelte';
+	import DifferenceEquationBlocks from '#lib/demos/complex-transforms/DifferenceEquationBlocks.svelte';
+	import SPlaneToZPlane from '#lib/demos/complex-transforms/SPlaneToZPlane.svelte';
+</script>
+
+A phone's step counter reads a jittery accelerometer. The fix is a line of code run many times a second:
+
+```math
+y[n] = 0.9\,y[n-1] + 0.1\,x[n].
+```
+
+That one *difference equation* is a complete digital low-pass filter. But how do you pick its coefficients, and how do you know the output won't blow up?
+
+For continuous signals the Laplace transform answered both. For samples, the **z-transform** does, and almost everything carries over. The one change of scenery: the imaginary axis becomes the **unit circle**.
+
+## Discrete signals and the unit delay
+
+A *discrete-time signal* is a sequence $`x[n]`$, usually samples $`x(nT)`$ taken every $`T`$ seconds, at $`f_s = 1/T`$ ([the DFT and FFT](/learn/complex-transforms/discrete-fourier-transform-and-fft)). The *unit impulse* $`\delta[n]`$ is 1 at $`n = 0`$ and 0 elsewhere; the *unit step* $`u[n]`$ is 1 for $`n \ge 0`$.
+
+Every digital system is built from the **unit delay**, $`y[n] = x[n-1]`$: a register in hardware, a remembered variable in software. Delays, multipliers and adders together make a **difference equation**, the discrete cousin of a differential equation.
+
+<DifferenceEquationBlocks a="0.5" b="1" />
+
+<Callout type="example" title="Running a difference equation by hand">
+
+Take $`y[n] = 0.5\,y[n-1] + x[n]`$ with $`y[-1] = 0`$ and a single 1 at $`n = 0`$:
+
+| $`n`$ | $`x[n]`$ | $`y[n] = 0.5\,y[n-1] + x[n]`$ |
+| --- | --- | --- |
+| 0 | 1 | $`0 + 1 = 1`$ |
+| 1 | 0 | $`0.5`$ |
+| 2 | 0 | $`0.25`$ |
+| 3 | 0 | $`0.125`$ |
+
+The impulse response $`(0.5)^n`$ is the discrete $`e^{-at}`$. The output feeds back on itself, so it never quite stops: an **IIR** (infinite impulse response) filter.
+
+</Callout>
+
+## The z-transform
+
+<Callout type="definition" title="z-transform">
+
+The (one-sided) **z-transform** of a sequence $`x[n]`$ is
+
+```math
+X(z) = \mathcal{Z}\{x[n]\} = \sum_{n=0}^{\infty} x[n]\, z^{-n} = x[0] + x[1]z^{-1} + x[2]z^{-2} + \cdots,
+```
+
+where $`z`$ is complex. It converges for $`\lvert z\rvert > R`$ for some radius $`R`$: the **region of convergence** is the outside of a circle.
+
+</Callout>
+
+Read it as bookkeeping: the coefficient of $`z^{-n}`$ is the sample at time $`n`$, so $`z^{-1}`$ means "one sample later". A finite sequence is just a polynomial in $`z^{-1}`$:
+
+```math
+x = \{3, 0, -1, 2\} \quad\Longleftrightarrow\quad X(z) = 3 - z^{-2} + 2z^{-3}.
+```
+
+<Callout type="example" title="The geometric sequence">
+
+For $`x[n] = a^n`$, the sum is geometric with ratio $`az^{-1}`$:
+
+```math
+X(z) = \sum_{n=0}^\infty \left(a z^{-1}\right)^n = \frac{1}{1 - a z^{-1}} = \frac{z}{z - a}, \qquad \lvert z\rvert > \lvert a\rvert.
+```
+
+As with $`e^{at} \leftrightarrow \frac{1}{s-a}`$, one **pole**, at $`z = a`$. With $`a = 1`$ it's the step, $`\frac{z}{z-1}`$.
+
+</Callout>
+
+| $`x[n]`$, for $`n \ge 0`$ | $`X(z)`$ | ROC |
+| --- | --- | --- |
+| $`\delta[n]`$ | $`1`$ | all $`z`$ |
+| $`\delta[n - k]`$ | $`z^{-k}`$ | $`z \ne 0`$ |
+| $`u[n]`$ | $`\dfrac{z}{z-1}`$ | $`\lvert z\rvert > 1`$ |
+| $`a^n`$ | $`\dfrac{z}{z-a}`$ | $`\lvert z\rvert > \lvert a\rvert`$ |
+| $`n\,a^n`$ | $`\dfrac{az}{(z-a)^2}`$ | $`\lvert z\rvert > \lvert a\rvert`$ |
+| $`r^n\cos(\Omega_0 n)`$ | $`\dfrac{z(z - r\cos\Omega_0)}{z^2 - 2r\cos\Omega_0\, z + r^2}`$ | $`\lvert z\rvert > r`$ |
+| $`r^n\sin(\Omega_0 n)`$ | $`\dfrac{r\sin\Omega_0\, z}{z^2 - 2r\cos\Omega_0\, z + r^2}`$ | $`\lvert z\rvert > r`$ |
+
+The last two come from the geometric pair with $`a = re^{\pm i\Omega_0}`$ and Euler, just like the Laplace sine and cosine.
+
+<Exercise id="z-delay" params={{ k: { min: 2, max: 9, value: 3 } }} answer="z^(-k)" difficulty="easy"
+	mistakes={[{ answer: 'z^k', why: 'A delay is a negative power of $z$: the sample at time $n$ multiplies $z^{-n}$.' }]}>
+
+Find <M t={String.raw`\mathcal{Z}\{\delta[n-{k}]\}`} />, a single 1 at $`n = `$ <P e="k" />.
+
+<Hint>
+
+The coefficient of $`z^{-n}`$ is the sample at $`n`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`z^{-{k}}`} />: a <P e="k" />-sample delay.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-geometric" params={{ a: { min: 0.1, max: 0.9, step: 0.1, value: 0.5 } }} answer="z/(z-a)" domain={[1, 3]} difficulty="easy"
+	mistakes={[{ answer: '1/(z-a)', why: 'Check $n = 0$: the series starts with $x[0] = 1$, so the transform must tend to 1 for large $z$.' }, { answer: 'z/(z+a)', why: 'The pole of $a^n$ is at $z = +a$.' }]}>
+
+Find the z-transform of <M t={String.raw`x[n] = ({a})^n`} />, $`n \ge 0`$.
+
+<Hint>
+
+$`a^n \leftrightarrow \frac{z}{z-a}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{z}{z - {a}}`} />, for <M t={String.raw`\lvert z\rvert > {a}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-finite" params={{ b: { min: 1, max: 9, value: 2 }, c: { min: 1, max: 9, value: 3 } }} answer="1 + b/z + c/z^2" difficulty="easy"
+	mistakes={[{ answer: '1 + b*z + c*z^2', why: 'Later samples go with negative powers of $z$: $h[n]$ multiplies $z^{-n}$.' }]}>
+
+A short FIR filter has impulse response <M t={String.raw`h = \{1, {b}, {c}\}`} /> (that is, $`h[0] = 1`$, $`h[1] = `$ <P e="b" />, $`h[2] = `$ <P e="c" />, zero afterwards). Find $`H(z)`$.
+
+<Hint>
+
+Each $`h[n]`$ multiplies $`z^{-n}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`H(z) = 1 + {b}z^{-1} + {c}z^{-2}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Delay becomes multiplication by 1/z
+
+<Callout type="theorem" title="Shift (delay) property">
+
+With $`x[n] = 0`$ for $`n < 0`$,
+
+```math
+\mathcal{Z}\{x[n - k]\} = z^{-k}X(z).
+```
+
+Non-zero initial values add extra terms, e.g. $`\mathcal{Z}\{y[n-1]\} = z^{-1}Y(z) + y[-1]`$, as $`y(0)`$ did in $`\mathcal{L}\{y'\}`$.
+
+</Callout>
+
+The rest mirror Laplace:
+
+- **Linearity:** $`\mathcal{Z}\{ax[n] + by[n]\} = aX(z) + bY(z)`$.
+- **Scaling by a geometric:** $`\mathcal{Z}\{a^n x[n]\} = X(z/a)`$.
+- **Convolution:** $`\mathcal{Z}\{(x * h)[n]\} = X(z)H(z)`$, where $`(x*h)[n] = \sum_k x[k]h[n-k]`$.
+- **Final value:** $`\lim_{n\to\infty} x[n] = \lim_{z\to 1}(z - 1)X(z)`$, when the poles of $`(z-1)X(z)`$ are inside the unit circle.
+
+## Transfer functions of digital filters
+
+With zero initial conditions, every $`y[n-k]`$ becomes $`z^{-k}Y`$ and every $`x[n-k]`$ becomes $`z^{-k}X`$.
+
+<Callout type="example" title="From difference equation to H(z)">
+
+$`y[n] - 0.5\,y[n-1] = x[n]`$ becomes $`(1 - 0.5z^{-1})Y = X`$:
+
+```math
+H(z) = \frac{Y(z)}{X(z)} = \frac{1}{1 - 0.5z^{-1}} = \frac{z}{z - 0.5}.
+```
+
+Its inverse is $`(0.5)^n`$, the table we built by hand.
+
+</Callout>
+
+<Callout type="definition" title="Discrete transfer function">
+
+A difference equation $`\sum_{k=0}^{N} a_k\, y[n-k] = \sum_{k=0}^{M} b_k\, x[n-k]`$ (with $`a_0 = 1`$) has transfer function
+
+```math
+H(z) = \frac{b_0 + b_1 z^{-1} + \cdots + b_M z^{-M}}{1 + a_1 z^{-1} + \cdots + a_N z^{-N}},
+```
+
+the z-transform of the impulse response. With no feedback (all $`a_k = 0`$ for $`k \ge 1`$) the filter is **FIR** (finite impulse response): $`h[n] = b_n`$, which is zero after $`n = M`$. Otherwise it's usually **IIR**.
+
+</Callout>
+
+For poles and zeros, multiply top and bottom by the highest power of $`z`$.
+
+<Exercise id="z-run" params={{ a: { min: 0.2, max: 0.9, step: 0.1, value: 0.5 } }} answer={['1', 'a', 'a^2', 'a^3']} difficulty="easy"
+	mistakes={[{ answer: ['a', 'a^2', 'a^3', 'a^4'], why: 'At $n = 0$ the impulse itself arrives: $y[0] = 0 + x[0]$.' }]}>
+
+Without the z-transform: run <M t={String.raw`y[n] = {a}\,y[n-1] + x[n]`} /> with $`y[-1] = 0`$ for the impulse input $`x[n] = \delta[n]`$, and enter $`y[0], y[1], y[2], y[3]`$.
+
+<Hint>
+
+$`y[0] = 1`$, and after that $`x[n] = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1,\ {a},\ {a^2},\ {a^3}`} />: each sample is <P e="a" /> times the one before.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-tf" params={{ p: { min: 0.1, max: 0.9, step: 0.1, value: 0.8 } }} answer="(z+1)/(z-p)" domain={[1, 3]} difficulty="medium"
+	mistakes={[{ answer: '(z+1)/(z+p)', why: 'The left side transforms to $(1 - {p}z^{-1})Y$: keep its minus sign.' }, { answer: '(z-p)/(z+1)', why: 'Upside down: the input side goes on top.' }]}>
+
+Find $`H(z)`$ for <M t={String.raw`y[n] - {p}\,y[n-1] = x[n] + x[n-1]`} />, written as a ratio of polynomials in $`z`$.
+
+<Hint>
+
+<M t={String.raw`(1 - {p}z^{-1})Y = (1 + z^{-1})X`} />, then multiply top and bottom by $`z`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`H(z) = \frac{1 + z^{-1}}{1 - {p}z^{-1}} = \frac{z + 1}{z - {p}}`} display />
+
+Pole at <P e="p" />, zero at $`-1`$.
+
+</Solution>
+
+</Exercise>
+
+## Stability: the unit circle
+
+A pole at $`z = a`$ puts $`a^n`$ in the impulse response: decaying if $`\lvert a\rvert < 1`$, growing if $`\lvert a\rvert > 1`$. A complex pole $`re^{i\Omega_0}`$ gives $`r^n\cos(\Omega_0 n + \phi)`$, an oscillation inside an $`r^n`$ envelope.
+
+<Callout type="theorem" title="Stability of discrete systems">
+
+A causal discrete LTI system with a rational transfer function is BIBO stable if and only if **all its poles lie strictly inside the unit circle**, $`\lvert p_k\rvert < 1`$.
+
+</Callout>
+
+FIR filters have every pole at $`z = 0`$, so they can't go unstable. That alone makes them popular.
+
+Why a circle? Sample $`e^{st}`$ every $`T`$ and you get $`(e^{sT})^n`$, a geometric sequence with ratio $`z = e^{sT}`$. That map links the two worlds:
+
+| s-plane (continuous) | z-plane (discrete) |
+| --- | --- |
+| left half-plane, $`\operatorname{Re}\, s < 0`$ | inside the unit circle |
+| imaginary axis, $`s = i\omega`$ | unit circle, $`z = e^{i\omega T}`$ |
+| right half-plane | outside the unit circle |
+| $`s = 0`$ (DC) | $`z = 1`$ |
+
+A continuous pole at $`-a`$ lands at $`e^{-aT}`$: the faster the decay, the nearer the origin.
+
+<SPlaneToZPlane />
+
+<Exercise id="z-stable" difficulty="medium">
+
+Which digital filter is stable?
+
+<Choice why="The pole at 1.1 is outside the unit circle, so $(1.1)^n$ grows. Left half-plane thinking doesn't apply here.">$`H(z) = \dfrac{1}{z - 1.1}`$</Choice>
+<Choice why="Poles at $\pm i$ have modulus exactly 1: on the circle, so it rings forever.">$`H(z) = \dfrac{z}{z^2 + 1}`$</Choice>
+<Choice correct why="Poles $\frac12 \pm \frac12 i$ have modulus about 0.707; the zeros on the circle don't matter.">$`H(z) = \dfrac{z^2 - 1}{z^2 - z + 0.5}`$</Choice>
+<Choice why="One pole at 0.5 is fine, but the other at $-2$ is outside the circle. Every pole must be inside.">$`H(z) = \dfrac{z}{(z - 0.5)(z + 2)}`$</Choice>
+
+<Hint>
+
+Check the poles' moduli; $`z^2 - z + 0.5 = 0`$ gives $`z = \frac{1 \pm i}{2}`$.
+
+</Hint>
+
+<Solution>
+
+- $`1.1`$: outside, unstable.
+- $`\pm i`$: on the circle, rings forever.
+- $`\frac{1}{2} \pm \frac{1}{2}i`$, modulus about 0.707: stable. Zeros on the circle are harmless.
+- $`-2`$: outside, unstable.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-map" params={{ a: { list: [100, 20, 50, 200], value: 100 }, T: { list: [1, 0.5, 2], value: 1 } }} where="a*T <= 200" answer="e^(-a*T/1000)" difficulty="medium"
+	mistakes={[{ answer: 'e^(-a*T)', why: 'Put $T$ in seconds before computing $e^{sT}$.' }]}>
+
+An analogue sensor has a pole at <M t={String.raw`s = -{a}`} /> (time constant <P e="1000/a" /> ms). A digital model samples it with $`T = `$ <P e="T" /> ms. Where is the corresponding pole in the z-plane?
+
+<Hint>
+
+$`z = e^{sT}`$ with <M t={String.raw`T = {T/1000}`} /> s.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`e^{-{a*T/1000}} \approx {e^(-a*T/1000)}`} digits={4} />: inside, and near 1 because the sensor is slow next to the sampling rate.
+
+</Solution>
+
+</Exercise>
+
+## Frequency response: walking round the unit circle
+
+Feed in $`x[n] = e^{i\Omega n}`$, with $`\Omega = \omega T = 2\pi f/f_s`$ in radians per sample. Out comes $`H(e^{i\Omega})\,e^{i\Omega n}`$. So
+
+```math
+\text{frequency response} = H(z) \text{ evaluated on the unit circle, } z = e^{i\Omega}.
+```
+
+$`z = 1`$ is DC and $`z = -1`$ is the Nyquist frequency $`f_s/2`$. Go further and you come round the circle again, which is aliasing ([the DFT lesson](/learn/complex-transforms/discrete-fourier-transform-and-fft)) seen from a new angle.
+
+<Callout type="key" title="The geometric picture">
+
+Write $`H(z) = g\dfrac{(z - q_1)(z - q_2)}{(z - p_1)(z - p_2)}`$. Then
+
+```math
+\lvert H(e^{i\Omega})\rvert = g\,\frac{\text{(distance from } e^{i\Omega} \text{ to each zero, multiplied)}}{\text{(distance from } e^{i\Omega} \text{ to each pole, multiplied)}}.
+```
+
+Walk round the circle: the gain dips near a zero (to exactly 0 if the zero is on the circle) and peaks near a pole. Filter design is placing poles and zeros.
+
+</Callout>
+
+The demo is a second-order filter at $`f_s = 8`$ kHz, set up as a **notch**: zeros on the circle at $`\Omega = \pi/4`$ (1 kHz) kill that frequency, and poles at radius 0.95 just inside keep the notch narrow. Move the green test point and watch the dashed distances. Then drag the pole towards the circle (narrower notch, longer ringing), try **Resonator**, and finally **Unstable**.
+
+<ZPlaneFilter />
+
+<Exercise id="z-ma-gain" answer={[1, 0]} difficulty="medium"
+	mistakes={[{ answer: [0, 1], why: 'DC is $z = 1$ and Nyquist is $z = -1$; you have them swapped.' }]}>
+
+A weather station logs the average of each hourly temperature reading and the one before, $`y[n] = \frac{1}{2}(x[n] + x[n-1])`$, so $`H(z) = \frac{1}{2}(1 + z^{-1})`$. Enter its gain $`\lvert H\rvert`$ at DC ($`\Omega = 0`$) and at the Nyquist frequency ($`\Omega = \pi`$).
+
+<Hint>
+
+DC is $`z = 1`$, Nyquist is $`z = -1`$.
+
+</Hint>
+
+<Solution>
+
+$`H(1) = 1`$ and $`H(-1) = 0`$. The slow daily rise and fall passes untouched, while a faulty sensor that reads alternately 0.3 °C high and 0.3 °C low vanishes completely: a gentle low-pass with a zero at $`-1`$.
+
+</Solution>
+
+</Exercise>
+
+The $`N`$-point moving average has gain $`\left\lvert\frac{\sin(N\Omega/2)}{N\sin(\Omega/2)}\right\rvert`$. Its $`N-1`$ zeros are the $`N`$th roots of unity other than 1, and they show up as the dips.
+
+<FunctionPlot
+	fns={[{ fn: 'abs(sin(N*x/2)/(N*sin(x/2)))', label: '|H(e^{iΩ})|' }]}
+	params={{ N: { min: 1, max: 10, value: 4, step: 1 } }}
+	bbox={[-0.1, 1.15, 3.3, -0.1]}
+	caption="Gain of the N-point moving average for Ω from 0 to π (Nyquist). Longer averages cut harder."
+/>
+
+<Exercise id="z-notch" answer={[1, -1.41421, 1]} difficulty="hard"
+	mistakes={[{ answer: [1, 1.41421, 1], why: 'Check the sign of the middle term: expanding $(z - e^{i\\Omega_0})(z - e^{-i\\Omega_0})$ subtracts both roots.' }]}>
+
+Hum at 1 kHz must be removed from audio sampled at $`f_s = 8`$ kHz. Put a pair of zeros on the unit circle at that frequency. The numerator of the filter is $`z^2 + b_1 z + b_2`$. Enter the coefficients $`1, b_1, b_2`$.
+
+<Steps>
+<Step answer="pi/4">What digital frequency $`\Omega_0`$ (radians per sample) is 1 kHz at $`f_s = 8`$ kHz?</Step>
+<Step answer="sqrt(2)">What is $`e^{i\Omega_0} + e^{-i\Omega_0}`$, the sum of the two zeros?</Step>
+</Steps>
+
+<Hint>
+
+$`\Omega_0 = 2\pi\cdot\frac{1000}{8000} = \frac{\pi}{4}`$, so the zeros are $`e^{\pm i\pi/4}`$.
+
+</Hint>
+
+<Hint>
+
+$`(z - e^{i\Omega_0})(z - e^{-i\Omega_0}) = z^2 - 2\cos\Omega_0\, z + 1`$.
+
+</Hint>
+
+<Solution>
+
+```math
+(z - e^{i\pi/4})(z - e^{-i\pi/4}) = z^2 - 2\cos\tfrac{\pi}{4}\,z + 1 = z^2 - \sqrt{2}\,z + 1,
+```
+
+so $`1, -\sqrt 2, 1`$. Alone it's a wide notch; poles at $`0.95e^{\pm i\pi/4}`$ narrow it, as in the demo.
+
+</Solution>
+
+</Exercise>
+
+## Inverse z-transform and difference equations
+
+Partial fractions again, with one twist: expand $`\frac{X(z)}{z}`$, because the table entries look like $`\frac{z}{z-a}`$.
+
+<Callout type="example" title="Step response of a first-order filter">
+
+Step into $`H(z) = \frac{z}{z - 0.5}`$: with $`X(z) = \frac{z}{z-1}`$,
+
+```math
+Y(z) = \frac{z^2}{(z-1)(z-0.5)}, \qquad \frac{Y(z)}{z} = \frac{z}{(z-1)(z-0.5)} = \frac{A}{z-1} + \frac{B}{z - 0.5}.
+```
+
+Cover-up: $`A = 2`$, $`B = -1`$. Multiply back by $`z`$:
+
+```math
+Y(z) = \frac{2z}{z-1} - \frac{z}{z-0.5} \quad\Longrightarrow\quad y[n] = 2 - (0.5)^n.
+```
+
+That gives 1, 1.5, 1.75, …, settling at 2, which is the DC gain $`H(1)`$.
+
+</Callout>
+
+<FadedExample title="Step response of z/(z − 0.2)">
+<Line>With $`X(z) = \frac{z}{z-1}`$: $`\frac{Y(z)}{z} = \frac{z}{(z-1)(z-0.2)} = \frac{A}{z-1} + \frac{B}{z-0.2}`$.</Line>
+<Line answer="1.25" prompt="A (cover up z − 1, set z = 1) =">$`A = \frac{1}{1 - 0.2} = 1.25`$.</Line>
+<Line answer="-0.25" prompt="B (cover up z − 0.2, set z = 0.2) =">$`B = \frac{0.2}{0.2 - 1} = -0.25`$.</Line>
+<Line>Multiply back by $`z`$: $`Y(z) = \frac{1.25z}{z-1} - \frac{0.25z}{z-0.2}`$, so $`y[n] = 1.25 - 0.25(0.2)^n`$, settling at $`H(1) = 1.25`$.</Line>
+</FadedExample>
+
+<Exercise id="z-inverse" params={{ a: { list: [0.5, 0.2, 0.75, 0.8], value: 0.5 } }} answer="(1 - a^n)/(1 - a)" vars={['n']} difficulty="hard">
+
+Find $`x[n]`$ for <M t={String.raw`X(z) = \dfrac{z}{(z-1)(z-{a})}`} />. Give a formula in $`n`$.
+
+<Steps>
+<Step answer="1/(1-a)">Write <M t={String.raw`\frac{X(z)}{z} = \frac{A}{z-1} + \frac{B}{z-{a}}`} />. What is $`A`$?</Step>
+<Step answer="-1/(1-a)">And $`B`$?</Step>
+</Steps>
+
+<Hint>
+
+Expand $`\frac{X(z)}{z}`$ by cover-up, then multiply by $`z`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{X(z)}{z} = \frac{{1/(1-a)}}{z - 1} - \frac{{1/(1-a)}}{z - {a}} \quad\Longrightarrow\quad x[n] = {1/(1-a)}\big(1 - ({a})^n\big)`} display digits={4} />
+
+Long division gives <M t={String.raw`0 + z^{-1} + {1+a}z^{-2} + \cdots`} />, which matches.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-smoother" params={{ p: { min: 0.8, max: 0.95, step: 0.05, value: 0.9 }, N: { min: 5, max: 20, value: 10 } }} answer="1 - p^(N+1)" difficulty="medium"
+	mistakes={[{ answer: '1 - p^N', why: 'Off by one: $y[0]$ already holds one step, so count the samples from $n = 0$.' }]}>
+
+A phone's step counter smooths its accelerometer with <M t={String.raw`y[n] = {p}\,y[n-1] + {1-p}\,x[n]`} />, $`y[-1] = 0`$. You tilt the phone and the raw reading jumps to a new steady value, a unit step $`x[n] = 1`$ for $`n \ge 0`$. What is <M t={String.raw`y[{N}]`} />, the filtered reading as a fraction of the true jump?
+
+<Hint>
+
+Partial fractions on $`Y(z)/z`$, or spot the pattern <M t={String.raw`{1-p}, {1-p^2}, {1-p^3}, \ldots`} digits={4} />
+
+</Hint>
+
+<Hint>
+
+Cover-up on <M t={String.raw`\frac{Y(z)}{z} = \frac{{1-p}z}{(z-{p})(z-1)}`} /> at $`z = 1`$ and <M t={String.raw`z = {p}`} />.
+
+</Hint>
+
+<Solution>
+
+The cover-up gives $`A = 1`$, <M t={String.raw`B = -{p}`} />, so <M t={String.raw`y[n] = 1 - {p}^{n+1}`} /> and
+
+<M t={String.raw`y[{N}] = 1 - {p}^{{N+1}} \approx {1-p^(N+1)}`} display digits={4} />
+
+<P e="N" /> samples in, the filter still reports only <P e="100*(1-p^(N+1))" digits={0} />% of the jump. A pole near 1 makes a smooth but slow filter, which is the price of killing jitter.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-dosing" params={{ f: { list: [50, 25, 30, 40], value: 50 }, D: { list: [100, 50, 80, 120], value: 100 } }} answer={['D*(1 - (1 - f/100)^4)/(f/100)', 'D/(f/100)']} unit="mg" difficulty="medium"
+	mistakes={[{ answer: ['D*(1 - (1 - f/100)^3)/(f/100)', 'D/(f/100)'], why: 'Off by one: counting from $n = 0$, the 4th dose is $n = 3$, and $a[0]$ is already one dose.' }]}>
+
+Each week you change <P e="f" />% of the water in a planted aquarium, which removes <P e="f" />% of the plant fertiliser in it, then add <P e="D" /> mg of fertiliser. Just after dose $`n`$ (counting from $`n = 0`$) the amount in the tank is <M t={String.raw`a[n] = {1-f/100}\,a[n-1] + {D}`} />, with $`a[-1] = 0`$. Enter the amount just after the 4th dose ($`n = 3`$) and the long-run amount just after a dose.
+
+<Hint>
+
+The filter is <M t={String.raw`H(z) = \frac{z}{z - {1-f/100}}`} /> driven by a step of height <P e="D" />; the long run is <M t={String.raw`{D}\,H(1)`} />.
+
+</Hint>
+
+<Solution>
+
+With <M t={String.raw`q = {1-f/100}`} />, the step response of $`\frac{z}{z-q}`$ is $`\frac{1 - q^{n+1}}{1-q}`$, so <M t={String.raw`a[3] = {D}\cdot\frac{1 - {1-f/100}^4}{{f/100}} \approx {D*(1 - (1 - f/100)^4)/(f/100)}`} digits={1} /> mg, and the fertiliser builds up towards <M t={String.raw`\frac{{D}}{{f/100}} = {D/(f/100)}`} digits={1} /> mg, <P e="100/f" digits={2} /> times a single dose. The weekly water change is what stops it piling up any higher.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="z-savings" difficulty="easy">
+
+A credit card charges 0.5 % interest a month and you spend another £100 on it at the end of each month without paying anything back: $`b[n] = 1.005\,b[n-1] + 100`$. Viewed as a digital filter from spending to debt, is it stable?
+
+<Choice why="Positive coefficients prove nothing for a discrete system: what matters is where the pole is.">Yes: every coefficient is positive</Choice>
+<Choice why="The interest rate isn't the pole: the feedback coefficient 1.005 is.">Yes: the pole is at $`z = 0.005`$, close to the origin</Choice>
+<Choice correct>No: the pole is at $`z = 1.005`$, just outside the unit circle</Choice>
+<Choice why="That would need a coefficient of exactly 1, as with no interest at all.">Only marginally: the pole is exactly on the unit circle</Choice>
+
+<Hint>
+
+$`H(z) = \frac{1}{1 - 1.005z^{-1}}`$. Where is the pole?
+
+</Hint>
+
+<Solution>
+
+$`H(z) = \frac{z}{z - 1.005}`$, a pole at $`1.005`$. Bounded spending gives an unbounded debt: compound interest is an unstable system, which is why unpaid card debt runs away.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Going digital">
+
+An industrial oven's PID temperature controller runs as a difference equation every few milliseconds. To convert an analogue design, engineers often use the *bilinear (Tustin) transform* $`s \approx \frac{2}{T}\frac{z-1}{z+1}`$, which maps the left half-plane exactly onto the inside of the unit circle.
+
+</Callout>
+
+<Exercise id="z-explain" difficulty="medium">
+
+Explain in your own words why a digital filter with a pole outside the unit circle is unusable, even if its magnitude response looks fine on paper. (The lesson's z-plane demo has an "Unstable" preset to try.)
+
+<Hint>
+
+What does $`p^n`$ do when $`\lvert p\rvert > 1`$, and does an unstable filter ever reach a steady state?
+
+</Hint>
+
+<Solution>
+
+A pole at $`p`$ puts a term like $`p^n`$ in the impulse response. With $`\lvert p\rvert = 1.05`$ it's grown about 130-fold after 100 samples and $`10^{21}`$-fold after 1000. A single click or rounding error excites it, so the output overflows within a fraction of a second. $`H(e^{i\Omega})`$ describes a steady state the filter never reaches. In the demo, the impulse response leaves the chart.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`X(z) = \sum x[n]z^{-n}`$; a delay of $`k`$ samples is $`z^{-k}`$, and $`a^n \leftrightarrow \frac{z}{z-a}`$.
+- Stable means every pole strictly inside the unit circle. FIR filters always are.
+- $`z = e^{sT}`$ maps the s-plane's left half inside the circle.
+- The frequency response is $`H`$ on the circle: zeros near it carve dips, poles near it raise peaks.
+
+That's the module. One idea, the complex exponential, took you from $`e^{i\theta}`$ on a circle to the filters and controllers running in the devices around you.

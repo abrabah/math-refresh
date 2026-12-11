@@ -1,0 +1,521 @@
+---
+title: Continuity
+description: Graphs you can draw without lifting the pen, and the theorem that turns that into a root finder.
+keywords: [continuity, continuous function, discontinuity, removable, jump, infinite, piecewise, intermediate value theorem, IVT, bisection method, root finding]
+minutes: 35
+section: Limits & continuity
+prerequisites: [calculus/computing-limits, calculus/limits-intuitively, calculus/limits-at-infinity]
+warmup: ['calculus/limits-intuitively#piecewise-left', 'calculus/computing-limits#factor-1', 'foundations/functions#piecewise-eval']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import DiscontinuityGallery from '#lib/demos/calculus/DiscontinuityGallery.svelte';
+	import IVTLevelExplorer from '#lib/demos/calculus/IVTLevelExplorer.svelte';
+</script>
+
+At 6 am the thermometer outside your window read 8 °C. At 2 pm it read 20 °C. Was there a moment in between when it read *exactly* 15 °C?
+
+Of course: temperature doesn't teleport. That idea, made precise, is *continuity*, and it ends up solving equations for you.
+
+## The definition
+
+Informally: you can draw the graph without lifting your pen. With [limits](/learn/calculus/limits-intuitively): near $`a`$, the function heads for the value it actually has at $`a`$.
+
+<Callout type="definition" title="Continuity at a point">
+
+A function $`f`$ is *continuous at* $`a`$ if
+
+```math
+\lim_{x\to a} f(x) = f(a).
+```
+
+That's three conditions in one line:
+
+1. $`f(a)`$ is defined,
+2. $`\lim_{x\to a} f(x)`$ exists,
+3. the two are equal.
+
+If any fails, $`f`$ is *discontinuous* at $`a`$.
+
+</Callout>
+
+*Continuous on an interval* means continuous at every point of it. At the ends of $`[a, b]`$ we only ask for one side: $`\lim_{x\to a^+} f(x) = f(a)`$ and $`\lim_{x\to b^-} f(x) = f(b)`$. Continuous on its whole domain? Then just *continuous*.
+
+<Callout type="example" title="Checking the three conditions">
+
+Is $`f(x) = \begin{cases} x^2 & x \lt 1 \\ 2x - 1 & x \ge 1\end{cases}`$ continuous at $`x = 1`$?
+
+1. $`f(1) = 2(1) - 1 = 1`$. Defined.
+2. $`\lim_{x\to1^-} f(x) = 1^2 = 1`$ and $`\lim_{x\to1^+}f(x) = 2(1) - 1 = 1`$. Both one-sided limits equal 1, so $`\lim_{x\to1}f(x) = 1`$.
+3. $`\lim_{x\to1}f(x) = 1 = f(1)`$. ✓
+
+The two pieces meet exactly, so yes.
+
+</Callout>
+
+## Kinds of discontinuity
+
+There are four ways to break a graph. Click through the first three; the table has all four.
+
+<DiscontinuityGallery />
+
+| Type | What happens | Example at $`x = 2`$ | Can it be repaired? |
+| --- | --- | --- | --- |
+| Removable | the limit exists, but $`f(a)`$ is missing or different | $`\frac{x^2 - 4}{x - 2}`$ | yes: redefine $`f(a)`$ to be the limit |
+| Jump | one-sided limits exist but differ | a step function | no |
+| Infinite | $`f`$ blows up to $`\pm\infty`$ | $`\frac{1}{(x-2)^2}`$ | no |
+| Oscillating | $`f`$ wiggles without settling | $`\sin\frac{1}{x-2}`$ | no |
+
+<Callout type="example" title="Repairing a removable discontinuity">
+
+$`f(x) = \dfrac{x^2 - 4}{x - 2}`$ is undefined at 2, but its limit there is $`\lim_{x\to2}(x + 2) = 4`$. Set the value at 2 to 4 and you have $`x + 2`$, continuous everywhere. One missing point, filled.
+
+</Callout>
+
+<Exercise id="which-condition" difficulty="easy">
+
+$`f(x) = \dfrac{x^2 - 4}{x - 2}`$ is discontinuous at $`x = 2`$. Which condition fails?
+
+<Choice correct>$`f(2)`$ is not defined</Choice>
+<Choice why="The limit exists: cancel $x - 2$ and $x + 2 \to 4$. Only the value at 2 is missing.">$`\lim_{x\to 2} f(x)`$ does not exist</Choice>
+<Choice why="Putting $x = 2$ in the formula gives $0/0$, so there is no value to differ.">The limit exists and $`f(2)`$ exists, but they differ</Choice>
+
+<Hint>
+
+Try to work out $`f(2)`$.
+
+</Hint>
+
+<Solution>
+
+The formula gives $`\frac00`$, so $`f(2)`$ is undefined. The limit (4) exists, which is why it's removable.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="classify-sign" difficulty="easy">
+
+What kind of discontinuity does $`g(x) = \dfrac{|x|}{x}`$ have at $`x = 0`$?
+
+<Choice why="Removable needs the two sides to agree, and here they are $-1$ and $1$.">Removable</Choice>
+<Choice correct>Jump</Choice>
+<Choice why="The values stay at $\pm 1$; nothing blows up.">Infinite</Choice>
+<Choice why="Each side settles on a single value; it doesn't wiggle.">Oscillating</Choice>
+
+<Hint>
+
+Compare the one-sided limits at 0.
+
+</Hint>
+
+<Solution>
+
+$`-1`$ on the left, $`1`$ on the right: a jump.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="repair-value" params={{ a: { list: [2, 3, 4, 5], value: 2 } }} answer="3*a^2" difficulty="medium"
+	mistakes={[{ answer: '0', why: 'The formula gives $0/0$ there, not 0. Cancel the common factor and find the limit.' }]}>
+
+What value should <M t={'f({a})'} /> be given to make <M t={String.raw`f(x) = \dfrac{x^3 - {a^3}}{x - {a}}`} /> continuous at <M t={'x = {a}'} />?
+
+<Hint>
+
+Use the factorisation <M t={String.raw`x^3 - {a^3} = (x - {a})(x^2 + {a}x + {a^2})`} />.
+
+</Hint>
+
+<Solution>
+
+For <M t={String.raw`x \ne {a}`} />, <M t={String.raw`f(x) = x^2 + {a}x + {a^2} \to {3*a^2}`} />. Set <M t={'f({a}) = {3*a^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Which functions are continuous?
+
+Nobody checks three conditions at every point. The limit laws from [computing limits](/learn/calculus/computing-limits) do it for you.
+
+<Callout type="theorem" title="Building continuous functions">
+
+If $`f`$ and $`g`$ are continuous at $`a`$, then so are $`f + g`$, $`f - g`$, $`cf`$, $`fg`$, and $`\frac{f}{g}`$ (provided $`g(a) \ne 0`$).
+
+If $`g`$ is continuous at $`a`$ and $`f`$ is continuous at $`g(a)`$, then the *composition* $`f(g(x))`$ is continuous at $`a`$.
+
+</Callout>
+
+Start from constants and $`x`$ and you get every polynomial, and every rational function away from zeros of its denominator.
+
+<Callout type="key" title="The usual suspects are continuous">
+
+Polynomials, rational functions, roots, $`\sin`$, $`\cos`$, $`\tan`$, $`e^x`$, $`a^x`$, $`\ln x`$ and their inverses are continuous on their domains, and so is anything built from them with $`+ - \times \div`$ and composition. For all of these, limits are substitution.
+
+</Callout>
+
+Bonus from the composition rule: a limit can slide inside a continuous function.
+
+```math
+\lim_{x\to a} f(g(x)) = f\left(\lim_{x\to a} g(x)\right) \quad\text{if } f \text{ is continuous at } \lim_{x\to a} g(x).
+```
+
+<Callout type="example" title="A limit inside a function">
+
+```math
+\lim_{x\to 0} \cos\left(\frac{\pi \sin x}{x}\right) = \cos\left(\pi\lim_{x\to0}\frac{\sin x}{x}\right) = \cos(\pi \cdot 1) = -1.
+```
+
+</Callout>
+
+<Exercise id="discontinuities-set" type="set" answer={[-2, 3]} difficulty="easy">
+
+At which $`x`$-values is $`f(x) = \dfrac{x + 3}{x^2 - x - 6}`$ discontinuous? Enter them separated by commas.
+
+<Hint>
+
+Factor the denominator.
+
+</Hint>
+
+<Solution>
+
+$`x^2 - x - 6 = (x - 3)(x + 2)`$, zero at 3 and $`-2`$. Both are infinite discontinuities.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="limit-inside-exp" params={{ a: { list: [1, 2, 3], value: 1 } }} answer="e^(2*a)" difficulty="medium">
+
+Find <M t={String.raw`\displaystyle\lim_{x\to{a}} e^{(x^2 - {a^2})/(x - {a})}`} />. (You may type something like `e^2`.)
+
+<Hint>
+
+$`e^u`$ is continuous, so do the exponent first.
+
+</Hint>
+
+<Solution>
+
+The exponent is <M t={String.raw`x + {a} \to {2*a}`} />, so the limit is <M t={String.raw`e^{{2*a}} \approx {e^(2*a)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Gluing pieces together
+
+A spring that stiffens past a certain stretch is two formulas glued together, and the pieces have to meet. That requirement pins down unknown constants. Try the "fix it" tab in the demo above first.
+
+<Callout type="example" title="Finding a constant for continuity">
+
+For which $`k`$ is $`f(x) = \begin{cases} x + k & x \lt 2 \\ x^2 - 1 & x \ge 2 \end{cases}`$ continuous?
+
+Each piece is a polynomial, so only $`x = 2`$ matters. The left limit must equal $`f(2) = 3`$:
+
+```math
+\lim_{x\to2^-}(x + k) = 2 + k = 3 \quad\Longrightarrow\quad k = 1.
+```
+
+</Callout>
+
+<Exercise id="find-k" params={{ c: { list: [2, 3], value: 2 }, m: { min: 2, max: 9, value: 3 } }} where="mod(m*c, c^2 - 1) == 0" answer="m*c/(c^2 - 1)" difficulty="medium">
+
+Find $`k`$ so that <M t={String.raw`f(x) = \begin{cases} kx^2 & x \le {c} \\ {m}x + k & x \gt {c} \end{cases}`} /> is continuous everywhere.
+
+<Hint>
+
+Make the two pieces agree at <M t={'x = {c}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'f({c}) = {c^2}k'} /> and the right limit is <M t={'{m*c} + k'} />. <M t={'{c^2}k = {m*c} + k'} /> gives <M t={'k = {m*c/(c^2 - 1)}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bike-share" params={{ r1: { list: [0.2, 0.15, 0.25], value: 0.2 }, r2: { list: [0.5, 0.4, 0.6], value: 0.5 }, T: { list: [30, 20, 45], value: 30 } }} answer="(r1 - r2)*T" unit="€" difficulty="medium"
+	mistakes={[{ answer: '(r2 - r1)*T', why: 'Check the sign: the second formula gives more at the switch-over, so $k$ has to pull it down.' }]}>
+
+A bike-share charges €<P e="r1" money /> a minute for the first <P e="T" /> minutes and €<P e="r2" money /> a minute after that. The fare is <M t={'C(t) = {r1}t'} /> for <M t={String.raw`t \le {T}`} /> and <M t={'C(t) = {r2}t + k'} /> for <M t={String.raw`t \gt {T}`} />. Find $`k`$ so the fare doesn't jump at <P e="T" /> minutes.
+
+<Hint>
+
+At <P e="T" /> minutes the first formula gives €<P e="r1*T" money />. Make the second agree.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r1} \cdot {T} = {r1*T}`} /> and <M t={String.raw`{r2} \cdot {T} + k = {r2*T} + k`} />. Setting <M t={'{r2*T} + k = {r1*T}'} /> gives <M t={'k = {(r1 - r2)*T}'} digits={2} />. Without it, a <P e="T + 1" />-minute ride would cost €<P e="r2*(T + 1) - r1*T" money /> more than a <P e="T" />-minute one.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="find-a-b" type="vector" answer={['-2/3', '5/3']} difficulty="hard">
+
+Find $`a`$ and $`b`$ so that
+
+```math
+f(x) = \begin{cases} ax + b & x \lt 1 \\ x^2 & 1 \le x \le 2 \\ bx - a & x \gt 2 \end{cases}
+```
+
+is continuous everywhere. Enter $`a, b`$.
+
+<Steps>
+<Step answer="1">The pieces must meet at $`x = 1`$, where $`x^2 = 1`$. So $`a + b`$ equals what?</Step>
+<Step answer="4">They must also meet at $`x = 2`$. So $`2b - a`$ equals what?</Step>
+</Steps>
+
+<Hint>
+
+One equation from each join.
+
+</Hint>
+
+<Hint>
+
+At $`x = 1`$: $`a + b = 1`$. At $`x = 2`$: $`2b - a = 4`$.
+
+</Hint>
+
+<Solution>
+
+At 1: $`a + b = 1`$. At 2: $`2b - a = 4`$. Adding gives $`3b = 5`$, so $`b = \frac53`$ and $`a = -\frac23`$.
+
+</Solution>
+
+</Exercise>
+
+## The Intermediate Value Theorem
+
+Back to the thermometer. "It must have read 15 °C" is a theorem.
+
+<Callout type="theorem" title="Intermediate Value Theorem (IVT)">
+
+Suppose $`f`$ is continuous on the closed interval $`[a, b]`$, and $`N`$ is any number between $`f(a)`$ and $`f(b)`$. Then there is at least one number $`c`$ in $`[a, b]`$ with
+
+```math
+f(c) = N.
+```
+
+</Callout>
+
+Any horizontal line between $`f(a)`$ and $`f(b)`$ crosses the graph. Drag the orange handle, then switch to the function with a jump and find a level it skips.
+
+<IVTLevelExplorer />
+
+It doesn't say where $`c`$ is, or how many there are. And it needs continuity on the whole closed interval: one jump ruins it.
+
+<Callout type="history">
+
+The IVT looks too obvious to prove. Bernard Bolzano proved it in 1817 and saw it rests on the real numbers having no gaps. Over the rationals it fails: $`x^2 - 2`$ is negative at 1 and positive at 2, but no rational $`c`$ has $`c^2 = 2`$.
+
+</Callout>
+
+<Exercise id="thermometer" difficulty="easy">
+
+The outdoor temperature was 8 °C at 6 am and 20 °C at 2 pm. Which statement does the IVT justify?
+
+<Choice why="The IVT promises at least one moment; the temperature could have passed 15 °C several times.">The temperature was 15 °C exactly once between 6 am and 2 pm</Choice>
+<Choice correct>The temperature was 15 °C at least once between 6 am and 2 pm</Choice>
+<Choice why="The IVT says nothing about the highest value; it could have peaked above 20 °C and come back down.">The temperature was never above 20 °C between 6 am and 2 pm</Choice>
+<Choice why="That assumes a steady rise. The IVT gives existence, not a time or a straight line.">The temperature was 14 °C at 10 am</Choice>
+
+<Hint>
+
+The IVT promises existence, nothing more.
+
+</Hint>
+
+<Solution>
+
+Temperature is continuous and 15 lies between 8 and 20, so at least one moment hit 15 °C. Maybe several, if it dipped and rose again.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ivt-fails" difficulty="medium">
+
+$`f(x) = \dfrac1x`$ satisfies $`f(-1) = -1 \lt 0`$ and $`f(1) = 1 \gt 0`$. Does the IVT guarantee a $`c`$ in $`[-1, 1]`$ with $`f(c) = 0`$?
+
+<Choice why="$f(0)$ isn't even defined, and $1/x$ is never 0.">Yes, and $`c = 0`$</Choice>
+<Choice why="The IVT needs $f$ continuous on the whole interval, and $1/x$ breaks at 0.">Yes, but we can't say where</Choice>
+<Choice correct>No: $`f`$ is not continuous on $`[-1, 1]`$, and in fact $`\frac1x`$ is never 0</Choice>
+
+<Hint>
+
+Is $`f`$ continuous on all of $`[-1, 1]`$?
+
+</Hint>
+
+<Solution>
+
+$`f`$ blows up at 0, inside the interval, so the IVT doesn't apply. And $`\frac1x = 0`$ has no solution: the sign flips by leaping across an asymptote.
+
+</Solution>
+
+</Exercise>
+
+## Finding roots with the IVT: bisection
+
+If $`f`$ is continuous and $`f(a)`$, $`f(b)`$ have opposite signs, 0 lies between them, so $`f(c) = 0`$ somewhere in between. That's a *root*.
+
+Now halve the interval, check the sign at the midpoint, keep the half where the sign still changes, repeat. That's the *bisection method*, and each step halves the trap.
+
+<Callout type="example" title="Bisection for x³ + x − 1 = 0">
+
+$`f(x) = x^3 + x - 1`$ has $`f(0) = -1`$ and $`f(1) = 1`$, so there's a root in $`[0, 1]`$.
+
+| step | interval | midpoint $`m`$ | $`f(m)`$ | keep |
+| --- | --- | --- | --- | --- |
+| 1 | [0, 1] | 0.5 | −0.375 | [0.5, 1] |
+| 2 | [0.5, 1] | 0.75 | 0.172 | [0.5, 0.75] |
+| 3 | [0.5, 0.75] | 0.625 | −0.131 | [0.625, 0.75] |
+| 4 | [0.625, 0.75] | 0.6875 | 0.0125 | [0.625, 0.6875] |
+
+Four steps trap the root in a sixteenth. Twenty steps get it to about $`10^{-6}`$. (It's $`c \approx 0.6823`$.)
+
+</Callout>
+
+<FadedExample title="Two bisection steps for x² − 2 = 0 on [1, 2]">
+<Line>$`f(1) = -1 \lt 0`$ and $`f(2) = 2 \gt 0`$, so there's a root in $`[1, 2]`$.</Line>
+<Line answer={0.25} prompt="Midpoint 1.5: f(1.5) =">$`f(1.5) = 0.25 \gt 0`$, so the sign change is in $`[1, 1.5]`$.</Line>
+<Line answer={1.25} prompt="The next midpoint is">Test $`1.25`$: $`f(1.25) = -0.4375 \lt 0`$.</Line>
+<Line>Keep $`[1.25, 1.5]`$. The root, $`\sqrt2 \approx 1.414`$, is in there.</Line>
+</FadedExample>
+
+<FunctionPlot fns={[{ fn: 'x^3 + x - 1', label: 'x³ + x − 1' }]} points={[{ x: 0.6823, y: 0, label: 'c' }]} bbox={[-1.5, 3, 1.8, -3]} caption="The root of x³ + x − 1, trapped between 0 and 1." />
+
+<Callout type="engineering" title="Bisection in practice">
+
+Bisection is slow, but with a sign change it never fails, and you know the step count in advance. Robust root finders such as Brent's method fall back on it.
+
+</Callout>
+
+<Exercise id="ivt-interval" difficulty="easy">
+
+In which interval does the IVT guarantee a root of $`f(x) = x^3 - 2x - 5`$?
+
+<Choice why="$f(0) = -5$ and $f(1) = -6$: both negative, so no sign change.">[0, 1]</Choice>
+<Choice why="$f(1) = -6$ and $f(2) = -1$: both negative, so no sign change.">[1, 2]</Choice>
+<Choice correct>[2, 3]</Choice>
+<Choice why="$f(3)$ and $f(4)$ are both positive, so the IVT promises nothing there.">[3, 4]</Choice>
+
+<Hint>
+
+Look for a sign change at the integers.
+
+</Hint>
+
+<Solution>
+
+$`f(0) = -5`$, $`f(1) = -6`$, $`f(2) = -1`$, $`f(3) = 16`$, $`f(4) = 51`$. The sign flips between 2 and 3. Newton used this very cubic to show off his own root-finding method.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="floating-ball" difficulty="medium">
+
+A ball of radius 10 cm, made of wood 0.6 times as dense as water, floats with depth $`h`$ cm under the surface, where $`f(h) = h^3 - 30h^2 + 2400 = 0`$ and $`0 \le h \le 20`$ (Archimedes' principle). Between which whole numbers of centimetres does the IVT locate $`h`$?
+
+<Choice why="$f(10)$ and $f(11)$ are both positive: no sign change yet.">10 and 11</Choice>
+<Choice correct>11 and 12</Choice>
+<Choice why="$f(12)$ and $f(13)$ are both negative: the sign changed before 12.">12 and 13</Choice>
+<Choice why="$f$ is already negative at 12, so the change happened earlier.">13 and 14</Choice>
+
+<Hint>
+
+Evaluate $`f`$ at 10, 11, 12 and look for the sign change.
+
+</Hint>
+
+<Solution>
+
+$`f(10) = 400`$, $`f(11) = 101`$, $`f(12) = -192`$. The sign changes between 11 and 12, so the ball sits about 11.3 cm deep: a bit over half, since the wood is a bit over half as dense as water.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bisection-step" answer={2.0625} difficulty="medium"
+	mistakes={[{ answer: '2.125', why: 'That is the third point you tested. After that test the root is in a shorter interval: give its midpoint.' }]}>
+
+Do three steps of bisection on $`f(x) = x^3 - 2x - 5`$, starting from $`[2, 3]`$. That leaves the root in an interval of length $`\frac18`$. What is that interval's midpoint, your best estimate of the root?
+
+<Hint>
+
+Step 1: $`f(2.5) = 5.625 \gt 0`$, so keep $`[2, 2.5]`$.
+
+</Hint>
+
+<Hint>
+
+Step 2: $`f(2.25) \approx 1.89 \gt 0`$, keep $`[2, 2.25]`$, then test 2.125.
+
+</Hint>
+
+<Solution>
+
+| step | interval | midpoint | $`f(\text{midpoint})`$ | keep |
+| --- | --- | --- | --- | --- |
+| 1 | [2, 3] | 2.5 | 5.625 | [2, 2.5] |
+| 2 | [2, 2.5] | 2.25 | 1.891 | [2, 2.25] |
+| 3 | [2, 2.25] | 2.125 | 0.346 | [2, 2.125] |
+
+The root is in $`[2, 2.125]`$, midpoint $`2.0625`$. The true root is about 2.0946.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="monk" difficulty="hard">
+
+A hiker walks up a trail from 7 am to 5 pm. Next day she walks down the same trail from 7 am to 5 pm, at a completely different, irregular pace. Prove there's a time of day when she's at the same spot on both days.
+
+<Hint>
+
+Let $`u(t)`$ and $`d(t)`$ be her distance along the trail on each day, and look at $`f(t) = u(t) - d(t)`$.
+
+</Hint>
+
+<Hint>
+
+What signs does $`f`$ have at 7 am and 5 pm?
+
+</Hint>
+
+<Solution>
+
+Let $`L`$ be the trail length and $`u, d`$ her distance from the bottom on each day. She doesn't teleport, so $`f = u - d`$ is continuous on $`[7, 17]`$, with $`f(7) = -L \lt 0`$ and $`f(17) = L \gt 0`$. The IVT gives $`c`$ with $`u(c) = d(c)`$.
+
+Or picture two hikers on the same day, one up, one down. They have to meet.
+
+</Solution>
+
+</Exercise>
+
+## Continuity and derivatives
+
+A jump or a hole has no slope. Next lesson: every differentiable function is continuous, but not the reverse, as $`|x|`$ shows.
+
+<FunctionPlot fns={[{ fn: 'abs(x)', label: '|x|: continuous, but with a corner' }]} bbox={[-3, 3, 3, -1]} caption="Unbroken, but no single tangent at 0." />
+
+## What to remember
+
+- Continuous at $`a`$: $`\lim_{x\to a}f(x) = f(a)`$. Value, limit, and they agree.
+- Only removable breaks can be patched.
+- The standard functions and their combinations are continuous on their domains.
+- IVT: a continuous function on $`[a, b]`$ hits every value in between. A sign change means a root, and bisection finds it.
+
+Now back to the speedometer. In [the derivative](/learn/calculus/the-derivative), a limit of average speeds becomes speed at an instant.

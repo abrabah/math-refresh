@@ -1,0 +1,468 @@
+---
+title: Fractions, Decimals and Percentages
+description: Parts of a whole, from fraction arithmetic to percentages, ratios and units.
+keywords: [fraction, numerator, denominator, common denominator, reciprocal, decimal, repeating decimal, percent, percentage change, multiplier, ratio, proportion, unit conversion]
+minutes: 40
+section: Numbers & algebra
+prerequisites: [foundations/numbers-and-arithmetic]
+warmup: ['foundations/numbers-and-arithmetic#order-basic', 'foundations/numbers-and-arithmetic#sign-product']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, P, M } from '#components';
+	import FractionBarsAdd from '#lib/demos/foundations/FractionBarsAdd.svelte';
+	import SuccessiveDiscountBars from '#lib/demos/foundations/SuccessiveDiscountBars.svelte';
+	import RatioBar from '#lib/demos/foundations/RatioBar.svelte';
+</script>
+
+A jacket is 20 % off. A week later the shop takes another 20 % off the reduced price. Is it now 40 % cheaper? No, and the reason is the most useful idea on this page.
+
+Fractions, decimals and percentages are three spellings of the same thing: a part of a whole. Ratios and unit conversions are where you put them to work.
+
+## What a fraction means
+
+$`\dfrac{a}{b}`$ means "cut a whole into $`b`$ equal pieces and take $`a`$ of them". The bottom number is the *denominator*, the top the *numerator*. A fraction is also a division: $`\tfrac{3}{4} = 3 \div 4 = 0.75`$.
+
+Multiply or divide top and bottom by the same non-zero number and the value doesn't change. These are *equivalent fractions*:
+
+```math
+\frac{1}{2} = \frac{2}{4} = \frac{3}{6} = \frac{50}{100}.
+```
+
+To *simplify*, divide top and bottom by their *greatest common divisor* (gcd), the largest whole number that divides both:
+
+```math
+\frac{18}{24} = \frac{6 \cdot 3}{6 \cdot 4} = \frac{3}{4}.
+```
+
+A top bigger than the bottom, like $`\tfrac{7}{3}`$, is an *improper* fraction. As a *mixed number* it's $`2\tfrac{1}{3}`$. Mixed numbers are nice on recipes; for calculating, stick with improper fractions.
+
+<Exercise id="simplify-fraction" params={{ g: { min: 2, max: 9, value: 9 }, a: { min: 2, max: 9, value: 5 }, b: { min: 3, max: 11, value: 7 } }} where="a < b and gcd(a, b) == 1" answer="a/b" difficulty="easy">
+
+Simplify <M t={String.raw`\dfrac{g*a}{g*b}`} /> as far as possible.
+
+<Hint>
+
+Both are divisible by <P e="g" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{g*a}{g*b} = \dfrac{{g} \cdot {a}}{{g} \cdot {b}} = \dfrac{a}{b}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Fraction arithmetic
+
+### Multiplying and dividing
+
+Multiplying is the easy one. Tops times tops, bottoms times bottoms:
+
+```math
+\frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd}, \qquad\text{e.g.}\quad \frac{2}{3} \cdot \frac{3}{8} = \frac{6}{24} = \frac{1}{4}.
+```
+
+"Half of a third" is $`\tfrac12 \cdot \tfrac13 = \tfrac16`$: "of" means times. Cancel first to keep numbers small: $`\tfrac{2}{3}\cdot\tfrac{3}{8} = \tfrac{\cancel{2}^{\,1}}{\cancel{3}}\cdot\tfrac{\cancel{3}}{\cancel{8}_{\,4}} = \tfrac14`$.
+
+To divide by a fraction, multiply by its *reciprocal*, the fraction flipped:
+
+```math
+\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \cdot \frac{d}{c}, \qquad\text{e.g.}\quad \frac{3}{4} \div \frac{1}{8} = \frac{3}{4}\cdot\frac{8}{1} = 6.
+```
+
+How many eighths fit in three quarters? Six. The rule agrees with common sense.
+
+### Adding and subtracting
+
+You can only add pieces of the same size. Rewrite both fractions over a *common denominator*, ideally the *least common denominator* (LCD), the smallest number both bottoms divide into:
+
+```math
+\frac{2}{3} + \frac{1}{4} = \frac{8}{12} + \frac{3}{12} = \frac{11}{12}.
+```
+
+<Callout type="warning" title="The classic mistake">
+
+$`\dfrac{1}{2} + \dfrac{1}{3}`$ is not $`\dfrac{2}{5}`$. That's less than $`\tfrac12`$, after you added something to $`\tfrac12`$. The right answer is $`\tfrac36 + \tfrac26 = \tfrac56`$.
+
+</Callout>
+
+Pick two fractions below. Both get recut into equal pieces, and adding becomes counting.
+
+<FractionBarsAdd />
+
+<Callout type="example" title="Mixed numbers">
+
+Compute $`2\tfrac{1}{2} - 1\tfrac{2}{3}`$.
+
+```math
+\begin{aligned}
+2\tfrac12 - 1\tfrac23 &= \frac{5}{2} - \frac{5}{3} &&\text{improper fractions} \\
+&= \frac{15}{6} - \frac{10}{6} &&\text{LCD of 2 and 3 is 6} \\
+&= \frac{5}{6}.
+\end{aligned}
+```
+
+</Callout>
+
+<FadedExample title="Compute 3/4 − 1/6">
+<Line answer="12" prompt="LCD of 4 and 6 =">The LCD of 4 and 6 is 12.</Line>
+<Line answer="9/12 - 2/12" type="expr" vars={[]} prompt="Rewrite both over 12:">$`\dfrac{3}{4} - \dfrac{1}{6} = \dfrac{9}{12} - \dfrac{2}{12}`$</Line>
+<Line>$`= \dfrac{7}{12}`$.</Line>
+</FadedExample>
+
+<Exercise id="add-fractions" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 2, max: 5, value: 3 }, c: { min: 1, max: 5, value: 3 }, d: { min: 3, max: 8, value: 4 } }} where="a < b and c < d and b != d and gcd(a, b) == 1 and gcd(c, d) == 1" answer="a/b + c/d" difficulty="easy"
+	mistakes={[{ answer: '(a + c)/(b + d)', why: 'You added the tops and the bottoms. You can only add pieces of the same size.' }]}>
+
+A pancake batter takes <M t={String.raw`\tfrac{a}{b}`} /> cup of flour and <M t={String.raw`\tfrac{c}{d}`} /> cup of milk. Compute <M t={String.raw`\dfrac{a}{b} + \dfrac{c}{d}`} />, the total in cups.
+
+<Hint>
+
+The LCD of <P e="b" /> and <P e="d" /> is <P e="lcm(b, d)" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{a*lcm(b, d)/b}{lcm(b, d)} + \dfrac{c*lcm(b, d)/d}{lcm(b, d)} = \dfrac{a*lcm(b, d)/b + c*lcm(b, d)/d}{lcm(b, d)}`} /> cups (simplify if you can).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mixed-fractions" params={{ w: { list: [1, 2], value: 1 }, a: { min: 1, max: 4, value: 2 }, b: { min: 2, max: 5, value: 3 }, c: { min: 1, max: 5, value: 3 }, d: { min: 3, max: 8, value: 4 } }} where="a < b and c < d and b != d and gcd(a, b) == 1 and gcd(c, d) == 1" answer="w + a/b - c/d" difficulty="medium"
+	mistakes={[{ answer: '(w*a)/b - c/d', why: 'A mixed number means whole plus fraction, not whole times fraction.' }]}>
+
+A shelf board is <M t={String.raw`{w}\tfrac{a}{b}`} /> m long and you saw <M t={String.raw`\tfrac{c}{d}`} /> m off it. Compute <M t={String.raw`{w}\tfrac{a}{b} - \dfrac{c}{d}`} />, the length left in metres, as a fraction.
+
+<Hint>
+
+<M t={String.raw`{w}\tfrac{a}{b} = \tfrac{w*b + a}{b}`} />; then go over <P e="lcm(b, d)" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{w*b + a}{b} - \dfrac{c}{d} = \dfrac{(w*b + a)*lcm(b, d)/b}{lcm(b, d)} - \dfrac{c*lcm(b, d)/d}{lcm(b, d)} = \dfrac{(w*b + a)*lcm(b, d)/b - c*lcm(b, d)/d}{lcm(b, d)}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Decimals
+
+A decimal is a fraction over a power of ten. Each place is a tenth of the one to its left:
+
+```math
+3.457 = 3 + \frac{4}{10} + \frac{5}{100} + \frac{7}{1000} = \frac{3457}{1000}.
+```
+
+Fraction to decimal: divide. $`\tfrac{3}{8} = 0.375`$. If the simplified denominator has no prime factors except 2 and 5, the decimal stops. Otherwise it repeats: $`\tfrac{1}{3} = 0.\overline{3}`$, $`\tfrac{1}{7} = 0.\overline{142857}`$, with the bar over the repeating block.
+
+Decimal to fraction: a stopping decimal goes over a power of ten, $`0.36 = \tfrac{36}{100} = \tfrac{9}{25}`$. A repeating one needs a trick.
+
+<Callout type="example" title="Turning a repeating decimal into a fraction">
+
+Let $`x = 0.\overline{27} = 0.272727\ldots`$. The block has 2 digits, so multiply by $`100`$:
+
+```math
+\begin{array}{rcl}
+100x &=& 27.272727\ldots \\
+x &=& \phantom{2}0.272727\ldots \\
+\hline
+99x &=& 27
+\end{array}
+\quad\Rightarrow\quad x = \frac{27}{99} = \frac{3}{11}.
+```
+
+The endless tails cancel exactly.
+
+</Callout>
+
+Try it on $`x = 0.999\ldots`$: $`10x - x = 9`$, so $`x = 1`$. Yes, $`0.\overline{9} = 1`$. Two names, one number. It still starts arguments.
+
+<Exercise id="repeating-decimal" params={{ k: { min: 1, max: 8, value: 7 } }} answer="k/9" difficulty="medium"
+	mistakes={[{ answer: 'k/10', why: 'That is the decimal that stops after one digit. This one repeats forever.' }]}>
+
+Write <M t={String.raw`0.\overline{k} = 0.{k}{k}{k}\ldots`} /> as a fraction.
+
+<Hint>
+
+One repeating digit, so compare $`10x`$ with $`x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`10x - x = {k}.{k}{k}{k}\ldots - 0.{k}{k}{k}\ldots = {k}`} />, so <M t={'9x = {k}'} /> and <M t={String.raw`x = \tfrac{k}{9}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Percentages
+
+Per cent is "per hundred": $`p\,\% = \dfrac{p}{100}`$. So $`35\% = 0.35`$, $`150\% = 1.5`$, $`0.5\% = 0.005`$. And $`15\%`$ of $`240`$ is $`0.15 \times 240 = 36`$.
+
+A *percentage change* always compares with the starting value:
+
+```math
+\text{percentage change} = \frac{\text{new} - \text{old}}{\text{old}} \times 100\%.
+```
+
+### Multipliers
+
+This is the habit worth building. Going up by $`p\%`$ means multiplying by $`1 + \tfrac{p}{100}`$; going down means multiplying by $`1 - \tfrac{p}{100}`$:
+
+| change | multiplier |
+| --- | --- |
+| +20 % | 1.20 |
+| −20 % | 0.80 |
+| +5.5 % | 1.055 |
+| −3 % | 0.97 |
+
+Successive changes multiply. For the jacket, $`0.80 \times 0.80 = 0.64`$: you pay 64 %, a cut of 36 %, not 40 %. The second discount bites into a smaller price.
+
+<SuccessiveDiscountBars p={20} />
+
+Reverse percentages divide. A price with 25 % VAT is 150 €. Taking 25 % off 150 is wrong. Instead:
+
+```math
+\text{old} \times 1.25 = 150 \quad\Rightarrow\quad \text{old} = \frac{150}{1.25} = 120 \text{ €}.
+```
+
+Apply the same multiplier year after year and you get compound growth. Move $`p`$ and watch the solid curve pull away from the straight line. It returns in [exponential functions](/learn/foundations/exponential-functions).
+
+<FunctionPlot
+	fns={[{ fn: '100*(1 + p/100)^x', label: 'value after x years' }, { fn: '100 + p*x', label: 'simple growth (no compounding)', dash: true }]}
+	params={{ p: { min: -20, max: 30, value: 10, step: 1, label: 'p\\,\\%' } }}
+	bbox={[-1, 400, 15, -20]}
+	caption="Compound growth (solid) against adding the same amount each year (dashed)."
+/>
+
+<Exercise id="percent-change" params={{ o: { list: [80, 40, 50, 60, 120, 200], value: 80 }, p: { list: [15, 5, 10, 20, 25, 30], value: 15 } }} answer="p" unit="%" difficulty="easy"
+	mistakes={[
+		{ answer: 'o*p/100', why: 'That is the increase in euros. Compare it with the old price.' },
+		{ answer: '100*p/(100 + p)', why: 'You compared with the new price; a percentage change compares with the old one.' }
+	]}>
+
+A subscription goes from <P e="o" money /> € to <P e="o*(1 + p/100)" money /> € a month. By what percentage did it increase?
+
+<Hint>
+
+Divide the change by the old price.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{o*(1 + p/100)} - {o}}{o} = \dfrac{o*p/100}{o} = {p/100} = {p}\%`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="up-then-down" difficulty="medium">
+
+A share price rises 20 % on Monday and falls 20 % on Tuesday. Compared with Monday morning, on Tuesday evening it is
+
+<Choice why="The 20 % fall is taken from a bigger price than the 20 % rise was.">the same</Choice>
+<Choice correct why="1.20 × 0.80 = 0.96.">4 % lower</Choice>
+<Choice why="The fall is the larger change in euros, because it starts from the higher price.">4 % higher</Choice>
+<Choice why="A rise and a fall don't add up their percentages; the multipliers multiply.">40 % lower</Choice>
+
+<Hint>
+
+Compute $`1.20 \times 0.80`$.
+
+</Hint>
+
+<Solution>
+
+$`1.20 \times 0.80 = 0.96`$: 4 % lower. The fall comes off a higher price than the rise did.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="reverse-percent" params={{ o: { list: [80, 40, 60, 100, 120, 160, 200], value: 80 }, d: { list: [25, 10, 20, 40, 50], value: 25 } }} answer="o" unit="€" difficulty="medium"
+	mistakes={[{ answer: 'o*(1 - d/100)*(1 + d/100)', why: 'Adding the percentage back to the sale price uses the wrong base: the discount was taken from the original.' }]}>
+
+Everything is <P e="d" /> % off, and a pair of shoes now costs <P e="o*(1 - d/100)" money /> €. What was the original price?
+
+<Hint>
+
+<M t={String.raw`\text{Original} \times {1 - d/100} = {o*(1 - d/100)}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\text{Original} = \dfrac{o*(1 - d/100)}{1 - d/100} = {o}`} /> €. Adding <P e="d" /> % to <P e="o*(1 - d/100)" />, giving <P e="o*(1 - d/100)*(1 + d/100)" money /> €, is the usual mistake.
+
+</Solution>
+
+</Exercise>
+
+## Ratios and proportion
+
+A *ratio* $`a : b`$ says "for every $`a`$ of this, $`b`$ of that". It simplifies like a fraction: $`12 : 18 = 2 : 3`$. A $`2 : 3`$ split cuts the whole into 5 equal parts, $`\tfrac25`$ to one side and $`\tfrac35`$ to the other.
+
+<Callout type="example" title="Sharing in a ratio">
+
+Mortar is cement and sand in the ratio $`1 : 4`$. How much cement is in 30 kg? Five parts, so one part is 6 kg. Cement is one part: 6 kg, with 24 kg of sand.
+
+<RatioBar parts={[1, 4]} names={['cement', 'sand']} total={30} unit="kg" />
+
+</Callout>
+
+Two quantities are *directly proportional* if doubling one doubles the other. Then $`y = kx`$ for a fixed *constant of proportionality* $`k`$, and $`y/x`$ never changes. Fuel used and distance driven is a good example.
+
+The *unitary method* handles most of these: find the value for one, then scale. A recipe for 4 needs $`\tfrac34`$ cup of milk, so 1 person needs $`\tfrac{3}{16}`$ and 6 people need $`6 \cdot \tfrac{3}{16} = \tfrac{9}{8}`$ cups.
+
+Two quantities are *inversely proportional* if doubling one halves the other: $`y = k / x`$, so the product $`xy`$ stays fixed. More workers, fewer days.
+
+<Exercise id="ratio-share" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 3, max: 9, value: 5 }, u: { list: [50, 20, 30, 40, 60, 100], value: 50 } }} where="a < b and gcd(a, b) == 1" answer="b*u" unit="€" difficulty="easy"
+	mistakes={[
+		{ answer: 'a*u', why: "That's the smaller share." },
+		{ answer: '(a + b)*u/b', why: 'There are more parts than the larger number in the ratio: count both sides.' }
+	]}>
+
+Two friends share a <P e="(a + b)*u" money /> € prize in the ratio <M t={'{a} : {b}'} />. How much is the larger share?
+
+<Hint>
+
+Find the total number of parts, then the value of one.
+
+</Hint>
+
+<Solution>
+
+<P e="a + b" /> parts, so one part is <P e="u" money /> €. The larger share is <M t={String.raw`{b} \times {u} = {b*u}`} /> €.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-proportion" params={{ n: { min: 2, max: 8, value: 4 }, t: { min: 3, max: 12, value: 6 }, m: { min: 2, max: 8, value: 3 } }} where="n != m and mod(n*t, m) == 0" answer="n*t/m" unit="days" difficulty="medium"
+	mistakes={[{ answer: 't*m/n', why: 'You treated it as direct proportion. More painters should mean fewer days.' }]}>
+
+<P e="n" /> painters take <P e="t" /> days to paint a building. At the same rate, how long would <P e="m" /> painters take?
+
+<Hint>
+
+The number of days changes with the number of painters. What stays constant?
+
+</Hint>
+
+<Hint>
+
+The job is <M t={String.raw`{n} \times {t} = {n*t}`} /> painter-days.
+
+</Hint>
+
+<Solution>
+
+<M t={'{n*t} / {m} = {n*t/m}'} /> days.
+
+</Solution>
+
+</Exercise>
+
+## Units and conversion
+
+A measurement is a number and a unit. To convert, multiply by a *conversion factor*: a fraction equal to 1, like $`\tfrac{1000\ \text{m}}{1\ \text{km}}`$. Then cancel units as if they were numbers:
+
+```math
+72\ \frac{\text{km}}{\text{h}} = 72\ \frac{\cancel{\text{km}}}{\cancel{\text{h}}} \cdot \frac{1000\ \text{m}}{1\ \cancel{\text{km}}} \cdot \frac{1\ \cancel{\text{h}}}{3600\ \text{s}} = 20\ \frac{\text{m}}{\text{s}}.
+```
+
+If the unwanted units cancel and the one you want is left, you got it right. If not, a factor is upside down.
+
+<Callout type="warning" title="Squares and cubes of units">
+
+$`1\ \text{m} = 100\ \text{cm}`$, but $`1\ \text{m}^2 = 100\ \text{cm} \times 100\ \text{cm} = 10\,000\ \text{cm}^2`$, and $`1\ \text{m}^3 = 1\,000\,000\ \text{cm}^3`$. Convert each length separately.
+
+</Callout>
+
+<Callout type="engineering">
+
+In 1999 NASA lost the Mars Climate Orbiter because one team's software gave thrust in pound-force seconds and another's expected newton seconds. The missing factor was $`4.45`$ newtons per pound-force. Carrying units through every line, as above, catches exactly that.
+
+</Callout>
+
+<Exercise id="speed-convert" params={{ v: { list: [72, 54, 63, 45, 36], value: 72 } }} answer="v/3.6" unit="m/s" difficulty="easy"
+	mistakes={[
+		{ answer: 'v*3.6', why: 'A conversion factor is upside down: check that km and h cancel.' },
+		{ answer: 'v*1000/60', why: 'An hour has 3600 seconds, not 60.' }
+	]}>
+
+A Tour de France sprinter hits <P e="v" /> km/h at the finish. What is that in metres per second?
+
+<Hint>
+
+Multiply by $`\dfrac{1000\ \text{m}}{1\ \text{km}}`$ and $`\dfrac{1\ \text{h}}{3600\ \text{s}}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{v} \cdot \dfrac{1000}{3600} = {v/3.6}`} /> m/s. Shortcut: divide km/h by 3.6.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="area-convert" params={{ A: { list: [2.5, 1.2, 1.5, 0.8, 1.8], value: 2.5 } }} answer="A*10000" unit="cm²" difficulty="medium"
+	mistakes={[{ answer: 'A*100', why: 'Both lengths of the square convert, not just one.' }]}>
+
+A tabletop has an area of <M t={String.raw`{A}\ \text{m}^2`} />. What is that in $`\text{cm}^2`$?
+
+<Hint>
+
+$`1\ \text{m}^2 = 100\ \text{cm} \times 100\ \text{cm}`$.
+
+</Hint>
+
+<Solution>
+
+$`1\ \text{m}^2 = 10\,000\ \text{cm}^2`$, so <M t={String.raw`{A}\ \text{m}^2 = {A*10000}\ \text{cm}^2`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fuel-word" params={{ c: { list: [6, 5, 7, 8], value: 6 }, f: { list: [1.75, 1.6, 1.8, 1.9], value: 1.75 }, D: { list: [500, 300, 400, 600, 800], value: 500 } }} answer="D*c/100*f" unit="€" difficulty="medium"
+	mistakes={[{ answer: 'D*c*f', why: 'The consumption is per 100 km, not per km.' }]}>
+
+A car uses <P e="c" /> litres per 100 km, and fuel costs <P e="f" money /> € per litre. What does the fuel for a <P e="D" /> km trip cost?
+
+<Hint>
+
+The litres needed are proportional to the distance.
+
+</Hint>
+
+<Hint>
+
+Chain the factors: <M t={String.raw`{D}\ \text{km} \cdot \dfrac{{c}\ \text{L}}{100\ \text{km}} \cdot \dfrac{{f}\ \text{€}}{1\ \text{L}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{D}\ \cancel{\text{km}} \cdot \frac{{c}\ \cancel{\text{L}}}{100\ \cancel{\text{km}}} \cdot \frac{{f}\ \text{€}}{1\ \cancel{\text{L}}} = {D*c/100} \cdot {f} = {D*c/100*f}\ \text{€}`} display digits={2} />
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Multiply fractions straight across, divide by flipping, and add only over a common denominator. Repeating decimals are fractions.
+
+Think in multipliers: successive changes multiply, reverse percentages divide. Ratios split into parts. Let units cancel and they'll tell you when you've slipped.
+
+Next: [exponents and roots](/learn/foundations/exponents-and-roots).

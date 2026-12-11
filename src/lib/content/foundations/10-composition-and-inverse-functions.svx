@@ -1,0 +1,575 @@
+---
+title: Composition and Inverse Functions
+description: Chain functions together, run them backwards, and see the inverse in a mirror.
+keywords: [composition, composite function, g(f(x)), inverse function, one-to-one, injective, horizontal line test, f^-1, reflection, undo]
+minutes: 35
+section: Functions & trigonometry
+prerequisites: [foundations/functions, foundations/linear-equations-and-inequalities]
+warmup: ['foundations/functions#evaluate-quadratic', 'foundations/functions#evaluate-expression', 'foundations/linear-equations-and-inequalities#rearrange-t']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import CompositionMachineDemo from '#lib/demos/foundations/CompositionMachineDemo.svelte';
+	import InverseReflectionDemo from '#lib/demos/foundations/InverseReflectionDemo.svelte';
+</script>
+
+You buy something priced in dollars. Your bank converts it to euros, then adds a 2% fee. Two rules, one after the other. A month later it's refunded and you want the dollar price back from the 46.92 € that left your account. Now you're running the rules backwards.
+
+Chaining is *composition*. Running backwards is taking an *inverse*. The first is how big functions are built from small ones, and the [chain rule](/learn/calculus/chain-rule) exists to handle it. The second is how you solve equations.
+
+## One machine after another
+
+In the [previous lesson](/learn/foundations/functions) a function was a machine: number in, number out. Nothing stops you feeding one machine's output straight into another.
+
+<CompositionMachineDemo />
+
+With $`f(x) = 2x + 1`$ and $`g(x) = x^2`$, sending 3 through $`f`$ then $`g`$ gives $`3 \to 7 \to 49`$. The other way round gives $`3 \to 9 \to 19`$. Same machines, different answer.
+
+<Callout type="definition" title="Composition">
+
+The *composition* of $`g`$ with $`f`$ is the function
+
+```math
+(g \circ f)(x) = g\big(f(x)\big),
+```
+
+read "g of f of x" or "g after f". First apply $`f`$, then apply $`g`$ to the result. It is defined for those $`x`$ in the domain of $`f`$ for which $`f(x)`$ is in the domain of $`g`$.
+
+</Callout>
+
+Read it right to left, like the brackets: the function nearest $`x`$ acts first. And the little circle is not multiplication. $`(g \circ f)(x)`$ and $`g(x)\cdot f(x)`$ have nothing to do with each other.
+
+<Callout type="example" title="Finding a composite formula">
+
+Let $`f(x) = 2x + 1`$ and $`g(x) = x^2`$.
+
+```math
+\begin{aligned}
+(g \circ f)(x) &= g\big(f(x)\big) = g(2x + 1) = (2x + 1)^2 = 4x^2 + 4x + 1,\\
+(f \circ g)(x) &= f\big(g(x)\big) = f(x^2) = 2x^2 + 1.
+\end{aligned}
+```
+
+Write the outer formula and, wherever it has $`x`$, put the whole inner function in brackets. At $`x = 3`$ you get 49 and 19, as the machines said.
+
+</Callout>
+
+<Callout type="key">
+
+Order matters: usually $`g \circ f \ne f \circ g`$. Socks then shoes is not shoes then socks.
+
+</Callout>
+
+<Exercise id="compose-value" params={{ a: { min: 2, max: 4, value: 3 }, b: { min: 1, max: 3, value: 1 }, c: { min: 1, max: 5, value: 2 }, n: { min: 1, max: 3, value: 2 } }} where="a*n > b and (a*n - b)^2 + c != a*(n^2 + c) - b" answer="(a*n - b)^2 + c" difficulty="easy"
+	mistakes={[{ answer: 'a*(n^2 + c) - b', why: 'That is $f(g({n}))$. In $g \\circ f$ the function next to the input, $f$, acts first.' }]}>
+
+Let <M t={'f(x) = {a}x - {b}'} /> and <M t={'g(x) = x^2 + {c}'} />. Find <M t={String.raw`(g \circ f)({n})`} />.
+
+<Hint>
+
+Inside out: compute <M t={'f({n})'} /> first.
+
+</Hint>
+
+<Hint>
+
+<M t={'f({n}) = {a*n - b}'} />. Now find <M t={'g({a*n - b})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f({n}) = {a} \cdot {n} - {b} = {a*n - b}`} />, then <M t={'g({a*n - b}) = {(a*n - b)^2} + {c} = {(a*n - b)^2 + c}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="compose-f-of-g" params={{ a: { min: 2, max: 4, value: 3 }, b: { min: 1, max: 3, value: 1 }, c: { min: 1, max: 5, value: 2 } }} answer="a*(x^2 + c) - b" vars={['x']} difficulty="easy"
+	mistakes={[{ answer: '(a*x - b)^2 + c', why: 'That is $g(f(x))$: here $g$ goes in first and $f$ acts on its result.' }, { answer: 'a*x^2 + c - b', why: 'Multiply the whole bracket $(x^2 + {c})$ by ${a}$, not just $x^2$.' }]}>
+
+With <M t={'f(x) = {a}x - {b}'} /> and <M t={'g(x) = x^2 + {c}'} />, find a formula for $`(f \circ g)(x) = f(g(x))`$.
+
+<Hint>
+
+Replace the $`x`$ in <M t={'{a}x - {b}'} /> by <M t={'(x^2 + {c})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f\big(g(x)\big) = {a}(x^2 + {c}) - {b} = {a}x^2 + {a*c} - {b} = {a}x^2 + {a*c - b}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="compose-g-of-f" params={{ a: { min: 2, max: 4, value: 3 }, b: { min: 1, max: 3, value: 1 }, c: { min: 1, max: 5, value: 2 } }} answer="(a*x - b)^2 + c" vars={['x']} difficulty="medium"
+	mistakes={[{ answer: 'a^2*x^2 + b^2 + c', why: 'Squaring a difference gives a middle term too: $(p - q)^2 = p^2 - 2pq + q^2$.' }, { answer: 'a*x^2 + c - b', why: 'That is $f(g(x))$. In $g(f(x))$, $f$ acts first and $g$ squares its result.' }]}>
+
+With <M t={'f(x) = {a}x - {b}'} /> and <M t={'g(x) = x^2 + {c}'} />, find $`(g \circ f)(x) = g(f(x))`$ and expand it.
+
+<Hint>
+
+Square the whole of <M t={'{a}x - {b}'} />, then add <P e="c" />.
+
+</Hint>
+
+<Hint>
+
+<M t={'({a}x - {b})^2 = {a^2}x^2 - {2*a*b}x + {b^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`g\big(f(x)\big) = ({a}x - {b})^2 + {c} = {a^2}x^2 - {2*a*b}x + {b^2} + {c} = {a^2}x^2 - {2*a*b}x + {b^2 + c}.`} display />
+
+At $`x = 2`$ this gives <P e="(2*a - b)^2 + c" />, the same as working out $`f(2)`$ and then $`g`$ of that.
+
+</Solution>
+
+</Exercise>
+
+### Domain of a composition
+
+Both steps have to work. With $`f(x) = x - 4`$ and $`g(x) = \sqrt{x}`$, $`(g \circ f)(x) = \sqrt{x - 4}`$. $`f`$ takes anything, but its output must suit $`g`$, so $`x - 4 \ge 0`$ and the domain is $`[4, \infty)`$.
+
+### Decomposing a function
+
+Calculus will constantly ask you to spot the composite hiding inside a formula. Ask: what's the last thing I'd press on the calculator? That's the outer function.
+
+<Callout type="example" title="Decomposition">
+
+$`h(x) = (5x - 2)^7`$: you work out $`5x - 2`$, then raise it to the 7th. Inner $`f(x) = 5x - 2`$, outer $`g(u) = u^7`$.
+
+$`k(x) = \dfrac{1}{x^2 + 1}`$: inner $`f(x) = x^2 + 1`$, outer $`g(u) = \dfrac{1}{u}`$.
+
+You could split $`k`$ into three steps instead. Decompositions aren't unique, but the natural one is usually obvious.
+
+</Callout>
+
+<Exercise id="decompose" difficulty="medium">
+
+Write $`h(x) = \sqrt{x^2 + 9}`$ as $`h = g \circ f`$. Which choice works?
+
+<Choice why="Right pieces, wrong order: $g(f(x)) = (\sqrt x)^2 + 9 = x + 9$. In $g \circ f$, $f$ acts first.">$`f(x) = \sqrt{x}`$, $`g(x) = x^2 + 9`$</Choice>
+<Choice correct>$`f(x) = x^2 + 9`$, $`g(x) = \sqrt{x}`$</Choice>
+<Choice why={"That gives $\\sqrt{x^2} + 3 = |x| + 3$. A square root doesn't split over a sum: $\\sqrt{x^2 + 9} \\ne x + 3$."}>$`f(x) = x^2`$, $`g(x) = \sqrt{x} + 3`$</Choice>
+<Choice why={'That gives $\\sqrt{(x + 3)^2} = |x + 3|$, not $\\sqrt{x^2 + 9}$.'}>$`f(x) = x + 3`$, $`g(x) = \sqrt{x^2}`$</Choice>
+
+<Hint>
+
+In $`g \circ f`$, $`f`$ acts first: what do you compute first, and what last?
+
+</Hint>
+
+<Solution>
+
+First $`x^2 + 9`$, last the square root: $`g(f(x)) = \sqrt{x^2 + 9}`$.
+
+The first option is the right pair in the wrong order ($`x + 9`$). The third gives $`\lvert x \rvert + 3`$, which is 7 at $`x = 4`$, not 5.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="coupon-vat" params={{ C: { min: 5, max: 20, step: 5, value: 10 }, q: { min: 40, max: 100, step: 10, value: 50 } }} where="C < q" answer="0.2*C" unit="€" difficulty="medium"
+	mistakes={[{ answer: 0, why: 'Work out both orders separately: they are not equal.' }]}>
+
+A shop adds 20% VAT and accepts a <P e="C" money /> € coupon. Let $`V(p) = 1.2p`$ and <M t={'D(p) = p - {C}'} />. For a pre-tax price of <P e="q" money /> €, compare <M t={'D(V({q}))'} /> (VAT first) with <M t={'V(D({q}))'} /> (coupon first). How many euros more does the customer pay in the more expensive order?
+
+<Hint>
+
+<M t={'D(V({q})) = D({1.2*q})'} />. Do the same for <M t={'V(D({q}))'} />.
+
+</Hint>
+
+<Hint>
+
+In general <M t={'D(V(p)) = 1.2p - {C}'} /> and <M t={'V(D(p)) = 1.2p - {1.2*C}'} />.
+
+</Hint>
+
+<Solution>
+
+- VAT first: <M t={'V({q}) = {1.2*q}'} />, then <M t={'D({1.2*q}) = {1.2*q - C}'} /> €.
+- Coupon first: <M t={'D({q}) = {q - C}'} />, then <M t={'V({q - C}) = {1.2*(q - C)}'} /> €.
+
+VAT first costs <P e="0.2*C" money /> € more. Coupon first means you're also not taxed on those <P e="C" money /> €.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ripple-area" params={{ v: { min: 20, max: 40, step: 5, value: 30 }, T: { min: 2, max: 5, value: 2 } }} answer="pi*(v*T)^2" unit="cm²" difficulty="medium"
+	mistakes={[{ answer: '2*pi*v*T', why: 'That is the circumference of the circle, not its area.' }]}>
+
+You shine a torch at a wall and walk backwards. The circle of light's radius grows at <P e="v" /> cm per second, so <M t={'r(t) = {v}t'} />. Its area is $`A(r) = \pi r^2`$. Find <M t={String.raw`(A \circ r)({T})`} />, the lit area after <P e="T" /> seconds, in cm².
+
+<Hint>
+
+Inside first: <M t={'r({T}) = {v*T}'} /> cm.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A(r({T})) = A({v*T}) = {(v*T)^2}\pi \approx {pi*(v*T)^2}`} digits={0} /> cm². As one formula, <M t={String.raw`(A \circ r)(t) = {v^2}\pi t^2`} />.
+
+</Solution>
+
+</Exercise>
+
+## Undoing a function
+
+UK shoe sizes count in barleycorns, a third of an inch. For adults, take the length $`L`$ in inches of the last (the foot-shaped mould the shoe is made on), multiply by 3, subtract 25:
+
+```math
+S(L) = 3L - 25.
+```
+
+To go back, undo the steps in reverse order. Add 25, then divide by 3:
+
+```math
+L(s) = \tfrac{1}{3}(s + 25).
+```
+
+11 inches $`\to`$ size 8 $`\to`$ 11 inches. $`L`$ is the *inverse* of $`S`$.
+
+Not everything can be undone. If $`x^2`$ came out as 9, was the input 3 or $`-3`$? No way to tell. A reversible function can never send two inputs to the same output.
+
+## One-to-one functions
+
+<Callout type="definition" title="One-to-one (injective)">
+
+A function $`f`$ is *one-to-one* if different inputs always give different outputs:
+
+```math
+x_1 \ne x_2 \implies f(x_1) \ne f(x_2),
+```
+
+or equivalently, $`f(x_1) = f(x_2)`$ only when $`x_1 = x_2`$.
+
+</Callout>
+
+On a graph, two inputs sharing an output means some horizontal line hits the curve twice.
+
+<Callout type="key" title="Horizontal line test">
+
+A function is one-to-one exactly when no horizontal line crosses its graph more than once.
+
+</Callout>
+
+$`2x + 1`$, $`x^3`$ and $`2^x`$ pass: they only ever climb. $`x^2`$ fails ($`f(-3) = f(3)`$), and so does $`\sin x`$, which repeats every $`2\pi`$.
+
+You can often rescue a function by *restricting its domain*. Keep only $`x \ge 0`$ for $`x^2`$ and each output has one input. That's why $`\sqrt{9}`$ is 3 and not $`-3`$: the square root undoes squaring on the non-negative numbers only.
+
+<Exercise id="which-one-to-one" difficulty="easy">
+
+Which of these functions (each on its natural domain) is one-to-one?
+
+<Choice why="Squaring forgets the sign: $f(2) = f(-2)$.">$`f(x) = x^2 - 4`$</Choice>
+<Choice why="$|5| = |-5|$: two inputs, one output.">$`f(x) = \lvert x \rvert`$</Choice>
+<Choice correct why="Cubing keeps the order of numbers, so different inputs give different outputs.">$`f(x) = x^3 + 2`$</Choice>
+<Choice why="Multiply it out: it's $x^2 - 1$, and $f(1) = f(-1)$.">$`f(x) = (x - 1)(x + 1)`$</Choice>
+
+<Hint>
+
+Try symmetric pairs like 2 and $`-2`$.
+
+</Hint>
+
+<Solution>
+
+- $`x^2 - 4`$: $`f(2) = f(-2) = 0`$.
+- $`\lvert x \rvert`$: $`f(5) = f(-5) = 5`$.
+- $`x^3 + 2`$: cubing keeps order ($`a \lt b \implies a^3 \lt b^3`$), so it's one-to-one.
+- $`(x-1)(x+1) = x^2 - 1`$: $`f(1) = f(-1) = 0`$.
+
+</Solution>
+
+</Exercise>
+
+## Inverse functions
+
+<Callout type="definition" title="Inverse function">
+
+Let $`f`$ be one-to-one with domain $`A`$ and range $`B`$. Its *inverse function* $`f^{-1}`$ has domain $`B`$ and range $`A`$, and is defined by
+
+```math
+f^{-1}(y) = x \iff f(x) = y.
+```
+
+Equivalently, the two functions undo each other:
+
+```math
+f^{-1}\big(f(x)\big) = x \ \text{ for all } x \text{ in } A, \qquad f\big(f^{-1}(y)\big) = y \ \text{ for all } y \text{ in } B.
+```
+
+</Callout>
+
+Inputs and outputs swap roles, so domain and range swap too.
+
+<Callout type="warning" title="The −1 is not an exponent">
+
+$`f^{-1}(x)`$ is the inverse, not $`\dfrac{1}{f(x)}`$. For $`f(x) = 2x`$, $`f^{-1}(x) = \dfrac{x}{2}`$ but $`\dfrac{1}{f(x)} = \dfrac{1}{2x}`$. Annoyingly, $`\sin^2 x`$ does mean $`(\sin x)^2`$ while $`\sin^{-1} x`$ is the inverse sine. More on that in [trig identities and equations](/learn/foundations/trig-identities-and-equations).
+
+</Callout>
+
+### Finding an inverse algebraically
+
+<Callout type="tip" title="Recipe for an inverse">
+
+1. Check that $`f`$ is one-to-one (on its domain).
+2. Write $`y = f(x)`$.
+3. Solve for $`x`$ in terms of $`y`$.
+4. That's $`f^{-1}(y)`$. Rename the variable to $`x`$ if you like.
+5. Check that $`f(f^{-1}(x))`$ simplifies to $`x`$.
+
+</Callout>
+
+<Callout type="example" title="A linear function">
+
+Find the inverse of $`f(x) = 4x - 7`$.
+
+```math
+\begin{aligned}
+y &= 4x - 7\\
+y + 7 &= 4x\\
+x &= \frac{y + 7}{4}.
+\end{aligned}
+```
+
+So $`f^{-1}(x) = \dfrac{x + 7}{4}`$. $`f`$ multiplies by 4 then subtracts 7; the inverse adds 7 then divides by 4. Opposite operations, reverse order.
+
+</Callout>
+
+<FadedExample title="Find the inverse of f(x) = 6x − 5">
+<Line>Write $`y = 6x - 5`$.</Line>
+<Line answer="(y + 5)/6" vars={['y']} prompt="Solve for x. x =">$`y + 5 = 6x`$, so $`x = \dfrac{y + 5}{6}`$.</Line>
+<Line answer="(x + 5)/6" vars={['x']} prompt="Rename the variable. f⁻¹(x) =">$`f^{-1}(x) = \dfrac{x + 5}{6}`$.</Line>
+<Line>Check: $`f(1) = 1`$ and $`f^{-1}(1) = \tfrac{6}{6} = 1`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="A rational function">
+
+Find the inverse of $`f(x) = \dfrac{2x + 1}{x - 3}`$, $`x \ne 3`$.
+
+```math
+\begin{aligned}
+y &= \frac{2x + 1}{x - 3}\\
+y(x - 3) &= 2x + 1 &&\text{multiply out the fraction}\\
+yx - 3y &= 2x + 1\\
+yx - 2x &= 3y + 1 &&\text{collect the } x \text{ terms on one side}\\
+x(y - 2) &= 3y + 1\\
+x &= \frac{3y + 1}{y - 2}.
+\end{aligned}
+```
+
+So $`f^{-1}(x) = \dfrac{3x + 1}{x - 2}`$, $`x \ne 2`$. When $`x`$ appears twice, gather the $`x`$ terms and factor $`x`$ out. That trick does most of the work.
+
+</Callout>
+
+<Exercise id="inverse-linear" params={{ m: { min: 2, max: 7, value: 5 }, k: { min: 1, max: 9, value: 8 } }} answer="(x - k)/m" vars={['x']} difficulty="easy"
+	mistakes={[{ answer: '(x + k)/m', why: 'To undo adding a number, subtract it.' }, { answer: 'x/m - k', why: 'Undo the steps in reverse order: the last thing $f$ does is add, so undo that first.' }]}>
+
+Find $`f^{-1}(x)`$ for <M t={'f(x) = {m}x + {k}'} />. Check that $`f^{-1}(f(5))`$ gives 5.
+
+<Hint>
+
+Write <M t={'y = {m}x + {k}'} /> and solve for $`x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y - {k} = {m}x \Rightarrow x = \dfrac{y - {k}}{{m}}`} />, so <M t={String.raw`f^{-1}(x) = \dfrac{x - {k}}{{m}}`} />.
+
+Check: <M t={'f(5) = {5*m + k}'} /> and <M t={'f^{-1}({5*m + k}) = 5'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-taxi" params={{ b: { list: [2.5, 3, 3.5, 4], value: 3.5 }, r: { list: [1.2, 1.5, 1.8, 2], value: 1.8 }, d: { min: 4, max: 15, value: 10 } }} answer="d" unit="km" difficulty="medium"
+	mistakes={[{ answer: '(b + r*d)/r', why: 'The fixed charge is paid once, not per km: take it off before dividing.' }]}>
+
+A florist charges <P e="b" money /> € plus <P e="r" money /> € per km to deliver, so delivering $`d`$ km away costs <M t={'C(d) = {b} + {r}d'} /> euros. Find the inverse $`d = C^{-1}(c)`$ and use it to find the distance for a <P e="b + r*d" money /> € delivery charge.
+
+<Hint>
+
+Solve <M t={'c = {b} + {r}d'} /> for $`d`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`C^{-1}(c) = \dfrac{c - {b}}{{r}}`} />, and <M t={String.raw`C^{-1}({b + r*d}) = \dfrac{{r*d}}{{r}} = {d}`} digits={2} /> km.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="refund-dollars" params={{ D: { list: [25, 50, 75, 100, 125, 150, 200], value: 50 } }} answer="D" unit="dollars" difficulty="medium"
+	mistakes={[{ answer: '1.02*D', why: 'You undid the conversion but not the 2 % fee.' }]}>
+
+Your bank converts dollars to euros at $`E(d) = 0.92d`$, then adds a 2 % fee, $`F(e) = 1.02e`$. A purchase took <P e="0.9384*D" money /> € from your account, so <M t={'F(E(d)) = {0.9384*D}'} digits={2} />. What was the price in dollars?
+
+<Hint>
+
+Undo the last step first: divide by 1.02, then by 0.92.
+
+</Hint>
+
+<Solution>
+
+<M t={'{0.9384*D} / 1.02 = {0.92*D}'} digits={2} /> €, and <M t={'{0.92*D} / 0.92 = {D}'} digits={2} /> dollars. The inverse of $`F \circ E`$ is $`E^{-1} \circ F^{-1}`$: reverse order, like taking off shoes before socks.
+
+</Solution>
+
+</Exercise>
+
+## The inverse in a mirror
+
+If $`(a, b)`$ is on the graph of $`f`$, then $`f^{-1}(b) = a`$, so $`(b, a)`$ is on the graph of $`f^{-1}`$. Swapping the coordinates of every point is a reflection in the line $`y = x`$.
+
+Drag $`P`$ and watch its partner $`P'`$. Then try $`x^2`$ on all of $`\mathbb{R}`$: the mirror image is a sideways parabola, which isn't a function. Restrict to $`x \ge 0`$ and you get $`\sqrt{x}`$.
+
+<InverseReflectionDemo />
+
+<Callout type="key" title="Graph of the inverse">
+
+The graph of $`f^{-1}`$ is the reflection of the graph of $`f`$ in the line $`y = x`$. The horizontal line test on $`f`$ becomes the vertical line test on its reflection, which is why only one-to-one functions have inverses.
+
+</Callout>
+
+For a line $`f(x) = mx + c`$ with $`m \ne 0`$, the inverse is $`\dfrac{x - c}{m}`$, with slope $`\tfrac{1}{m}`$. Steep lines have shallow inverses. Set $`m = 1`$, $`c = 0`$ and see what happens.
+
+<FunctionPlot
+	fns={[
+		{ fn: 'm*x + c', label: 'f(x) = mx + c' },
+		{ fn: '(x - c)/m', label: 'inverse (x − c)/m' },
+		{ fn: 'x', label: 'y = x', dash: true, color: '#8a94a6' }
+	]}
+	params={{ m: { min: 0.2, max: 4, value: 2, step: 0.1 }, c: { min: -3, max: 3, value: 1, step: 0.5 } }}
+	bbox={[-6, 6, 6, -6]}
+	caption="A line and its inverse, mirrored in y = x."
+/>
+
+<Exercise id="inverse-point" params={{ p: { min: -3, max: 6, value: 2 }, q: { min: -3, max: 9, value: 5 } }} where="p != q" answer={['q', 'p']} difficulty="easy"
+	mistakes={[{ answer: ['p', 'q'], why: 'That point is on the graph of $f$ itself.' }]}>
+
+The point <M t={'({p}, {q})'} /> lies on the graph of a one-to-one function $`f`$. Which point must lie on the graph of $`f^{-1}`$? Enter it as two coordinates, e.g. `(1, 2)`.
+
+<Hint>
+
+<M t={'f({p}) = {q}'} />. What is <M t={'f^{-1}({q})'} />?
+
+</Hint>
+
+<Solution>
+
+<M t={'f^{-1}({q}) = {p}'} />, so <M t={'({q}, {p})'} />. Swap the coordinates.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-sqrt" params={{ c: { min: 1, max: 6, value: 3 } }} answer="x^2 + c" vars={['x']} difficulty="medium"
+	mistakes={[{ answer: 'x^2 - c', why: 'To undo subtracting a number, add it back.' }, { answer: 'sqrt(x + c)', why: 'Undoing a square root means squaring, not taking another root.' }]}>
+
+Let <M t={String.raw`f(x) = \sqrt{x - {c}}`} /> with domain <M t={String.raw`x \ge {c}`} />. Find $`f^{-1}(x)`$. (Its domain is $`x \ge 0`$, the range of $`f`$.)
+
+<Hint>
+
+Square both sides of <M t={String.raw`y = \sqrt{x - {c}}`} />; it's safe because $`y \ge 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y^2 = x - {c} \Rightarrow x = y^2 + {c}`} />, so <M t={String.raw`f^{-1}(x) = x^2 + {c}`} /> for $`x \ge 0`$.
+
+The restriction matters: on all of $`\mathbb{R}`$, <M t={'x^2 + {c}'} /> sends both 2 and $`-2`$ to <P e="4 + c" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-restricted-quadratic" params={{ h: { min: 1, max: 4, value: 2 } }} answer="h + sqrt(x + h^2)" vars={['x']} difficulty="hard"
+	mistakes={[{ answer: 'h - sqrt(x + h^2)', why: 'On this domain $x$ is at least the vertex, so take the positive root.' }]}>
+
+The function <M t={'f(x) = x^2 - {2*h}x'} /> is not one-to-one on $`\mathbb{R}`$, but it is on the domain <M t={String.raw`x \ge {h}`} />. Find $`f^{-1}(x)`$ for this restricted function.
+
+<Hint>
+
+Complete the square: <M t={'x^2 - {2*h}x = (x - {h})^2 - {h^2}'} />.
+
+</Hint>
+
+<Hint>
+
+Since <M t={String.raw`x \ge {h}`} />, take the positive square root of <M t={'(x - {h})^2'} />.
+
+</Hint>
+
+<Steps>
+<Step answer="h^2">Complete the square: <M t={'x^2 - {2*h}x = (x - {h})^2 - k'} />. What is $`k`$?</Step>
+<Step answer="sqrt(y + h^2)" vars={['y']}>Write $`y = f(x)`$ and solve for <M t={'x - {h}'} />, which is positive on this domain.</Step>
+</Steps>
+
+<Solution>
+
+The vertex is at <M t={'({h}, {-h^2})'} />, so the right half is one-to-one.
+
+<M t={String.raw`\begin{aligned} y + {h^2} &= (x - {h})^2 \\ x - {h} &= \sqrt{y + {h^2}} &&\text{positive root, since } x - {h} \ge 0 \\ x &= {h} + \sqrt{y + {h^2}}. \end{aligned}`} display />
+
+So <M t={String.raw`f^{-1}(x) = {h} + \sqrt{x + {h^2}}`} /> for <M t={String.raw`x \ge {-h^2}`} />. Check: <M t={'f({2*h + 1}) = {2*h + 1}'} /> and <M t={'f^{-1}({2*h + 1}) = {2*h + 1}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Calibrating a sensor">
+
+A thermocouple gives a voltage $`V = f(T)`$ that depends on temperature. The display shows $`T = f^{-1}(V)`$, and calibrating the instrument means finding that inverse. You'll do the same with [logarithms](/learn/foundations/logarithms), which undo [exponential functions](/learn/foundations/exponential-functions), and inverse sine, which turns side ratios back into angles in [right-triangle trigonometry](/learn/foundations/right-triangle-trigonometry).
+
+</Callout>
+
+<Exercise id="explain-inverse" difficulty="medium">
+
+Explain why $`f(x) = x^2`$ (on all real numbers) has no inverse, once algebraically and once using its graph. Then suggest a fix.
+
+<Hint>
+
+Which inputs give the output 9?
+
+</Hint>
+
+<Hint>
+
+For the fix, which part of the domain could you keep?
+
+</Hint>
+
+<Solution>
+
+Algebraically: for output 9 the input could be 3 or $`-3`$, so $`f^{-1}(9)`$ has no single value. $`x^2`$ isn't one-to-one.
+
+Graphically: $`y = 9`$ crosses the parabola twice. Its mirror image in $`y = x`$ fails the vertical line test.
+
+Fix: restrict to $`x \ge 0`$, where the inverse is $`\sqrt{x}`$. ($`x \le 0`$ works too and gives $`-\sqrt{x}`$.)
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`g \circ f`$ means f first, then g; put the whole inner function into the outer one, and don't expect the order to be swappable.
+
+Only one-to-one functions have inverses. Find one by solving $`y = f(x)`$ for $`x`$, and picture it as the mirror image in $`y = x`$. And $`f^{-1}`$ is never $`1/f`$.
+
+Next: what $`f(x - 2)`$ and $`3f(x)`$ do to a graph, in [graph transformations](/learn/foundations/graph-transformations).

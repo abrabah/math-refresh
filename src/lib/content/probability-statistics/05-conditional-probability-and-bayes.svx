@@ -1,0 +1,540 @@
+---
+title: Conditional Probability and Bayes' Theorem
+description: How a probability should change when you learn something, and why a 99% accurate test can be wrong half the time.
+keywords: [conditional probability, independence, multiplication rule, tree diagram, law of total probability, Bayes theorem, base rate fallacy, false positive, sensitivity, specificity, prior, posterior, Monty Hall]
+minutes: 45
+section: Describing data & probability
+prerequisites: [probability-statistics/probability-basics, probability-statistics/counting]
+warmup: ['probability-statistics/probability-basics#survey-neither', 'probability-statistics/probability-basics#at-least-one-six-two']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import BayesPopulationGrid from '#lib/demos/probability-statistics/BayesPopulationGrid.svelte';
+	import ProbabilityTree from '#lib/demos/probability-statistics/ProbabilityTree.svelte';
+	import SeriesParallelReliability from '#lib/demos/probability-statistics/SeriesParallelReliability.svelte';
+</script>
+
+You take a screening test for a disease that affects 1% of people. The test is 99% accurate: it flags 99% of sick people and clears 99% of healthy ones. You test positive. What's the chance you're sick?
+
+Most people say about 99%, and so did many doctors in published studies. The answer is 50%. Below are 1000 people with these numbers. About 10 are sick and nearly all of them test positive (red). But 1% of the 990 healthy people test positive too, about 10 **false positives** (purple). You're one of 20 positives, and half are fine.
+
+<BayesPopulationGrid />
+
+Make the disease rarer, 0.1%, and a positive means only about a 9% chance of disease. Make it 20% and a positive is convincing. Same test, same accuracy, wildly different answers. The base rate is doing the work.
+
+## Conditional probability
+
+Learning that $`B`$ happened rules out everything outside $`B`$. The sample space shrinks to $`B`$, and we ask what fraction of it is also $`A`$.
+
+<Callout type="definition" title="Conditional probability">
+
+The **conditional probability of A given B** is
+
+```math
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad \text{provided } P(B) > 0.
+```
+
+</Callout>
+
+The bar reads "given", and the order matters. Almost every professional basketball player is tall, but very few tall people play professional basketball.
+
+<Callout type="example" title="A two-way table">
+
+500 commuters, by how they travel and whether they were late this week:
+
+| | late | on time | total |
+| --- | --- | --- | --- |
+| **car** | 50 | 150 | 200 |
+| **bus** | 90 | 210 | 300 |
+| **total** | 140 | 360 | 500 |
+
+- $`P(\text{late}) = 140/500 = 0.28`$.
+- $`P(\text{late} \mid \text{car}) = 50/200 = 0.25`$. Restrict to the car row.
+- $`P(\text{car} \mid \text{late}) = 50/140 \approx 0.357`$. Restrict to the late column.
+
+The formula agrees: $`P(\text{late} \mid \text{car}) = \frac{P(\text{late} \cap \text{car})}{P(\text{car})} = \frac{50/500}{200/500} = 0.25`$.
+
+</Callout>
+
+<Exercise id="late-given-bus" answer={0.3} difficulty="easy"
+	mistakes={[
+		{ answer: '90/500', why: 'That is $P(\\text{late} \\cap \\text{bus})$, a share of all 500 commuters. Given bus, divide by the bus row total.' },
+		{ answer: '90/140', why: 'That is $P(\\text{bus} \\mid \\text{late})$: you restricted to the late column instead of the bus row.' }
+	]}>
+
+From the commuter table, find $`P(\text{late} \mid \text{bus})`$.
+
+<Hint>
+
+Look only at the bus row.
+
+</Hint>
+
+<Solution>
+
+$`P(\text{late} \mid \text{bus}) = 90/300 = 0.3`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bus-given-late" answer="9/14" tol={0.003} difficulty="easy"
+	mistakes={[{ answer: '0.3', why: 'That is $P(\\text{late} \\mid \\text{bus})$. The condition here is "late", so restrict to the late column.' }]}>
+
+A randomly chosen commuter from the same table was late. What is the probability they came by bus?
+
+<Hint>
+
+Restrict to the late column.
+
+</Hint>
+
+<Solution>
+
+$`P(\text{bus} \mid \text{late}) = 90/140 = 9/14 \approx 0.643`$. Swapping the condition turned 0.3 into 0.643.
+
+</Solution>
+
+</Exercise>
+
+## The multiplication rule and tree diagrams
+
+Rearrange the definition and you get the chance that both happen.
+
+<Callout type="theorem" title="Multiplication rule">
+
+```math
+P(A \cap B) = P(A)\,P(B \mid A) = P(B)\,P(A \mid B).
+```
+
+For more events: $`P(A \cap B \cap C) = P(A)\,P(B \mid A)\,P(C \mid A \cap B)`$.
+
+</Callout>
+
+It suits experiments in stages. Draw a **tree diagram**, label each branch with a conditional probability, and multiply along a path.
+
+<ProbabilityTree
+	headers={['1st card', '2nd card']}
+	first={[{ label: 'A₁', p: '4/52' }, { label: 'A₁ᶜ', p: '48/52' }]}
+	second={[
+		[{ label: 'A₂', p: '3/51' }, { label: 'A₂ᶜ', p: '48/51' }],
+		[{ label: 'A₂', p: '4/51' }, { label: 'A₂ᶜ', p: '47/51' }]
+	]}
+	highlight={[0]}
+	products={['4/52 × 3/51 = 1/221']}
+	alt="A tree diagram for drawing two cards. The first card is an ace, A1, with probability 4/52, or not, with probability 48/52. After an ace, the second card is an ace, A2, with probability 3/51 or not with 48/51; after a non-ace, A2 has probability 4/51 and not-A2 47/51. The path ace then ace is highlighted, with product 4/52 × 3/51 = 1/221."
+	caption="The second branch's probabilities depend on what happened on the first. Multiply along the red path."
+/>
+
+<Callout type="example" title="Two aces in a row">
+
+Draw two cards without replacement. What is the probability both are aces?
+
+```math
+P(A_1 \cap A_2) = P(A_1)\,P(A_2 \mid A_1) = \frac{4}{52} \cdot \frac{3}{51} = \frac{12}{2652} = \frac{1}{221} \approx 0.0045.
+```
+
+Counting agrees: $`\binom{4}{2} / \binom{52}{2} = 6/1326 = 1/221`$.
+
+</Callout>
+
+## Independence
+
+Sometimes $`B`$ tells you nothing about $`A`$. A coin landing heads doesn't change the odds of a die showing 6.
+
+<Callout type="definition" title="Independent events">
+
+Events $`A`$ and $`B`$ are **independent** if
+
+```math
+P(A \cap B) = P(A)\,P(B).
+```
+
+Equivalently (when $`P(B) > 0`$), $`P(A \mid B) = P(A)`$: knowing $`B`$ doesn't change the probability of $`A`$.
+
+</Callout>
+
+Several events are (mutually) independent if the product rule holds for every sub-collection. In practice independence is an assumption you justify from the set-up: separate tosses, parts that fail for unrelated reasons, people sampled at random.
+
+<Callout type="warning" title="Independent is not the same as mutually exclusive">
+
+If $`A`$ and $`B`$ are mutually exclusive with positive probabilities, then $`P(A \cap B) = 0 \ne P(A)P(B)`$. Knowing $`A`$ happened tells you $`B`$ didn't. That's about as dependent as events get.
+
+</Callout>
+
+<Callout type="example" title="Reliability of a system">
+
+A machine needs three components working (in series), each working with probability 0.95, independently:
+
+```math
+P(\text{machine works}) = 0.95^3 \approx 0.857.
+```
+
+A server has two redundant (parallel) power supplies, each failing with probability 0.1, independently. It loses power only if both fail:
+
+```math
+P(\text{power}) = 1 - 0.1^2 = 0.99.
+```
+
+A series chain is weaker than its links; parallel backups are stronger than either. Hence redundancy.
+
+</Callout>
+
+<SeriesParallelReliability />
+
+<Exercise id="check-independence" difficulty="medium">
+
+At a gym, 40% of members swim ($`A`$), 50% lift weights ($`B`$) and 70% do at least one of the two, so $`P(A) = 0.4`$, $`P(B) = 0.5`$ and $`P(A \cup B) = 0.7`$. Are swimming and lifting independent?
+
+<Choice correct>Yes</Choice>
+<Choice why="Mutually exclusive would need $P(A \cup B) = 0.4 + 0.5 = 0.9$, but it is 0.7, so some members do both.">No, they are mutually exclusive</Choice>
+<Choice why="Dependence is a claim about numbers: compute $P(A \cap B)$ and compare it with $P(A)P(B)$ before deciding.">No, they are dependent but not mutually exclusive</Choice>
+<Choice why="The addition rule gives $P(A \cap B)$ from the three numbers you have, and that is all the test needs.">It can't be determined</Choice>
+
+<Hint>
+
+Get $`P(A \cap B)`$ from the addition rule and compare with $`P(A)P(B)`$.
+
+</Hint>
+
+<Solution>
+
+$`P(A \cap B) = 0.4 + 0.5 - 0.7 = 0.2 = 0.4 \cdot 0.5`$. Independent: knowing a member swims tells you nothing about whether they lift.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="series-system" params={{ n: { min: 3, max: 6, value: 3 }, p: { min: 0.9, max: 0.99, step: 0.01, value: 0.95 } }} answer="p^n" tol={0.002} difficulty="easy"
+	mistakes={[{ answer: '1 - (1-p)^n', why: 'That is the chance at least one stage succeeds, a parallel system. Here every stage must succeed.' }]}>
+
+A data pipeline has <P e="n" /> stages run one after another. Each succeeds on a given night with probability <P e="p" />, independently. The pipeline succeeds only if all <P e="n" /> do. What is the probability it succeeds on a given night?
+
+<Hint>
+
+Independent, all required: multiply.
+
+</Hint>
+
+<Solution>
+
+<M t={'{p}^{n} \\approx {p^n}'} digits={3} />. Small failure rates compound: the more stages in series, the less reliable the whole.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="backup-generator" params={{ a: { min: 0.01, max: 0.05, step: 0.01, value: 0.02 }, b: { min: 0.02, max: 0.1, step: 0.01, value: 0.05 } }} answer="a*b" difficulty="easy"
+	mistakes={[{ answer: 'a + b', why: 'Adding gives the chance that at least one fails (roughly). Power is lost only if both fail.' }]}>
+
+During a storm, a hospital's mains supply fails with probability <P e="a" />. If it does, a backup generator must start, and it fails to start with probability <P e="b" />, independently of the mains. What is the probability the hospital loses power?
+
+<Hint>
+
+Power is lost only if both fail.
+
+</Hint>
+
+<Solution>
+
+<M t={'{a} \\times {b} = {a*b}'} />, one storm in <P e="1/(a*b)" digits={0} />. Two unreliable-ish systems in parallel make a very reliable one, as long as they really fail independently (a flood that drowns both breaks that assumption).
+
+</Solution>
+
+</Exercise>
+
+## The law of total probability
+
+If you know how likely $`A`$ is in each scenario, and how likely each scenario is, average over the scenarios.
+
+<Callout type="theorem" title="Law of total probability">
+
+If $`B_1, \ldots, B_k`$ are mutually exclusive and together cover the whole sample space (a **partition**), then
+
+```math
+P(A) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i).
+```
+
+In the most common case, with $`B`$ and $`B^c`$: $`P(A) = P(A \mid B)P(B) + P(A \mid B^c)P(B^c)`$.
+
+</Callout>
+
+On a tree: add up every path that ends in $`A`$.
+
+<Exercise id="total-defective" answer={0.032} difficulty="medium"
+	mistakes={[{ answer: '0.035', why: 'That is the plain average of 2% and 5%. Machine 1 makes more of the items, so weight each rate by its machine\'s share.' }]}>
+
+Machine 1 makes 60% of a factory's output, and 2% of its items are defective. Machine 2 makes 40%, with 5% defective. What proportion of all items is defective?
+
+<ProbabilityTree
+	first={[{ label: 'M₁', p: '0.6' }, { label: 'M₂', p: '0.4' }]}
+	second={[
+		[{ label: 'D', p: '0.02' }, { label: 'Dᶜ', p: '0.98' }],
+		[{ label: 'D', p: '0.05' }, { label: 'Dᶜ', p: '0.95' }]
+	]}
+	highlight={[0, 2]}
+	alt="A tree diagram. An item comes from machine M1 with probability 0.6 or M2 with probability 0.4. From M1 it is defective, D, with probability 0.02, or not with 0.98. From M2 it is defective with probability 0.05, or not with 0.95. The two paths ending in D are highlighted."
+	caption="Two red paths end in D."
+/>
+
+<Hint>
+
+Two paths lead to "defective".
+
+</Hint>
+
+<Solution>
+
+```math
+P(D) = P(D \mid M_1)P(M_1) + P(D \mid M_2)P(M_2) = 0.02 \cdot 0.6 + 0.05 \cdot 0.4 = 0.012 + 0.020 = 0.032.
+```
+
+</Solution>
+
+</Exercise>
+
+## Bayes' theorem
+
+We usually know $`P(\text{evidence} \mid \text{cause})`$, such as how often a sick person tests positive. We want the reverse: how likely you are to be sick, given a positive. Bayes' theorem flips it.
+
+<Callout type="theorem" title="Bayes' theorem">
+
+```math
+P(B \mid A) = \frac{P(A \mid B)\,P(B)}{P(A)} = \frac{P(A \mid B)\,P(B)}{P(A \mid B)P(B) + P(A \mid B^c)P(B^c)}.
+```
+
+</Callout>
+
+*Proof.* $`P(A)P(B \mid A)`$ and $`P(B)P(A \mid B)`$ both equal $`P(A \cap B)`$. Divide by $`P(A)`$ and expand it with total probability. ∎
+
+The names are worth learning. $`P(B)`$ is the **prior**, your belief before the evidence. $`P(A \mid B)`$ is the **likelihood**, how well $`B`$ explains the evidence. $`P(B \mid A)`$ is the **posterior**, your belief after. In short: posterior ∝ likelihood × prior.
+
+<Callout type="example" title="The medical test, carefully">
+
+Let $`D`$ = "has the disease" and $`+`$ = "tests positive". Medical tests come with:
+
+- **Sensitivity** $`= P(+ \mid D)`$, the true-positive rate;
+- **Specificity** $`= P(- \mid D^c)`$, the true-negative rate. So the false-positive rate is $`P(+ \mid D^c) = 1 - \text{specificity}`$;
+- **Prevalence** $`= P(D)`$, the base rate in the population tested.
+
+With prevalence 1%, sensitivity 99% and specificity 99%:
+
+```math
+\begin{aligned}
+P(D \mid +) &= \frac{P(+ \mid D)P(D)}{P(+ \mid D)P(D) + P(+ \mid D^c)P(D^c)} \\
+&= \frac{0.99 \times 0.01}{0.99 \times 0.01 + 0.01 \times 0.99} = \frac{0.0099}{0.0198} = 0.5.
+\end{aligned}
+```
+
+The two denominator terms are the red and purple squares. Healthy people so outnumber sick ones that a small false-positive rate yields as many false positives as true ones.
+
+</Callout>
+
+<FadedExample title="Prevalence 2%, sensitivity 90%, specificity 95%">
+<Line>True positives: $`P(+ \mid D)P(D) = 0.9 \times 0.02 = 0.018`$.</Line>
+<Line answer="0.049" prompt="False positives, P(+ | Dᶜ)P(Dᶜ) =">False positives: $`P(+ \mid D^c)P(D^c) = 0.05 \times 0.98 = 0.049`$.</Line>
+<Line answer="0.018/0.067" tol={0.003} prompt="P(D | +) =">So $`P(D \mid +) = \frac{0.018}{0.018 + 0.049} = \frac{0.018}{0.067} \approx 0.269`$.</Line>
+</FadedExample>
+
+Forgetting the base rate is the **base-rate fallacy**. That's why a positive screen is followed by a different test: the first posterior becomes the second prior.
+
+<Callout type="tip" title="Natural frequencies">
+
+When the formula feels slippery, do what the grid does. Picture 1000 people and turn every probability into a count. Studies have found that people, doctors included, reason much better with "10 out of 1000" than with conditional percentages.
+
+</Callout>
+
+<Exercise id="bayes-machine" params={{ s: { min: 50, max: 80, step: 5, value: 60 }, d1: { min: 1, max: 4, value: 2 }, d2: { min: 3, max: 8, value: 5 } }} where="d2 > d1" answer="d2*(100-s)/(d1*s + d2*(100-s))" difficulty="medium"
+	mistakes={[
+		{ answer: '(100-s)/100', why: 'That is the prior, machine 2\'s share of all items. Being defective is evidence: weight by the defect rates.' },
+		{ answer: 'd2*(100-s)/10000', why: 'That is $P(D \\cap M_2)$, a share of all items. Divide by $P(D)$ to restrict to the defective ones.' }
+	]}>
+
+A factory has two machines. Machine 1 makes <P e="s" />% of the output, and <P e="d1" />% of its items are defective; machine 2 makes <P e="100 - s" />%, with <P e="d2" />% defective. An item is defective. What is the probability it came from machine 2?
+
+<Hint>
+
+First find $`P(D)`$ with the law of total probability. How much of it came through machine 2?
+
+</Hint>
+
+<Solution>
+
+<M t={'P(D) = {d1/100} \\cdot {s/100} + {d2/100} \\cdot {(100-s)/100} = {(d1*s + d2*(100-s))/10000}'} display />
+
+<M t={'P(M_2 \\mid D) = \\frac{P(D \\mid M_2)P(M_2)}{P(D)} = \\frac{{d2*(100-s)/10000}}{{(d1*s + d2*(100-s))/10000}} \\approx {d2*(100-s)/(d1*s + d2*(100-s))}'} digits={4} display />
+
+<P e="100 - s" />% of the items, but a bigger share of the duds.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bayes-screening" params={{ q: { list: [0.005, 0.01, 0.02], value: 0.005 }, sens: { min: 0.9, max: 0.98, step: 0.02, value: 0.98 }, spec: { min: 0.9, max: 0.98, step: 0.01, value: 0.95 } }} answer="sens*q/(sens*q + (1-spec)*(1-q))" tol={0.005} difficulty="medium"
+	mistakes={[
+		{ answer: 'sens', why: 'That is $P(+ \\mid D)$, the sensitivity. The question asks for $P(D \\mid +)$, which depends on how rare the disease is.' },
+		{ answer: 'spec', why: 'Specificity is about healthy people testing negative. Bayes needs the prevalence and the false-positive rate too.' }
+	]}>
+
+A disease has prevalence <P e="100*q" />%. A test has sensitivity <P e="100*sens" />% and specificity <P e="100*spec" />%. A randomly chosen person tests positive. What is the probability they have the disease?
+
+<Hint>
+
+The false-positive rate is <M t={'1 - {spec} = {1 - spec}'} />.
+
+</Hint>
+
+<Hint>
+
+In 10,000 people, <P e="10000*q" /> are sick and <P e="10000*q*sens" /> of them test positive. How many of the <P e="10000*(1-q)" /> healthy ones do?
+
+</Hint>
+
+<Solution>
+
+<M t={'P(D \\mid +) = \\frac{{sens} \\cdot {q}}{{sens} \\cdot {q} + {1-spec} \\cdot {1-q}} = \\frac{{sens*q}}{{sens*q + (1-spec)*(1-q)}} \\approx {sens*q/(sens*q + (1-spec)*(1-q))}'} digits={5} display />
+
+Out of 10,000 people: <P e="10000*q*sens" /> sick positives among about <P e="10000*(sens*q + (1-spec)*(1-q))" digits={1} /> positives in all.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bayes-second-test" params={{ q: { list: [0.005, 0.01, 0.02], value: 0.005 }, sens: { min: 0.9, max: 0.98, step: 0.02, value: 0.98 }, spec: { min: 0.9, max: 0.98, step: 0.01, value: 0.95 } }} answer="sens^2*q/(sens^2*q + (1-spec)^2*(1-q))" tol={0.005} difficulty="hard"
+	mistakes={[{ answer: 'sens*q/(sens*q + (1-spec)*(1-q))', why: 'That is the probability after one positive. Use it as the prior and update again for the second positive.' }]}>
+
+A disease has prevalence <P e="100*q" />%. A test has sensitivity <P e="100*sens" />% and specificity <P e="100*spec" />%. A person tests positive, takes the test again and is positive again. Assume the two results are independent given the person's true status. What is the probability now that they have the disease?
+
+<Steps>
+<Step answer="sens*q/(sens*q + (1-spec)*(1-q))" tol={0.005}>What is the probability of disease after the first positive?</Step>
+<Step answer="sens^2*q/(sens^2*q + (1-spec)^2*(1-q))" tol={0.005}>Use that as the prior and update for the second positive.</Step>
+</Steps>
+
+<Hint>
+
+The answer after one positive becomes the new prior.
+
+</Hint>
+
+<Solution>
+
+After one positive, <M t={'P(D \\mid +) = \\frac{{sens} \\cdot {q}}{{sens} \\cdot {q} + {1-spec} \\cdot {1-q}} \\approx {sens*q/(sens*q + (1-spec)*(1-q))}'} digits={5} />. With that as the prior:
+
+<M t={'P(D \\mid ++) = \\frac{{sens} \\cdot {sens*q/(sens*q + (1-spec)*(1-q))}}{{sens} \\cdot {sens*q/(sens*q + (1-spec)*(1-q))} + {1-spec} \\cdot {1 - sens*q/(sens*q + (1-spec)*(1-q))}} \\approx {sens^2*q/(sens^2*q + (1-spec)^2*(1-q))}'} digits={5} display />
+
+From <P e="100*q" />% to about <P e="100*sens^2*q/(sens^2*q + (1-spec)^2*(1-q))" digits={0} />% in two tests. In reality the same test can repeat the same error, so doctors confirm with a different one.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Spam filters">
+
+Given the words in an email, a filter updates the probability that it's spam, one word at a time. "Naive Bayes" classifiers were the first spam filters that worked well, and they're still a standard baseline in machine learning.
+
+</Callout>
+
+<Exercise id="spam" params={{ ps: { min: 0.3, max: 0.8, step: 0.1, value: 0.6 }, ws: { min: 0.2, max: 0.5, step: 0.05, value: 0.3 }, wh: { list: [0.01, 0.02, 0.05], value: 0.01 } }} answer="ws*ps/(ws*ps + wh*(1-ps))" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: 'ws', why: 'That is $P(W \\mid S)$, how often spam contains the word. You want the reverse, $P(S \\mid W)$.' }]}>
+
+<P e="100*ps" />% of a company's incoming email is spam. The word "winner" appears in <P e="100*ws" />% of spam and <P e="100*wh" />% of legitimate email. An email contains "winner". What is the probability it's spam?
+
+<Hint>
+
+Prior <M t={'P(S) = {ps}'} />, likelihoods <M t={'P(W \\mid S) = {ws}'} /> and <M t={'P(W \\mid S^c) = {wh}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(S \\mid W) = \\frac{{ws} \\cdot {ps}}{{ws} \\cdot {ps} + {wh} \\cdot {1-ps}} = \\frac{{ws*ps}}{{ws*ps + wh*(1-ps)}} \\approx {ws*ps/(ws*ps + wh*(1-ps))}'} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mutex-independent" difficulty="medium">
+
+$`A`$ and $`B`$ are mutually exclusive, with $`P(A) = 0.3`$ and $`P(B) = 0.4`$. Which statement is true?
+
+<Choice why="Having nothing in common is not the same as having nothing to do with each other: if A happens, B certainly doesn't.">They are independent, because they have nothing to do with each other</Choice>
+<Choice correct>They are dependent, because P(A ∩ B) = 0 but P(A)P(B) = 0.12</Choice>
+<Choice why="That sum rule is what mutually exclusive means. Independence is a product rule, $P(A \cap B) = P(A)P(B)$.">They are independent, because P(A ∪ B) = P(A) + P(B)</Choice>
+<Choice why="Mutually exclusive already tells you $P(A \cap B) = 0$, and that is enough to compare with $P(A)P(B)$.">We need more information</Choice>
+
+<Hint>
+
+Compare $`P(A \cap B)`$ with $`P(A)P(B)`$.
+
+</Hint>
+
+<Solution>
+
+$`P(A \cap B) = 0`$ but $`P(A)P(B) = 0.12`$, so they're dependent: $`P(B \mid A) = 0 \ne 0.4`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="monty-hall" answer="2/3" tol={0.003} difficulty="hard"
+	mistakes={[{ answer: '1/2', why: 'Two closed doors are not automatically equally likely. The host knows where the car is, and his choice carries information.' }]}>
+
+**The Monty Hall problem.** Three doors: one hides a car, two hide goats. You pick door 1. The host, who knows where the car is, always opens one of the other doors to show a goat. He opens door 3 and offers you door 2 instead. If you switch, what is the probability you win the car?
+
+<Steps>
+<Step answer="1/2" tol={0.003}>If the car is behind door 1, what is the probability the host opens door 3?</Step>
+<Step answer="1/2" tol={0.003}>Over all three equally likely car positions, what is the probability the host opens door 3?</Step>
+</Steps>
+
+<Hint>
+
+The host can always open a goat door, whatever is behind door 1. Does doing so change $`P(\text{car behind door 1}) = 1/3`$?
+
+</Hint>
+
+<Hint>
+
+Use Bayes with hypotheses $`C_1, C_2, C_3`$. If the car is behind door 1, he opens door 3 half the time; behind door 2, he must.
+
+</Hint>
+
+<Solution>
+
+Let $`H_3`$ = "host opens door 3". The likelihoods are $`P(H_3 \mid C_1) = \tfrac12`$, $`P(H_3 \mid C_2) = 1`$ and $`P(H_3 \mid C_3) = 0`$, each with prior $`\tfrac13`$.
+
+```math
+P(C_2 \mid H_3) = \frac{1 \cdot \frac13}{\frac12 \cdot \frac13 + 1 \cdot \frac13 + 0} = \frac{\frac13}{\frac12} = \frac23.
+```
+
+Switch. Your first pick is wrong 2/3 of the time, and then the host is forced to leave the car behind the other door.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="prosecutor" difficulty="medium">
+
+A forensic expert testifies: "If the defendant were innocent, the chance that his DNA would match the crime-scene sample is 1 in a million. So the chance he is innocent is 1 in a million." What is wrong with this reasoning? Write your answer.
+
+<Hint>
+
+Which conditional probability was given, and which was claimed?
+
+</Hint>
+
+<Solution>
+
+He gave $`P(\text{match} \mid \text{innocent}) = 10^{-6}`$ and claimed it was $`P(\text{innocent} \mid \text{match})`$. Bayes says the second depends on the prior. If the suspect came from a database search of 10 million people, about 10 innocent people would match by chance, and without other evidence his chance of guilt could be as low as about 1 in 11. This is the **prosecutor's fallacy**.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`P(A \mid B)`$ shrinks the world to $`B`$. It is not $`P(B \mid A)`$.
+- Independent means $`P(A \cap B) = P(A)P(B)`$. Mutually exclusive events (with positive probabilities) are never independent.
+- Bayes: posterior ∝ likelihood × prior. With a rare condition, most positives can be false, so always ask for the base rate.
+
+Next, [Random Variables and Expectation](/learn/probability-statistics/random-variables-and-expectation) attaches numbers to outcomes, like winnings and counts, and asks for their long-run average.

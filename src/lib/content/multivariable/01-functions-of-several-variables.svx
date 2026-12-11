@@ -1,0 +1,421 @@
+---
+title: Functions of Several Variables
+description: Quantities with more than one input, drawn as surfaces and contour maps.
+keywords: [multivariable function, two variables, domain, range, surface, graph, level curve, contour map, contour plot, level surface, isotherm, isobar, limit, continuity]
+minutes: 35
+section: Differential calculus
+prerequisites: [foundations/functions, calculus/computing-limits]
+warmup: ['foundations/functions#evaluate-quadratic', 'foundations/functions#domain-sqrt', 'calculus/computing-limits#direct-poly']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, Surface3D, P, M } from '#components';
+	import SurfaceAndContours from '#lib/demos/multivariable/SurfaceAndContours.svelte';
+	import DomainHalfPlane from '#lib/demos/multivariable/DomainHalfPlane.svelte';
+	import ContourSpacing from '#lib/demos/multivariable/ContourSpacing.svelte';
+</script>
+
+A hiking map is a picture of a function. Each spot on the paper, east–west position $`x`$ and north–south position $`y`$, has an altitude $`h(x, y)`$. Paper is flat, so the map draws *contour lines* instead, and a good hiker reads them like a 3D model: bunched lines are steep, closed rings are a summit.
+
+Most real quantities depend on more than one thing. Before doing calculus with them, we need to see them.
+
+## Functions of two variables
+
+<Callout type="definition" title="Function of two variables">
+
+A **function of two variables** $`f`$ assigns to each point $`(x, y)`$ in a set $`D`$ of the plane exactly one real number $`f(x, y)`$.
+
+- $`D`$ is the **domain** of $`f`$: the inputs where $`f`$ makes sense.
+- The set of all output values is the **range** of $`f`$.
+
+We often write $`z = f(x, y)`$ and call $`x`$ and $`y`$ the **independent variables** and $`z`$ the **dependent variable**.
+
+</Callout>
+
+You already know a few:
+
+| Formula | Inputs | Output |
+| --- | --- | --- |
+| $`V(r, h) = \pi r^2 h`$ | radius and height of a cylinder | its volume |
+| $`B(m, \ell) = m / \ell^2`$ | mass (kg) and height (m) | body-mass index |
+| $`P(T, V) = nRT / V`$ | temperature and volume of a gas | its pressure (ideal gas law) |
+| $`A(P, r) = P(1 + r)^{10}`$ | principal and yearly interest rate | balance after 10 years |
+
+With no domain stated, take the *natural domain*: everywhere the formula works. The usual suspects are the same as before: dividing by zero, square roots of negatives, logs of non-positive numbers.
+
+<Callout type="example" title="Finding a natural domain">
+
+Find the domain of $`f(x, y) = \dfrac{\sqrt{x + y + 1}}{x - 1}`$.
+
+1. The square root needs $`x + y + 1 \ge 0`$, that is $`y \ge -x - 1`$: the line $`y = -x - 1`$ and everything above it.
+2. The denominator must not vanish, so $`x \ne 1`$.
+
+```math
+D = \{(x, y) : y \ge -x - 1,\ x \ne 1\}.
+```
+
+A closed half-plane with the line $`x = 1`$ removed. Domains are now regions, not intervals, and a sketch usually describes them best.
+
+<DomainHalfPlane />
+
+</Callout>
+
+<Exercise id="evaluate" params={{ a: { min: -3, max: 4, value: 2 }, b: { min: -2, max: 5, value: 3 } }} where="a != 0 and b != 0" answer="a^2*b - 3*b + 1" difficulty="easy"
+	mistakes={[{ answer: 'a^2*b + 3*b + 1', why: 'Check the sign of the middle term: it is $-3y$.' }]}>
+
+Let $`f(x, y) = x^2 y - 3y + 1`$. Compute <M t={'f({a}, {b})'} />.
+
+<Hint>
+
+Put <M t={'x = {a}'} /> and <M t={'y = {b}'} /> everywhere.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f({a}, {b}) = ({a})^2 \cdot ({b}) - 3 \cdot ({b}) + 1 = {a^2*b} - {3*b} + 1 = {a^2*b - 3*b + 1}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cylinder-volume" params={{ rad: { min: 2, max: 5, value: 2 }, ht: { min: 4, max: 15, value: 5 } }} answer="pi*rad^2*ht" difficulty="easy" unit="cm³"
+	mistakes={[{ answer: 'pi*rad*ht', why: 'The radius is squared in $\\pi r^2 h$.' }]}>
+
+A pillar candle is a cylinder with radius <P e="rad" /> cm and height <P e="ht" /> cm, so its volume is $`V(r, h) = \pi r^2 h`$ at those values. What is it? (Exact, using `pi`, or a decimal.)
+
+<Hint>
+
+Evaluate <M t={'V({rad}, {ht})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V({rad}, {ht}) = \pi \cdot {rad}^2 \cdot {ht} = {rad^2*ht}\pi \approx {pi*rad^2*ht}`} digits={2} /> cm³.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bmi" params={{ kg: { min: 55, max: 95, value: 70 }, ht: { list: [1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.85, 1.9], value: 1.75 } }} where="ht != 1.6" answer="kg/ht^2" difficulty="easy"
+	mistakes={[{ answer: 'kg/ht', why: 'You divided by the height once. The formula divides by its square.' }]}>
+
+Body-mass index is $`B(m, \ell) = m / \ell^2`$, with mass $`m`$ in kg and height $`\ell`$ in metres. What is the BMI of a <P e="kg" /> kg runner who is <P e="ht" /> m tall, to 1 decimal place?
+
+<Hint>
+
+Square the height first.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`B({kg}, {ht}) = {kg} / {ht^2} \approx {kg/ht^2}`} digits={1} />. Both inputs matter: the same <P e="kg" /> kg on a 1.60 m frame gives <P e="kg/1.6^2" digits={1} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="domain-disc" difficulty="easy">
+
+What is the natural domain of $`f(x, y) = \sqrt{4 - x^2 - y^2}`$?
+
+<Choice why="A square root of a negative number is undefined, so points far from the origin are out.">The whole plane</Choice>
+<Choice why="On the circle the root is 0, which is fine, but so is every point inside it.">The circle $`x^2 + y^2 = 4`$ only</Choice>
+<Choice correct>The disc $`x^2 + y^2 \le 4`$ (including its boundary)</Choice>
+<Choice why="The inequality is flipped: outside the circle, $4 - x^2 - y^2$ is negative.">The outside of the circle, $`x^2 + y^2 \ge 4`$</Choice>
+
+<Hint>
+
+You need $`4 - x^2 - y^2 \ge 0`$.
+
+</Hint>
+
+<Solution>
+
+$`4 - x^2 - y^2 \ge 0`$ means $`x^2 + y^2 \le 4`$: the disc of radius 2, boundary included. The range is $`[0, 2]`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="domain-log" difficulty="medium">
+
+Which describes the natural domain of $`g(x, y) = \ln(y - x)`$?
+
+<Choice why="On the line $y = x$ you would need $\ln 0$, which is undefined.">All points with $`y \ge x`$</Choice>
+<Choice correct>All points strictly above the line $`y = x`$</Choice>
+<Choice why="Below the line, $y - x$ is negative: the inequality is reversed.">All points strictly below the line $`y = x`$</Choice>
+<Choice why="That is the condition for $\ln x$ and $\ln y$ separately. Here only the difference $y - x$ must be positive.">All points with $`x > 0`$ and $`y > 0`$</Choice>
+
+<Hint>
+
+Logs need strictly positive inputs.
+
+</Hint>
+
+<Solution>
+
+$`y - x > 0`$, so $`y > x`$: the open half-plane above $`y = x`$. The line itself is out, since $`\ln 0`$ is undefined.
+
+</Solution>
+
+</Exercise>
+
+## Graphs: functions as surfaces
+
+The *graph* of $`f(x, y)`$ is the set of points $`(x, y, z)`$ with $`z = f(x, y)`$. Put a dot at height $`f(x, y)`$ above each input and you get a surface, a landscape whose altitude is $`f`$.
+
+Rotate the one below and move $`a`$. Positive $`a`$ gives a bowl (a *paraboloid*), negative a dome, zero a flat floor.
+
+<Surface3D fn="a*(x^2 + y^2)" params={{ a: { min: -1.5, max: 1.5, value: 0.6, step: 0.1 } }} caption="z = a(x² + y²): a paraboloid that opens up or down." />
+
+These five shapes come back again and again:
+
+| Function | Surface | Shape |
+| --- | --- | --- |
+| $`f = ax + by + c`$ | plane | tilted flat sheet |
+| $`f = x^2 + y^2`$ | paraboloid | bowl |
+| $`f = \sqrt{x^2 + y^2}`$ | cone | ice-cream cone, with a sharp tip |
+| $`f = x^2 - y^2`$ | hyperbolic paraboloid | saddle (a Pringle) |
+| $`f = \sqrt{1 - x^2 - y^2}`$ | upper hemisphere | dome of radius 1 |
+
+<Surface3D fn="x^2 - y^2" caption="The saddle z = x² − y²: curving up along the x-axis and down along the y-axis." />
+
+Surfaces are hard to draw and tend to hide behind themselves. The most useful pictures are often flat.
+
+## Level curves and contour maps
+
+<Callout type="definition" title="Level curves and contour maps">
+
+The **level curve** of $`f`$ at height $`c`$ is the set of points in the plane where $`f(x, y) = c`$.
+
+A **contour map** (or contour plot) draws several level curves, usually for equally spaced values of $`c`$, on the same set of axes.
+
+</Callout>
+
+Slice the surface with the plane $`z = c`$ and look down at the cut: that's the level curve. Move the plane in the demo and watch the contour map build up on the right.
+
+<SurfaceAndContours />
+
+The hill gives circles that shrink to a point at the summit. The saddle gives hyperbolas, and at $`c = 0`$ a pair of crossing lines $`y = \pm x`$. With two peaks, the rings around each summit merge into a figure-eight at the height of the pass.
+
+<Callout type="key" title="Reading a contour map">
+
+With equally spaced heights:
+
+- Close contours: steep. Wide gaps: gentle.
+- Small closed loops: a peak or a pit.
+- An X, or two families of curves facing each other: a saddle (a mountain pass).
+- Different levels never cross. A point can't have two altitudes.
+
+</Callout>
+
+<Callout type="example" title="Level curves of a paraboloid">
+
+Level curves of $`f(x, y) = x^2 + y^2`$ for $`c = 0, 1, 2, 3, 4`$:
+
+- $`c = 0`$: just the origin.
+- $`c > 0`$: a circle of radius $`\sqrt c`$.
+- $`c < 0`$: nothing, since $`x^2 + y^2 \ge 0`$.
+
+The radii are $`0, 1, 1.41, 1.73, 2`$, crowding together as the bowl steepens. The cone $`\sqrt{x^2 + y^2}`$ gives radii $`0, 1, 2, 3, 4`$, evenly spaced, because its slope never changes.
+
+<ContourSpacing />
+
+</Callout>
+
+<Exercise id="level-radius" params={{ k: { list: [4, 9, 16, 25, 36, 49, 64], value: 9 } }} answer="sqrt(k)" difficulty="easy"
+	mistakes={[{ answer: 'k', why: 'That is $r^2$, the level. The radius is its square root.' }]}>
+
+The level curve <M t={'x^2 + y^2 = {k}'} /> of $`f(x, y) = x^2 + y^2`$ is a circle. What is its radius?
+
+<Hint>
+
+A circle of radius $`r`$ about the origin is $`x^2 + y^2 = r^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'r^2 = {k}'} />, so <M t={'r = {sqrt(k)}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="level-plane" difficulty="easy">
+
+A gardener loads a barrow with small bags of compost at 2 kg each and bags of gravel at 3 kg each, so $`x`$ compost bags and $`y`$ gravel bags weigh $`f(x, y) = 2x + 3y`$ kg. What do the level curves of $`f`$ (all the loads with the same weight) look like?
+
+<Choice why="Circles come from $x^2 + y^2$. A linear formula gives straight level curves.">Concentric circles</Choice>
+<Choice correct>Parallel straight lines</Choice>
+<Choice why="Hyperbolas come from products like $xy$ or from $x^2 - y^2$, not from a linear formula.">Hyperbolas</Choice>
+<Choice why="Changing the weight $c$ shifts the intercept, not the slope, so the lines never all pass through one point.">Lines through the origin at different angles</Choice>
+
+<Hint>
+
+Write $`2x + 3y = c`$ as $`y = mx + b`$. What depends on $`c`$?
+
+</Hint>
+
+<Solution>
+
+$`y = -\tfrac23 x + \tfrac c3`$. Same slope every time, only the intercept moves: parallel lines. Three bags of compost always weigh the same as two of gravel, whatever the total load.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="level-through-point" params={{ a: { min: -2, max: 3, value: 1 }, b: { min: -1, max: 6, value: 2 } }} where="a != 0 and b - a^2 != 0" answer="x^2 + b - a^2" type="expr" vars={['x']} difficulty="medium"
+	mistakes={[{ answer: 'x^2 + b', why: 'The constant is the height $c = f(a, b)$, not the $y$-coordinate of the point.' }]}>
+
+Let $`f(x, y) = y - x^2`$. Find the level curve through <M t={'({a}, {b})'} />, written as $`y = \ldots`$.
+
+<Hint>
+
+First find the height <M t={'c = f({a}, {b})'} />.
+
+</Hint>
+
+<Hint>
+
+Then solve $`y - x^2 = c`$ for $`y`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c = {b} - ({a})^2 = {b - a^2}`} />, so <M t={'y - x^2 = {b - a^2}'} />, i.e. <M t={'y = x^2 + {b - a^2}'} />. Every level curve is a shifted copy of $`y = x^2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="contour-steep" difficulty="medium">
+
+A map has contours at 0, 10, 20, 30, 40 metres. Near $`A`$ they are 1 mm apart, near $`B`$ 5 mm apart. What can you conclude?
+
+<Choice why="Spacing tells you about slope, not height. You would need the contour labels at each point.">$`A`$ is higher than $`B`$</Choice>
+<Choice correct>The ground is steeper near $`A`$ than near $`B`$</Choice>
+<Choice why="Wide gaps mean you walk a long way for each 10 m of climb: that's gentle ground.">The ground is steeper near $`B`$ than near $`A`$</Choice>
+<Choice why="Peaks and valleys show as small closed loops, not as close or wide spacing.">$`A`$ is on a peak and $`B`$ is in a valley</Choice>
+
+<Hint>
+
+Both climb 10 m between curves. Over what distance?
+
+</Hint>
+
+<Solution>
+
+Same 10 m rise, a fifth of the run near $`A`$: about five times steeper. Spacing says nothing about which point is higher.
+
+</Solution>
+
+</Exercise>
+
+## Functions of three or more variables
+
+A function $`w = f(x, y, z)`$ gives a number at each point in space, like the temperature inside an engine block. Its graph would need four dimensions. Level sets still work, one dimension up.
+
+<Callout type="definition" title="Level surfaces">
+
+The **level surface** of $`f(x, y, z)`$ at value $`c`$ is the set of points in space where $`f(x, y, z) = c`$.
+
+</Callout>
+
+For $`x^2 + y^2 + z^2`$ the level surfaces are nested spheres, like an onion. The potential of a point charge, $`V = k/\sqrt{x^2 + y^2 + z^2}`$, has spheres too, called *equipotential surfaces*. A linear $`ax + by + cz`$ gives parallel planes.
+
+Past three inputs the pictures give up, but the algebra doesn't. A function of $`n`$ variables takes a point of $`\mathbb R^n`$ to a number, and everything in this module works for any $`n`$. We draw two variables because that's where intuition lives.
+
+<Exercise id="level-sphere" params={{ p: { min: 1, max: 4, value: 1 }, q: { min: 1, max: 4, value: 2 }, s: { min: 1, max: 3, value: 2 } }} answer="sqrt(p^2 + q^2 + s^2)" difficulty="easy" unit="km"
+	mistakes={[{ answer: 'p^2 + q^2 + s^2', why: 'That is the level $c$, which equals the radius squared.' }]}>
+
+A radio beacon sits at the origin, and its signal strength depends only on $`f(x, y, z) = x^2 + y^2 + z^2`$. A drone hovers at <M t={'({p}, {q}, {s})'} />, in km. The points with the same signal strength as the drone form the level surface of $`f`$ through that point, a sphere about the origin. What is its radius? (Exact, like `sqrt(14)`, or a decimal.)
+
+<Hint>
+
+Compute <M t={'c = f({p}, {q}, {s})'} /> first.
+
+</Hint>
+
+<Solution>
+
+<M t={'f({p}, {q}, {s}) = {p^2 + q^2 + s^2}'} />, so the sphere is <M t={'x^2 + y^2 + z^2 = {p^2 + q^2 + s^2}'} />, radius <M t={String.raw`\sqrt{{p^2 + q^2 + s^2}} \approx {sqrt(p^2 + q^2 + s^2)}`} digits={3} /> km: the drone's distance from the beacon.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Weather maps">
+
+Weather maps draw *isobars*, level curves of air pressure. Where they pack tightly the pressure changes fast over a short distance, and that's where the wind is strong.
+
+</Callout>
+
+## Limits and continuity, briefly
+
+$`\lim_{(x,y)\to(a,b)} f(x, y) = L`$ means $`f`$ gets as close to $`L`$ as you like once $`(x, y)`$ is close enough to $`(a, b)`$, however it gets there. That last part is new. On a line you approach from two sides. In the plane you can come in along any line, parabola or spiral, and they all have to agree. Even agreeing along every straight line is not enough: $`x^2 y/(x^4 + y^2)`$ tends to 0 along every line through the origin, yet equals $`\tfrac12`$ all along the parabola $`y = x^2`$.
+
+$`f`$ is **continuous** at $`(a, b)`$ when $`\lim_{(x,y)\to(a,b)} f(x, y) = f(a, b)`$. Polynomials, and sums, products, quotients (denominator non-zero) and compositions of continuous functions are continuous, so you just substitute: $`\lim_{(x,y)\to(1,2)} (x^2 y + 3) = 5`$. Trouble lives where the formula breaks.
+
+<Callout type="example" title="A limit that does not exist">
+
+Let $`f(x, y) = \dfrac{x^2 - y^2}{x^2 + y^2}`$ for $`(x, y) \ne (0, 0)`$.
+
+- Along the $`x`$-axis ($`y = 0`$): $`f(x, 0) = x^2/x^2 = 1`$.
+- Along the $`y`$-axis ($`x = 0`$): $`f(0, y) = -y^2/y^2 = -1`$.
+
+Two paths, two answers: no limit. Every level curve here is a line through the origin, so every height from $`-1`$ to $`1`$ is crammed into that one point.
+
+</Callout>
+
+<Exercise id="limit-path" answer="m/(1+m^2)" vars={['m']} difficulty="medium">
+
+Let $`f(x, y) = \dfrac{xy}{x^2 + y^2}`$. What value does $`f`$ take along the line $`y = mx`$ (for $`x \ne 0`$)? Your answer depends on $`m`$.
+
+<Hint>
+
+Substitute $`y = mx`$ and cancel $`x^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+f(x, mx) = \frac{x \cdot mx}{x^2 + m^2 x^2} = \frac{m x^2}{(1 + m^2)x^2} = \frac{m}{1 + m^2}.
+```
+
+$`0`$ along $`y = 0`$, $`\tfrac12`$ along $`y = x`$. No limit, and no value of $`f(0, 0)`$ can make $`f`$ continuous there.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="match-contours" difficulty="hard">
+
+The cone $`f(x, y) = \sqrt{x^2 + y^2}`$ and the paraboloid $`g(x, y) = x^2 + y^2`$ both have circular level curves. How do their contour maps at heights $`0, 1, 2, 3, \ldots`$ differ, and what does that say about steepness?
+
+<Hint>
+
+Find each circle's radius as a function of $`c`$.
+
+</Hint>
+
+<Solution>
+
+Cone: radius $`c`$, so radii $`0, 1, 2, 3`$, evenly spaced. Constant steepness.
+
+Paraboloid: radius $`\sqrt c`$, so $`0, 1, 1.41, 1.73, 2, \ldots`$, with gaps shrinking from 1 to 0.41 to 0.32. Nearly flat at the bottom, steeper further out, unlike the cone's sharp tip.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A function of two variables is a landscape over a region of the plane. Its contour map is that landscape seen from above: tight lines are steep, rings are peaks or pits, an X is a saddle. A limit must agree along every path, so two paths that disagree kill it.
+
+Next: how fast does $`f`$ change if you walk east, or north? That's a [partial derivative](/learn/multivariable/partial-derivatives).

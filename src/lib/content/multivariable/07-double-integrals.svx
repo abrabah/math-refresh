@@ -1,0 +1,437 @@
+---
+title: Double Integrals
+description: Adding up something spread over a region, one slice at a time.
+keywords: [double integral, iterated integral, Fubini's theorem, Riemann sum, volume under a surface, type I region, type II region, reversing the order of integration, average value, mass, centre of mass, second moment of area]
+minutes: 45
+section: Multiple integrals
+prerequisites: [calculus/fundamental-theorem, calculus/area-between-curves, multivariable/functions-of-several-variables]
+warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/fundamental-theorem#ftc-linear', 'calculus/area-between-curves#abc-x-x2']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import RiemannBoxes from '#lib/demos/multivariable/RiemannBoxes.svelte';
+	import RegionSlicer from '#lib/demos/multivariable/RegionSlicer.svelte';
+	import Tetrahedron from '#lib/demos/multivariable/Tetrahedron.svelte';
+	import ReverseOrderTriangle from '#lib/demos/multivariable/ReverseOrderTriangle.svelte';
+	import BeamSection from '#lib/demos/multivariable/BeamSection.svelte';
+</script>
+
+After a storm you have a rainfall map of a farm: 30 mm in the north-east corner, 12 mm by the river, everything in between. How much water fell? With even rain you'd multiply depth by area. Here you chop the farm into small plots, multiply each plot's area by its rainfall, and add.
+
+Shrink the plots and that sum becomes a *double integral*. [The definite integral](/learn/calculus/the-definite-integral) added $`f(x)\,dx`$ along a line. Now we add $`f(x, y)\,dA`$ over a region.
+
+## Volume and Riemann sums
+
+Take $`f(x, y) \ge 0`$ on a rectangle $`R = [a, b]\times[c, d]`$ and ask for the volume under its surface.
+
+1. Cut $`R`$ into small rectangles of area $`\Delta A = \Delta x\,\Delta y`$.
+2. Pick a sample point $`(x_{ij}^*, y_{ij}^*)`$ in each.
+3. Stand a box of height $`f(x_{ij}^*, y_{ij}^*)`$ on each one.
+4. Add the volumes. That's a *double Riemann sum*.
+
+Increase $`n`$ and watch the sum close in. Midpoints get there much faster than corners.
+
+<RiemannBoxes />
+
+<Callout type="definition" title="Double integral">
+
+The **double integral** of $`f`$ over the rectangle $`R`$ is
+
+```math
+\iint_R f(x, y)\,dA = \lim_{m, n\to\infty} \sum_{i=1}^m \sum_{j=1}^n f(x_{ij}^*, y_{ij}^*)\,\Delta A,
+```
+
+when the limit exists (it does for every continuous $`f`$). If $`f \ge 0`$, it equals the volume under the surface. If $`f`$ takes both signs, it is a *signed* volume: parts below the $`xy`$-plane count negatively.
+
+</Callout>
+
+Read $`dA`$ as "a tiny piece of area". In general, $`\iint_R f\,dA`$ is the total of anything whose density per unit area is $`f`$.
+
+<Exercise id="midpoint-2x2" answer={11} difficulty="easy"
+	mistakes={[{ answer: '32/3', why: 'That is the exact integral. The question asks for the midpoint-rule estimate.' }]}>
+
+Estimate $`\iint_R \left(4 - \tfrac12 x^2 - \tfrac12 y^2\right)dA`$ over $`R = [0, 2]\times[0, 2]`$ with the midpoint rule on $`2\times2`$ squares. (Check with the demo: "Dome", $`n = 2`$, midpoint.)
+
+<Hint>
+
+$`\Delta A = 1`$, and the midpoints are $`(0.5, 0.5)`$, $`(0.5, 1.5)`$, $`(1.5, 0.5)`$, $`(1.5, 1.5)`$.
+
+</Hint>
+
+<Solution>
+
+$`(3.75 + 2.75 + 2.75 + 1.75)\cdot 1 = 11`$. The exact value is $`\tfrac{32}{3} \approx 10.67`$.
+
+</Solution>
+
+</Exercise>
+
+## Iterated integrals
+
+For exact answers, slice, as you did for [volumes of solids](/learn/calculus/volumes). Fix $`x`$ and cut the solid there. The cross-section has area
+
+```math
+A(x) = \int_c^d f(x, y)\,dy,
+```
+
+an ordinary integral with $`x`$ held still: *partial integration*. Then add the slices, $`\int_a^b A(x)\,dx`$. Slicing the other way gives the same volume.
+
+<Callout type="theorem" title="Fubini's theorem">
+
+If $`f`$ is continuous on the rectangle $`R = [a, b]\times[c, d]`$, then
+
+```math
+\iint_R f(x, y)\,dA = \int_a^b\!\!\int_c^d f(x, y)\,dy\,dx = \int_c^d\!\!\int_a^b f(x, y)\,dx\,dy.
+```
+
+</Callout>
+
+Work from the inside out: in $`\int_a^b \int_c^d f\,dy\,dx`$, do $`y`$ from $`c`$ to $`d`$ first. The inner $`dy`$ owns the inner limits.
+
+<Callout type="example" title="The dome from the demo">
+
+$`\iint_R \left(4 - \tfrac12x^2 - \tfrac12y^2\right)dA`$ over $`[0, 2]\times[0, 2]`$. Inner, in $`y`$:
+
+```math
+\int_0^2 \left(4 - \tfrac12x^2 - \tfrac12y^2\right)dy = \Big[4y - \tfrac12x^2y - \tfrac16y^3\Big]_{y=0}^{y=2} = 8 - x^2 - \tfrac43 = \tfrac{20}{3} - x^2.
+```
+
+Outer:
+
+```math
+\int_0^2\left(\tfrac{20}{3} - x^2\right)dx = \Big[\tfrac{20}{3}x - \tfrac13x^3\Big]_0^2 = \tfrac{40}{3} - \tfrac83 = \tfrac{32}{3}.
+```
+
+</Callout>
+
+<FadedExample title="∫₀¹∫₀² (x + 2y) dy dx">
+<Line answer="2x + 4" vars={['x']} prompt="inner integral (in x) =">Inner, in $`y`$: $`\Big[xy + y^2\Big]_{y=0}^{y=2} = 2x + 4`$.</Line>
+<Line answer="5" prompt="outer integral =">Outer: $`\int_0^1 (2x + 4)\,dx = \Big[x^2 + 4x\Big]_0^1 = 5`$.</Line>
+</FadedExample>
+
+<Callout type="tip" title="Products separate">
+
+On a rectangle, a product $`g(x)\,h(y)`$ splits into two single integrals:
+
+```math
+\iint_{[a,b]\times[c,d]} g(x)h(y)\,dA = \left(\int_a^b g(x)\,dx\right)\left(\int_c^d h(y)\,dy\right).
+```
+
+So $`\iint_{[0,2]\times[1,3]} x^2 y\,dA = \frac83\cdot 4 = \frac{32}{3}`$.
+
+</Callout>
+
+<Callout type="example" title="Choosing a convenient order">
+
+$`\iint_R y\sin(xy)\,dA`$ with $`R = [1, 2]\times[0, \pi]`$. $`y`$ first needs integration by parts. $`x`$ first is easy, because $`y`$ is exactly the factor the chain rule wants:
+
+```math
+\int_1^2 y\sin(xy)\,dx = \Big[-\cos(xy)\Big]_{x=1}^{x=2} = -\cos 2y + \cos y.
+```
+
+```math
+\int_0^\pi(-\cos 2y + \cos y)\,dy = \Big[-\tfrac12\sin 2y + \sin y\Big]_0^\pi = 0.
+```
+
+Fubini lets you pick. Pick well.
+
+</Callout>
+
+<Exercise id="iterated-basic" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 1, max: 4, value: 3 } }} where="a != b" answer="a*b*(a + b)/2" difficulty="easy"
+	mistakes={[{ answer: 'a*b*(a + b)', why: 'Integrating $x$ or $y$ gives $\\tfrac12 x^2$ or $\\tfrac12 y^2$. Check the halves.' }]}>
+
+Compute <M t={String.raw`\displaystyle\int_0^{a}\!\!\int_0^{b} (x + y)\,dy\,dx`} />.
+
+<Hint>
+
+The inner integral is <M t={String.raw`{b}x + {b^2/2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{a}\left({b}x + {b^2/2}\right)dx = \Big[{b/2}x^2 + {b^2/2}x\Big]_0^{a} = {a^2*b/2} + {a*b^2/2} = {a*b*(a + b)/2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="separable" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 1, max: 4, value: 3 } }} answer="(a^2/2)*(b^3/3)" unit="kg" difficulty="easy"
+	mistakes={[{ answer: '(a^2/2)*(b^2/2)', why: 'The density has $y^2$, whose antiderivative is $\\tfrac13 y^3$.' }]}>
+
+A <P e="a" /> m by <P e="b" /> m metal sheet, <M t={String.raw`R = [0, {a}]\times[0, {b}]`} />, is rolled thicker towards one corner, so its density is $`xy^2`$ kg/m². What is its mass, $`\iint_R xy^2\,dA`$?
+
+<Hint>
+
+It's a product on a rectangle.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\left(\int_0^{a} x\,dx\right)\left(\int_0^{b} y^2\,dy\right) = {a^2/2} \cdot {b^3/3} = {a^2*b^3/6} \text{ kg}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exp-square" answer="(e-1)^2" difficulty="medium"
+	mistakes={[{ answer: 'e^2 - 1', why: 'Split $e^{x+y}$ into $e^x e^y$ and integrate each factor from 0 to 1.' }]}>
+
+Compute $`\iint_R e^{x + y}\,dA`$ over the unit square $`R = [0, 1]\times[0, 1]`$.
+
+<Hint>
+
+$`e^{x+y} = e^x e^y`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\iint_R e^x e^y\,dA = \left(\int_0^1 e^x\,dx\right)\left(\int_0^1 e^y\,dy\right) = (e - 1)^2 \approx 2.952.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="farm-rainfall" params={{ c: { list: [8, 10, 12, 15], value: 10 }, W: { min: 2, max: 5, value: 4 }, H: { min: 2, max: 4, value: 3 } }} answer="1000*(c*W*H + W^2*H + W*H^2/2)" unit="m³" difficulty="medium"
+	mistakes={[{ answer: 'c*W*H + W^2*H + W*H^2/2', why: 'That is in mm·km². Convert: 1 mm over 1 km² is 1000 m³.' }]}>
+
+A storm drops <M t={'r(x, y) = {c} + 2x + y'} /> mm of rain on a farm <M t={String.raw`[0, {W}]\times[0, {H}]`} />, with $`x`$ and $`y`$ in km. How many cubic metres of water fell?
+
+<Hint>
+
+$`\iint r\,dA`$ comes out in mm·km². One millimetre over one square kilometre is $`0.001 \times 10^6 = 1000`$ m³.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{W}\!\!\int_0^{H} ({c} + 2x + y)\,dy\,dx = \int_0^{W} ({c*H} + {2*H}x + {H^2/2})\,dx = {(c*H + H^2/2)*W} + {H*W^2} = {c*W*H + W^2*H + W*H^2/2} \text{ mm·km}^2.`} display />
+
+That's <P e="1000*(c*W*H + W^2*H + W*H^2/2)" /> m³, about <P e="(c*W*H + W^2*H + W*H^2/2)/2.5" digits={0} /> Olympic swimming pools. The average depth is <P e="(c*W*H + W^2*H + W*H^2/2)/(W*H)" digits={2} /> mm.
+
+</Solution>
+
+</Exercise>
+
+## General regions
+
+Fields have rivers and plates have slanted edges. For a general region $`D`$, the limits become variables.
+
+- **Type I** (vertical slices): $`D = \{(x, y) : a \le x \le b,\ g_1(x) \le y \le g_2(x)\}`$, bounded below and above by graphs of functions of $`x`$. Then
+```math
+\iint_D f\,dA = \int_a^b\!\!\int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\,dx.
+```
+- **Type II** (horizontal slices): $`D = \{(x, y) : c \le y \le d,\ h_1(y) \le x \le h_2(y)\}`$. Then
+```math
+\iint_D f\,dA = \int_c^d\!\!\int_{h_1(y)}^{h_2(y)} f(x, y)\,dx\,dy.
+```
+
+Inner limits may depend on the outer variable. Never the reverse, and outer limits are always constants.
+
+To find them, sweep a line across. A vertical line enters on the lower curve and leaves on the upper one: inner limits. The stretch of $`x`$ where it hits the region: outer limits. Switch to horizontal lines for the other order.
+
+<RegionSlicer />
+
+<Callout type="example" title="Integrating over a region between curves">
+
+$`\iint_D xy\,dA`$, with $`D`$ between $`y = x^2`$ and $`y = 2x`$ (the demo's first picture). They meet at $`x = 0`$ and $`x = 2`$, with the line on top:
+
+```math
+\begin{aligned}
+\iint_D xy\,dA &= \int_0^2\!\!\int_{x^2}^{2x} xy\,dy\,dx = \int_0^2 x\Big[\tfrac12y^2\Big]_{x^2}^{2x}dx = \int_0^2 \tfrac12x\left(4x^2 - x^4\right)dx \\
+&= \tfrac12\int_0^2 \left(4x^3 - x^5\right)dx = \tfrac12\left(16 - \tfrac{64}{6}\right) = \tfrac83.
+\end{aligned}
+```
+
+</Callout>
+
+With $`f = 1`$ you get the area: $`\text{Area}(D) = \iint_D 1\,dA`$.
+
+<Exercise id="area-region" params={{ k: { min: 2, max: 4, value: 2 } }} answer="k^3/6" difficulty="easy"
+	mistakes={[{ answer: '-k^3/6', why: 'Between the crossings the line is on top, so the inner integral runs from $x^2$ up to the line.' }]}>
+
+Use a double integral to find the area between $`y = x^2`$ and <M t={'y = {k}x'} />.
+
+<Hint>
+
+The inner integral is just the length of the vertical segment.
+
+</Hint>
+
+<Solution>
+
+The curves meet at $`x = 0`$ and <M t={'x = {k}'} />:
+
+<M t={String.raw`\int_0^{k} ({k}x - x^2)\,dx = \Big[{k/2}x^2 - \tfrac13x^3\Big]_0^{k} = {k^3/2} - {k^3/3} = {k^3/6}.`} digits={3} display />
+
+The old "area between curves" formula, as a special case.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tetra-volume" answer="16/3" difficulty="medium">
+
+Find the volume of the solid in the first octant ($`x, y, z \ge 0`$) below the plane $`2x + y + z = 4`$.
+
+<Tetrahedron a={2} b={4} c={4} plane="2x + y + z = 4" />
+
+<Hint>
+
+Height $`4 - 2x - y`$ over the triangle $`0 \le x \le 2`$, $`0 \le y \le 4 - 2x`$.
+
+</Hint>
+
+<Hint>
+
+The inner integral is $`\tfrac12(4 - 2x)^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \int_0^2\!\!\int_0^{4-2x}(4 - 2x - y)\,dy\,dx = \int_0^2 \tfrac12(4 - 2x)^2\,dx = \Big[-\tfrac1{12}(4 - 2x)^3\Big]_0^2 = \tfrac{64}{12} = \tfrac{16}{3}.
+```
+
+Check: a tetrahedron with legs 2, 4, 4 has volume $`\tfrac16\cdot2\cdot4\cdot4 = \tfrac{16}{3}`$.
+
+</Solution>
+
+</Exercise>
+
+### Reversing the order of integration
+
+Some integrals are impossible one way and easy the other. To switch, sketch the region from the limits, then describe it again with slices the other way.
+
+<Exercise id="reverse-limits" difficulty="medium">
+
+$`\int_0^2\int_0^x f(x, y)\,dy\,dx`$ is over the triangle $`0 \le y \le x \le 2`$. Which is the same integral in the other order?
+
+<Choice why="That is the other triangle, above the diagonal. In this region $x \ge y$.">$`\int_0^2\int_0^y f\,dx\,dy`$</Choice>
+<Choice correct>$`\int_0^2\int_y^2 f\,dx\,dy`$</Choice>
+<Choice why="Outer limits must be constants. An $x$ there makes no sense once $x$ is the inner variable.">$`\int_0^x\int_0^2 f\,dx\,dy`$</Choice>
+<Choice why="The inner limits for $dx$ must depend on $y$, the outer variable, not on $x$ itself.">$`\int_0^2\int_x^2 f\,dx\,dy`$</Choice>
+
+<Hint>
+
+Sketch the triangle. Where does a horizontal line at height $`y`$ enter and leave it?
+
+</Hint>
+
+<Solution>
+
+It enters at the diagonal $`x = y`$ and leaves at $`x = 2`$, for $`0 \le y \le 2`$. Outer limits containing $`x`$ make no sense.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="reverse-exp" answer="(e-1)/2" difficulty="hard"
+	mistakes={[{ answer: 'e - 1', why: 'With $u = y^2$, $du = 2y\\,dy$: check the factor in front.' }]}>
+
+Evaluate $`\displaystyle\int_0^1\!\!\int_x^1 e^{y^2}\,dy\,dx`$. ($`e^{y^2}`$ has no elementary antiderivative, so reverse first.)
+
+<Steps>
+<Step answer="y" type="expr" vars={['y']}>With $`y`$ outside, $`x`$ runs from 0 to what?</Step>
+<Step answer="y*e^(y^2)" vars={['y']}>What is the new inner integral, $`\int e^{y^2}\,dx`$ over that range?</Step>
+</Steps>
+
+<ReverseOrderTriangle />
+
+<Hint>
+
+The region is the triangle with corners $`(0, 0)`$, $`(0, 1)`$, $`(1, 1)`$.
+
+</Hint>
+
+<Hint>
+
+For fixed $`y`$, $`x`$ runs from 0 to $`y`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^1\!\!\int_0^y e^{y^2}\,dx\,dy = \int_0^1 y\,e^{y^2}\,dy = \Big[\tfrac12e^{y^2}\Big]_0^1 = \frac{e - 1}{2} \approx 0.859.
+```
+
+The inner integral hands you the $`y`$ that $`u = y^2`$ needs.
+
+</Solution>
+
+</Exercise>
+
+## Properties and applications
+
+Double integrals are linear and add over non-overlapping regions, just like single ones. These come up all the time:
+
+| Quantity | Formula |
+| --- | --- |
+| Area of $`D`$ | $`A = \iint_D 1\,dA`$ |
+| Average value of $`f`$ on $`D`$ | $`\bar f = \dfrac{1}{A}\iint_D f\,dA`$ |
+| Mass of a plate with density $`\rho(x, y)`$ (kg/m²) | $`M = \iint_D \rho\,dA`$ |
+| Centre of mass | $`\bar x = \dfrac1M\iint_D x\rho\,dA,\quad \bar y = \dfrac1M\iint_D y\rho\,dA`$ |
+| Second moment of area about the $`x`$-axis | $`I_x = \iint_D y^2\,dA`$ |
+
+<Exercise id="average-value" params={{ a: { list: [2, 3], value: 2 } }} answer="2*a^2/3" unit="°C" difficulty="medium"
+	mistakes={[{ answer: '2*a^4/3', why: 'That is the integral. The average divides it by the area of the patch.' }]}>
+
+On a cold night a thermal camera looks at a <P e="a" /> m by <P e="a" /> m patch of a house's outside wall, <M t={String.raw`[0, {a}]\times[0, {a}]`} />. At $`(x, y)`$ the wall is $`f(x, y) = x^2 + y^2`$ °C warmer than the air, warmest at the corner where heat leaks through a badly insulated joint. On average, how much warmer than the air is the patch?
+
+<Hint>
+
+<M t={String.raw`\iint x^2\,dA = \tfrac{{a^3}}{3}\cdot{a}`} />, and the same for $`y^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tfrac{{2*a^4}}{3}`} /> over area <P e="a^2" /> gives <M t={String.raw`\tfrac{{2*a^2}}{3} \approx {2*a^2/3}`} digits={2} /> °C, a third of the <P e="2*a^2" /> °C at the leaky corner.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Why I-beams look like an I">
+
+How much a beam bends depends on the *second moment of area* of its cross-section, $`I = \iint_D y^2\,dA`$, measured from the centre. Material far from the centre counts with $`y^2`$. So a steel beam puts its metal in two flanges far apart, joined by a thin web, and gets far more stiffness per kilogram than a solid bar.
+
+</Callout>
+
+<Exercise id="second-moment" answer="b*h^3/12" vars={['b', 'h']} difficulty="medium"
+	mistakes={[{ answer: 'b*h^3/3', why: 'That measures $y$ from the bottom edge. Here $y$ runs from $-h/2$ to $h/2$.' }]}>
+
+Find $`I = \iint_D y^2\,dA`$ for a rectangle of width $`b`$ and height $`h`$ centred on the axis: $`0 \le x \le b`$, $`-\tfrac h2 \le y \le \tfrac h2`$.
+
+<BeamSection />
+
+<Hint>
+
+The integrand doesn't depend on $`x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+I = \int_0^b\!\!\int_{-h/2}^{h/2} y^2\,dy\,dx = b\cdot\Big[\tfrac13y^3\Big]_{-h/2}^{h/2} = b\cdot\frac{2}{3}\cdot\frac{h^3}{8} = \frac{bh^3}{12}.
+```
+
+The $`h^3`$ is why a plank is stiffer on edge: a 2 × 10 board turned on edge has $`(10/2)^2 = 25`$ times the $`I`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\iint_D f\,dA`$ is the total of something with density $`f`$ per unit area, and the volume under the surface when $`f \ge 0`$. Compute it inside out, as two ordinary integrals. Find the limits by sweeping a line across the region, and sketch the region before switching the order.
+
+Discs are awkward in $`x`$ and $`y`$. [Polar coordinates](/learn/multivariable/polar-coordinates-in-integrals) make them as easy as rectangles.

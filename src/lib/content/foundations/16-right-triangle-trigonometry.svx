@@ -1,0 +1,567 @@
+---
+title: Right-Triangle Trigonometry
+description: Measure a tree without climbing it, using one angle and three ratios.
+keywords: [trigonometry, right triangle, sine, cosine, tangent, SOH CAH TOA, Pythagoras, Pythagorean theorem, degrees, radians, angle of elevation, angle of depression, inverse trig, special angles]
+minutes: 40
+section: Functions & trigonometry
+prerequisites: [foundations/exponents-and-roots, foundations/linear-equations-and-inequalities, foundations/fractions-decimals-percentages]
+warmup: ['foundations/exponents-and-roots#simplify-sqrt98', 'foundations/linear-equations-and-inequalities#rearrange-t', 'foundations/fractions-decimals-percentages#simplify-fraction']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import RightTriangleExplorer from '#lib/demos/foundations/RightTriangleExplorer.svelte';
+	import RadianArc from '#lib/demos/foundations/RadianArc.svelte';
+	import PythagorasSquareProof from '#lib/demos/foundations/PythagorasSquareProof.svelte';
+	import SpecialTriangles from '#lib/demos/foundations/SpecialTriangles.svelte';
+	import TreeElevation from '#lib/demos/foundations/TreeElevation.svelte';
+	import LighthouseDepression from '#lib/demos/foundations/LighthouseDepression.svelte';
+	import TowerTwoSightings from '#lib/demos/foundations/TowerTwoSightings.svelte';
+</script>
+
+How tall is that tree? Walk 30 m from its base, look up at the top, and measure the angle your line of sight makes with the ground: 40°. Those two numbers are enough. The tree is about 25 m tall.
+
+<TreeElevation />
+
+That's *trigonometry*, "triangle measurement": a triangle's angles and sides are tied together, so a few of them give you the rest. Here we stick to right triangles. [The unit circle](/learn/foundations/unit-circle-and-trig-functions) takes the same ideas to any angle.
+
+## Degrees and radians
+
+An angle measures turning. In *degrees*, a full turn is 360°, a right angle 90°.
+
+In *radians*, draw a circle of radius $`r`$ around the vertex and measure the arc the angle cuts off:
+
+```math
+\theta = \frac{\text{arc length}}{\text{radius}} = \frac{s}{r}.
+```
+
+<RadianArc />
+
+One radian cuts off an arc as long as the radius, about 57.3°. A full turn cuts off the whole circumference $`2\pi r`$, so it's $`2\pi`$ radians:
+
+```math
+360^\circ = 2\pi \text{ rad} \qquad\Longleftrightarrow\qquad 180^\circ = \pi \text{ rad}.
+```
+
+<Callout type="key" title="Converting">
+
+```math
+\text{radians} = \text{degrees} \times \frac{\pi}{180}, \qquad \text{degrees} = \text{radians} \times \frac{180}{\pi}.
+```
+
+| Degrees | 0° | 30° | 45° | 60° | 90° | 180° | 270° | 360° |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Radians | 0 | $`\frac{\pi}{6}`$ | $`\frac{\pi}{4}`$ | $`\frac{\pi}{3}`$ | $`\frac{\pi}{2}`$ | $`\pi`$ | $`\frac{3\pi}{2}`$ | $`2\pi`$ |
+
+</Callout>
+
+Radians are a ratio of two lengths, with no arbitrary 360 in them, and that pays off: arc length is just $`s = r\theta`$, and in calculus the derivative of $`\sin x`$ is $`\cos x`$ only in radians. Software agrees. `Math.sin`, Python, Excel and this course's answer boxes all expect radians.
+
+<Callout type="warning" title="Check your calculator mode">
+
+$`\sin 30`$ is 0.5 in degrees and $`-0.988`$ in radians. A calculator in the wrong mode is the most common trig mistake there is. Look for DEG or RAD on the screen.
+
+</Callout>
+
+<Exercise id="deg-to-rad" params={{ d: { list: [20, 36, 40, 72, 105, 120, 135, 150, 210, 225, 240, 300, 315], value: 135 } }} answer="d*pi/180" difficulty="easy"
+	mistakes={[{ answer: 'd*180/pi', why: 'You multiplied by $180/\\pi$, which turns radians into degrees. Here you go the other way.' }]}>
+
+Convert <P e="d" />° to radians. Give an exact answer in terms of $`\pi`$ (type `pi`), or a decimal.
+
+<Hint>
+
+Multiply by $`\frac{\pi}{180}`$ and simplify.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{d}^\circ \times \frac{\pi}{180} = \frac{{d}}{180}\pi \approx {d*pi/180} \text{ rad}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rad-to-deg" params={{ r: { min: 0.5, max: 6, step: 0.1, value: 2.5 } }} answer="r*180/pi" unit="°" difficulty="easy"
+	mistakes={[{ answer: 'r*pi/180', why: 'You multiplied by $\\pi/180$, the degrees-to-radians factor. Radians to degrees is the reverse.' }]}>
+
+A wheel turns through <P e="r" /> radians. How many degrees is that? Give two decimal places.
+
+<Hint>
+
+Multiply by $`\frac{180}{\pi}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r} \times \frac{180}{\pi} = \frac{{180*r}}{\pi} \approx {r*180/pi}^\circ.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+## The Pythagorean theorem
+
+In a right triangle the side opposite the right angle is the *hypotenuse*, the longest side. The other two are the *legs*.
+
+<Callout type="theorem" title="Pythagorean theorem">
+
+In a right triangle with legs $`a`$ and $`b`$ and hypotenuse $`c`$:
+
+```math
+a^2 + b^2 = c^2.
+```
+
+Conversely, if the sides of a triangle satisfy $`a^2 + b^2 = c^2`$, the triangle has a right angle opposite $`c`$.
+
+</Callout>
+
+A proof you can see: put four copies of the triangle inside a square of side $`a + b`$, hypotenuses facing in. They leave a tilted square hole of side $`c`$. Count the area twice:
+
+<PythagorasSquareProof />
+
+```math
+(a + b)^2 = 4 \cdot \tfrac{1}{2}ab + c^2 \quad\Longrightarrow\quad a^2 + 2ab + b^2 = 2ab + c^2 \quad\Longrightarrow\quad a^2 + b^2 = c^2.
+```
+
+Whole-number solutions like 3, 4, 5 and 5, 12, 13 are *Pythagorean triples*. Carpenters still check a corner by measuring 3 along one wall, 4 along the other, and looking for 5 across.
+
+<Callout type="example" title="Screen size">
+
+A "55 inch" TV measures 55 inches on the diagonal. If it's 48 inches wide:
+
+```math
+h^2 + 48^2 = 55^2 \;\Longrightarrow\; h^2 = 3025 - 2304 = 721 \;\Longrightarrow\; h = \sqrt{721} \approx 26.9 \text{ inches.}
+```
+
+</Callout>
+
+<Exercise id="ladder-pythag" params={{ k: { list: [0.5, 1, 1.5, 2, 2.5], value: 0.5 } }} answer="12*k" unit="m" difficulty="easy"
+	mistakes={[{ answer: 'sqrt((13*k)^2 + (5*k)^2)', why: 'You added the squares. The wire is the hypotenuse, the longest side, so the mast height must be shorter than it.' }]}>
+
+A <P e="13*k" /> m guy wire holds up a vertical radio mast. It is anchored in level ground <P e="5*k" /> m from the foot of the mast. How high up the mast is it attached?
+
+<Hint>
+
+The wire is the hypotenuse.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h^2 + {5*k}^2 = {13*k}^2 \;\Longrightarrow\; h^2 = {(13*k)^2} - {(5*k)^2} = {(12*k)^2} \;\Longrightarrow\; h = {12*k} \text{ m}.`} display />
+
+It's the 5-12-13 triple, times <P e="k" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="horizon-distance" answer={374.5} unit="km" tol={0.002} difficulty="hard"
+	mistakes={[{ answer: 'sqrt(6371^2 + 6382^2)', why: 'You added the squares. The line from Earth\'s centre to the plane is the hypotenuse, so subtract.' }]}>
+
+A plane cruises 11 km above the sea. Taking Earth's radius as 6371 km, how far away is the horizon, measured along the line of sight from the plane? Give one decimal place.
+
+<Steps>
+<Step answer={6382} unit="km">The line of sight meets a radius at a right angle. How long is the hypotenuse, from Earth's centre to the plane?</Step>
+<Step answer={140283} unit="km²">With $`d`$ the distance to the horizon, what is $`d^2`$?</Step>
+</Steps>
+
+<Hint>
+
+Your line of sight just grazes the Earth, so it meets the radius there at a right angle.
+
+</Hint>
+
+<Hint>
+
+The hypotenuse runs from Earth's centre to the plane: $`6371 + 11`$ km.
+
+</Hint>
+
+<Solution>
+
+```math
+d^2 + 6371^2 = 6382^2 \;\Longrightarrow\; d = \sqrt{6382^2 - 6371^2} = \sqrt{11 \times 12\,753} \approx 374.5 \text{ km.}
+```
+
+From a beach, with your eyes 1.7 m up, the same sum gives under 5 km.
+
+</Solution>
+
+</Exercise>
+
+## Sine, cosine and tangent
+
+Take two right triangles that share another angle $`\theta`$. The third angles match too, so the triangles are *similar*: one is a scaled copy of the other. Scaling multiplies every side by the same factor, so the ratios of sides stay the same.
+
+So in a right triangle, the side ratios depend only on the angle. Fix $`\theta`$ below and change the size: every length moves, the ratios don't. Then change $`\theta`$.
+
+<RightTriangleExplorer />
+
+Relative to $`\theta`$: the *hypotenuse* (hyp) faces the right angle, the *opposite* side (opp) faces $`\theta`$, and the *adjacent* side (adj) is the leg touching $`\theta`$.
+
+<Callout type="definition" title="The trigonometric ratios">
+
+For an acute angle $`\theta`$ in a right triangle:
+
+```math
+\sin\theta = \frac{\text{opp}}{\text{hyp}}, \qquad \cos\theta = \frac{\text{adj}}{\text{hyp}}, \qquad \tan\theta = \frac{\text{opp}}{\text{adj}}.
+```
+
+These are *sine*, *cosine* and *tangent*. The memory aid is SOH CAH TOA: Sine = Opposite/Hypotenuse, Cosine = Adjacent/Hypotenuse, Tangent = Opposite/Adjacent.
+
+</Callout>
+
+Straight from the definitions:
+
+- $`\sin\theta`$ and $`\cos\theta`$ sit between 0 and 1, since the hypotenuse is longest. $`\tan\theta`$ is the slope of the hypotenuse and can be any positive number.
+- $`\tan\theta = \dfrac{\sin\theta}{\cos\theta}`$, because the hyps cancel.
+- Divide Pythagoras by $`\text{hyp}^2`$ and you get $`\sin^2\theta + \cos^2\theta = 1`$, where $`\sin^2\theta`$ means $`(\sin\theta)^2`$.
+- The side opposite one acute angle is adjacent to the other, so $`\sin\theta = \cos(90^\circ - \theta)`$. Cosine is the sine of the *co*mplementary angle.
+
+There are also reciprocals: $`\csc\theta = \frac{1}{\sin\theta}`$, $`\sec\theta = \frac{1}{\cos\theta}`$, $`\cot\theta = \frac{1}{\tan\theta}`$. Convenient, nothing new.
+
+<Exercise id="which-ratio" params={{ m: { min: 2, max: 5, value: 4 }, n: { min: 1, max: 4, value: 3 } }} where="n < m and mod(m - n, 2) == 1 and gcd(m, n) == 1" difficulty="easy">
+
+In a right triangle, the side opposite angle $`\theta`$ is <P e="m^2 - n^2" />, the adjacent side is <P e="2*m*n" /> and the hypotenuse is <P e="m^2 + n^2" />. Which ratio equals <M t={String.raw`\frac{{m^2 - n^2}}{{2*m*n}}`} />?
+
+<Choice why="Sine is opposite over hypotenuse; the hypotenuse isn't in this ratio.">$`\sin\theta`$</Choice>
+<Choice why="Cosine is adjacent over hypotenuse; this ratio has neither on the bottom.">$`\cos\theta`$</Choice>
+<Choice correct>$`\tan\theta`$</Choice>
+<Choice why="That is the cosine in disguise: adjacent over hypotenuse.">$`\sin(90^\circ - \theta)`$</Choice>
+
+<Hint>
+
+Opposite over adjacent: TOA.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tan\theta = \frac{{m^2 - n^2}}{{2*m*n}}`} />. Meanwhile <M t={String.raw`\sin\theta = \frac{{m^2 - n^2}}{{m^2 + n^2}}`} /> and <M t={String.raw`\sin(90^\circ - \theta) = \cos\theta = \frac{{2*m*n}}{{m^2 + n^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sin-to-tan" params={{ m: { min: 2, max: 5, value: 2 }, n: { min: 1, max: 4, value: 1 } }} where="n < m and mod(m - n, 2) == 1 and gcd(m, n) == 1" answer="(m^2 - n^2)/(2*m*n)" difficulty="medium"
+	mistakes={[
+		{ answer: '(2*m*n)/(m^2 - n^2)', why: 'Your fraction is upside down: tangent is opposite over adjacent.' },
+		{ answer: '(2*m*n)/(m^2 + n^2)', why: 'That is $\\cos\\theta$, adjacent over hypotenuse.' }
+	]}>
+
+An acute angle $`\theta`$ has <M t={String.raw`\sin\theta = \frac{{m^2 - n^2}}{{m^2 + n^2}}`} />. Find the exact value of $`\tan\theta`$.
+
+<Hint>
+
+Draw it: opposite <P e="m^2 - n^2" />, hypotenuse <P e="m^2 + n^2" />.
+
+</Hint>
+
+<Solution>
+
+The adjacent side is <M t={String.raw`\sqrt{{(m^2 + n^2)^2} - {(m^2 - n^2)^2}} = {2*m*n}`} />, so <M t={String.raw`\tan\theta = \frac{{m^2 - n^2}}{{2*m*n}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Special angles
+
+Most ratios are calculator decimals. 30°, 45° and 60° have exact values, and two triangles give you all of them.
+
+Cut a unit square along its diagonal: a 45° triangle with legs 1, 1 and hypotenuse $`\sqrt{2}`$.
+
+Cut an equilateral triangle of side 2 down the middle: a 30°-60° triangle with hypotenuse 2, short side 1 and height $`\sqrt{3}`$.
+
+<SpecialTriangles />
+
+| $`\theta`$ | $`\sin\theta`$ | $`\cos\theta`$ | $`\tan\theta`$ |
+| --- | --- | --- | --- |
+| 30° $`= \frac{\pi}{6}`$ | $`\frac{1}{2}`$ | $`\frac{\sqrt{3}}{2}`$ | $`\frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{3}`$ |
+| 45° $`= \frac{\pi}{4}`$ | $`\frac{\sqrt{2}}{2}`$ | $`\frac{\sqrt{2}}{2}`$ | $`1`$ |
+| 60° $`= \frac{\pi}{3}`$ | $`\frac{\sqrt{3}}{2}`$ | $`\frac{1}{2}`$ | $`\sqrt{3}`$ |
+
+<Callout type="tip" title="A pattern for the sines">
+
+The sines go $`\frac{\sqrt{1}}{2}, \frac{\sqrt{2}}{2}, \frac{\sqrt{3}}{2}`$. The cosines are the same list backwards.
+
+</Callout>
+
+<Exercise id="special-product" answer="3/4" difficulty="medium">
+
+Find the exact value of $`\sin 60^\circ \cdot \cos 30^\circ`$. You may type a fraction.
+
+<Hint>
+
+Both come from the half-equilateral triangle.
+
+</Hint>
+
+<Solution>
+
+```math
+\sin 60^\circ \cdot \cos 30^\circ = \frac{\sqrt{3}}{2} \cdot \frac{\sqrt{3}}{2} = \frac{3}{4}.
+```
+
+</Solution>
+
+</Exercise>
+
+## Solving right triangles
+
+*Solving* a triangle means finding every side and angle. In a right triangle, two more facts are enough, as long as one is a side.
+
+### Finding a side
+
+Pick the ratio that links the side you know, the side you want, and the angle.
+
+<Callout type="example" title="The tree">
+
+The height $`h`$ is opposite the 40°, and the 30 m is adjacent. That's tangent:
+
+```math
+\tan 40^\circ = \frac{h}{30} \;\Longrightarrow\; h = 30 \tan 40^\circ = 30 \times 0.8391 \approx 25.2 \text{ m}.
+```
+
+Add your eye height, say 1.6 m, for about 26.8 m.
+
+</Callout>
+
+<FadedExample title="How high is the kite?">
+<Line>A kite string 50 m long makes 35° with the ground. The string is the hypotenuse, the height $`h`$ is opposite the 35°.</Line>
+<Line answer={['sin', 'sine']} type="text" prompt="Which ratio links opposite and hypotenuse?">Sine: $`\sin 35^\circ = \dfrac{h}{50}`$.</Line>
+<Line answer={28.68} tol={0.002} prompt="h = 50 × sin 35° ≈">$`h = 50 \sin 35^\circ \approx 28.68`$ m.</Line>
+</FadedExample>
+
+An *angle of elevation* is measured up from the horizontal; an *angle of depression* is measured down from it. Always from the horizontal.
+
+<Exercise id="find-opposite" params={{ H: { min: 5, max: 20, value: 10 }, a: { min: 10, max: 80, value: 28 } }} where="a != 30 and a != 45 and a != 60" answer="H*sin(a*pi/180)" tol={0.002} difficulty="easy"
+	mistakes={[
+		{ answer: 'H*cos(a*pi/180)', why: 'That is the adjacent side. Which ratio pairs the opposite side with the hypotenuse?' },
+		{ answer: 'H*sin(a)', why: 'Your calculator is in radian mode, but the angle is in degrees.' }
+	]}>
+
+A right triangle has hypotenuse <P e="H" /> cm and an acute angle of <P e="a" />°. Find the side opposite the <P e="a" />° angle, to three decimal places.
+
+<Hint>
+
+Opposite and hypotenuse: sine. Degree mode.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sin {a}^\circ = \frac{\text{opp}}{{H}} \;\Longrightarrow\; \text{opp} = {H} \sin {a}^\circ \approx {H*sin(a*pi/180)} \text{ cm}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ladder-formula" answer="L*sin(theta)" vars={['L', 'theta']} difficulty="medium"
+	mistakes={[{ answer: 'L*cos(theta)', why: 'That is how far the tip reaches sideways. The height is the side opposite $\\theta$.' }]}>
+
+A crane's jib (its long arm) has length $`L`$ and is raised to an angle $`\theta`$ above the horizontal. Write a formula for the height $`h`$ of its tip above the pivot, in terms of `L` and `theta`.
+
+<Hint>
+
+The jib is the hypotenuse; the height is opposite $`\theta`$.
+
+</Hint>
+
+<Solution>
+
+$`h = L\sin\theta`$. The tip reaches $`L\cos\theta`$ out sideways, which is what decides whether the load clears the next building.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lighthouse" answer={211.7} unit="m" tol={0.002} difficulty="medium"
+	mistakes={[{ answer: '45*tan(12*pi/180)', why: 'You multiplied by the tangent. With $d$ adjacent and 45 m opposite, $\\tan 12^\\circ = 45/d$: solve that for $d$.' }]}>
+
+From the top of a 45 m cliff, a lighthouse keeper sees a boat at an angle of depression of 12°. How far is the boat from the foot of the cliff? Give one decimal place.
+
+<LighthouseDepression />
+
+<Hint>
+
+The angle of depression at the top equals the angle of elevation at the boat.
+
+</Hint>
+
+<Hint>
+
+From the boat, 45 m is opposite and the distance $`d`$ is adjacent.
+
+</Hint>
+
+<Solution>
+
+```math
+\tan 12^\circ = \frac{45}{d} \;\Longrightarrow\; d = \frac{45}{\tan 12^\circ} = \frac{45}{0.21256} \approx 211.7 \text{ m}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="glide-slope" params={{ D: { min: 2, max: 15, value: 10 } }} answer="1000*D*tan(3*pi/180)" unit="m" tol={0.002} difficulty="easy"
+	mistakes={[{ answer: '1000*D*tan(3)', why: 'Your calculator is in radian mode, but the 3 is in degrees.' }]}>
+
+Airliners land along a glide path that descends at 3° to the runway. How high should a plane be when it is <P e="D" /> km (horizontally) from the touchdown point? Give one decimal place.
+
+<Hint>
+
+Height is opposite the 3°, the <P e="1000*D" /> m is adjacent.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h = {1000*D} \tan 3^\circ \approx {1000*D} \times 0.05241 \approx {1000*D*tan(3*pi/180)} \text{ m}.`} digits={1} display />
+
+Pilots remember it as roughly 300 feet of height per nautical mile out.
+
+</Solution>
+
+</Exercise>
+
+### Finding an angle
+
+Two sides give you a ratio. To get back to the angle, use the *inverse trigonometric functions*:
+
+```math
+\theta = \sin^{-1}\!\left(\frac{\text{opp}}{\text{hyp}}\right), \qquad \theta = \cos^{-1}\!\left(\frac{\text{adj}}{\text{hyp}}\right), \qquad \theta = \tan^{-1}\!\left(\frac{\text{opp}}{\text{adj}}\right).
+```
+
+$`\sin^{-1}`$ is "inverse sine", also written arcsin. In software it's `asin`, `acos`, `atan`, and the answer comes back in radians.
+
+<Callout type="warning">
+
+$`\sin^{-1} x`$ is the angle whose sine is $`x`$, not $`\frac{1}{\sin x}`$ (that's $`\csc x`$). An unlucky clash of notation. More in [trig identities and equations](/learn/foundations/trig-identities-and-equations).
+
+</Callout>
+
+<Callout type="example" title="The angle in a 3-4-5 triangle">
+
+The smallest angle faces the side of length 3, with 4 adjacent:
+
+```math
+\theta = \tan^{-1}\!\left(\frac{3}{4}\right) \approx 36.87^\circ.
+```
+
+The other is $`53.13^\circ`$.
+
+</Callout>
+
+<Exercise id="ramp-angle" answer={4.76} unit="°" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: 0.0831, why: 'That is the angle in radians. The question asks for degrees.' }]}>
+
+Many building codes limit wheelchair ramps to a slope of 1 : 12, at most 1 unit of rise per 12 of horizontal run. What is the steepest allowed angle with the horizontal, in degrees, to two decimal places?
+
+<Hint>
+
+Rise is opposite, run is adjacent.
+
+</Hint>
+
+<Solution>
+
+```math
+\theta = \tan^{-1}\!\left(\frac{1}{12}\right) \approx 4.76^\circ.
+```
+
+So a 0.5 m rise needs 6 m of run.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="two-elevations" answer="10*(sqrt(3)+1)" unit="m" difficulty="hard">
+
+From a point on level ground, the angle of elevation to the top of a tower is 30°. After walking 20 m straight towards it, the angle is 45°. How tall is the tower? Give an exact answer or a decimal to two places.
+
+<TowerTwoSightings />
+
+<Steps>
+<Step answer="h" vars={['h']}>Let $`h`$ be the height and $`d`$ the distance from the second point to the tower. Using the 45° sighting, write $`d`$ in terms of $`h`$.</Step>
+<Step answer="h + 20" vars={['h']}>How far is the first point from the tower, in terms of $`h`$?</Step>
+<Step answer="1/sqrt(3)">$`\tan 30^\circ`$ equals $`h`$ divided by that distance. What is the exact value of $`\tan 30^\circ`$?</Step>
+</Steps>
+
+<Hint>
+
+Let $`d`$ be the distance from the second point; write one tangent equation per viewpoint.
+
+</Hint>
+
+<Hint>
+
+$`\tan 45^\circ = 1`$ gives $`d = h`$.
+
+</Hint>
+
+<Solution>
+
+With $`d = h`$:
+
+```math
+\frac{h}{h + 20} = \tan 30^\circ = \frac{1}{\sqrt{3}} \;\Longrightarrow\; \sqrt{3}\,h = h + 20 \;\Longrightarrow\; h = \frac{20}{\sqrt{3} - 1}.
+```
+
+Rationalised, $`h = 10(\sqrt{3} + 1) \approx 27.32`$ m. Two sightings let you measure things whose base you can't reach.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Splitting a force">
+
+A cable pulling with force $`F`$ at angle $`\theta`$ to the ground pulls sideways with $`F\cos\theta`$ and lifts with $`F\sin\theta`$. Every crane, bridge and roof-truss calculation starts with that split.
+
+</Callout>
+
+<Callout type="history" title="Where 'sine' comes from">
+
+Hipparchus of Rhodes, around 150 BC, built the first tables of chord lengths to predict the Sun and Moon. The word "sine" came later, through a chain of mistranslations from Sanskrit and Arabic, ending at the Latin *sinus*: "bay" or "fold".
+
+</Callout>
+
+<Exercise id="explain-sin-bound" difficulty="medium">
+
+Using a right triangle, explain why $`\sin\theta`$ can never exceed 1 for an acute angle, and describe what happens to $`\sin\theta`$, $`\cos\theta`$ and $`\tan\theta`$ as $`\theta`$ approaches 90°.
+
+<Hint>
+
+Which side of a right triangle is always the longest?
+
+</Hint>
+
+<Hint>
+
+Fix the hypotenuse and push $`\theta`$ towards 90°: what happens to the other two sides?
+
+</Hint>
+
+<Solution>
+
+$`\sin\theta = \frac{\text{opp}}{\text{hyp}}`$, and the hypotenuse is always longest ($`\text{hyp}^2 = \text{opp}^2 + \text{adj}^2`$), so the ratio is below 1.
+
+As $`\theta \to 90^\circ`$ the triangle gets tall and thin. Opposite approaches hypotenuse, so $`\sin\theta \to 1`$. Adjacent shrinks to 0, so $`\cos\theta \to 0`$ and $`\tan\theta`$ grows without bound. That's why $`\tan 90^\circ`$ is undefined.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`180^\circ = \pi`$ radians, and radians are what calculus and software want.
+
+$`a^2 + b^2 = c^2`$. Similar triangles make the side ratios depend only on the angle: SOH CAH TOA. Learn 30°, 45°, 60° from the half-square and the half-equilateral triangle.
+
+For a side, pick the ratio and rearrange; for an angle, use an inverse function.
+
+Next, [the unit circle](/learn/foundations/unit-circle-and-trig-functions) frees sine and cosine from triangles and turns them into waves.

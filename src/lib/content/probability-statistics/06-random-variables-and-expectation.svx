@@ -1,0 +1,502 @@
+---
+title: Random Variables and Expectation
+description: Put numbers on random outcomes and find their long-run average and spread.
+keywords: [random variable, discrete, probability mass function, pmf, cumulative distribution function, expected value, expectation, mean, variance, standard deviation, linearity of expectation, LOTUS, fair game, insurance]
+minutes: 40
+section: Describing data & probability
+prerequisites: [probability-statistics/probability-basics, probability-statistics/describing-data, probability-statistics/spread-and-shape]
+warmup: ['probability-statistics/describing-data#weighted-grade', 'probability-statistics/spread-and-shape#pop-variance']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ExpectationBalance from '#lib/demos/probability-statistics/ExpectationBalance.svelte';
+	import RandomVariableMap from '#lib/demos/probability-statistics/RandomVariableMap.svelte';
+	import CdfStaircase from '#lib/demos/probability-statistics/CdfStaircase.svelte';
+</script>
+
+You're buying a \$400 washing machine, and the salesperson offers a two-year warranty for \$60. Suppose the repair data says: 10% chance of a \$300 major repair, 5% chance of a \$200 minor one, 85% chance of nothing. Worth it?
+
+You can't know what your machine will do. But on average the warranty saves you $`0.10 \times 300 + 0.05 \times 200 + 0.85 \times 0 = \$40`$. You'd pay \$60 to dodge \$40. The \$20 gap is the retailer's profit, or the price of sleeping well.
+
+That's an **expected value**. Casinos and insurers run on it. First, random variables.
+
+## Random variables
+
+<Callout type="definition" title="Random variable">
+
+A **random variable** is a rule that assigns a number to each outcome of a random experiment. Random variables are written with capital letters ($`X, Y, N`$), and the particular values they take with lower case ($`x, y, n`$).
+
+A random variable is **discrete** if its possible values can be listed, such as $`0, 1, 2, \ldots`$, and **continuous** if it can take any value in an interval.
+
+</Callout>
+
+The name is misleading: it's a function from outcomes to numbers. Toss 3 coins and let $`X`$ be the number of heads; the outcome $`HTH`$ gives $`X = 2`$. Your winnings, the number of defective parts in a batch, the emails in an hour: all random variables.
+
+<RandomVariableMap />
+
+This lesson sticks to discrete ones. Waiting times and heights come in [Continuous Distributions](/learn/probability-statistics/continuous-distributions).
+
+## The probability mass function
+
+<Callout type="definition" title="Probability mass function (pmf)">
+
+The **pmf** of a discrete random variable $`X`$ is
+
+```math
+p(x) = P(X = x),
+```
+
+listed for every possible value $`x`$. A valid pmf satisfies $`p(x) \ge 0`$ and $`\sum_x p(x) = 1`$.
+
+</Callout>
+
+<Callout type="example" title="Number of heads in three tosses">
+
+The 8 equally likely outcomes give:
+
+| $`x`$ | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| outcomes | TTT | HTT, THT, TTH | HHT, HTH, THH | HHH |
+| $`p(x)`$ | 1/8 | 3/8 | 3/8 | 1/8 |
+
+Add pmf values to get events: $`P(X \ge 2) = \frac38 + \frac18 = \frac12`$.
+
+</Callout>
+
+The **cumulative distribution function** (cdf) is the running total, $`F(x) = P(X \le x)`$. For three coins, $`F(1) = \frac18 + \frac38 = \frac12`$. For discrete variables it's a staircase; for continuous ones it takes centre stage.
+
+<CdfStaircase />
+
+<Exercise id="pmf-missing" answer={0.2} difficulty="easy">
+
+The number of books $`X`$ a library visitor borrows has this pmf:
+
+| $`x`$ | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| $`p(x)`$ | 0.2 | 0.5 | ? | 0.1 |
+
+What is $`P(X = 2)`$?
+
+<Hint>
+
+A pmf adds up to 1.
+
+</Hint>
+
+<Solution>
+
+$`P(X = 2) = 1 - 0.2 - 0.5 - 0.1 = 0.2`$.
+
+</Solution>
+
+</Exercise>
+
+## Expected value
+
+Observe $`X`$ some large number $`n`$ of times. The value $`x`$ turns up about $`n \cdot p(x)`$ times, so the average is about
+
+```math
+\frac{\sum_x x \cdot n\,p(x)}{n} = \sum_x x\,p(x).
+```
+
+It's the weighted mean from [Describing Data](/learn/probability-statistics/describing-data), with probabilities as weights.
+
+<Callout type="definition" title="Expected value">
+
+The **expected value** (or **mean**, or **expectation**) of a discrete random variable $`X`$ is
+
+```math
+E[X] = \mu = \sum_x x\,p(x).
+```
+
+</Callout>
+
+<Callout type="example" title="A fair die">
+
+$`E[X] = 1\cdot\frac16 + 2\cdot\frac16 + \cdots + 6\cdot\frac16 = \frac{21}{6} = 3.5`$.
+
+Nobody has ever rolled a 3.5. The expected value is a long-run average, not a prediction, and it's the balance point of the pmf.
+
+</Callout>
+
+Load the die below and watch the balance point (red triangle) slide towards the heavy side. Then roll many times: the running average wanders, then homes in on $`E[X]`$.
+
+<ExpectationBalance />
+
+<Exercise id="expected-cars" params={{ p1: { min: 0.3, max: 0.6, step: 0.1, value: 0.5 }, p2: { min: 0.1, max: 0.3, step: 0.1, value: 0.2 }, p3: { min: 0.1, max: 0.2, step: 0.1, value: 0.1 } }} where="p1 + p2 + p3 <= 0.85 and abs(p1 + 2*p2 + 3*p3 - 1.5) > 0.05" answer="p1 + 2*p2 + 3*p3" difficulty="easy"
+	mistakes={[{ answer: '1.5', why: 'That is the plain average of 0, 1, 2 and 3. The values are not equally likely: weight each by its probability.' }]}>
+
+Find $`E[X]`$ for the number of books a library visitor borrows: <M t={'p(0) = {1 - p1 - p2 - p3}'} />, <M t={'p(1) = {p1}'} />, <M t={'p(2) = {p2}'} />, <M t={'p(3) = {p3}'} />.
+
+<Hint>
+
+Multiply each value by its probability and add.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[X] = 0({1 - p1 - p2 - p3}) + 1({p1}) + 2({p2}) + 3({p3}) = 0 + {p1} + {2*p2} + {3*p3} = {p1 + 2*p2 + 3*p3}'} /> books per visitor.
+
+</Solution>
+
+</Exercise>
+
+### Fair games and the house edge
+
+A game is **fair** if your expected net winnings are zero. Casinos offer only games with negative expectation for you, and its size is the **house edge**.
+
+<Callout type="example" title="Roulette">
+
+A European wheel has 37 pockets: a green 0, and 1–36, half red, half black. A \$1 bet on red wins \$1 on 18 pockets and loses \$1 on the other 19. Net winnings $`W`$:
+
+```math
+E[W] = (+1)\cdot\frac{18}{37} + (-1)\cdot\frac{19}{37} = -\frac{1}{37} \approx -0.027.
+```
+
+About 2.7 cents per dollar. Your evening can go either way; the casino's year cannot.
+
+</Callout>
+
+<Exercise id="roulette-number" params={{ s: { list: [5, 10, 20, 50], value: 10 } }} answer="-s/37" tol={0.003} unit="$" difficulty="medium"
+	mistakes={[{ answer: '35*s/37 - s', why: 'You subtracted the stake even on a win, but the payout is already profit. The stake is lost only on the other 36 pockets.' }]}>
+
+On a European roulette wheel (37 pockets), a &#36;<P e="s" /> bet on a single number pays &#36;<P e="35*s" /> profit with probability $`1/37`$; otherwise you lose the &#36;<P e="s" />. What are your expected net winnings?
+
+<Hint>
+
+<M t={'E[W] = {35*s} \\cdot \\frac{1}{37} + (-{s}) \\cdot \\frac{36}{37}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[W] = \\frac{{35*s} - {36*s}}{37} = -\\frac{{s}}{37} \\approx -\\${s/37}'} digits={2} display />
+
+The same 2.7% edge as red. Roulette is designed that way.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="insurance-profit" params={{ c: { min: 250, max: 400, step: 25, value: 300 }, q1: { list: [0.001, 0.002, 0.003], value: 0.002 }, q2: { list: [0.005, 0.01, 0.015], value: 0.01 } }} where="c - 50000*q1 - 10000*q2 >= 25 and abs(c - 2*(50000*q1 + 10000*q2)) > 1" answer="c - 50000*q1 - 10000*q2" unit="$" difficulty="medium"
+	mistakes={[{ answer: '50000*q1 + 10000*q2', why: 'That is the expected payout. Profit is what the premium leaves after it.' }]}>
+
+An insurer sells a one-year policy for &#36;<P e="c" />. It pays \$50,000 with probability <P e="q1" />, \$10,000 with probability <P e="q2" />, and nothing otherwise. What is the expected profit per policy?
+
+<Hint>
+
+<M t={'\\text{Expected payout} = 50\\,000 \\cdot {q1} + 10\\,000 \\cdot {q2}'} />.
+
+</Hint>
+
+<Solution>
+
+Expected payout <M t={'= {50000*q1} + {10000*q2} = \\${50000*q1 + 10000*q2}'} />, so expected profit <M t={'= {c} - {50000*q1 + 10000*q2} = \\${c - 50000*q1 - 10000*q2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="scratchcard" answer={-1.21} unit="$" difficulty="medium"
+	mistakes={[{ answer: '0.79', why: 'That is the expected prize. The net gain also subtracts the price of the card.' }]}>
+
+A \$2 scratchcard pays \$10,000 with probability 1/250,000, \$100 with probability 1/2,000, \$4 with probability 0.1 and \$2 (your money back) with probability 0.15. Otherwise it pays nothing. What is your expected net gain per card?
+
+<Hint>
+
+Expected prize first: multiply each prize by its probability and add. Then subtract the \$2.
+
+</Hint>
+
+<Solution>
+
+Expected prize $`= 0.04 + 0.05 + 0.40 + 0.30 = \$0.79`$, so the net gain is $`0.79 - 2 = -\$1.21`$. The \$10,000 jackpot sells the card but contributes 4 cents.
+
+</Solution>
+
+</Exercise>
+
+## Expectation of a function of X
+
+Want the average of $`X^2`$, or of a cost that depends on $`X`$? No new pmf needed. Apply the function to each value and keep the original weights.
+
+<Callout type="theorem" title="Expectation of a function">
+
+```math
+E[g(X)] = \sum_x g(x)\,p(x).
+```
+
+</Callout>
+
+<Callout type="warning">
+
+In general $`E[g(X)] \ne g(E[X])`$. For a fair die, $`E[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6} \approx 15.17`$, while $`(E[X])^2 = 3.5^2 = 12.25`$. The average of the squares is not the square of the average.
+
+</Callout>
+
+## Linearity of expectation
+
+This is the property that makes expectation so pleasant to work with.
+
+<Callout type="theorem" title="Linearity of expectation">
+
+For constants $`a, b`$ and any random variables $`X, Y`$:
+
+```math
+E[aX + b] = a\,E[X] + b, \qquad E[X + Y] = E[X] + E[Y].
+```
+
+The second rule holds **even if $`X`$ and $`Y`$ are dependent**.
+
+</Callout>
+
+The first rule is the shift-and-scale rule from data. The second lets you break a messy variable into simple pieces. Two dice have expected sum $`3.5 + 3.5 = 7`$, a hundred dice 350, and you never touched the pmf of the sum.
+
+<Callout type="example" title="Indicator variables: the hat-check problem">
+
+$`n`$ people check their hats, and the hats come back in random order. How many people expect their own hat?
+
+Let $`I_k = 1`$ if person $`k`$ gets their own hat and $`0`$ otherwise, an **indicator** variable. Then $`E[I_k] = 1 \cdot P(I_k = 1) = \frac{1}{n}`$. The number of matches is $`M = I_1 + \cdots + I_n`$, so
+
+```math
+E[M] = n \cdot \frac{1}{n} = 1,
+```
+
+whatever $`n`$ is. The $`I_k`$ are dependent, and linearity doesn't care.
+
+</Callout>
+
+<Exercise id="linear-transform-mean" params={{ a: { min: 2, max: 4, step: 0.5, value: 3 }, b: { min: 1.5, max: 3, step: 0.5, value: 2 }, m: { list: [0.8, 1.2, 1.5, 2], value: 1.2 } }} answer="a*m + b" difficulty="easy"
+	mistakes={[{ answer: 'a*m', why: 'Every customer pays the flat wash charge too.' }]}>
+
+A laundrette charges €<P e="b" money /> for a wash plus €<P e="a" money /> per dryer cycle. Customers use <M t={'E[X] = {m}'} /> dryer cycles on average. What is the expected bill <M t={'{a}X + {b}'} />, in euros?
+
+<Hint>
+
+$`E[aX + b] = aE[X] + b`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[{a}X + {b}] = {a} \\cdot {m} + {b} = €{a*m + b}'} digits={2} /> per customer. No need to know the pmf of the bill.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="game-value" answer="-1/6" tol={0.03} unit="$" difficulty="medium"
+	mistakes={[{ answer: '11/6', why: 'That is the expected prize. Subtract the cost of playing to get the net gain.' }]}>
+
+A fairground game costs \$2. You roll a die; a 5 or 6 wins you that many dollars, anything else wins nothing. What is your expected net gain per game?
+
+<Hint>
+
+Find the expected prize, then subtract the \$2.
+
+</Hint>
+
+<Solution>
+
+Expected prize $`= 5 \cdot \frac16 + 6 \cdot \frac16 = \frac{11}{6} \approx \$1.83`$, so the net gain is $`\frac{11}{6} - 2 = -\frac16 \approx -\$0.17`$. A losing game, but only just.
+
+</Solution>
+
+</Exercise>
+
+## Variance and standard deviation
+
+\$0 for certain, or win or lose \$1000 on a coin flip: both have expected value 0, and they don't feel the same. As with data, spread is the average squared deviation from the mean.
+
+<Callout type="definition" title="Variance of a random variable">
+
+```math
+\operatorname{Var}(X) = \sigma^2 = E\big[(X - \mu)^2\big] = \sum_x (x - \mu)^2 p(x),
+```
+
+and the **standard deviation** is $`\sigma = \sqrt{\operatorname{Var}(X)}`$. A computational form is
+
+```math
+\operatorname{Var}(X) = E[X^2] - (E[X])^2.
+```
+
+</Callout>
+
+<Callout type="example" title="Variance of a fair die">
+
+$`E[X^2] = \frac{91}{6}`$ and $`E[X] = \frac{7}{2}`$, so
+
+```math
+\operatorname{Var}(X) = \frac{91}{6} - \frac{49}{4} = \frac{182 - 147}{12} = \frac{35}{12} \approx 2.917, \qquad \sigma \approx 1.708.
+```
+
+In the demo, compare "only 1s and 6s" with "only 3s and 4s". Both have mean 3.5; the SDs differ a lot.
+
+</Callout>
+
+<FadedExample title="Variance of X with p(0) = 0.25, p(1) = 0.5, p(2) = 0.25">
+<Line>Mean: $`E[X] = 0(0.25) + 1(0.5) + 2(0.25) = 1`$.</Line>
+<Line answer="1.5" prompt="E[X²] =">$`E[X^2] = 0(0.25) + 1(0.5) + 4(0.25) = 1.5`$.</Line>
+<Line answer="0.5" prompt="Var(X) =">$`\operatorname{Var}(X) = 1.5 - 1^2 = 0.5`$.</Line>
+</FadedExample>
+
+<Callout type="theorem" title="Rules for variance">
+
+```math
+\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X),
+```
+
+and if $`X`$ and $`Y`$ are **independent**,
+
+```math
+\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y).
+```
+
+</Callout>
+
+Two traps. The sum rule needs independence, unlike linearity of expectation. And variances add, not standard deviations. The fix for dependent variables, *covariance*, comes in [Joint Distributions and Correlation](/learn/probability-statistics/joint-distributions-and-correlation).
+
+<Exercise id="variance-cars" params={{ p1: { min: 0.3, max: 0.6, step: 0.1, value: 0.5 }, p2: { min: 0.1, max: 0.3, step: 0.1, value: 0.2 }, p3: { min: 0.1, max: 0.2, step: 0.1, value: 0.1 } }} where="p1 + p2 + p3 <= 0.85" answer="p1 + 4*p2 + 9*p3 - (p1 + 2*p2 + 3*p3)^2" difficulty="medium"
+	mistakes={[{ answer: 'p1 + 4*p2 + 9*p3', why: 'That is $E[X^2]$. Subtract the square of the mean.' }]}>
+
+Find $`\operatorname{Var}(X)`$ for the library pmf (books borrowed per visitor) <M t={'p(0) = {1 - p1 - p2 - p3}'} />, <M t={'p(1) = {p1}'} />, <M t={'p(2) = {p2}'} />, <M t={'p(3) = {p3}'} />. (Its mean is <M t={'E[X] = {p1 + 2*p2 + 3*p3}'} />.)
+
+<Hint>
+
+Compute $`E[X^2] = \sum x^2 p(x)`$ first.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[X^2] = 0 \\cdot {1 - p1 - p2 - p3} + 1 \\cdot {p1} + 4 \\cdot {p2} + 9 \\cdot {p3} = {p1} + {4*p2} + {9*p3} = {p1 + 4*p2 + 9*p3},'} display />
+
+so <M t={'\\operatorname{Var}(X) = {p1 + 4*p2 + 9*p3} - {p1 + 2*p2 + 3*p3}^2 = {p1 + 4*p2 + 9*p3} - {(p1 + 2*p2 + 3*p3)^2} = {p1 + 4*p2 + 9*p3 - (p1 + 2*p2 + 3*p3)^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="variance-transform" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 1, max: 3, value: 2 }, v: { list: [0.5, 0.76, 1.2, 2], value: 0.76 } }} answer="a^2*v" difficulty="medium"
+	mistakes={[
+		{ answer: 'a*v', why: 'Variance is in squared units, so the scale factor gets squared.' },
+		{ answer: 'a^2*v + b', why: 'Adding a constant shifts every bill by the same amount and leaves the spread alone.' }
+	]}>
+
+At a laundrette, the number of dryer cycles $`X`$ a customer uses has <M t={'\\operatorname{Var}(X) = {v}'} />. The bill is <M t={'{a}X + {b}'} /> euros (€<P e="a" money /> per dryer cycle plus €<P e="b" money /> for the wash). What is the variance of the bill, in euros squared?
+
+<Hint>
+
+The flat €<P e="b" money /> doesn't spread anything out; the <P e="a" /> gets squared.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{Var}({a}X + {b}) = {a}^2 \\cdot {v} = {a^2*v}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="variance-two-dice" answer="35/6" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: '35/3', why: 'That is $\\operatorname{Var}(2X)$, one die doubled. Two independent dice add their variances, and they partly cancel out.' }]}>
+
+What is the variance of the sum of two fair dice?
+
+<Hint>
+
+The dice are independent, each with variance $`35/12`$.
+
+</Hint>
+
+<Solution>
+
+$`\operatorname{Var}(X_1 + X_2) = \frac{35}{12} + \frac{35}{12} = \frac{35}{6} \approx 5.833`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="jensen-choice" difficulty="medium">
+
+For every random variable $`X`$ (with finite variance), which is true?
+
+<Choice why="Only when $X$ is constant. For a fair die, $E[X^2] \approx 15.17$ but $(E[X])^2 = 12.25$.">E[X²] = (E[X])²</Choice>
+<Choice correct why="The difference is the variance, which can't be negative.">E[X²] ≥ (E[X])²</Choice>
+<Choice why="Squaring spreads big values further than small ones, so the average of the squares comes out bigger, not smaller.">E[X²] ≤ (E[X])²</Choice>
+<Choice why={'The gap is always $\\operatorname{Var}(X)$, whatever the distribution, so its sign is fixed.'}>It depends on the distribution</Choice>
+
+<Hint>
+
+$`E[X^2] - (E[X])^2`$ is something you know. What sign can it have?
+
+</Hint>
+
+<Solution>
+
+$`E[X^2] - (E[X])^2 = \operatorname{Var}(X) \ge 0`$. Equality only when $`X`$ is constant.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Randomised algorithms">
+
+Computer scientists judge randomised algorithms like quicksort by their expected running time. The standard analysis writes the number of comparisons as a sum of indicator variables, one per pair of items, exactly as in the hat-check problem.
+
+</Callout>
+
+<Exercise id="hat-check" answer={1} difficulty="hard"
+	mistakes={[{ answer: '1/10', why: 'That is the chance for one letter. Add up the expectations over all the letters.' }]}>
+
+A careless assistant puts 10 personalised letters into 10 addressed envelopes completely at random. What is the expected number of letters in the correct envelope?
+
+<Steps>
+<Step answer="1/10">Let $`I_k = 1`$ if letter $`k`$ lands in its own envelope. What is $`E[I_k]`$?</Step>
+<Step answer={1}>The number of correct letters is $`I_1 + \cdots + I_{10}`$. What is its expectation?</Step>
+</Steps>
+
+<Hint>
+
+One indicator per letter.
+
+</Hint>
+
+<Solution>
+
+Each indicator has expectation $`1/10`$, so by linearity the answer is $`10 \cdot \frac{1}{10} = 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="warranty-explain" difficulty="medium">
+
+Back to the warranty (cost \$60, expected repair cost \$40). When might it be rational to buy it, and why can the seller rationally sell it? Write your answer.
+
+<Hint>
+
+How many machines does one customer buy? How many contracts does the seller hold?
+
+</Hint>
+
+<Solution>
+
+The customer buys one machine, not thousands. If a surprise \$300 bill would cause real hardship, paying a certain \$60 to remove that risk can be sensible: most people are **risk-averse**.
+
+The seller holds thousands of contracts, so its cost per contract will be very close to \$40 and its \$20 margin is nearly certain. Risk moves from someone who can't absorb it to someone who can. That's insurance.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- A random variable puts numbers on outcomes; its pmf lists the probabilities.
+- $`E[X] = \sum x\,p(x)`$ is the long-run average. It adds up across sums, always.
+- $`\operatorname{Var}(X) = E[X^2] - \mu^2`$. Variances add only for independent variables, and scaling by $`a`$ multiplies variance by $`a^2`$.
+
+Some pmfs turn up again and again: successes in repeated trials, waits for a first success, rare events per hour. [Discrete Distributions](/learn/probability-statistics/discrete-distributions) meets them.

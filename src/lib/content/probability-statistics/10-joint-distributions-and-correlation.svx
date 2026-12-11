@@ -1,0 +1,617 @@
+---
+title: Joint Distributions and Correlation
+description: Two random quantities at once, and how to measure whether they move together.
+keywords: [joint distribution, marginal distribution, conditional distribution, independence, covariance, correlation, pearson, scatter plot, portfolio, variance of a sum]
+minutes: 40
+section: Inference
+prerequisites: [probability-statistics/random-variables-and-expectation, probability-statistics/conditional-probability-and-bayes]
+warmup: ['probability-statistics/random-variables-and-expectation#expected-cars', 'probability-statistics/random-variables-and-expectation#variance-cars', 'probability-statistics/random-variables-and-expectation#variance-two-dice']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import CovarianceQuadrants from '#lib/demos/probability-statistics/CovarianceQuadrants.svelte';
+	import CorrelationExplorer from '#lib/demos/probability-statistics/CorrelationExplorer.svelte';
+</script>
+
+You own two stocks. Is that safer than owning one? It depends entirely on whether they fall on the same days.
+
+So far we've studied one random variable at a time. Questions like that one need two, and a way to say how they behave together.
+
+## Joint distributions: a table of probabilities
+
+Survey some households. Let $`X`$ be the number of adults (1 or 2) and $`Y`$ the number of cars (0, 1 or 2). A pair of random variables gets a probability for each *combination* of values:
+
+| | $`Y = 0`$ | $`Y = 1`$ | $`Y = 2`$ | row total |
+| --- | --- | --- | --- | --- |
+| $`X = 1`$ | 0.15 | 0.20 | 0.05 | **0.40** |
+| $`X = 2`$ | 0.05 | 0.30 | 0.25 | **0.60** |
+| column total | **0.20** | **0.50** | **0.30** | 1 |
+
+So 30% of households have two adults and one car. The six cells add to 1.
+
+<Callout type="definition" title="Joint distribution">
+
+The *joint probability mass function* of two discrete random variables $`X`$ and $`Y`$ is
+
+```math
+p(x, y) = P(X = x \text{ and } Y = y).
+```
+
+Every $`p(x, y) \ge 0`$, and the sum over all pairs $`(x, y)`$ is 1.
+
+</Callout>
+
+### Marginal distributions
+
+Add across a row to get the distribution of $`X`$; add down a column for $`Y`$. The totals sit in the margins of the table, hence *marginal distributions*:
+
+```math
+p_X(x) = \sum_y p(x, y), \qquad p_Y(y) = \sum_x p(x, y).
+```
+
+From the table: $`P(X = 2) = 0.05 + 0.30 + 0.25 = 0.60`$ and $`P(Y = 0) = 0.15 + 0.05 = 0.20`$.
+
+### Conditional distributions
+
+Fix one variable and look at the other. This is [conditional probability](/learn/probability-statistics/conditional-probability-and-bayes) applied to a whole row or column:
+
+```math
+P(Y = y \mid X = x) = \frac{p(x, y)}{p_X(x)}.
+```
+
+For two-adult households, divide the $`X = 2`$ row by its total 0.60:
+
+```math
+P(Y = 0 \mid X = 2) = \tfrac{0.05}{0.60} \approx 0.083,\quad P(Y = 1 \mid X = 2) = \tfrac{0.30}{0.60} = 0.5,\quad P(Y = 2 \mid X = 2) = \tfrac{0.25}{0.60} \approx 0.417.
+```
+
+These add to 1, as any distribution should. For single adults, $`P(Y = 2 \mid X = 1) = 0.05/0.40 = 0.125`$. Knowing $`X`$ changes what you expect of $`Y`$.
+
+<Exercise id="joint-marginal" answer={0.8} difficulty="easy"
+	mistakes={[{ answer: 0.5, why: 'That is exactly one car. At least one also counts the two-car households.' }]}>
+
+Households by number of adults $`X`$ and cars $`Y`$:
+
+| | $`Y = 0`$ | $`Y = 1`$ | $`Y = 2`$ |
+| --- | --- | --- | --- |
+| $`X = 1`$ | 0.15 | 0.20 | 0.05 |
+| $`X = 2`$ | 0.05 | 0.30 | 0.25 |
+
+Find $`P(Y \ge 1)`$, the probability of at least one car.
+
+<Hint>
+
+Use the column totals, or $`1 - P(Y = 0)`$.
+
+</Hint>
+
+<Solution>
+
+$`P(Y \ge 1) = P(Y = 1) + P(Y = 2) = 0.50 + 0.30 = 0.80`$. Equivalently $`1 - P(Y = 0) = 1 - 0.20 = 0.80`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="joint-conditional" answer={0.4} difficulty="easy">
+
+Households by number of adults $`X`$ and cars $`Y`$:
+
+| | $`Y = 0`$ | $`Y = 1`$ | $`Y = 2`$ |
+| --- | --- | --- | --- |
+| $`X = 1`$ | 0.15 | 0.20 | 0.05 |
+| $`X = 2`$ | 0.05 | 0.30 | 0.25 |
+
+Find $`P(X = 1 \mid Y = 1)`$: among one-car households, the fraction with one adult.
+
+<Hint>
+
+Divide the cell $`p(1, 1)`$ by the $`Y = 1`$ column total.
+
+</Hint>
+
+<Solution>
+
+```math
+P(X = 1 \mid Y = 1) = \frac{p(1, 1)}{P(Y = 1)} = \frac{0.20}{0.50} = 0.4.
+```
+
+</Solution>
+
+</Exercise>
+
+## Independence
+
+Two variables are independent if knowing one tells you nothing about the other. In the table, that means every cell is the product of its row and column totals.
+
+<Callout type="definition" title="Independent random variables">
+
+Discrete random variables $`X`$ and $`Y`$ are *independent* if
+
+```math
+p(x, y) = p_X(x)\, p_Y(y) \quad \text{for every pair } (x, y).
+```
+
+One cell where this fails makes them dependent.
+
+</Callout>
+
+Households: $`p(1, 0) = 0.15`$, but $`p_X(1)\,p_Y(0) = 0.40 \times 0.20 = 0.08`$. Adults and cars are dependent, as you'd guess.
+
+<Callout type="warning" title="Independent is not the same as mutually exclusive">
+
+Mutually exclusive events can't happen together, so learning one happened tells you the other didn't. That's strong dependence, the opposite of independence.
+
+</Callout>
+
+<Exercise id="joint-independent" difficulty="medium">
+
+A website records device, mobile ($`M = 1`$) or desktop ($`M = 0`$), and whether the visitor buys ($`B = 1`$) or not ($`B = 0`$):
+
+| | $`B = 0`$ | $`B = 1`$ |
+| --- | --- | --- |
+| $`M = 0`$ | 0.28 | 0.12 |
+| $`M = 1`$ | 0.42 | 0.18 |
+
+Are $`M`$ and $`B`$ independent?
+
+<Choice correct>Yes: every cell equals the product of its row and column totals</Choice>
+<Choice why="Mobile has more purchases only because it has more visitors. Compare purchase rates per device, 0.12/0.40 and 0.18/0.60.">No: mobile users buy more often than desktop users</Choice>
+<Choice why="Independence doesn't need equal cells; it needs each cell to equal its row total times its column total.">No: the cells are all different</Choice>
+<Choice why="The joint table is the whole distribution, so it settles the question.">It can't be decided without more data</Choice>
+
+<Hint>
+
+Compute the four marginals first.
+
+</Hint>
+
+<Hint>
+
+Then check whether, say, $`0.28 = P(M = 0) \cdot P(B = 0)`$, and the same for the other cells.
+
+</Hint>
+
+<Solution>
+
+Row totals: $`P(M = 0) = 0.40`$, $`P(M = 1) = 0.60`$. Column totals: $`P(B = 0) = 0.70`$, $`P(B = 1) = 0.30`$. Products:
+
+```math
+0.4 \cdot 0.7 = 0.28,\quad 0.4 \cdot 0.3 = 0.12,\quad 0.6 \cdot 0.7 = 0.42,\quad 0.6 \cdot 0.3 = 0.18.
+```
+
+All match: independent. The purchase rate is 30% on both devices ($`0.12/0.40 = 0.18/0.60 = 0.3`$).
+
+</Solution>
+
+</Exercise>
+
+### Continuous joint distributions
+
+For continuous variables, a *joint density* $`f(x, y) \ge 0`$ takes the place of the table. The probability of a region is the volume under the surface above it:
+
+```math
+P\big((X, Y) \in R\big) = \iint_R f(x, y)\, dx\, dy, \qquad \iint_{\mathbb{R}^2} f(x, y)\, dx\, dy = 1.
+```
+
+Sums become integrals: the marginal is $`f_X(x) = \int f(x, y)\, dy`$, and independence means $`f(x, y) = f_X(x) f_Y(y)`$. The demo below draws from the best-known one, the *bivariate normal*.
+
+<Exercise id="joint-continuous" params={{ a: { min: 0.2, max: 0.8, step: 0.1, value: 0.5 }, b: { min: 0.2, max: 0.8, step: 0.1, value: 0.5 } }}
+	answer="a^2 * b^2" difficulty="medium"
+	mistakes={[{ answer: 'a*b', why: 'That would be right for a uniform density. Here the density is $4xy$, so integrate it.' }]}>
+
+Random variables $`X`$ and $`Y`$ have joint density $`f(x, y) = 4xy`$ for $`0 \le x \le 1`$, $`0 \le y \le 1`$, and 0 elsewhere. Find <M t={'P(X < {a} \\text{ and } Y < {b})'} />.
+
+<Hint>
+
+The density factors as $`(2x)(2y)`$, so $`X`$ and $`Y`$ are independent.
+
+</Hint>
+
+<Hint>
+
+<M t={'P(X < {a}) = \\int_0^{a} 2x\\, dx'} />.
+
+</Hint>
+
+<Solution>
+
+Because $`f(x, y) = 2x \cdot 2y`$, the variables are independent, each with density $`2t`$ on $`[0, 1]`$. Then
+
+<M t={'P(X < {a}) = \\int_0^{a} 2x\\, dx = \\big[x^2\\big]_0^{a} = {a^2},'} display />
+
+and likewise <M t={'P(Y < {b}) = {b^2}'} />. So <M t={'P(X < {a}, Y < {b}) = {a^2} \\cdot {b^2} = {a^2*b^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Expectations of sums and products
+
+Two facts do most of the work from here on.
+
+1. **Linearity holds always**, dependent or not:
+   ```math
+   E[aX + bY + c] = a\,E[X] + b\,E[Y] + c.
+   ```
+2. **Products split under independence.** If $`X`$ and $`Y`$ are independent, $`E[XY] = E[X]\,E[Y]`$. Without independence it usually fails.
+
+From a table, $`E[XY] = \sum_{x,y} x\,y\,p(x, y)`$: each product times its probability.
+
+## Covariance: do they move together?
+
+Draw a cross on a scatter plot through the point of means $`(\mu_X, \mu_Y)`$. If the variables rise and fall together, most points land top-right and bottom-left, where $`(X - \mu_X)(Y - \mu_Y)`$ is positive. If one rises as the other falls, the product is mostly negative. Average it and you have a direction.
+
+<CovarianceQuadrants />
+
+<Callout type="definition" title="Covariance">
+
+```math
+\operatorname{Cov}(X, Y) = E\big[(X - \mu_X)(Y - \mu_Y)\big] = E[XY] - E[X]\,E[Y].
+```
+
+Positive: same direction. Negative: opposite directions. Note that $`\operatorname{Cov}(X, X) = \operatorname{Var}(X)`$.
+
+</Callout>
+
+The second form comes from expanding the product, and it's the one to use by hand.
+
+<Callout type="example" title="Covariance of adults and cars">
+
+From the households table: $`E[X] = 1(0.40) + 2(0.60) = 1.6`$ and $`E[Y] = 0(0.20) + 1(0.50) + 2(0.30) = 1.1`$. For $`E[XY]`$, only cells with $`xy \neq 0`$ contribute:
+
+```math
+E[XY] = (1\cdot1)(0.20) + (1\cdot2)(0.05) + (2\cdot1)(0.30) + (2\cdot2)(0.25) = 0.20 + 0.10 + 0.60 + 1.00 = 1.9.
+```
+
+So $`\operatorname{Cov}(X, Y) = 1.9 - 1.6 \times 1.1 = 1.9 - 1.76 = 0.14`$. More adults, more cars.
+
+</Callout>
+
+<FadedExample title="Covariance of two 0/1 variables">
+<Line>$`p(0,0) = 0.3`$, $`p(0,1) = 0.2`$, $`p(1,0) = 0.1`$, $`p(1,1) = 0.4`$. Then $`E[X] = 0.1 + 0.4 = 0.5`$ and $`E[Y] = 0.2 + 0.4 = 0.6`$.</Line>
+<Line answer={0.4} prompt="E[XY] =">Only the cell $`(1, 1)`$ has $`xy \neq 0`$, so $`E[XY] = 0.4`$.</Line>
+<Line answer={0.1} prompt="Cov(X, Y) =">$`\operatorname{Cov}(X, Y) = 0.4 - 0.5 \times 0.6 = 0.1`$.</Line>
+</FadedExample>
+
+<Exercise id="cov-shortcut" params={{ ex: { min: 1, max: 6, value: 3 }, ey: { min: 2, max: 8, value: 5 }, d: { min: -4, max: 6, value: 2 } }}
+	where="d != 0" answer="d" difficulty="easy"
+	mistakes={[{ answer: '-d', why: 'Subtract $E[X]E[Y]$ from $E[XY]$, not the other way round.' }]}>
+
+<M t={'E[X] = {ex}'} />, <M t={'E[Y] = {ey}'} /> and <M t={'E[XY] = {ex*ey + d}'} />. Find <M t={'\\operatorname{Cov}(X, Y)'} />.
+
+<Hint>
+
+$`\operatorname{Cov}(X, Y) = E[XY] - E[X]E[Y]`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{Cov}(X, Y) = {ex*ey + d} - {ex} \\cdot {ey} = {d}'} />.
+
+</Solution>
+
+</Exercise>
+
+### Variance of a sum
+
+This is where covariance earns its keep. Expand $`\operatorname{Var}(X + Y) = E\big[((X - \mu_X) + (Y - \mu_Y))^2\big]`$ and you get
+
+```math
+\operatorname{Var}(aX + bY) = a^2\operatorname{Var}(X) + b^2\operatorname{Var}(Y) + 2ab\,\operatorname{Cov}(X, Y).
+```
+
+For independent variables the covariance is 0 and variances add. So does $`\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)`$: subtracting two noisy numbers adds their noise. Variances add; standard deviations don't.
+
+<Callout type="engineering" title="Why diversification works">
+
+Put half your money in each of two investments with returns $`X`$ and $`Y`$. Your return is $`\tfrac12 X + \tfrac12 Y`$ and its variance is
+
+```math
+\tfrac14\operatorname{Var}(X) + \tfrac14\operatorname{Var}(Y) + \tfrac12\operatorname{Cov}(X, Y).
+```
+
+With standard deviations 10% and 20% and covariance $`-100`$ (in %², a correlation of $`-0.5`$), that's $`25 + 100 - 50 = 75`$. A standard deviation of about 8.7%, lower than either investment alone.
+
+</Callout>
+
+<Exercise id="var-difference" params={{ sx: { min: 2, max: 6, value: 3 }, sy: { min: 2, max: 6, value: 4 }, c: { min: 2, max: 12, value: 6 } }}
+	where="c < 0.8*sx*sy" answer="sx^2 + sy^2 - 2*c" difficulty="medium"
+	mistakes={[
+		{ answer: 'sx^2 + sy^2 + 2*c', why: 'For $X - Y$, $b = -1$, so the covariance term changes sign.' },
+		{ answer: 'sx^2 + sy^2', why: 'That ignores the covariance. Variances simply add only for independent variables.' }
+	]}>
+
+Daily high temperatures in two neighbouring towns, $`X`$ and $`Y`$, have standard deviations <P e="sx" /> °C and <P e="sy" /> °C, and <M t={'\\operatorname{Cov}(X, Y) = {c}'} /> °C². Find $`\operatorname{Var}(X - Y)`$, the variance of the difference between them, in °C².
+
+<Hint>
+
+Use $`a = 1`$ and $`b = -1`$ in the formula for $`\operatorname{Var}(aX + bY)`$.
+
+</Hint>
+
+<Hint>
+
+The covariance term becomes $`2(1)(-1)\operatorname{Cov}(X, Y)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{Var}(X - Y) = {sx}^2 + {sy}^2 - 2 \\cdot {c} = {sx^2} + {sy^2} - {2*c} = {sx^2 + sy^2 - 2*c}.'} display />
+
+The same weather hits both towns, so their difference varies less than if they were independent (<P e="sx^2 + sy^2" />).
+
+</Solution>
+
+</Exercise>
+
+## Correlation: covariance on a standard scale
+
+Covariance depends on units. Switch height from metres to centimetres and its covariance with weight grows a hundredfold, though nothing real has changed. Divide by both standard deviations and the units cancel.
+
+<Callout type="definition" title="Correlation coefficient">
+
+```math
+\rho = \operatorname{Corr}(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}.
+```
+
+Properties:
+
+- $`-1 \le \rho \le 1`$ always.
+- $`\rho = 1`$ or $`-1`$ exactly when $`Y = a + bX`$ for some constants with $`b \neq 0`$: a perfect straight line, rising ($`b > 0`$) or falling ($`b < 0`$).
+- $`\rho`$ has no units and ignores shifting or rescaling by a positive factor. A negative factor flips the sign.
+- $`\rho = 0`$ means no *linear* relationship.
+
+</Callout>
+
+For households: $`\operatorname{Var}(X) = E[X^2] - 1.6^2 = 2.8 - 2.56 = 0.24`$ and $`\operatorname{Var}(Y) = E[Y^2] - 1.1^2 = 1.7 - 1.21 = 0.49`$, so
+
+```math
+\rho = \frac{0.14}{\sqrt{0.24}\,\sqrt{0.49}} = \frac{0.14}{0.490 \times 0.7} \approx 0.41.
+```
+
+Moderate and positive. To see what such numbers look like, play with the demo: each dot is one random pair.
+
+<CorrelationExplorer />
+
+At $`\rho = 0.3`$ you can barely see a pattern, and plenty of correlations in the news are about that size. Click *New sample* a few times: the sample $`r`$ wobbles around $`\rho`$. Then try the curved pattern, where $`Y`$ is nearly fixed by $`X`$ and $`r`$ is still close to 0.
+
+<Exercise id="corr-binary" params={{ n: { min: 0.2, max: 0.5, step: 0.1, value: 0.4 }, c: { min: 0.1, max: 0.3, step: 0.1, value: 0.1 }, d: { min: 0.1, max: 0.3, step: 0.1, value: 0.2 } }}
+	where="1 - n - c - d >= 0.1 and abs((1 - n - c - d) - (1 - n - c)*(1 - n - d)) >= 0.02"
+	answer="((1 - n - c - d) - (1 - n - c)*(1 - n - d)) / sqrt((1 - n - c)*(n + c)*(1 - n - d)*(n + d))" tol={0.01} difficulty="medium">
+
+In a town, $`X = 1`$ if a household owns a dog and $`Y = 1`$ if it owns a cat (0 otherwise). Neither: <P e="n" />. Cat only: <P e="c" />. Dog only: <P e="d" />. Both: <P e="1 - n - c - d" />. So <M t={'p(0,0) = {n}'} />, <M t={'p(0,1) = {c}'} />, <M t={'p(1,0) = {d}'} />, <M t={'p(1,1) = {1 - n - c - d}'} />. Find $`\rho`$ to 3 decimal places.
+
+<Hint>
+
+For a 0/1 variable, $`E[X] = P(X = 1)`$ and $`\operatorname{Var}(X) = p(1 - p)`$.
+
+</Hint>
+
+<Hint>
+
+<M t={'E[XY] = P(X = 1, Y = 1) = {1 - n - c - d}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[X] = {d} + {1 - n - c - d} = {1 - n - c}'} />, <M t={'E[Y] = {c} + {1 - n - c - d} = {1 - n - d}'} />, <M t={'E[XY] = {1 - n - c - d}'} />, so <M t={'\\operatorname{Cov} = {1 - n - c - d} - {1 - n - c} \\cdot {1 - n - d} = {(1 - n - c - d) - (1 - n - c)*(1 - n - d)}'} />.
+
+<M t={'\\operatorname{Var}(X) = {1 - n - c} \\cdot {n + c} = {(1 - n - c)*(n + c)}'} /> and <M t={'\\operatorname{Var}(Y) = {1 - n - d} \\cdot {n + d} = {(1 - n - d)*(n + d)}'} />, so
+
+<M t={'\\rho = \\frac{(1 - n - c - d) - (1 - n - c)*(1 - n - d)}{\\sqrt{(1 - n - c)*(n + c)*(1 - n - d)*(n + d)}} \\approx {round(((1 - n - c - d) - (1 - n - c)*(1 - n - d)) / sqrt((1 - n - c)*(n + c)*(1 - n - d)*(n + d)), 3)}'} display />
+
+A positive $`\rho`$ means dog households are likelier to have a cat too; a negative one, less likely.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="corr-linear" answer={-1} difficulty="easy"
+	mistakes={[{ answer: -2, why: 'Correlation always lies between $-1$ and $1$. Only the sign of the slope matters, not its size.' }]}>
+
+What is the correlation between $`X`$ and $`Y = 5 - 2X`$ (for any $`X`$ with positive variance)?
+
+<Hint>
+
+It's an exact straight line. Rising or falling?
+
+</Hint>
+
+<Solution>
+
+$`\operatorname{Cov}(X, 5 - 2X) = -2\operatorname{Var}(X)`$ and $`\sigma_Y = 2\sigma_X`$, so $`\rho = \frac{-2\sigma_X^2}{\sigma_X \cdot 2\sigma_X} = -1`$.
+
+</Solution>
+
+</Exercise>
+
+## Correlation from data
+
+With data $`(x_1, y_1), \dots, (x_n, y_n)`$, swap expectations for averages. The *sample covariance* and *sample correlation* are
+
+```math
+s_{xy} = \frac{1}{n - 1}\sum_{i=1}^n (x_i - \bar x)(y_i - \bar y), \qquad
+r = \frac{s_{xy}}{s_x\, s_y} = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sqrt{\sum (x_i - \bar x)^2 \, \sum (y_i - \bar y)^2}}.
+```
+
+This $`r`$ is *Pearson's correlation coefficient*. The $`n - 1`$ is explained in [sampling and estimation](/learn/probability-statistics/sampling-and-estimation), and it cancels in $`r`$ anyway.
+
+<Callout type="example" title="Study hours and exam scores">
+
+Five students, hours studied $`x`$ and score $`y`$:
+
+| student | $`x`$ | $`y`$ | $`x - \bar x`$ | $`y - \bar y`$ | product |
+| --- | --- | --- | --- | --- | --- |
+| A | 1 | 50 | −2 | −10 | 20 |
+| B | 2 | 56 | −1 | −4 | 4 |
+| C | 3 | 59 | 0 | −1 | 0 |
+| D | 4 | 65 | 1 | 5 | 5 |
+| E | 5 | 70 | 2 | 10 | 20 |
+
+Means: $`\bar x = 3`$, $`\bar y = 60`$. Sum of products: 49. Sums of squares: $`\sum (x_i - \bar x)^2 = 4 + 1 + 0 + 1 + 4 = 10`$ and $`\sum (y_i - \bar y)^2 = 100 + 16 + 1 + 25 + 100 = 242`$.
+
+```math
+r = \frac{49}{\sqrt{10 \times 242}} = \frac{49}{49.19} \approx 0.996.
+```
+
+Real data are never this tidy.
+
+</Callout>
+
+<Exercise id="corr-sample" answer={0.8} difficulty="medium">
+
+Temperature $`x`$ (°C) and cold drinks sold $`y`$ (in tens) on four days: $`(2, 3), (4, 7), (6, 5), (8, 9)`$. Compute $`r`$.
+
+<Hint>
+
+$`\bar x = 5`$ and $`\bar y = 6`$; list the deviations.
+
+</Hint>
+
+<Hint>
+
+Deviations: $`x`$: −3, −1, 1, 3. $`y`$: −3, 1, −1, 3.
+
+</Hint>
+
+<Solution>
+
+Sum of products: $`(-3)(-3) + (-1)(1) + (1)(-1) + (3)(3) = 9 - 1 - 1 + 9 = 16`$.
+
+$`\sum (x_i - \bar x)^2 = 9 + 1 + 1 + 9 = 20`$, and likewise $`\sum (y_i - \bar y)^2 = 20`$.
+
+```math
+r = \frac{16}{\sqrt{20 \cdot 20}} = \frac{16}{20} = 0.8.
+```
+
+</Solution>
+
+</Exercise>
+
+## Three ways to misread a correlation
+
+<Callout type="warning" title="1. Zero correlation does not mean independence">
+
+Let $`X`$ be $`-1`$, 0 or 1 with equal probability and $`Y = X^2`$. $`Y`$ is fixed by $`X`$, yet $`E[XY] = E[X^3] = 0`$ and $`E[X] = 0`$, so $`\operatorname{Cov}(X, Y) = 0`$. Independence implies zero covariance, not the reverse. The exception: for a bivariate normal pair, zero correlation does mean independence.
+
+</Callout>
+
+<Callout type="warning" title="2. Correlation is not causation">
+
+Ice cream sales and drownings rise together. Hot weather drives both. A hidden variable like that is a *confounder*, and [statistical thinking](/learn/probability-statistics/statistical-thinking) shows how randomised experiments get around it.
+
+</Callout>
+
+<Callout type="warning" title="3. One point can make or break r">
+
+$`r`$ is built from squared deviations, so one extreme outlier can create a correlation or hide one. Look at the scatter plot before you trust $`r`$.
+
+</Callout>
+
+<Exercise id="zero-cov" difficulty="medium">
+
+$`X`$ is equally likely to be $`-2, -1, 1, 2`$, and $`Y = X^2`$. Which statement is true?
+
+<Choice why="Y grows with |X|, not with X: it rises on the right and falls on the left, and the two halves cancel.">$`\operatorname{Cov}(X, Y) > 0`$ because $`Y`$ grows with $`X`$</Choice>
+<Choice correct>$`\operatorname{Cov}(X, Y) = 0`$, but $`X`$ and $`Y`$ are not independent</Choice>
+<Choice why="Zero covariance only rules out a straight-line trend. Here Y is completely determined by X.">$`\operatorname{Cov}(X, Y) = 0`$, so $`X`$ and $`Y`$ are independent</Choice>
+<Choice why="The distribution of X is symmetric about 0, so the positive and negative products cancel exactly.">$`\operatorname{Cov}(X, Y) < 0`$</Choice>
+
+<Hint>
+
+$`X`$ is symmetric about 0; compute $`E[X]`$ and $`E[XY] = E[X^3]`$.
+
+</Hint>
+
+<Hint>
+
+For independence, compare $`P(Y = 4 \mid X = 2)`$ with $`P(Y = 4)`$.
+
+</Hint>
+
+<Solution>
+
+$`E[X] = 0`$ and $`E[X^3] = \tfrac14(-8 - 1 + 1 + 8) = 0`$, so $`\operatorname{Cov}(X, Y) = 0 - 0 \cdot E[Y] = 0`$. But $`P(Y = 4) = \tfrac12`$ while $`P(Y = 4 \mid X = 2) = 1`$: dependent. Correlation can't see a U shape.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="portfolio" answer={12.45} tol={0.005} unit="%" difficulty="hard"
+	mistakes={[
+		{ answer: 15, why: 'Standard deviations do not average like that. Work with variances and the covariance term, then take the square root.' },
+		{ answer: 'sqrt(125)', why: 'You left out the covariance term $2ab\\operatorname{Cov}(X, Y)$.' }
+	]}>
+
+You split your savings equally between a bond fund (standard deviation 10%) and a stock fund (standard deviation 20%), with correlation 0.3. What is the standard deviation of your portfolio's return, in %?
+
+<Steps>
+<Step answer={60}>What is the covariance of the two returns, in %²?</Step>
+<Step answer={155}>What is the variance of the portfolio's return, in %²?</Step>
+</Steps>
+
+<Hint>
+
+Turn the correlation into a covariance: $`\operatorname{Cov} = \rho\,\sigma_X\,\sigma_Y`$, in %².
+
+</Hint>
+
+<Hint>
+
+The return is $`0.5X + 0.5Y`$. Use $`\operatorname{Var}(aX + bY) = a^2\sigma_X^2 + b^2\sigma_Y^2 + 2ab\operatorname{Cov}`$, then take a square root.
+
+</Hint>
+
+<Solution>
+
+$`\operatorname{Cov}(X, Y) = 0.3 \times 10 \times 20 = 60`$. Then
+
+```math
+\operatorname{Var} = 0.25(100) + 0.25(400) + 2(0.5)(0.5)(60) = 25 + 100 + 30 = 155,
+```
+
+so the standard deviation is $`\sqrt{155} \approx 12.45\%`$, less than the naive average of 15%.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="corr-causation" difficulty="medium">
+
+Across 23 countries, chocolate consumption per person correlates strongly ($`r = 0.79`$) with Nobel prizes per capita. A headline says: *"Eat chocolate to get smarter."* Give at least two reasons this doesn't follow.
+
+<Hint>
+
+What do richer countries have more of?
+
+</Hint>
+
+<Hint>
+
+The data describe countries, not people.
+
+</Hint>
+
+<Solution>
+
+- **Confounding:** wealth buys both chocolate and research funding.
+- **Ecological fallacy:** country-level data say nothing about whether the laureates themselves eat chocolate.
+- **Chance:** compare enough national statistics and some will correlate by coincidence, especially with 23 points.
+- **No mechanism:** only an experiment that assigns chocolate at random could test the causal claim.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A joint table gives marginals from its totals and conditionals from dividing a row by its total. Independence means every cell is a product of marginals.
+
+Covariance says whether two variables move together, and it's the extra term in $`\operatorname{Var}(aX + bY)`$. Correlation is covariance without units, between $`-1`$ and 1, and it only sees straight lines.
+
+Next: since independent variances add, averages get steadier as samples grow. That's the law of large numbers and the central limit theorem.

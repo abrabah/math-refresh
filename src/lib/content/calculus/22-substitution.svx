@@ -1,0 +1,604 @@
+---
+title: Integration by Substitution
+description: The chain rule, run backwards.
+keywords: [u-substitution, substitution rule, change of variables, reverse chain rule, integration techniques, definite integral, change of limits]
+minutes: 40
+section: Integrals
+prerequisites: [calculus/fundamental-theorem, calculus/chain-rule]
+warmup: ['calculus/chain-rule#chain-sin', 'calculus/chain-rule#chain-sqrt', 'calculus/fundamental-theorem#ftc-cubic']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SubstitutionAreaMatch from '#lib/demos/calculus/SubstitutionAreaMatch.svelte';
+</script>
+
+After the [Fundamental Theorem](/learn/calculus/fundamental-theorem), integrating means hunting for antiderivatives. Here's one the table can't do:
+
+```math
+\int 2x\cos(x^2)\,dx.
+```
+
+But differentiate $`\sin(x^2)`$ with the [chain rule](/learn/calculus/chain-rule) and look what comes out:
+
+```math
+\frac{d}{dx}\sin(x^2) = \cos(x^2)\cdot 2x.
+```
+
+So the answer is $`\sin(x^2) + C`$. The integrand was the output of a chain rule, and we recognised it. *Substitution* makes that recognition systematic. It's the first technique to try on any integral.
+
+## The chain rule in reverse
+
+If $`F' = f`$, the chain rule says
+
+```math
+\frac{d}{dx} F\big(g(x)\big) = f\big(g(x)\big)\,g'(x).
+```
+
+Read it backwards:
+
+```math
+\int f\big(g(x)\big)\,g'(x)\,dx = F\big(g(x)\big) + C.
+```
+
+Look for an inner function $`g(x)`$ multiplied by its own derivative. Name it $`u = g(x)`$, and write $`\frac{du}{dx} = g'(x)`$ in differential form:
+
+```math
+du = g'(x)\,dx.
+```
+
+Swap $`g(x)`$ for $`u`$ and $`g'(x)\,dx`$ for $`du`$, and you're left with $`\int f(u)\,du`$. Shuffling $`dx`$ and $`du`$ around like this isn't rigorous on its face, but the chain rule guarantees it works.
+
+<Callout type="theorem" title="Substitution rule (indefinite integrals)">
+
+If $`u = g(x)`$ is differentiable and $`f`$ is continuous on the range of $`g`$, then
+
+```math
+\int f\big(g(x)\big)\,g'(x)\,dx = \int f(u)\,du.
+```
+
+</Callout>
+
+<Callout type="key" title="The method">
+
+1. **Choose** $`u`$, usually whatever sits inside a power, root, exponential, trig function or denominator.
+2. **Differentiate:** $`du = g'(x)\,dx`$.
+3. **Rewrite** the whole integral in $`u`$. No $`x`$ may survive. Constant factors can be adjusted.
+4. **Integrate** in $`u`$.
+5. **Substitute back** and add $`+C`$. Check by differentiating.
+
+</Callout>
+
+<Callout type="example" title="Example 1: a perfect match">
+
+$`\displaystyle\int 2x\,(x^2 + 1)^5\,dx`$.
+
+Take $`u = x^2 + 1`$, so $`du = 2x\,dx`$, which is sitting right there. The integral becomes $`\int u^5\,du = \frac{u^6}{6} + C = \dfrac{(x^2 + 1)^6}{6} + C`$.
+
+Expanding $`(x^2+1)^5`$ would also work. Eventually.
+
+</Callout>
+
+<FadedExample title="Integrate 3x²(x³ + 4)² by substitution">
+<Line>Take $`u = x^3 + 4`$, the inside of the power.</Line>
+<Line answer="3x^2" prompt="du/dx =">Then $`du = 3x^2\,dx`$, exactly the factor in front.</Line>
+<Line answer="u^3/3" type="antiderivative" vars={['u']} prompt="∫ u² du =">So the integral is $`\int u^2\,du = \frac{u^3}{3} + C`$.</Line>
+<Line>Substitute back: $`\dfrac{(x^3 + 4)^3}{3} + C`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Example 2: fixing a constant factor">
+
+$`\displaystyle\int x\cos(x^2)\,dx`$.
+
+With $`u = x^2`$, $`du = 2x\,dx`$, but we only have $`x\,dx`$. That's $`\tfrac12\,du`$:
+
+```math
+\int x\cos(x^2)\,dx = \int \cos u \cdot \tfrac12\,du = \tfrac12\sin u + C = \tfrac12\sin(x^2) + C.
+```
+
+Constants you can fix. Factors of $`x`$ you can't: $`\int \cos(x^2)\,dx`$ has nothing to match $`2x\,dx`$, and it has no elementary antiderivative at all.
+
+</Callout>
+
+<Exercise id="sub-poly" type="antiderivative" params={{ k: { min: 3, max: 7, value: 4 }, c: { min: 1, max: 5, value: 1 } }} answer="(x^2+c)^(k+1)/(k+1)" difficulty="easy"
+	mistakes={[{ answer: '2x*(x^2+c)^(k+1)/(k+1)', why: 'The $2x$ became $du$: it is used up by the substitution, so it does not stay in the answer.' }]}>
+
+Find <M t={String.raw`\displaystyle\int 2x\,(x^2 + {c})^{k}\,dx`} />.
+
+<Hint>
+
+Let <M t={String.raw`u = x^2 + {c}`} />.
+
+</Hint>
+
+<Hint>
+
+$`du = 2x\,dx`$, so you get <M t={String.raw`\int u^{k}\,du`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int 2x(x^2+{c})^{k}\,dx = \int u^{k}\,du = \frac{u^{{k+1}}}{{k+1}} + C = \frac{(x^2+{c})^{{k+1}}}{{k+1}} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sub-choose" difficulty="easy">
+
+Which substitution turns $`\displaystyle\int x^3\cos(x^4 + 2)\,dx`$ into a basic integral?
+
+<Choice why="Then $du = 3x^2\,dx$, which isn't in the integral, and the cosine still holds $x^4$.">$`u = x^3`$</Choice>
+<Choice correct why="Its derivative $4x^3$ matches the $x^3$ outside, up to a constant.">$`u = x^4 + 2`$</Choice>
+<Choice why="Its derivative needs a sine, which the integral doesn't have. Pick the inside of the cosine.">$`u = \cos(x^4 + 2)`$</Choice>
+<Choice why="That changes nothing: substitution pays off when $u$ is the inner function.">$`u = x`$</Choice>
+
+<Hint>
+
+Find the inner function whose derivative, up to a constant, is also a factor.
+
+</Hint>
+
+<Solution>
+
+$`du = 4x^3\,dx`$, so $`x^3\,dx = \frac14\,du`$ and
+
+```math
+\int x^3\cos(x^4 + 2)\,dx = \tfrac14\int \cos u\,du = \tfrac14\sin(x^4 + 2) + C.
+```
+
+</Solution>
+
+</Exercise>
+
+## Linear substitutions
+
+The easiest inner function is $`u = ax + b`$. Then $`dx = \frac{1}{a}\,du`$, and every rule in the table stretches to fit.
+
+<Callout type="key" title="Linear substitution rule">
+
+If $`\int f(x)\,dx = F(x) + C`$ and $`a \ne 0`$, then
+
+```math
+\int f(ax + b)\,dx = \frac{1}{a}\,F(ax + b) + C.
+```
+
+</Callout>
+
+```math
+\int e^{3x}\,dx = \tfrac13 e^{3x} + C, \qquad
+\int (2x - 1)^7\,dx = \frac{(2x-1)^8}{16} + C, \qquad
+\int \frac{dx}{4x + 1} = \tfrac14\ln\lvert 4x + 1\rvert + C.
+```
+
+You'll soon do these in your head: integrate as if the inside were plain $`x`$, then divide by the coefficient.
+
+<Exercise id="sub-linear-cos" type="antiderivative" params={{ k: { min: 2, max: 7, value: 3 } }} answer="sin(k*x)/k" difficulty="easy"
+	mistakes={[{ answer: 'k*sin(k*x)', why: 'Multiplying by the inner coefficient is what differentiating does. Integrating divides by it.' }, { answer: 'sin(k*x)', why: 'Differentiate your answer: the chain rule brings out an extra factor that needs cancelling.' }]}>
+
+Find <M t={String.raw`\displaystyle\int \cos({k}x)\,dx`} />.
+
+<Hint>
+
+<M t={String.raw`u = {k}x`} /> gives <M t={String.raw`dx = \frac{1}{{k}}\,du`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int \cos({k}x)\,dx = \frac{1}{{k}}\int\cos u\,du = \frac{1}{{k}}\sin({k}x) + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sub-tide" params={{ A: { min: 1, max: 4, step: 0.5, value: 2 } }} answer="12*A/pi" unit="million m³" difficulty="medium"
+	mistakes={[{ answer: '2*A', why: 'You dropped the factor from $dt = \\frac{6}{\\pi}\\,du$.' }]}>
+
+On a rising tide, sea water flows into an estuary at <M t={String.raw`r(t) = {A}\sin\!\left(\frac{\pi t}{6}\right)`} /> million m³ per hour, for the 6 hours from low to high water. How much water comes in? Give an exact answer or 3 significant digits.
+
+<Hint>
+
+Use $`u = \frac{\pi t}{6}`$, so $`dt = \frac{6}{\pi}\,du`$ and $`u`$ runs from 0 to $`\pi`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^6 {A}\sin\!\left(\tfrac{\pi t}{6}\right)dt = {A}\cdot\frac{6}{\pi}\int_0^{\pi}\sin u\,du = \frac{{6*A}}{\pi}\cdot 2 = \frac{{12*A}}{\pi} \approx {12*A/pi} \text{ million m³}.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+## More patterns
+
+<Callout type="example" title="Example 3: a root">
+
+$`\displaystyle\int x^2\sqrt{x^3 + 1}\,dx`$.
+
+With $`u = x^3 + 1`$, $`x^2\,dx = \frac13\,du`$:
+
+```math
+\int x^2\sqrt{x^3+1}\,dx = \tfrac13\int u^{1/2}\,du = \tfrac13\cdot\tfrac23 u^{3/2} + C = \tfrac29(x^3+1)^{3/2} + C.
+```
+
+</Callout>
+
+<Callout type="example" title="Example 4: the derivative on top">
+
+$`\displaystyle\int \tan x\,dx = \int \frac{\sin x}{\cos x}\,dx`$.
+
+With $`u = \cos x`$, $`\sin x\,dx = -du`$:
+
+```math
+\int \frac{\sin x}{\cos x}\,dx = -\int\frac{du}{u} = -\ln\lvert u\rvert + C = -\ln\lvert\cos x\rvert + C.
+```
+
+</Callout>
+
+That one is worth remembering as a pattern. When the top is the derivative of the bottom,
+
+```math
+\int \frac{g'(x)}{g(x)}\,dx = \ln\lvert g(x)\rvert + C.
+```
+
+What to look for, with $`u = g(x)`$ in each row:
+
+| Integrand looks like | Substitute | Result |
+| --- | --- | --- |
+| $`g(x)^n\,g'(x)`$, $`n \ne -1`$ | $`u = g(x)`$ | $`\dfrac{g(x)^{n+1}}{n+1} + C`$ |
+| $`\dfrac{g'(x)}{g(x)}`$ | $`u = g(x)`$ | $`\ln\lvert g(x)\rvert + C`$ |
+| $`e^{g(x)}\,g'(x)`$ | $`u = g(x)`$ | $`e^{g(x)} + C`$ |
+| $`\cos\big(g(x)\big)\,g'(x)`$ | $`u = g(x)`$ | $`\sin g(x) + C`$ |
+| $`\sin^n x\,\cos x`$ | $`u = \sin x`$ | $`\dfrac{\sin^{n+1}x}{n+1} + C`$ |
+| $`\dfrac{(\ln x)^n}{x}`$ | $`u = \ln x`$ | $`\dfrac{(\ln x)^{n+1}}{n+1} + C`$ |
+
+<Exercise id="sub-root" type="antiderivative" params={{ k: { list: [4, 5, 6], value: 4 }, c: { min: 1, max: 5, value: 1 } }} answer="(2/(3*k))*(x^k+c)^(3/2)" difficulty="medium"
+	mistakes={[{ answer: '(2/3)*(x^k+c)^(3/2)', why: 'The factor in front is only part of $du$: fix the constant from the derivative of the inside.' }]}>
+
+Find <M t={String.raw`\displaystyle\int x^{{k-1}}\sqrt{x^{k} + {c}}\,dx`} />.
+
+<Hint>
+
+<M t={String.raw`u = x^{k} + {c}`} />, and <M t={String.raw`x^{{k-1}}\,dx = \frac{1}{{k}}\,du`} />.
+
+</Hint>
+
+<Hint>
+
+$`\int u^{1/2}\,du = \frac{2}{3}u^{3/2} + C`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int x^{{k-1}}\sqrt{x^{k}+{c}}\,dx = \frac{1}{{k}}\int u^{1/2}\,du = \frac{1}{{k}}\cdot\tfrac23 u^{3/2} + C = \frac{2}{{3*k}}(x^{k}+{c})^{3/2} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sub-trigpow" type="antiderivative" params={{ k: { min: 2, max: 6, value: 4 } }} answer="-cos(x)^(k+1)/(k+1)" difficulty="medium"
+	mistakes={[{ answer: 'cos(x)^(k+1)/(k+1)', why: 'Check the sign: the derivative of $\\cos x$ is $-\\sin x$, so $\\sin x\\,dx = -du$.' }]}>
+
+Find <M t={String.raw`\displaystyle\int \sin x\cos^{k} x\,dx`} />. (Type powers like $`\cos^5 x`$ as `cos(x)^5`.)
+
+<Hint>
+
+Try $`u = \cos x`$.
+
+</Hint>
+
+<Hint>
+
+$`\sin x\,dx = -du`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int \sin x\cos^{k} x\,dx = -\int u^{k}\,du = -\frac{u^{{k+1}}}{{k+1}} + C = -\frac{\cos^{{k+1}} x}{{k+1}} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sub-log" type="antiderivative" params={{ b: { min: 1, max: 5, value: 3 }, c: { min: 2, max: 9, value: 5 } }} where="b^2 < 4*c" answer="ln(x^2+b*x+c)" difficulty="medium"
+	mistakes={[{ answer: '1/(x^2+b*x+c)', why: 'Differentiate that and you get something else. When the top is the derivative of the bottom, the antiderivative is a logarithm.' }]}>
+
+Find <M t={String.raw`\displaystyle\int \frac{2x + {b}}{x^2 + {b}x + {c}}\,dx`} />.
+
+<Hint>
+
+Differentiate the denominator.
+
+</Hint>
+
+<Solution>
+
+The top is the derivative of the bottom, so with <M t={String.raw`u = x^2 + {b}x + {c}`} />:
+
+<M t={String.raw`\int \frac{2x+{b}}{x^2+{b}x+{c}}\,dx = \int\frac{du}{u} = \ln\lvert x^2 + {b}x + {c}\rvert + C.`} display />
+
+The quadratic is always positive (discriminant <M t={String.raw`{b^2} - {4*c} < 0`} />), so the absolute value can go.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sub-lnx" type="antiderivative" params={{ k: { min: 2, max: 6, value: 3 } }} answer="ln(x)^(k+1)/(k+1)" difficulty="medium">
+
+Find <M t={String.raw`\displaystyle\int \frac{(\ln x)^{k}}{x}\,dx`} />.
+
+<Hint>
+
+The derivative of $`\ln x`$ is already there.
+
+</Hint>
+
+<Solution>
+
+With $`u = \ln x`$, $`du = \frac{1}{x}\,dx`$:
+
+<M t={String.raw`\int \frac{(\ln x)^{k}}{x}\,dx = \int u^{k}\,du = \frac{u^{{k+1}}}{{k+1}} + C = \frac{(\ln x)^{{k+1}}}{{k+1}} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+### When an x is left over
+
+Sometimes a stray $`x`$ survives. If $`u`$ is simple, solve for $`x`$ and swap that out too.
+
+<Callout type="example" title="Example 5: back-substitution">
+
+$`\displaystyle\int x\sqrt{x - 1}\,dx`$.
+
+With $`u = x - 1`$, $`du = dx`$ and the stray $`x`$ is $`u + 1`$:
+
+```math
+\begin{aligned}
+\int x\sqrt{x-1}\,dx &= \int (u + 1)\,u^{1/2}\,du = \int \left(u^{3/2} + u^{1/2}\right)du \\
+&= \tfrac25 u^{5/2} + \tfrac23 u^{3/2} + C = \tfrac25 (x-1)^{5/2} + \tfrac23 (x-1)^{3/2} + C.
+\end{aligned}
+```
+
+</Callout>
+
+<Callout type="tip" title="If the first choice of u fails">
+
+Substitution is part guesswork. If one $`u`$ makes a mess, try the thing under the root, the whole denominator, or the exponent. If nothing works, you may need [integration by parts](/learn/calculus/integration-by-parts), or there may be no elementary answer at all, as with $`\int e^{-x^2}\,dx`$.
+
+</Callout>
+
+<Exercise id="sub-backsolve" type="antiderivative" params={{ c: { min: 1, max: 4, value: 1 } }} answer="(2/5)*(x+c)^(5/2) - (2*c/3)*(x+c)^(3/2)" difficulty="hard"
+	mistakes={[{ answer: '(2/5)*(x+c)^(5/2) + (2*c/3)*(x+c)^(3/2)', why: 'Check the sign when you swap out the stray $x$: solve $u = x + {c}$ for $x$.' }]}>
+
+Find <M t={String.raw`\displaystyle\int x\sqrt{x + {c}}\,dx`} />.
+
+<Hint>
+
+Let <M t={String.raw`u = x + {c}`} />, so the stray $`x`$ is <M t={String.raw`u - {c}`} />.
+
+</Hint>
+
+<Hint>
+
+Multiply out to <M t={String.raw`u^{3/2} - {c}u^{1/2}`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="u^(3/2) - c*u^(1/2)" vars={['u']}>With <M t={String.raw`u = x + {c}`} />, write the integrand in terms of $`u`$ only.</Step>
+<Step answer="(2/5)*u^(5/2) - (2*c/3)*u^(3/2)" type="antiderivative" vars={['u']}>Integrate that in $`u`$.</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\int x\sqrt{x+{c}}\,dx = \int (u^{3/2} - {c}u^{1/2})\,du = \tfrac25 u^{5/2} - \frac{{2*c}}{3} u^{3/2} + C = \tfrac25(x+{c})^{5/2} - \frac{{2*c}}{3}(x+{c})^{3/2} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Substitution in definite integrals
+
+Two ways to go. Either find the antiderivative in $`x`$ and use the original limits. Or change the limits too: as $`x`$ runs from $`a`$ to $`b`$, $`u`$ runs from $`g(a)`$ to $`g(b)`$, and you never go back to $`x`$.
+
+<Callout type="theorem" title="Substitution rule (definite integrals)">
+
+If $`g'`$ is continuous on $`[a, b]`$ and $`f`$ is continuous on the range of $`u = g(x)`$, then
+
+```math
+\int_a^b f\big(g(x)\big)\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du.
+```
+
+</Callout>
+
+So two regions that look nothing alike have the same area. Left is the $`x`$-world, right the $`u`$-world; move $`b`$ and the numbers stay equal. With $`\sin^2 x\cos x`$, push $`b`$ past $`\pi/2 \approx 1.57`$: $`u = \sin x`$ turns back, and the $`u`$-interval shrinks exactly as negative area appears on the left.
+
+<SubstitutionAreaMatch />
+
+<Callout type="example" title="Example 6: changing the limits">
+
+Evaluate $`\displaystyle\int_0^1 \frac{x}{x^2 + 1}\,dx`$.
+
+With $`u = x^2 + 1`$, $`x\,dx = \frac12\,du`$, and the limits $`x = 0, 1`$ become $`u = 1, 2`$:
+
+```math
+\int_0^1 \frac{x}{x^2+1}\,dx = \frac12\int_1^2 \frac{du}{u} = \frac12\big[\ln u\big]_1^2 = \frac12\ln 2 \approx 0.3466.
+```
+
+</Callout>
+
+<Callout type="example" title="Example 7">
+
+Evaluate $`\displaystyle\int_1^e \frac{(\ln x)^2}{x}\,dx`$.
+
+With $`u = \ln x`$, the limits become 0 and 1:
+
+```math
+\int_1^e \frac{(\ln x)^2}{x}\,dx = \int_0^1 u^2\,du = \left[\frac{u^3}{3}\right]_0^1 = \frac13.
+```
+
+</Callout>
+
+<Callout type="warning" title="Don't mix the worlds">
+
+The classic slip: a $`u`$-integrand with $`x`$-limits, or the reverse. Convert everything, or convert back before plugging in. Writing "$`x = 0`$" or "$`u = 1`$" by the limits helps.
+
+</Callout>
+
+<Exercise id="def-sub-1" params={{ b: { list: [1, 1.5, 2], value: 1 } }} answer="(e^(b^2) - 1)/2" difficulty="medium"
+	mistakes={[{ answer: 'e^(b^2) - 1', why: 'You have only $x\\,dx$, which is half of $du$.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_0^{{b}} x\,e^{x^2}\,dx`} />. Give an exact answer or at least 4 significant digits.
+
+<Hint>
+
+$`u = x^2`$. What happens to the limits?
+
+</Hint>
+
+<Hint>
+
+You should get <M t={String.raw`\frac12\int_0^{{b^2}} e^u\,du`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{{b}} x e^{x^2}\,dx = \frac12\int_0^{{b^2}} e^u\,du = \frac12\big[e^u\big]_0^{{b^2}} = \frac{e^{{b^2}} - 1}{2} \approx {(e^(b^2) - 1)/2}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="def-sub-2" answer={1} difficulty="medium"
+	mistakes={[{ answer: 2, why: 'With $u = x^2$ you have only half of $du$ in the integral.' }]}>
+
+Evaluate $`\displaystyle\int_0^{\sqrt\pi} x\sin(x^2)\,dx`$.
+
+<Hint>
+
+With $`u = x^2`$, the top limit becomes $`\pi`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^{\sqrt\pi} x\sin(x^2)\,dx = \frac12\int_0^{\pi}\sin u\,du = \frac12\big[-\cos u\big]_0^{\pi} = \frac12(1 + 1) = 1.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sub-app-signups" params={{ a: { min: 10, max: 40, step: 5, value: 20 }, w: { min: 2, max: 8, value: 3 } }} answer="a*ln(w^2 + 1)" unit="thousand" difficulty="medium"
+	mistakes={[{ answer: '2*a*ln(w^2 + 1)', why: 'Compare the top with $du = 2t\\,dt$: the constant in front is half of what you used.' }]}>
+
+A new phone app gains users at <M t={String.raw`\dfrac{{2*a}t}{t^2 + 1}`} /> thousand per week, $`t`$ weeks after launch: a quick peak, then a long tail. How many users does it gain in the first <P e="w" /> weeks? Give an exact answer or 3 significant digits.
+
+<Hint>
+
+The top is <P e="a" /> times the derivative of the bottom.
+
+</Hint>
+
+<Solution>
+
+With $`u = t^2 + 1`$, <M t={String.raw`{2*a}t\,dt = {a}\,du`} />, and $`u`$ runs from 1 to <P e="w^2 + 1" />:
+
+<M t={String.raw`\int_0^{{w}} \frac{{2*a}t}{t^2+1}\,dt = {a}\int_1^{{w^2 + 1}}\frac{du}{u} = {a}\ln {w^2 + 1} \approx {a*log(w^2 + 1)} \text{ thousand users}.`} digits={1} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="limits-mistake" difficulty="medium">
+
+A student evaluates $`\displaystyle\int_0^2 2x(x^2 + 1)^3\,dx`$ like this: "Let $`u = x^2 + 1`$, $`du = 2x\,dx`$, so the integral is $`\int_0^2 u^3\,du = \left[\frac{u^4}{4}\right]_0^2 = 4`$." What is the correct value?
+
+<Choice why="The student kept the x-limits 0 and 2 but integrated in u. Convert the limits too.">4, the student is right</Choice>
+<Choice why="Right top limit, but at $x = 0$ we have $u = 1$, not 0.">$`\frac{625}{4}`$</Choice>
+<Choice correct>156</Choice>
+<Choice why="Neither limit matches: $u$ runs from $u(0)$ to $u(2)$.">$`\frac{81}{4}`$</Choice>
+
+<Hint>
+
+What is $`u`$ when $`x = 0`$, and when $`x = 2`$?
+
+</Hint>
+
+<Solution>
+
+The $`u`$-limits are 1 and 5:
+
+```math
+\int_0^2 2x(x^2+1)^3\,dx = \int_1^5 u^3\,du = \left[\frac{u^4}{4}\right]_1^5 = \frac{625 - 1}{4} = 156.
+```
+
+</Solution>
+
+</Exercise>
+
+## Check for symmetry first
+
+Odd functions vanish over symmetric intervals, which can spare you a substitution that wouldn't work anyway. $`x^3\cos(x^2)`$ is odd times even, so odd, and
+
+```math
+\int_{-2}^{2} x^3\cos(x^2)\,dx = 0.
+```
+
+Glance at the limits before you start grinding.
+
+## A capacitor discharging
+
+<Callout type="engineering" title="Capacitor discharge">
+
+A capacitor discharging through a resistor carries current $`i(t) = I_0 e^{-t/\tau}`$, with time constant $`\tau = RC`$. The linear substitution $`u = -t/\tau`$ gives the charge delivered by time $`T`$:
+
+```math
+Q = \int_0^T I_0 e^{-t/\tau}\,dt = I_0\tau\left(1 - e^{-T/\tau}\right).
+```
+
+After $`5\tau`$, over 99% has flowed, which is the engineer's rule for "fully discharged". The same change-of-variables idea comes back as polar and spherical coordinates in [multivariable calculus](/learn/multivariable/polar-coordinates-in-integrals).
+
+</Callout>
+
+<Exercise id="capacitor-charge" params={{ I: { min: 1, max: 5, value: 2 }, k: { list: [2, 3, 4, 5], value: 2 } }} answer="(I/k)*(1 - e^(-k))" unit="C" tol={0.003} difficulty="hard"
+	mistakes={[{ answer: 'I*(1 - e^(-k))', why: 'The inner function $-{k}t$ has derivative $-{k}$: integrating divides by it.' }]}>
+
+A capacitor discharges with current <M t={String.raw`i(t) = {I}e^{-{k}t}`} /> amperes (so <M t={String.raw`I_0 = {I}`} /> A and <M t={String.raw`\tau = {1/k}`} /> s). How much charge flows in the first second? Give 3 or more significant digits.
+
+<Hint>
+
+Compute <M t={String.raw`\int_0^1 {I}e^{-{k}t}\,dt`} /> with <M t={String.raw`u = -{k}t`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="-(I/k)*e^(-k*t)" type="antiderivative" vars={['t']}>Find an antiderivative of <M t={String.raw`{I}e^{-{k}t}`} />.</Step>
+<Step answer="-(I/k)" >What is that antiderivative at $`t = 0`$?</Step>
+</Steps>
+
+<Solution>
+
+An antiderivative is <M t={String.raw`-\frac{{I}}{{k}}e^{-{k}t}`} />, so
+
+<M t={String.raw`\int_0^1 {I}e^{-{k}t}\,dt = \Big[-\frac{{I}}{{k}}e^{-{k}t}\Big]_0^1 = \frac{{I}}{{k}}\left(1 - e^{-{k}}\right) \approx {(I/k)*(1 - e^(-k))} \text{ C}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Substitution reverses the chain rule: pick an inner function $`u = g(x)`$ whose derivative is a factor, set $`du = g'(x)\,dx`$, and integrate in $`u`$. Constants can be fixed up; stray $`x`$'s must be solved away.
+
+For definite integrals, change the limits or go back to $`x`$, never a mix. And check by differentiating.
+
+Next, [integration by parts](/learn/calculus/integration-by-parts) reverses the product rule and takes on integrals like $`\int x e^x\,dx`$.

@@ -1,0 +1,491 @@
+---
+title: Sequences and Summation
+description: Number patterns, and quick ways to add them up, even forever.
+keywords: [sequence, term, explicit formula, recursive formula, arithmetic sequence, common difference, geometric sequence, common ratio, sigma notation, summation, series, partial sum, Gauss, geometric series, infinite series, convergence]
+minutes: 40
+section: Numbers & algebra
+prerequisites: [foundations/exponents-and-roots, foundations/fractions-decimals-percentages, foundations/algebraic-expressions]
+warmup: ['foundations/exponents-and-roots#product-law', 'foundations/fractions-decimals-percentages#add-fractions', 'foundations/algebraic-expressions#evaluate-expr']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import PartialSumsBars from '#lib/demos/foundations/PartialSumsBars.svelte';
+	import GaussStaircase from '#lib/demos/foundations/GaussStaircase.svelte';
+	import HalvingToWall from '#lib/demos/foundations/HalvingToWall.svelte';
+	import BouncingBallHeights from '#lib/demos/foundations/BouncingBallHeights.svelte';
+</script>
+
+The story goes that a schoolteacher, wanting some peace, told his class to add up every number from 1 to 100. One nine-year-old, Carl Friedrich Gauss, had the answer almost at once: 5050. By the end of this page you'll know how he did it, and you'll be able to add up infinitely many numbers and get a finite answer.
+
+## Sequences
+
+A *sequence* is an ordered list of numbers, its *terms*:
+
+```math
+a_1, a_2, a_3, a_4, \ldots
+```
+
+The subscript is the position. You can describe a sequence in two ways:
+
+- An *explicit formula* gives $`a_n`$ straight from $`n`$. With $`a_n = n^2`$ you get $`1, 4, 9, 16, \ldots`$, and you can jump to $`a_{100} = 10\,000`$ at once.
+- A *recursive formula* builds each term from earlier ones, plus a start. $`a_1 = 5`$, $`a_{n+1} = a_n + 3`$ gives $`5, 8, 11, 14, \ldots`$. The *Fibonacci sequence* $`1, 1, 2, 3, 5, 8, 13, \ldots`$ starts $`F_1 = F_2 = 1`$ and follows $`F_{n+1} = F_n + F_{n-1}`$.
+
+Some people start at $`a_0`$. That's fine, as long as you say so.
+
+## Arithmetic sequences
+
+In an *arithmetic sequence* you add the same number each time, the *common difference* $`d`$:
+
+```math
+\underbrace{7}_{a_1},\ 11,\ 15,\ 19,\ \ldots \qquad (d = 4)
+```
+
+Getting from the first term to the $`n`$-th takes $`n - 1`$ steps of $`d`$.
+
+<Callout type="definition" title="Arithmetic sequence">
+
+```math
+a_n = a_1 + (n - 1)\,d.
+```
+
+</Callout>
+
+Plotted against $`n`$, the terms sit on a straight line of slope $`d`$. Think of a salary with a fixed raise of 1,200 € a year.
+
+<Exercise id="arith-term" params={{ a: { min: 5, max: 12, value: 7 }, d: { min: 2, max: 6, value: 4 }, n: { min: 20, max: 60, value: 50 } }} answer="a + (n - 1)*d" difficulty="easy"
+	mistakes={[{ answer: 'a + n*d', why: 'Row 1 already has the starting number of seats, so row $n$ is only $n - 1$ steps further on.' }]}>
+
+An outdoor amphitheatre has <P e="a" /> seats in its front row, and each row has <P e="d" /> more than the one in front: <M t={String.raw`{a}, {a + d}, {a + 2*d}, {a + 3*d}, \ldots`} />. How many seats are in row <P e="n" />?
+
+<Hint>
+
+<M t={'a_1 = {a}'} />, <M t={'d = {d}'} />, <M t={'n = {n}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`a_{{n}} = {a} + {n - 1} \cdot {d} = {a + (n - 1)*d}`} /> seats.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arith-formula" params={{ A: { min: 3, max: 9, value: 5 }, D: { min: 2, max: 5, value: 3 } }} answer="(A + D) - D*n" vars={['n']} difficulty="medium"
+	mistakes={[{ answer: 'A - D*n', why: 'Test your formula at $n = 1$: it should give the first term.' }, { answer: 'A + D*(n - 1)', why: 'The terms go down, so the common difference is negative.' }]}>
+
+Find an explicit formula for $`a_n`$ in <M t={String.raw`{A}, {A - D}, {A - 2*D}, {A - 3*D}, \ldots`} /> (with <M t={'a_1 = {A}'} />). Simplify it.
+
+<Hint>
+
+The common difference is negative.
+
+</Hint>
+
+<Solution>
+
+<M t={'d = {-D}'} />, so <M t={'a_n = {A} + (n - 1)({-D}) = {A + D} - {D}n'} />.
+
+</Solution>
+
+</Exercise>
+
+## Sigma notation
+
+Long sums get squeezed with a capital sigma, Greek S for "sum":
+
+```math
+\sum_{k=1}^{n} a_k = a_1 + a_2 + \cdots + a_n.
+```
+
+The *index* $`k`$ runs through every whole number from the bottom limit to the top one, and you add up the terms. Calling it $`i`$ or $`j`$ changes nothing.
+
+<Callout type="example" title="Reading sigma notation">
+
+```math
+\begin{aligned}
+\sum_{k=1}^{4} k^2 &= 1 + 4 + 9 + 16 = 30 \\
+\sum_{k=0}^{3} 2^k &= 1 + 2 + 4 + 8 = 15 \\
+\sum_{k=1}^{5} 3 &= 3 + 3 + 3 + 3 + 3 = 15 \qquad\text{(no } k \text{ in the term: it's just 5 copies)}
+\end{aligned}
+```
+
+</Callout>
+
+Constants come out front, and sums split, just as the distributive law would suggest:
+
+```math
+\sum_{k=1}^{n} c\,a_k = c\sum_{k=1}^{n} a_k, \qquad \sum_{k=1}^{n} (a_k + b_k) = \sum_{k=1}^{n} a_k + \sum_{k=1}^{n} b_k.
+```
+
+<Exercise id="sigma-evaluate" params={{ p: { min: 2, max: 4, value: 2 }, q: { min: 1, max: 5, value: 1 }, n: { min: 4, max: 6, value: 5 } }} answer="p*n*(n + 1)/2 + q*n" difficulty="easy"
+	mistakes={[{ answer: 'p*n*(n + 1)/2 + q', why: 'The constant is part of every term, so it is added once for each $k$.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\sum_{k=1}^{{n}} ({p}k + {q})`} />.
+
+<Hint>
+
+Write out the terms, one for each $`k`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{p + q} + {2*p + q} + \cdots + {n*p + q} = {p}(1 + 2 + \cdots + {n}) + {n} \cdot {q} = {p*n*(n + 1)/2 + q*n}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sigma-write" difficulty="easy">
+
+Which expression equals $`2 + 4 + 6 + \cdots + 40`$?
+
+<Choice why="That adds every whole number from 2 to 40, odd ones included.">$`\displaystyle\sum_{k=2}^{40} k`$</Choice>
+<Choice correct>$`\displaystyle\sum_{k=1}^{20} 2k`$</Choice>
+<Choice why="The top limit is the last value of $k$, not the last term: at $k = 40$ the term is 80.">$`\displaystyle\sum_{k=1}^{40} 2k`$</Choice>
+<Choice why="$2^k$ doubles each time (2, 4, 8, 16), it doesn't go up by 2.">$`\displaystyle\sum_{k=1}^{20} 2^k`$</Choice>
+
+<Hint>
+
+The terms are $`2k`$. For which $`k`$ is $`2k = 40`$?
+
+</Hint>
+
+<Solution>
+
+$`2 \cdot 1, \ldots, 2 \cdot 20`$: so $`\sum_{k=1}^{20} 2k`$. The first adds every number from 2 to 40, the third runs to 80, the last uses powers of 2.
+
+</Solution>
+
+</Exercise>
+
+## Arithmetic series: Gauss's trick
+
+Write the sum forwards and backwards, then add the columns:
+
+```math
+\begin{array}{rcccccccc}
+S &=& 1 &+& 2 &+& \cdots &+& 100 \\
+S &=& 100 &+& 99 &+& \cdots &+& 1 \\
+\hline
+2S &=& 101 &+& 101 &+& \cdots &+& 101
+\end{array}
+```
+
+<GaussStaircase n={5} />
+
+A hundred columns of 101, so $`2S = 10\,100`$ and $`S = 5050`$. It works for any arithmetic sequence: one row climbs by $`d`$ as the other falls by $`d`$, so every column totals $`a_1 + a_n`$.
+
+<Callout type="theorem" title="Sum of an arithmetic series">
+
+```math
+S_n = \sum_{k=1}^{n} a_k = \frac{n}{2}\,(a_1 + a_n) = \frac{n}{2}\,\big(2a_1 + (n - 1)d\big).
+```
+
+Number of terms times the average of first and last. In particular,
+
+```math
+1 + 2 + \cdots + n = \sum_{k=1}^{n} k = \frac{n(n + 1)}{2}.
+```
+
+</Callout>
+
+Squares have a formula too, $`\sum_{k=1}^n k^2 = \tfrac{n(n+1)(2n+1)}{6}`$. It comes back when calculus finds areas as limits of sums.
+
+<Exercise id="gauss-200" params={{ n: { min: 150, max: 500, step: 10, value: 200 } }} answer="n*(n + 1)/2" difficulty="easy"
+	mistakes={[{ answer: 'n*(n + 1)', why: 'Writing the sum forwards and backwards counts it twice.' }, { answer: 'n*(n - 1)/2', why: 'Count the terms again: the sum runs from 1 up to the last number included.' }]}>
+
+Compute <M t={String.raw`1 + 2 + 3 + \cdots + {n}`} />.
+
+<Hint>
+
+Use $`\dfrac{n(n + 1)}{2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{n} \cdot {n + 1}}{2} = {n*(n + 1)/2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="savings-plan" params={{ a: { min: 30, max: 80, step: 10, value: 50 }, d: { min: 5, max: 20, step: 5, value: 10 }, n: { list: [12, 18, 24, 36], value: 24 } }} answer="n/2*(2*a + (n - 1)*d)" unit="€" difficulty="medium"
+	mistakes={[{ answer: 'n/2*(2*a + n*d)', why: 'Check the last month: it is $n - 1$ raises after the first, not $n$.' }, { answer: 'a + (n - 1)*d', why: 'That is what you save in the last month alone, not the total.' }]}>
+
+You save <P e="a" money /> € in the first month and <P e="d" money /> € more each month after that. How much have you saved after <P e="n" /> months? Ignore interest.
+
+<Hint>
+
+Arithmetic series with <M t={'a_1 = {a}'} />, <M t={'d = {d}'} />, <M t={'n = {n}'} />.
+
+</Hint>
+
+<Hint>
+
+The last month is <M t={String.raw`a_{{n}} = {a + (n - 1)*d}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`S_{{n}} = \frac{{n}}{2}\,({a} + {a + (n - 1)*d}) = {n/2} \cdot {2*a + (n - 1)*d} = {n/2*(2*a + (n - 1)*d)} \text{ €}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Geometric sequences
+
+In a *geometric sequence* you multiply by the same number each time, the *common ratio* $`r`$:
+
+```math
+3,\ 6,\ 12,\ 24,\ \ldots \quad (r = 2), \qquad 80,\ 40,\ 20,\ 10,\ \ldots \quad (r = \tfrac12).
+```
+
+<Callout type="definition" title="Geometric sequence">
+
+```math
+a_n = a_1\, r^{\,n - 1}.
+```
+
+</Callout>
+
+Divide any term by the one before to find $`r`$. With $`r \gt 1`$ the terms run away, like compound interest. With $`0 \lt r \lt 1`$ they fade towards zero. With $`r \lt 0`$ the signs alternate.
+
+Arithmetic sequences are step-by-step [linear functions](/learn/foundations/linear-functions); geometric ones are step-by-step [exponential functions](/learn/foundations/exponential-functions).
+
+<Exercise id="geo-term" params={{ a: { min: 2, max: 5, value: 3 }, n: { min: 6, max: 10, value: 10 } }} answer="a*2^(n - 1)" difficulty="easy"
+	mistakes={[{ answer: 'a*2^n', why: 'Round 1 has not doubled yet, so round $n$ has doubled only $n - 1$ times.' }]}>
+
+A school's phone tree passes on a snow-day message. Round 1 is <P e="a" /> calls, and every round has twice as many calls as the one before: <M t={String.raw`{a}, {2*a}, {4*a}, {8*a}, \ldots`} />. How many calls are made in round <P e="n" />?
+
+<Hint>
+
+<M t={String.raw`a_{{n}} = {a} \cdot 2^{{n - 1}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a} \cdot {2^(n - 1)} = {a*2^(n - 1)}`} /> calls.
+
+</Solution>
+
+</Exercise>
+
+## Geometric series
+
+A different trick here. Write $`a`$ for the first term, multiply the sum by $`r`$ and subtract. Nearly everything cancels.
+
+```math
+\begin{array}{rcl}
+S_n &=& a + ar + ar^2 + \cdots + ar^{n-1} \\
+rS_n &=& \phantom{a + {}} ar + ar^2 + \cdots + ar^{n-1} + ar^{n} \\
+\hline
+S_n - rS_n &=& a - ar^{n}
+\end{array}
+```
+
+So $`S_n(1 - r) = a(1 - r^n)`$.
+
+<Callout type="theorem" title="Sum of a geometric series">
+
+For $`r \ne 1`$,
+
+```math
+S_n = \sum_{k=0}^{n-1} a r^{k} = a + ar + \cdots + ar^{n-1} = a\,\frac{1 - r^{n}}{1 - r}.
+```
+
+(If $`r = 1`$, all $`n`$ terms equal $`a`$ and $`S_n = na`$.)
+
+</Callout>
+
+Put one grain of rice on the first square of a chessboard, two on the next, four on the next, doubling each time. With $`a = 1`$, $`r = 2`$, $`n = 64`$, the total is $`S_{64} = 2^{64} - 1`$ grains.
+
+<Exercise id="chessboard" answer={1.8447e19} tol={0.001} unit="grains" difficulty="medium"
+	mistakes={[{ answer: 9.2234e18, why: 'That is only the last square. Add up all 64.' }]}>
+
+Put 1 grain of rice on the first square of a chessboard, 2 on the next, 4 on the next, doubling each time. How many grains are on the whole board, $`1 + 2 + 4 + \cdots + 2^{63}`$? Give the answer in scientific notation, e.g. `1.23e19`, to at least 4 significant figures.
+
+<Hint>
+
+It's $`2^{64} - 1`$; use a calculator.
+
+</Hint>
+
+<Solution>
+
+$`2^{64} - 1 \approx 1.8447 \times 10^{19}`$ grains. At roughly 25 mg a grain, that's about 460 billion tonnes, hundreds of times the world's yearly rice harvest.
+
+</Solution>
+
+</Exercise>
+
+## Infinite geometric series
+
+Walk towards a wall 1 m away: half the distance, then half of what's left, and so on. You never reach it, but you get as close as you like. The *partial sums* of $`\tfrac12 + \tfrac14 + \tfrac18 + \cdots`$ do the same:
+
+```math
+S_1 = 0.5,\quad S_2 = 0.75,\quad S_3 = 0.875,\quad S_4 = 0.9375,\quad \ldots \to 1.
+```
+
+<HalvingToWall />
+
+That's Zeno's old paradox about never finishing a race, and the formula settles it. If $`|r| \lt 1`$, then $`r^n`$ shrinks to 0, so
+
+```math
+S_n = a\,\frac{1 - r^{n}}{1 - r} \;\longrightarrow\; \frac{a}{1 - r}.
+```
+
+<Callout type="theorem" title="Infinite geometric series">
+
+If $`|r| \lt 1`$,
+
+```math
+\sum_{k=0}^{\infty} a r^{k} = a + ar + ar^2 + \cdots = \frac{a}{1 - r}.
+```
+
+The series *converges* to $`\dfrac{a}{1 - r}`$. If $`|r| \ge 1`$ (and $`a \ne 0`$), the partial sums never settle and the series *diverges*.
+
+</Callout>
+
+Set $`r = 0.5`$ and watch the dots creep up to the dashed line. At $`r = -0.5`$ they zigzag but still arrive; at $`r = 1.1`$ they don't. In arithmetic mode the sums never settle (unless every term is 0).
+
+<PartialSumsBars />
+
+<Exercise id="infinite-third" params={{ a: { min: 1, max: 4, value: 1 }, q: { min: 2, max: 5, value: 3 } }} answer="a*q/(q - 1)" difficulty="easy"
+	mistakes={[{ answer: 'a/(q - 1)', why: 'The first term is the first number in the sum itself, not that number times $r$.' }]}>
+
+Find <M t={String.raw`{a} + \dfrac{{a}}{{q}} + \dfrac{{a}}{{q^2}} + \dfrac{{a}}{{q^3}} + \cdots`} />.
+
+<Hint>
+
+<M t={'a = {a}'} /> and <M t={String.raw`r = \tfrac{1}{{q}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{a}}{1 - \frac{1}{{q}}} = {a*q/(q - 1)}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="repeating-as-series" params={{ n: { min: 12, max: 98, value: 45 } }} where="mod(n, 11) != 0 and mod(n, 10) != 0" answer="n/99" difficulty="medium"
+	mistakes={[{ answer: 'n/100', why: 'That is only the first term of the series, $0.{n}$, not the repeating decimal.' }]}>
+
+Write <M t={String.raw`0.\overline{{n}} = 0.{n}{n}{n}\ldots`} /> as a fraction by treating it as an infinite geometric series.
+
+<Hint>
+
+<M t={String.raw`{n/100} + {n/10000} + {n/1000000} + \cdots`} />: find $`a`$ and $`r`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{n/100}}{1 - 0.01} = \dfrac{{n}}{99}`} />, which you can simplify if <P e="n" /> and 99 share a factor.
+
+</Solution>
+
+</Exercise>
+
+## Series in the real world
+
+<Callout type="engineering">
+
+A patient takes a dose $`D`$ every day, and by the next day a fraction $`r`$ of it is still in the body. After many days the amount approaches $`D + Dr + Dr^2 + \cdots = \dfrac{D}{1 - r}`$. That *steady-state level* is what a doctor aims for when choosing the dose.
+
+</Callout>
+
+<Exercise id="drug-steady-state" params={{ D: { list: [50, 100, 200, 400], value: 100 }, p: { min: 10, max: 40, step: 10, value: 20 } }} answer="D/(1 - p/100)" unit="mg" difficulty="medium"
+	mistakes={[{ answer: 'D*(1 + p/100)', why: "That counts only yesterday's leftover. The doses from earlier days are still contributing a little." }, { answer: 'D/(p/100)', why: 'The ratio is the fraction that stays, so divide by $1 - r$.' }]}>
+
+A patient takes <P e="D" /> mg of a drug every morning, and by the next morning <P e="p" /> % of whatever was in the body is still there. After many weeks, how much drug is in the body just after a morning dose?
+
+<Hint>
+
+Just after a dose: <M t={String.raw`{D} + {D}({p/100}) + {D}({p/100})^2 + \cdots`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{D}}{1 - {p/100}} = {D/(1 - p/100)}`} digits={2} /> mg. The level climbs <P e="D" />, <P e="D*(1 + p/100)" digits={2} />, … and settles there.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bouncing-ball" answer={40} unit="m" difficulty="hard"
+	mistakes={[{ answer: 25, why: 'After each bounce the ball goes up and then comes back down the same distance.' }]}>
+
+A ball dropped from 10 m rises to 60 % of its previous height after each bounce. If it bounces forever, what total vertical distance does it travel?
+
+<BouncingBallHeights h0={10} r={0.6} />
+
+<Hint>
+
+It falls 10 m, then goes up and down 6 m, then 3.6 m, and so on.
+
+</Hint>
+
+<Hint>
+
+Total $`= 10 + 2(6 + 3.6 + 2.16 + \cdots)`$.
+
+</Hint>
+
+<Steps>
+<Step answer={6} unit="m">How high does the ball rise after the first bounce?</Step>
+<Step answer={15} unit="m">Add up all the rises, $`6 + 3.6 + 2.16 + \cdots`$.</Step>
+</Steps>
+
+<Solution>
+
+```math
+10 + 2\cdot\frac{6}{1 - 0.6} = 10 + 2 \cdot 15 = 40 \text{ m}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-divergence" difficulty="medium">
+
+Explain why $`1 + 2 + 4 + 8 + \cdots`$ has no finite sum while $`1 + \tfrac12 + \tfrac14 + \tfrac18 + \cdots`$ does, and why $`\tfrac{a}{1 - r}`$ gives nonsense at $`r = 2`$.
+
+<Hint>
+
+Write out a few partial sums of each.
+
+</Hint>
+
+<Hint>
+
+Does $`r^n \to 0`$ when $`r = 2`$?
+
+</Hint>
+
+<Solution>
+
+The first series' partial sums, $`1, 3, 7, 15, \ldots`$, grow without limit. The second's, $`1, 1.5, 1.75, 1.875, \ldots`$, fall short of 2 by exactly the last term added, and that gap halves each step, so they approach 2.
+
+The formula needs $`r^n \to 0`$, which only happens for $`|r| \lt 1`$. At $`r = 2`$ it gives $`\frac{1}{1 - 2} = -1`$, a negative sum of positive numbers: the formula used outside its conditions.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Arithmetic: add $`d`$, $`a_n = a_1 + (n - 1)d`$, sum $`\tfrac{n}{2}(a_1 + a_n)`$. Geometric: multiply by $`r`$, $`a_n = a_1 r^{n-1}`$, sum $`a\frac{1 - r^n}{1 - r}`$.
+
+Forever is fine if $`|r| \lt 1`$: the sum is $`\dfrac{a}{1 - r}`$. Otherwise it diverges.
+
+Next: [functions](/learn/foundations/functions), the idea that ties the rest of the course together.

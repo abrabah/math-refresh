@@ -1,0 +1,449 @@
+---
+title: Sampling and Estimation
+description: How a small, well-chosen sample tells you about a whole population, and how far to trust it.
+keywords: [population, sample, parameter, statistic, estimator, sampling distribution, bias, unbiased, variance, mean squared error, standard error, simple random sample, sampling bias, Bessel correction, n-1]
+minutes: 40
+section: Inference
+prerequisites: [probability-statistics/law-of-large-numbers-and-clt, probability-statistics/spread-and-shape]
+warmup: ['probability-statistics/spread-and-shape#sample-sd', 'probability-statistics/law-of-large-numbers-and-clt#sd-of-mean', 'probability-statistics/law-of-large-numbers-and-clt#quadruple']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import SamplingMethods from '#lib/demos/probability-statistics/SamplingMethods.svelte';
+	import BiasVarianceTargets from '#lib/demos/probability-statistics/BiasVarianceTargets.svelte';
+	import VarianceEstimatorBias from '#lib/demos/probability-statistics/VarianceEstimatorBias.svelte';
+</script>
+
+In 1936 the *Literary Digest* mailed 10 million ballots, got 2.4 million back, and predicted Alf Landon would beat Franklin Roosevelt 57% to 43%. Roosevelt won with about 61%. George Gallup, with a sample of around 50,000, called it right.
+
+The Digest's names came largely from phone directories and car registrations, which in the Depression meant the better-off. A huge biased sample gives you a very precise wrong answer. How you choose matters more than how many.
+
+Last lesson went from a known population to samples. Now we go back: from one sample to the population.
+
+## Populations, samples, parameters and statistics
+
+<Callout type="definition" title="The basic vocabulary">
+
+- The *population* is the whole group you care about: all voters, every bottle the machine will fill.
+- A *sample* is the part you actually observe.
+- A *parameter* describes the population and is usually unknown: $`\mu`$, $`\sigma`$, $`p`$.
+- A *statistic* is computed from the sample: $`\bar x`$, $`s`$, $`\hat p`$.
+
+</Callout>
+
+Greek letters for parameters ($`\theta`$ in general), Latin letters or hats for statistics ($`\hat\theta`$). The hat means "estimate of".
+
+Parameters are fixed and unknown. Statistics are known and random, since another sample would give another value. Inference uses the second to learn about the first.
+
+<Exercise id="param-or-stat" difficulty="easy">
+
+A hospital reviews 400 randomly selected patient files from last year and finds that 7.5% were readmitted within 30 days. In this sentence, 7.5% is
+
+<Choice why="It describes only the 400 sampled files. The parameter is the rate among all of last year's patients, which nobody computed.">a parameter, because it describes patients</Choice>
+<Choice correct>a statistic, because it is computed from the sample of 400 files</Choice>
+<Choice why="A population is a group of people or things, not a number describing them.">a population, because it covers last year</Choice>
+<Choice why="It is an observed proportion from data; it estimates a probability-like parameter, which makes it a statistic.">neither: it is a probability</Choice>
+
+<Hint>
+
+Was it computed from all of last year's patients, or some?
+
+</Hint>
+
+<Solution>
+
+From the 400 files, so it's a statistic, $`\hat p = 0.075`$. The parameter is the unknown rate $`p`$ among all of last year's patients.
+
+</Solution>
+
+</Exercise>
+
+## Getting a good sample
+
+The sample must be representative. The gold standard is a *simple random sample*: every group of $`n`$ members is equally likely to be chosen. Randomness is what lets the law of large numbers and the CLT connect sample to population.
+
+Two common variants. *Stratified sampling* takes a random sample from each group (region, age band), which guarantees coverage and usually sharpens the estimate. *Cluster sampling* picks whole groups at random, such as schools, and surveys everyone in them: cheaper, usually less precise.
+
+<SamplingMethods />
+
+<Callout type="warning" title="Sources of sampling bias">
+
+- **Selection bias:** the method favours some members, like the Digest's phone and car owners.
+- **Voluntary response bias:** people choose to respond, and the ones with strong opinions do.
+- **Non-response bias:** the people you can't reach differ from those you can.
+- **Undercoverage:** part of the population can't be picked at all.
+
+A bigger biased sample only makes you more confident in the wrong answer.
+
+</Callout>
+
+<Exercise id="voluntary-bias" difficulty="easy">
+
+A news website asks readers: *"Should the city build a new stadium? Click Yes or No."* Of 12,000 clicks, 78% say No. Why is 78% likely to be a poor estimate of residents' opinion?
+
+<Choice why="12,000 is plenty for precision. The problem is who chose to answer, not how many.">12,000 is too small a sample for a city</Choice>
+<Choice correct>Readers chose whether to vote, and people with strong opinions are more likely to click</Choice>
+<Choice why="n − 1 belongs to the sample variance; a percentage is just a count divided by n.">The percentage should have been computed with $`n - 1`$</Choice>
+<Choice why="Size doesn't cure bias: a big self-selected sample gives a precise wrong answer, like the Literary Digest's.">It is a good estimate, because 12,000 is a large sample</Choice>
+
+<Hint>
+
+Who decides to take part, and who reads this site?
+
+</Hint>
+
+<Solution>
+
+Respondents select themselves, and only this site's readers (some not residents, some clicking twice) can take part. The size isn't the problem; the bias is.
+
+</Solution>
+
+</Exercise>
+
+## Estimators and their sampling distributions
+
+An *estimator* is a rule that turns data into a guess: $`\bar X`$ for $`\mu`$, $`\hat p`$ for $`p`$. The number your data give is a *point estimate*.
+
+The estimator is random, so it has a distribution over all possible samples: its *sampling distribution*. You met one last lesson, $`\bar X \approx N(\mu, \sigma^2/n)`$.
+
+Judge it like darts. Tight but off to one side: low variance, high bias. Centred but scattered: unbiased, high variance. You want tight and centred.
+
+<BiasVarianceTargets />
+
+<Callout type="definition" title="Bias, variance and mean squared error">
+
+For an estimator $`\hat\theta`$ of a parameter $`\theta`$:
+
+```math
+\operatorname{Bias}(\hat\theta) = E[\hat\theta] - \theta, \qquad
+\operatorname{MSE}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big] = \operatorname{Bias}(\hat\theta)^2 + \operatorname{Var}(\hat\theta).
+```
+
+An estimator is *unbiased* if its bias is 0. The *mean squared error* combines both kinds of error.
+
+</Callout>
+
+$`\bar X`$ and $`\hat p`$ are both unbiased. $`\bar X`$ is also *consistent*: by the law of large numbers it gets arbitrarily close to $`\mu`$ as $`n \to \infty`$.
+
+<Exercise id="mse-choice" difficulty="medium">
+
+Estimator A is unbiased with variance 4. Estimator B has bias 1 and variance 2. Which has the smaller mean squared error?
+
+<Choice why="Unbiased isn't automatically better: MSE counts variance too, and A's is large.">A, because unbiased estimators are always better</Choice>
+<Choice correct>B: its MSE is 3, versus 4 for A</Choice>
+<Choice why="The bias enters the MSE squared, $1^2 = 1$, and it adds to the variance 2.">They are equally good: both have MSE 4</Choice>
+<Choice why="Bias and variance are given, and MSE = bias² + variance needs nothing else.">It can't be decided without the true value of the parameter</Choice>
+
+<Hint>
+
+$`\operatorname{MSE} = \text{bias}^2 + \text{variance}`$.
+
+</Hint>
+
+<Solution>
+
+$`\operatorname{MSE}_A = 0^2 + 4 = 4`$ and $`\operatorname{MSE}_B = 1^2 + 2 = 3`$. A little bias can buy a lot less variance: the *bias–variance trade-off*, which machine learning lives on.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="weighted-estimator" answer={0.3889} tol={0.005} difficulty="hard"
+	mistakes={[
+		{ answer: 1, why: 'The weights must be squared: $\\operatorname{Var}(aX) = a^2\\operatorname{Var}(X)$.' },
+		{ answer: '14/6', why: 'Square the $1/6$ too: dividing by 6 divides the variance by 36.' }
+	]}>
+
+A weather app reads three independent sensors on a rooftop, $`X_1, X_2, X_3`$, each with mean $`\mu`$ (the true temperature) and variance $`\sigma^2`$. It reports $`T = \dfrac{X_1 + 2X_2 + 3X_3}{6}`$, which is unbiased (check!). Its variance is $`c\,\sigma^2`$. Find $`c`$, and compare with the plain average $`\bar X`$.
+
+<Hint>
+
+$`\operatorname{Var}(aX) = a^2\operatorname{Var}(X)`$, and independent variances add.
+
+</Hint>
+
+<Hint>
+
+$`\operatorname{Var}(T) = \frac{1^2 + 2^2 + 3^2}{6^2}\sigma^2`$.
+
+</Hint>
+
+<Solution>
+
+Unbiased: $`E[T] = (\mu + 2\mu + 3\mu)/6 = \mu`$. Variance:
+
+```math
+\operatorname{Var}(T) = \frac{1 + 4 + 9}{36}\sigma^2 = \frac{14}{36}\sigma^2 \approx 0.389\,\sigma^2.
+```
+
+$`\operatorname{Var}(\bar X) = \sigma^2/3 \approx 0.333\,\sigma^2`$ is smaller. If the sensors are equally good, favouring one just wastes the others: equal weights win.
+
+</Solution>
+
+</Exercise>
+
+## Estimating the variance: why divide by n − 1?
+
+The obvious estimate of $`\sigma^2`$ is the average squared deviation from $`\bar x`$, dividing by $`n`$. It comes out too small. The sample variance divides by $`n - 1`$ instead:
+
+```math
+s^2 = \frac{1}{n - 1}\sum_{i=1}^n (x_i - \bar x)^2.
+```
+
+The population below has variance exactly 4. Each of 4,000 samples gives two estimates, divide-by-$`n`$ (red) and divide-by-$`(n - 1)`$ (blue). Watch where the averages land at small $`n`$.
+
+<VarianceEstimatorBias />
+
+At $`n = 4`$, red averages about 3, a 25% underestimate. Blue averages 4.
+
+The reason: $`\bar x`$ is the point closest to the data, since it minimises the sum of squared deviations. So deviations from $`\bar x`$ run smaller than deviations from the true $`\mu`$. This identity holds for any data:
+
+```math
+\sum_{i=1}^n (X_i - \mu)^2 = \sum_{i=1}^n (X_i - \bar X)^2 + n(\bar X - \mu)^2
+```
+
+Take expectations: the left side is $`n\sigma^2`$ and the last term is $`n \cdot \sigma^2/n = \sigma^2`$. So
+
+```math
+E\Big[\sum (X_i - \bar X)^2\Big] = n\sigma^2 - \sigma^2 = (n - 1)\sigma^2,
+```
+
+and dividing by $`n - 1`$ is exactly right on average. That's *Bessel's correction*.
+
+Or think in *degrees of freedom*. The deviations $`x_i - \bar x`$ always sum to zero, so only $`n - 1`$ of them are free.
+
+<Callout type="example" title="Backup times">
+
+Five runs of a nightly backup job take 12, 15, 11, 14 and 13 minutes. Estimate the mean run time and its standard deviation.
+
+- Mean: $`\bar x = (12 + 15 + 11 + 14 + 13)/5 = 65/5 = 13`$ minutes.
+- Deviations: $`-1, 2, -2, 1, 0`$ (they sum to 0).
+- Sum of squares: $`1 + 4 + 4 + 1 + 0 = 10`$.
+- Sample variance: $`s^2 = 10/(5 - 1) = 2.5`$, so $`s = \sqrt{2.5} \approx 1.58`$ minutes.
+
+</Callout>
+
+<FadedExample title="Sample variance of five commutes">
+<Line>Five commutes take 3, 7, 5, 9 and 6 minutes longer than the timetable says. The mean is $`\bar x = 30/5 = 6`$, so the deviations are $`-3, 1, -1, 3, 0`$.</Line>
+<Line answer={20} prompt="Sum of squared deviations =">$`9 + 1 + 1 + 9 + 0 = 20`$.</Line>
+<Line answer={5} prompt="s² =">$`s^2 = 20/(5 - 1) = 5`$, so $`s = \sqrt 5 \approx 2.24`$ minutes.</Line>
+</FadedExample>
+
+<Exercise id="sample-var" params={{ k: { list: [2, 1, 3], value: 2 }, c: { min: 20, max: 40, value: 28 } }}
+	answer="5*k^2" difficulty="easy"
+	mistakes={[{ answer: '4*k^2', why: 'You divided by $n = 5$. The sample variance divides by $n - 1$.' }]}>
+
+Five attempts at solving a Rubik's cube take <P e="c - 3*k" />, <P e="c - k" />, <P e="c + k" />, <P e="c + 3*k" /> and <P e="c" /> seconds. Compute $`s^2`$.
+
+<Hint>
+
+The mean is <P e="c" />.
+
+</Hint>
+
+<Hint>
+
+Divide the sum of squared deviations by $`n - 1 = 4`$.
+
+</Hint>
+
+<Solution>
+
+Deviations from <M t={'\\bar x = {c}'} />: <M t={'{-3*k}, {-k}, {k}, {3*k}, 0'} />. Squares: <M t={'{9*k^2} + {k^2} + {k^2} + {9*k^2} + 0 = {20*k^2}'} />. So <M t={'s^2 = {20*k^2}/4 = {5*k^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="biased-var" params={{ v: { min: 4, max: 20, value: 10 }, n: { min: 3, max: 10, value: 5 } }}
+	answer="(n - 1)/n*v" difficulty="medium"
+	mistakes={[{ answer: 'v', why: 'That is the long-run average of $s^2$, which divides by $n - 1$. This estimator divides by $n$.' }]}>
+
+A population has <M t={'\\sigma^2 = {v}'} />. You repeatedly take samples of size <M t={'n = {n}'} /> and compute the variance dividing by $`n`$. What is the long-run average of these estimates?
+
+<Hint>
+
+$`E[\sum (X_i - \bar X)^2] = (n - 1)\sigma^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+E\Big[\tfrac{1}{n}\textstyle\sum (X_i - \bar X)^2\Big] = \frac{n - 1}{n}\sigma^2.
+```
+
+<M t={'\\frac{n - 1}{n} \\times {v} = {(n - 1)/n*v}'} digits={3} display />
+
+A <P e="100/n" digits={1} />% underestimate.
+
+</Solution>
+
+</Exercise>
+
+## The standard error
+
+An estimate without its precision is half an answer. The *standard error* (SE) is the standard deviation of the sampling distribution: the typical gap between estimate and truth.
+
+<Callout type="definition" title="Standard errors of the mean and of a proportion">
+
+```math
+\operatorname{SE}(\bar x) = \frac{s}{\sqrt n}, \qquad \operatorname{SE}(\hat p) = \sqrt{\frac{\hat p(1 - \hat p)}{n}}.
+```
+
+These are $`\sigma/\sqrt n`$ and $`\sqrt{p(1-p)/n}`$ with the unknown parameters replaced by estimates.
+
+</Callout>
+
+<Callout type="warning" title="Standard deviation versus standard error">
+
+The SD $`s`$ is the spread of individual values; more data won't shrink it. The SE $`s/\sqrt n`$ is the uncertainty in the estimate, and it does shrink. Describing patients? SD. Saying how well you know the average? SE. Published papers mix them up all the time.
+
+</Callout>
+
+For the backups, $`\operatorname{SE}(\bar x) = 1.58/\sqrt 5 \approx 0.71`$ minutes, so the mean is about $`13 \pm 0.7`$ minutes. [Next lesson](/learn/probability-statistics/confidence-intervals) makes that precise.
+
+<Exercise id="se-mean" params={{ s: { min: 12, max: 40, step: 4, value: 24 }, n: { list: [64, 16, 25, 36, 49, 100, 144], value: 64 } }}
+	answer="s/sqrt(n)" unit="ml" difficulty="easy"
+	mistakes={[{ answer: 's/n', why: 'The standard error divides by $\\sqrt n$, not $n$.' }]}>
+
+A sample of <P e="n" /> volume measurements has mean 1,003 ml and standard deviation <P e="s" /> ml. What is the standard error of the mean?
+
+<Hint>
+
+$`\operatorname{SE} = s/\sqrt n`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{SE} = {s}/\\sqrt{n} = {s}/{sqrt(n)} \\approx {s/sqrt(n)}'} digits={2} /> ml.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="se-prop" params={{ n: { list: [1200, 800, 1000, 1500, 2000], value: 1200 }, p: { min: 0.2, max: 0.8, step: 0.05, value: 0.45 } }}
+	answer="sqrt(p*(1 - p)/n)" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 'p*(1 - p)/n', why: 'That is the variance of the sample proportion. The standard error is its square root.' }]}>
+
+Of <P e="n" /> randomly chosen adults, <P e="p*n" /> would consider an electric car. Find the sample proportion and its standard error. Enter the standard error.
+
+<Hint>
+
+<M t={'\\hat p = {p*n}/{n}'} />.
+
+</Hint>
+
+<Hint>
+
+$`\operatorname{SE} = \sqrt{\hat p(1 - \hat p)/n}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\hat p = {p*n}/{n} = {p}'} />. Then
+
+<M t={'\\operatorname{SE}(\\hat p) = \\sqrt{\\frac{{p} \\times {1 - p}}{n}} \\approx {sqrt(p*(1 - p)/n)}'} digits={4} display />
+
+<P e="100*p" />%, give or take <P e="100*sqrt(p*(1 - p)/n)" digits={1} /> points.
+
+</Solution>
+
+</Exercise>
+
+### Planning a sample size
+
+SE shrinks like $`1/\sqrt n`$, so you can pick $`n`$ in advance. For a proportion, $`p(1 - p)`$ peaks at 0.25 when $`p = 0.5`$, so assuming 0.5 is the safe choice.
+
+<Exercise id="plan-n" params={{ t: { list: [0.01, 0.02, 0.025, 0.005], value: 0.01 } }} answer="0.25/t^2" difficulty="medium"
+	mistakes={[{ answer: '0.5/t', why: 'Square both sides of the inequality before solving for $n$.' }]}>
+
+An inspector estimating a defect rate wants the standard error of the sample proportion to be at most <P e="t" />, whatever the true rate. What is the smallest sample size that guarantees this?
+
+<Hint>
+
+Worst case $`p = 0.5`$: require <M t={'\\sqrt{0.25/n} \\le {t}'} />.
+
+</Hint>
+
+<Hint>
+
+Square both sides: <M t={'0.25/n \\le {t^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\sqrt{0.25/n} \\le {t} \\iff 0.25/n \\le {t^2} \\iff n \\ge {0.25/t^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="tip" title="The population size barely matters">
+
+The population size $`N`$ appears nowhere in $`\sigma/\sqrt n`$. A cook knows this already: if the soup is well stirred, one spoonful tells you as much about a vat as about a small pot. Likewise a random sample of 1,000 is about as precise drawn from 50,000 as from 300 million. (Sampling without replacement adds a factor $`\sqrt{(N - n)/(N - 1)}`$, which is essentially 1 unless you sample a big fraction.) Most people find this hard to believe.
+
+</Callout>
+
+<Callout type="engineering" title="Acceptance sampling">
+
+A factory tests 50 items from a lot of 2,000 rather than all of them, not least because testing may destroy them. The sample defect rate estimates the lot's.
+
+</Callout>
+
+<Exercise id="lot-estimate" params={{ n: { list: [50, 40, 100], value: 50 }, d: { min: 2, max: 6, value: 3 }, L: { list: [2000, 1000, 5000], value: 2000 } }}
+	answer="d/n*L" difficulty="easy">
+
+A random sample of <P e="n" /> items from a lot of <P e="L" /> contains <P e="d" /> defectives. Estimate the number of defectives in the lot.
+
+<Hint>
+
+Estimate the proportion, then scale up.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\hat p = {d}/{n} = {d/n}'} />, so about <M t={'{d/n} \\times {L} = {d/n*L}'} />. With only <P e="d" /> defectives seen, the SE is about <P e="L*sqrt(d/n*(1 - d/n)/n)" digits={0} /> items.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-df" difficulty="hard">
+
+You measure a room's length twice with a tape and get 9.8 m and 10.2 m. A friend computes the variance of these two measurements dividing by $`n`$. Show this gives 0.04, while $`s^2`$ gives 0.08. Then explain in a few sentences why dividing by $`n`$ underestimates, using the fact that the sample mean is fitted to the data.
+
+<Hint>
+
+Compute $`\bar x`$, the deviations and their sum of squares, then divide by $`n`$ and by $`n - 1`$.
+
+</Hint>
+
+<Hint>
+
+Where does $`\bar x`$ always sit relative to the data, and where might $`\mu`$ be?
+
+</Hint>
+
+<Solution>
+
+$`\bar x = 10`$, deviations $`-0.2`$ and $`0.2`$, sum of squares $`0.08`$. Dividing by $`n = 2`$ gives 0.04; dividing by $`n - 1 = 1`$ gives $`s^2 = 0.08`$.
+
+We'd like deviations from $`\mu`$ but use $`\bar x`$, computed from the same data, which sits right in the middle of them. With two points $`\bar x`$ is exactly halfway, while $`\mu`$ could be anywhere, so the spread looks smaller than it is. Estimating the mean uses up one degree of freedom, and dividing by $`n - 1`$ compensates exactly on average.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Parameters describe the population and are unknown; statistics come from the sample and estimate them. Random sampling makes this work, and no sample size cures bias.
+
+Judge an estimator by bias and variance. $`\bar x`$ and $`\hat p`$ are unbiased; $`s^2`$ needs $`n - 1`$ to be. The standard error, $`s/\sqrt n`$ or $`\sqrt{\hat p(1-\hat p)/n}`$, shrinks with $`n`$; the SD of the data doesn't.
+
+Next, an estimate and its SE become a *confidence interval*.

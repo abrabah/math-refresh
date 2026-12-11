@@ -1,0 +1,441 @@
+---
+title: Truth Tables and Equivalence
+description: Check every case, and find out when two statements really say the same thing.
+keywords: [truth table, tautology, contradiction, contingency, satisfiable, logical equivalence, De Morgan, double negation, implication as or]
+minutes: 30
+section: Logic & sets
+prerequisites: [boolean-algebra/propositional-logic]
+warmup: ['boolean-algebra/propositional-logic#eval-compound', 'boolean-algebra/propositional-logic#rows-count', 'boolean-algebra/propositional-logic#neither-nor']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import TruthTableGenerator from '#lib/demos/boolean-algebra/TruthTableGenerator.svelte';
+</script>
+
+Tidying old code, you find this line:
+
+```
+if not (user.is_admin and user.is_verified): deny_access()
+```
+
+A colleague suggests `if not user.is_admin and not user.is_verified`. It reads better. Is it the same? If not, the edit lets the wrong people in.
+
+There's a mechanical answer. A statement depends only on the truth values of its parts, and there are finitely many combinations, so we check them all. (The colleague is wrong. We'll see why.)
+
+## Building a truth table
+
+<Callout type="key" title="Recipe">
+
+1. List the atomic propositions. With $`n`$ of them, you need $`2^n`$ rows.
+2. Fill the input columns by counting in binary: 000, 001, 010, … The last column alternates 0101…, the one before it 0011…, and so on.
+3. Add one column for each sub-expression, from the inside out.
+4. The last column is the value of the whole statement.
+
+</Callout>
+
+<Callout type="example" title="Three variables">
+
+The table of $`(P \land Q) \to \lnot R`$. Remember $`X \to Y`$ is 0 only when $`X = 1`$ and $`Y = 0`$.
+
+| $`P`$ | $`Q`$ | $`R`$ | $`P \land Q`$ | $`\lnot R`$ | $`(P \land Q) \to \lnot R`$ |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 | 1 | 1 |
+| 0 | 0 | 1 | 0 | 0 | 1 |
+| 0 | 1 | 0 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 | 0 | 1 |
+| 1 | 0 | 0 | 0 | 1 | 1 |
+| 1 | 0 | 1 | 0 | 0 | 1 |
+| 1 | 1 | 0 | 1 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 0 | **0** |
+
+False in one row only, so it just says "$`P`$, $`Q`$ and $`R`$ are not all true".
+
+</Callout>
+
+We'll often write a table as its **output column** read top to bottom. That one is `11111110`.
+
+The generator below does the bookkeeping. It has no arrow, but $`X \to Y`$ is false exactly when `not X or Y` is (proof shortly), so the example is typed `not (P and Q) or not R`.
+
+<TruthTableGenerator expr="not (P and Q) or not R" caption="A truth-table generator. Try P or not P, P and not P, (P xor Q) xor R." />
+
+<Exercise id="or3-count" params={{ n: { min: 3, max: 6, value: 3 } }} answer="2^n - 1" difficulty="easy"
+	mistakes={[{ answer: 'n', why: 'You counted the cases where exactly one detector triggers. Two or more also sound the siren.' }, { answer: '1', why: 'That is the case where every detector triggers. An OR needs only one.' }]}>
+
+A flat has <P e="n" /> smoke detectors wired so the siren sounds if any one of them triggers (an OR of <P e="n" /> inputs). Of the <P e="2^n" /> possible combinations of detector states, how many sound the siren?
+
+<Hint>
+
+An OR is 0 only when every input is 0.
+
+</Hint>
+
+<Solution>
+
+Only the row where every input is 0 (all quiet) keeps the siren off, so <M t={'2^{n} - 1 = {2^n - 1}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="column-implication" type="text" answer={['1101']} placeholder="four bits, e.g. 0110" difficulty="easy"
+	mistakes={[{ answer: ['1011'], why: 'That is the column of $Q \\to P$. The rule fails when the hypothesis $P$ is true and $Q$ is false.' }]}>
+
+Write the output column of $`P \to Q`$ as a 4-bit string, with the rows in the usual order $`PQ`$ = 00, 01, 10, 11.
+
+<Hint>
+
+It's false only when the hypothesis is true and the conclusion false.
+
+</Hint>
+
+<Solution>
+
+Only row 10 gives 0: `1101`.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="column-three" type="text" answer={['00010100']} placeholder="eight bits" difficulty="medium">
+
+Write the output column of $`(P \oplus Q) \land R`$ as an 8-bit string, rows in the order $`PQR`$ = 000, 001, …, 111.
+
+<Hint>
+
+$`P \oplus Q`$ is 1 in rows 010, 011, 100, 101.
+
+</Hint>
+
+<Hint>
+
+Keep only those where $`R = 1`$.
+
+</Hint>
+
+<Solution>
+
+| $`PQR`$ | 000 | 001 | 010 | 011 | 100 | 101 | 110 | 111 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $`P \oplus Q`$ | 0 | 0 | 1 | 1 | 1 | 1 | 0 | 0 |
+| $`R`$ | 0 | 1 | 0 | 1 | 0 | 1 | 0 | 1 |
+| $`(P \oplus Q) \land R`$ | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 |
+
+`00010100`.
+
+</Solution>
+
+</Exercise>
+
+## Tautologies and contradictions
+
+<Callout type="definition" title="Tautology, contradiction, contingency">
+
+- A **tautology** is true in every row, e.g. $`P \lor \lnot P`$.
+- A **contradiction** is false in every row, e.g. $`P \land \lnot P`$.
+- A **contingency** is neither.
+
+A statement true in at least one row is **satisfiable**. So a contradiction is exactly a statement that isn't satisfiable.
+
+</Callout>
+
+Tautologies are true by their shape alone, whatever $`P`$ means. "It's raining or it isn't" tells you nothing about the weather and is never wrong.
+
+<Exercise id="classify-1" difficulty="easy">
+
+Classify $`(P \land Q) \land \lnot P`$.
+
+<Choice why="A tautology is true in every row. Try any row with $P = 1$.">Tautology</Choice>
+<Choice correct>Contradiction</Choice>
+<Choice why="A contingency is true in at least one row. Can $P$ and $\lnot P$ both hold?">Contingency</Choice>
+
+<Hint>
+
+It needs $`P`$ and $`\lnot P`$ at once.
+
+</Hint>
+
+<Solution>
+
+$`P`$ and $`\lnot P`$ can't both be true, so it's false in every row: a contradiction.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="classify-2" difficulty="medium">
+
+Classify $`(P \to Q) \lor (Q \to P)`$.
+
+<Choice correct>Tautology</Choice>
+<Choice why="Try $P = Q = 1$: both arrows are true there.">Contradiction</Choice>
+<Choice why="Look for a row where both arrows fail: one fails only at $P = 1, Q = 0$, the other only at $P = 0, Q = 1$.">Contingency</Choice>
+
+<Hint>
+
+When $`P \to Q`$ is false, what is $`Q \to P`$?
+
+</Hint>
+
+<Solution>
+
+$`P \to Q`$ fails only at $`P = 1, Q = 0`$, and there $`Q \to P`$ is true. So the OR is always 1: a tautology. For any two statements, one "implies" the other, a reminder that $`\to`$ is about truth values, not cause and effect.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="SAT solvers">
+
+Is a statement satisfiable? Just check the rows. With 300 variables that's $`2^{300}`$ rows, more than the atoms in the observable universe. Nobody knows a method that is always fast, yet modern SAT solvers handle millions of variables in practice and are used to verify chip designs.
+
+</Callout>
+
+## Logical equivalence
+
+<Callout type="definition" title="Logical equivalence">
+
+$`A`$ and $`B`$ are **logically equivalent**, $`A \equiv B`$, if they have the same truth value in every row. Equivalently, $`A \leftrightarrow B`$ is a tautology.
+
+</Callout>
+
+Equivalent statements can replace each other anywhere, in a proof, a program or a circuit. You'll use these all the time:
+
+| Name | Equivalence |
+| --- | --- |
+| Double negation | $`\lnot \lnot P \equiv P`$ |
+| Commutativity | $`P \land Q \equiv Q \land P`$, $`P \lor Q \equiv Q \lor P`$ |
+| Distributivity | $`P \land (Q \lor R) \equiv (P \land Q) \lor (P \land R)`$ |
+| Conditional as OR | $`P \to Q \equiv \lnot P \lor Q`$ |
+| Biconditional | $`P \leftrightarrow Q \equiv (P \to Q) \land (Q \to P)`$ |
+| XOR | $`P \oplus Q \equiv (P \land \lnot Q) \lor (\lnot P \land Q) \equiv \lnot (P \leftrightarrow Q)`$ |
+
+<Callout type="example" title="Why P → Q is the same as ¬P ∨ Q">
+
+| $`P`$ | $`Q`$ | $`P \to Q`$ | $`\lnot P`$ | $`\lnot P \lor Q`$ |
+| :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 1 | 1 | 1 |
+| 0 | 1 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 0 | 0 |
+| 1 | 1 | 1 | 0 | 1 |
+
+Same column. "If a number ends in 0, it is even" says "it doesn't end in 0, or it is even". This is how you'll type arrows into answer boxes.
+
+</Callout>
+
+<Exercise id="equiv-implication" difficulty="easy">
+
+Which statement is logically equivalent to $`P \to Q`$?
+
+<Choice why="That is the converse; it differs from $P \to Q$ at $P = 0, Q = 1$.">$`Q \to P`$</Choice>
+<Choice why="Its column is 1011, the same as the converse $Q \to P$, not 1101.">$`\lnot P \to \lnot Q`$</Choice>
+<Choice correct>$`\lnot P \lor Q`$</Choice>
+<Choice why="That is true exactly when $P \to Q$ is false: its negation.">$`P \land \lnot Q`$</Choice>
+
+<Hint>
+
+$`P \to Q`$ has column `1101`.
+
+</Hint>
+
+<Solution>
+
+$`\lnot P \lor Q`$ is `1101`. $`Q \to P`$ and $`\lnot P \to \lnot Q`$ are both `1011`, and $`P \land \lnot Q`$ is `0010`, the negation of $`P \to Q`$.
+
+</Solution>
+
+</Exercise>
+
+## De Morgan's laws
+
+Back to the code. Is $`\lnot(A \land V)`$ the same as $`\lnot A \land \lnot V`$? The comparison below highlights rows where they disagree.
+
+<TruthTableGenerator expr="not (A and V)" compare="not A and not V" caption="Compare two expressions. Then change G to not A or not V." />
+
+Two rows differ: an unverified admin and a verified non-admin. The original blocks both; the "tidy" version lets both in. Change G to `not A or not V` and everything matches.
+
+<Callout type="theorem" title="De Morgan's laws">
+
+```math
+\lnot (P \land Q) \equiv \lnot P \lor \lnot Q
+\qquad\qquad
+\lnot (P \lor Q) \equiv \lnot P \land \lnot Q
+```
+
+To negate an AND or an OR, negate each part **and** swap AND with OR.
+
+</Callout>
+
+"Not both" means "at least one fails". "Not either" means "both fail". The laws work for any number of terms: $`\lnot(P \land Q \land R) \equiv \lnot P \lor \lnot Q \lor \lnot R`$.
+
+<Callout type="example" title="When to reject an upload">
+
+An upload is accepted if "the file is a PDF and under 10 MB, or it was approved": $`(F \land S) \lor A`$. When is it rejected?
+
+```math
+\begin{aligned}
+\lnot\big((F \land S) \lor A\big) &\equiv \lnot(F \land S) \land \lnot A && \text{De Morgan on the OR} \\
+&\equiv (\lnot F \lor \lnot S) \land \lnot A && \text{De Morgan on the AND}
+\end{aligned}
+```
+
+Not approved, and either not a PDF or too big.
+
+</Callout>
+
+<Exercise id="demorgan-1" type="bool" answer="P' + Q'" vars={['P','Q']} placeholder="e.g. not P or not Q" difficulty="easy"
+	mistakes={[{ answer: "P'Q'", why: 'You negated each letter but kept the AND. De Morgan also swaps AND and OR.' }]}>
+
+Use De Morgan's law to rewrite $`\lnot(P \land Q)`$ so that NOT is applied only to single letters.
+
+<Hint>
+
+Negate each part and swap AND for OR.
+
+</Hint>
+
+<Solution>
+
+$`\lnot P \lor \lnot Q`$, typed `P' + Q'`.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="demorgan-2" type="bool" answer="A' + B'C'" vars={['A','B','C']} placeholder="e.g. A' + B'C'" difficulty="medium"
+	mistakes={[{ answer: "A' + B' + C'", why: 'The inner OR flips too: negating $B \\lor C$ gives an AND.' }, { answer: "A'(B' + C')", why: 'The outer AND should become an OR when you push the NOT inside.' }]}>
+
+A roller coaster lets you ride if you are tall enough ($`A`$) and either over 12 ($`B`$) or with an adult ($`C`$): $`A \land (B \lor C)`$. The gate staff want the rule for turning people away. Rewrite $`\lnot\big(A \land (B \lor C)\big)`$ so that NOT only appears on single letters.
+
+<Hint>
+
+The outer AND becomes $`\lnot A \lor \lnot(B \lor C)`$.
+
+</Hint>
+
+<Hint>
+
+Apply De Morgan again to $`\lnot(B \lor C)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\lnot\big(A \land (B \lor C)\big) \equiv \lnot A \lor \lnot(B \lor C) \equiv \lnot A \lor (\lnot B \land \lnot C).
+```
+
+Typed: `A' + B'C'`. Turned away if too short, or if 12 or under and alone.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="negate-implication" type="bool" answer="P Q'" vars={['P','Q']} placeholder="e.g. P and not Q" difficulty="medium"
+	mistakes={[{ answer: "P' + Q'", why: 'That is "if $P$ then not $Q$", another if-then. When is the original rule actually broken?' }]}>
+
+Write $`\lnot(P \to Q)`$ without an arrow, with NOT only on single letters. What does it mean to *break* the rule "if it's a weekday, the shop opens at 8"?
+
+<Hint>
+
+Start from $`P \to Q \equiv \lnot P \lor Q`$.
+
+</Hint>
+
+<Solution>
+
+$`\lnot(\lnot P \lor Q) \equiv \lnot\lnot P \land \lnot Q \equiv P \land \lnot Q`$.
+
+It's a weekday and the shop didn't open at 8. The negation of an "if… then" is an AND, not another "if… then".
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="demorgan-code" difficulty="medium">
+
+A program contains the condition $`\lnot(x > 0 \land y > 0)`$, where $`x`$ and $`y`$ are numbers. Which condition is equivalent?
+
+<Choice why="You negated each comparison but kept the AND. De Morgan swaps it for OR.">$`x \le 0 \land y \le 0`$</Choice>
+<Choice correct>$`x \le 0 \lor y \le 0`$</Choice>
+<Choice why="The negation of $x > 0$ includes $x = 0$.">$`x < 0 \lor y < 0`$</Choice>
+<Choice why="You swapped AND for OR but forgot to negate the comparisons.">$`x > 0 \lor y > 0`$</Choice>
+
+<Hint>
+
+The negation of $`x > 0`$ is $`x \le 0`$, not $`x < 0`$.
+
+</Hint>
+
+<Solution>
+
+De Morgan gives $`x \le 0 \lor y \le 0`$. At $`(0, 5)`$ the original is true but $`x < 0 \lor y < 0`$ is false.
+
+</Solution>
+
+</Exercise>
+
+## How many truth tables are there?
+
+Any statement in $`P`$ and $`Q`$ has a 4-row table, so its column is one of the sixteen strings `0000` to `1111`. However long the formula, it's equivalent to one of just 16 truth functions. Lesson 7 shows each can be written with AND, OR and NOT.
+
+<Exercise id="count-functions" answer={256} difficulty="hard"
+	mistakes={[{ answer: '8', why: 'That is the number of combinations of sensor readings. Each one can get its own output.' }]}>
+
+An automatic chicken-coop door decides open or shut from 3 yes/no sensors: daylight, rain, fox detected. Its owner can program any rule at all, one choice per combination of sensor readings. How many different rules are possible?
+
+<Hint>
+
+Count the rows, then choose each output freely.
+
+</Hint>
+
+<Steps>
+<Step answer={8}>How many combinations of sensor readings (rows of the truth table) are there?</Step>
+<Step answer={256}>Each row's output is open or shut, chosen independently. How many ways to fill in the output column?</Step>
+</Steps>
+
+<Solution>
+
+8 rows, each 0 or 1: $`2^8 = 256`$. In general there are $`2^{2^n}`$ Boolean functions of $`n`$ inputs, which passes 4 billion at $`n = 5`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="distributive-proof" difficulty="medium">
+
+Use a truth table to prove the distributive law $`P \land (Q \lor R) \equiv (P \land Q) \lor (P \land R)`$.
+
+<Hint>
+
+Eight rows, with helper columns for $`Q \lor R`$, $`P \land Q`$ and $`P \land R`$.
+
+</Hint>
+
+<Solution>
+
+| $`P`$ | $`Q`$ | $`R`$ | $`Q \lor R`$ | $`P \land (Q \lor R)`$ | $`P \land Q`$ | $`P \land R`$ | $`(P \land Q) \lor (P \land R)`$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 1 | 1 | 0 | 1 | 1 |
+| 1 | 1 | 0 | 1 | 1 | 1 | 0 | 1 |
+| 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+Columns five and eight agree in all 8 rows.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- A truth table checks all $`2^n`$ cases. Two statements are equivalent when their columns match.
+- $`P \to Q \equiv \lnot P \lor Q`$, and its negation is $`P \land \lnot Q`$.
+- De Morgan: negate each part and swap AND with OR.
+
+Next: the converse and contrapositive, "for all" and "there exists", and how proofs are built.

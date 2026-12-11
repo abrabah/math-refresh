@@ -1,0 +1,469 @@
+---
+title: Probability Basics
+description: Three axioms, two rules, and the dice puzzle that started it all.
+keywords: [probability, sample space, event, outcome, axioms, Kolmogorov, complement, addition rule, inclusion-exclusion, union, intersection, mutually exclusive, Venn diagram, relative frequency, odds]
+minutes: 40
+section: Describing data & probability
+prerequisites: [foundations/fractions-decimals-percentages, probability-statistics/describing-data]
+warmup: ['foundations/fractions-decimals-percentages#simplify-fraction', 'foundations/fractions-decimals-percentages#add-fractions']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import DiceFrequencySimulator from '#lib/demos/probability-statistics/DiceFrequencySimulator.svelte';
+	import VennProbability from '#lib/demos/probability-statistics/VennProbability.svelte';
+	import CoinTossTree from '#lib/demos/probability-statistics/CoinTossTree.svelte';
+</script>
+
+Paris, around 1654. The Chevalier de Méré, a writer and keen gambler, has been making steady money betting on at least one six in four rolls of a die. So he tries a variation: at least one double six in 24 rolls of two dice. A double six is 6 times rarer, so 6 times as many rolls should give the same chance. He loses money.
+
+He took the puzzle to Blaise Pascal, who discussed it in letters with Pierre de Fermat. Those letters are often taken as the birth of probability theory. By the end of this lesson you can settle it in four lines.
+
+## Experiments, outcomes and sample spaces
+
+<Callout type="definition" title="Sample space and events">
+
+- A **random experiment** is any process whose result we can't predict with certainty: rolling a die, testing a part, measuring tomorrow's rainfall.
+- An **outcome** is one possible result of the experiment.
+- The **sample space** $`S`$ is the set of all possible outcomes.
+- An **event** is a set of outcomes, i.e. a subset of $`S`$. The event **occurs** if the outcome of the experiment is in it.
+
+</Callout>
+
+<Callout type="example" title="Sample spaces">
+
+- One die: $`S = \{1, 2, 3, 4, 5, 6\}`$. The event "an even number" is $`E = \{2, 4, 6\}`$.
+- Three coin tosses: $`S = \{HHH, HHT, HTH, HTT, THH, THT, TTH, TTT\}`$, with 8 outcomes. "Exactly two heads" is $`\{HHT, HTH, THH\}`$.
+- Length of a phone call in minutes: $`S = [0, \infty)`$, an infinite interval. "Lasts more than 10 minutes" is $`(10, \infty)`$.
+
+</Callout>
+
+<CoinTossTree />
+
+Events are sets, so set operations combine them, and each has a plain-English reading:
+
+| Notation | Read as | Occurs when |
+| --- | --- | --- |
+| $`A \cup B`$ | A **union** B | A **or** B (or both) occurs |
+| $`A \cap B`$ | A **intersection** B | A **and** B both occur |
+| $`A^c`$ (also $`\bar{A}`$ or $`A'`$) | **complement** of A | A does **not** occur |
+| $`\varnothing`$ | the empty event | never occurs |
+
+Events are **mutually exclusive** (or **disjoint**) if they can't happen together: $`A \cap B = \varnothing`$. "Roll a 1" and "roll an even number" are. "Even" and "more than 3" aren't: a 4 is both.
+
+<Exercise id="three-coins" answer="3/8" difficulty="easy"
+	mistakes={[{ answer: '1/4', why: "The four head counts 0 to 3 aren't equally likely. Count among the 8 equally likely sequences." }]}>
+
+You toss three fair coins, and all 8 outcomes above are equally likely. What is the probability of exactly two heads?
+
+<Hint>
+
+List the outcomes with exactly two H's.
+
+</Hint>
+
+<Solution>
+
+$`\{HHT, HTH, THH\}`$ is 3 of 8 outcomes, so $`3/8 = 0.375`$.
+
+</Solution>
+
+</Exercise>
+
+## What does a probability mean?
+
+A probability is a number from 0 (impossible) to 1 (certain). People mean three different things by it.
+
+1. **Classical (equally likely outcomes).** If all outcomes in a finite $`S`$ are equally likely, then
+
+   ```math
+   P(A) = \frac{\text{number of outcomes in } A}{\text{number of outcomes in } S} = \frac{|A|}{|S|}.
+   ```
+
+   Fair dice, shuffled cards, random draws.
+
+2. **Frequentist (long-run frequency).** The proportion of times $`A`$ happens over very many repeats. Insurers price car cover this way, from the records of millions of drivers.
+
+3. **Subjective (degree of belief).** How strongly someone believes $`A`$ on the evidence: "70% chance this project ships on time." It works for one-off events.
+
+All three obey the same rules. The simulator links the first two. Each face has classical probability $`1/6 \approx 0.167`$; after 10 rolls the frequencies are all over the place, after 1000 they hug $`1/6`$. Then switch to the sum of two dice, whose outcomes are not equally likely.
+
+<DiceFrequencySimulator />
+
+That settling is the **law of large numbers**, covered in [The Law of Large Numbers and the CLT](/learn/probability-statistics/law-of-large-numbers-and-clt). The wobble never stops completely. Probability describes the long run, not the next roll.
+
+## Counting outcomes for two dice
+
+Why is 7 the most likely sum? Paint one die red and one blue. There are $`6 \times 6 = 36`$ equally likely (red, blue) pairs:
+
+| red \ blue | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **1** | 2 | 3 | 4 | 5 | 6 | **7** |
+| **2** | 3 | 4 | 5 | 6 | **7** | 8 |
+| **3** | 4 | 5 | 6 | **7** | 8 | 9 |
+| **4** | 5 | 6 | **7** | 8 | 9 | 10 |
+| **5** | 6 | **7** | 8 | 9 | 10 | 11 |
+| **6** | **7** | 8 | 9 | 10 | 11 | 12 |
+
+Six cells sum to 7, so $`P(\text{sum} = 7) = 6/36 = 1/6`$. Only one sums to 2: $`P(\text{sum} = 2) = 1/36`$.
+
+<Callout type="warning" title="Equally likely is an assumption">
+
+$`|A|/|S|`$ only works if the outcomes really are equally likely. The 11 sums aren't, so $`P(\text{sum} = 7) \ne 1/11`$. Choose a sample space where symmetry makes outcomes equally likely, here the 36 ordered pairs.
+
+</Callout>
+
+<Exercise id="heart" answer="1/4" difficulty="easy">
+
+You draw one card from a well-shuffled deck of 52 (4 suits of 13). What is the probability that it is a heart?
+
+<Hint>
+
+How many hearts are there?
+
+</Hint>
+
+<Solution>
+
+$`P = 13/52 = 1/4`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sum-eight" params={{ t: { list: [2, 3, 4, 5, 6, 8, 9, 10, 11, 12], value: 8 } }} answer="(6 - abs(t - 7))/36" difficulty="easy"
+	mistakes={[{ answer: '1/11', why: "The 11 possible sums aren't equally likely. Count the 36 equally likely (red, blue) pairs." }]}>
+
+In the board game Catan, a hex marked <P e="t" /> pays out resources whenever the two dice rolled sum to <P e="t" />. What is the probability that a given roll of two fair dice pays out on that hex?
+
+<Hint>
+
+Count the <P e="t" />s in the table.
+
+</Hint>
+
+<Solution>
+
+The sums of <P e="t" /> lie on one diagonal of the table, <P e="6 - abs(t - 7)" /> of the 36 cells, so <M t={String.raw`P = \frac{{6 - abs(t - 7)}}{36} \approx {(6 - abs(t - 7))/36}`} digits={3} />.
+
+That's why experienced players fight for the 6 and 8 hexes: only 7 (which pays nothing) is more likely.
+
+</Solution>
+
+</Exercise>
+
+## The axioms of probability
+
+In 1933 Andrey Kolmogorov built all of probability theory on three rules. Whatever a probability means to you, it must obey them.
+
+<Callout type="definition" title="Kolmogorov's axioms">
+
+A **probability** assigns to each event $`A`$ a number $`P(A)`$ such that
+
+1. $`P(A) \ge 0`$ for every event $`A`$;
+2. $`P(S) = 1`$: something in the sample space certainly happens;
+3. if $`A_1, A_2, \ldots`$ are **mutually exclusive**, then $`P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots`$.
+
+</Callout>
+
+With finitely many outcomes, that means: give each outcome a non-negative number, make them add to 1, and you have a probability model. A loaded die with 0.1, 0.1, 0.1, 0.1, 0.1, 0.5 is perfectly valid.
+
+<Exercise id="valid-model" difficulty="easy">
+
+A weather app assigns probabilities to tomorrow's weather. Which assignment is valid?
+
+<Choice why="These add up to 1.2, and the probabilities of all outcomes must total exactly 1.">sun 0.5, cloud 0.4, rain 0.3</Choice>
+<Choice why="The total is 1, but no probability can be negative.">sun 0.6, cloud 0.5, rain −0.1</Choice>
+<Choice correct>sun 0.45, cloud 0.35, rain 0.2</Choice>
+<Choice why="These add up to only 0.9, which leaves 0.1 for no outcome at all.">sun 0.5, cloud 0.3, rain 0.1</Choice>
+
+<Hint>
+
+No negatives, and a total of exactly 1.
+
+</Hint>
+
+<Solution>
+
+Only $`0.45 + 0.35 + 0.2 = 1`$ with nothing negative. The others total 1.2, contain −0.1, or total 0.9.
+
+</Solution>
+
+</Exercise>
+
+## The complement rule
+
+Everything else is proved from the axioms. The most useful consequence is about "not".
+
+<Callout type="theorem" title="Complement rule">
+
+```math
+P(A^c) = 1 - P(A).
+```
+
+</Callout>
+
+*Proof.* $`A`$ and $`A^c`$ are mutually exclusive and together make $`S`$, so by axioms 3 and 2, $`P(A) + P(A^c) = P(S) = 1`$. ∎
+
+So $`P(\varnothing) = 0`$, and no probability exceeds 1.
+
+Use it whenever you see "at least one". That splits into many cases; its complement, "none", is just one.
+
+<Callout type="example" title="Solving de Méré's puzzle">
+
+**Bet 1: at least one six in 4 rolls.** There are $`6^4 = 1296`$ equally likely sequences, and $`5^4 = 625`$ of them have no six. So
+
+```math
+P(\text{at least one six}) = 1 - \frac{625}{1296} = 1 - \left(\tfrac{5}{6}\right)^4 \approx 0.5177.
+```
+
+**Bet 2: at least one double six in 24 rolls of two dice.** Each roll has 35 non-double-six outcomes out of 36, so
+
+```math
+P(\text{at least one double six}) = 1 - \left(\tfrac{35}{36}\right)^{24} \approx 0.4914.
+```
+
+Just over half against just under. Over hundreds of bets, that's what emptied de Méré's purse. Chances don't simply add over repeated rolls, because a run with two or more successes would be counted more than once.
+
+</Callout>
+
+<Exercise id="at-least-one-head" answer="7/8" difficulty="easy"
+	mistakes={[{ answer: '1/8', why: 'That is the chance of no heads. "At least one" is its complement.' }]}>
+
+Three fair coins are tossed. What is the probability of at least one head?
+
+<Hint>
+
+What's the complement of "at least one head"?
+
+</Hint>
+
+<Solution>
+
+"No heads" is $`\{TTT\}`$, probability $`1/8`$. So $`P = 1 - 1/8 = 7/8`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="at-least-one-six-two" answer="11/36" difficulty="medium"
+	mistakes={[{ answer: '1/3', why: 'Adding 1/6 + 1/6 counts the roll (6, 6) twice.' }, { answer: '25/36', why: 'That is the chance of no 6. Subtract it from 1.' }]}>
+
+Two fair dice are rolled. What is the probability that at least one shows a 6?
+
+<Hint>
+
+How many of the 36 outcomes have no 6?
+
+</Hint>
+
+<Solution>
+
+$`5 \times 5 = 25`$ outcomes have no 6, so $`P = 1 - 25/36 = 11/36 \approx 0.306`$.
+
+The tempting $`1/6 + 1/6 = 12/36`$ counts $`(6, 6)`$ twice. The next rule fixes exactly that.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pin-zero" params={{ n: { min: 3, max: 6, value: 4 } }} answer="1 - 0.9^n" difficulty="medium"
+	mistakes={[{ answer: 'n/10', why: 'Adding 1/10 per dial counts combinations with several 0s more than once.' }, { answer: '0.9^n', why: 'That is the chance of no 0 at all. Take the complement.' }]}>
+
+A bike lock has <P e="n" /> dials, each showing 0 to 9. It comes set to a random combination, with all <M t={'10^{n}'} /> combinations equally likely. What is the probability that the combination contains at least one 0?
+
+<Hint>
+
+Count the combinations with no 0 at all.
+
+</Hint>
+
+<Solution>
+
+Combinations with no 0 use only the digits 1–9: <M t={'9^{n} = {9^n}'} /> of them. So
+
+<M t={String.raw`P(\text{at least one } 0) = 1 - \frac{{9^n}}{{10^n}} = {1 - 0.9^n}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## The addition rule
+
+When $`A`$ and $`B`$ overlap, $`P(A) + P(B)`$ counts the overlap twice. Subtract it once.
+
+<Callout type="theorem" title="Addition rule (inclusion–exclusion)">
+
+For any two events,
+
+```math
+P(A \cup B) = P(A) + P(B) - P(A \cap B).
+```
+
+</Callout>
+
+In the Venn diagram the rectangle is $`S`$, with total probability 1, and each number is its region's probability. Shade combinations and check the rule.
+
+<VennProbability />
+
+<Callout type="example" title="Hearts or face cards">
+
+Draw one card. $`H`$ = "heart" (13 cards), $`F`$ = "jack, queen or king" (12 cards). Three cards are both.
+
+```math
+P(H \cup F) = \frac{13}{52} + \frac{12}{52} - \frac{3}{52} = \frac{22}{52} = \frac{11}{26} \approx 0.423.
+```
+
+</Callout>
+
+<Exercise id="survey-neither" params={{ a: { min: 40, max: 70, step: 5, value: 60 }, b: { min: 30, max: 60, step: 5, value: 45 }, c: { min: 10, max: 30, step: 5, value: 25 } }} where="c < min(a, b) and a + b - c <= 95" answer="1 - (a + b - c)/100" difficulty="medium"
+	mistakes={[{ answer: '1 - (a + b)/100', why: 'You counted the people who do both twice.' }, { answer: '(a + b - c)/100', why: 'That is the proportion who use at least one. "Neither" is its complement.' }]}>
+
+In a survey, <P e="a" />% of adults read news online, <P e="b" />% watch TV news, and <P e="c" />% do both. What proportion does neither?
+
+<Hint>
+
+Find $`P(\text{online} \cup \text{TV})`$ first.
+
+</Hint>
+
+<Hint>
+
+"Neither" is the complement of "at least one".
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P(O \cup T) = {a/100} + {b/100} - {c/100} = {(a + b - c)/100}, \qquad P(\text{neither}) = 1 - {(a + b - c)/100} = {1 - (a + b - c)/100}.`} display />
+
+Set the Venn sliders to <P e="a/100" />, <P e="b/100" /> and <P e="c/100" /> to check.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mutually-exclusive" difficulty="medium">
+
+A part can fail inspection for being too long (probability 0.03) or for a scratch (probability 0.05). The probability that it fails for either reason is 0.07. Are the two defects mutually exclusive?
+
+<Choice why="0.07 < 0.08 means the events overlap: disjoint events would give exactly 0.08.">Yes, because 0.07 < 0.08</Choice>
+<Choice correct>No: the probability of both is 0.01, not 0</Choice>
+<Choice why="Small events can still overlap. What matters is whether $P(A \cap B)$ is 0.">Yes, because the probabilities are small</Choice>
+<Choice why="The addition rule gives $P(A \cap B)$ from the three numbers you have.">It can't be determined from this information</Choice>
+
+<Hint>
+
+Rearrange: $`P(A \cap B) = P(A) + P(B) - P(A \cup B)`$.
+
+</Hint>
+
+<Solution>
+
+$`0.03 + 0.05 - 0.07 = 0.01`$. A part can have both defects, so they are not mutually exclusive.
+
+</Solution>
+
+</Exercise>
+
+Three events: add the singles, subtract the pairs, add back the triple.
+
+```math
+\begin{aligned}
+P(A \cup B \cup C) = {} & P(A) + P(B) + P(C) \\
+& - P(A \cap B) - P(A \cap C) - P(B \cap C) \\
+& + P(A \cap B \cap C).
+\end{aligned}
+```
+
+<Exercise id="three-events" answer={0.8} difficulty="hard">
+
+Among a streaming service's subscribers, 50% watch drama (D), 40% comedy (C) and 30% documentaries (O). Also 20% watch D and C, 15% D and O, 10% C and O, and 5% all three. What proportion watches at least one of the three?
+
+<Hint>
+
+Singles, minus pairs, plus the triple.
+
+</Hint>
+
+<Steps>
+<Step answer={1.2}>What do the three single proportions add up to?</Step>
+<Step answer={0.45}>And the three pairs?</Step>
+</Steps>
+
+<Solution>
+
+```math
+0.5 + 0.4 + 0.3 - 0.2 - 0.15 - 0.1 + 0.05 = 1.2 - 0.45 + 0.05 = 0.8.
+```
+
+</Solution>
+
+</Exercise>
+
+## Odds
+
+Gamblers and medical researchers often prefer **odds**. The odds in favour of $`A`$ are
+
+```math
+\text{odds}(A) = \frac{P(A)}{P(A^c)} = \frac{P(A)}{1 - P(A)}.
+```
+
+Probability $`0.75`$ gives odds $`0.75 / 0.25 = 3`$, "3 to 1 in favour". Going back, odds of $`a`$ to $`b`$ mean $`P = \frac{a}{a+b}`$. Bookmakers quote odds against: "5 to 1 against" means $`P = \frac{1}{6}`$.
+
+<Exercise id="bookmaker-odds" params={{ a: { min: 2, max: 9, value: 4 }, b: { list: [1, 2, 3], value: 1 } }} where="a > b and gcd(a, b) == 1" answer="b/(a + b)" difficulty="easy"
+	mistakes={[{ answer: 'b/a', why: 'Odds compare losing chances with winning chances, not winning chances with all of them.' }, { answer: 'a/(a + b)', why: 'Odds against count the chances of losing first. That is the probability that the horse loses.' }]}>
+
+A bookmaker offers a horse at "<P e="a" /> to <P e="b" /> against". What probability of winning does that imply?
+
+<Hint>
+
+Odds of $`a`$ to $`b`$ against means $`a`$ chances of losing for every $`b`$ of winning.
+
+</Hint>
+
+<Solution>
+
+Out of every <M t={'{a} + {b} = {a + b}'} /> chances, <P e="b" /> win, so <M t={String.raw`P = \frac{{b}}{{a + b}} \approx {b/(a + b)}`} digits={3} />. Add up the implied probabilities for every horse in a race and you get more than 1: the excess is the bookmaker's margin.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Calibrated forecasts">
+
+"70% chance of rain" means that on days with forecasts like this, it rained about 70% of the time. A forecaster for whom that holds at every percentage is *well calibrated*, and it's checked exactly this way, by counting.
+
+</Callout>
+
+<Exercise id="complement-proof" difficulty="medium">
+
+Use the axioms to show that if $`A \subseteq B`$ (every outcome in $`A`$ is also in $`B`$), then $`P(A) \le P(B)`$. Write your argument.
+
+<Hint>
+
+Split $`B`$ into $`A`$ and the part of $`B`$ outside $`A`$.
+
+</Hint>
+
+<Solution>
+
+Since $`A \subseteq B`$, we can write $`B = A \cup (B \cap A^c)`$, two mutually exclusive pieces. By axiom 3,
+
+```math
+P(B) = P(A) + P(B \cap A^c).
+```
+
+By axiom 1, $`P(B \cap A^c) \ge 0`$, so $`P(B) \ge P(A)`$. ∎
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Events are sets of outcomes. With equally likely outcomes, $`P(A) = |A|/|S|`$.
+- Three axioms, and everything follows. "At least one"? Compute "none" and subtract from 1.
+- $`P(A \cup B) = P(A) + P(B) - P(A \cap B)`$: don't count the overlap twice.
+
+Counting outcomes gets hard fast (how many poker hands are there?). [Counting](/learn/probability-statistics/counting) is next.

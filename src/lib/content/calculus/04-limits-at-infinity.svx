@@ -1,0 +1,529 @@
+---
+title: Limits at Infinity and Infinite Limits
+description: What happens when the input or the output runs off to infinity, and why the biggest term always wins.
+keywords: [limits at infinity, infinite limits, asymptote, horizontal asymptote, vertical asymptote, slant asymptote, oblique asymptote, dominant term, end behaviour, rational functions, growth rates]
+minutes: 35
+section: Limits & continuity
+prerequisites: [calculus/computing-limits, foundations/polynomials-and-rational-functions, foundations/exponential-functions]
+warmup: ['foundations/polynomials-and-rational-functions#horizontal-asymptote', 'foundations/polynomials-and-rational-functions#divide-cubic', 'calculus/computing-limits#conjugate-1']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import AsymptoteExplorer from '#lib/demos/calculus/AsymptoteExplorer.svelte';
+</script>
+
+A small brewery pays €5000 a month in fixed costs and €20 per crate on top. Brewing $`q`$ crates costs $`C(q) = 5000 + 20q`$, so the average cost per crate is
+
+```math
+A(q) = \frac{5000 + 20q}{q} = \frac{5000}{q} + 20.
+```
+
+100 crates: €70 each. 1000: €25. 100 000: €20.05. You never get below €20, but you get as close as you like:
+
+```math
+\lim_{q\to\infty} A(q) = 20.
+```
+
+Two kinds of infinity show up in limits. The input can run off (long-run behaviour), or the output can (blow-ups). We'll start with the second.
+
+## Infinite limits and vertical asymptotes
+
+At $`x = 0.1, 0.01, 0.001`$, $`\frac{1}{x^2}`$ is 100, 10 000, 1 000 000. No ceiling.
+
+<Callout type="definition" title="Infinite limit">
+
+We write $`\displaystyle\lim_{x\to a} f(x) = \infty`$ if $`f(x)`$ can be made arbitrarily large by taking $`x`$ close enough to $`a`$ (with $`x \ne a`$). $`\lim_{x\to a} f(x) = -\infty`$ means arbitrarily large and negative. One-sided versions work the same way.
+
+</Callout>
+
+Writing $`= \infty`$ doesn't mean the limit exists. As in [limits intuitively](/learn/calculus/limits-intuitively), it says precisely *how* it fails.
+
+<Callout type="definition" title="Vertical asymptote">
+
+The line $`x = a`$ is a *vertical asymptote* of $`f`$ if at least one of the one-sided limits $`\lim_{x\to a^-} f(x)`$ or $`\lim_{x\to a^+} f(x)`$ is $`+\infty`$ or $`-\infty`$.
+
+</Callout>
+
+For a rational function, look where the denominator is zero and the numerator isn't. If both are zero, cancel first: it may just be a hole.
+
+<Callout type="example" title="Finding vertical asymptotes">
+
+Find the vertical asymptotes of $`f(x) = \dfrac{x + 1}{x^2 - 4}`$ and the behaviour on each side.
+
+The bottom is $`(x - 2)(x + 2)`$, zero at $`\pm 2`$. The top is 3 and $`-1`$ there, so both are asymptotes. Signs near $`x = 2`$:
+
+- $`x \to 2^+`$: top $`\to 3`$, $`(x - 2) \to 0^+`$, $`(x + 2) \to 4`$. Positive and huge: $`+\infty`$.
+- $`x \to 2^-`$: $`x - 2`$ is small and negative: $`-\infty`$.
+
+Near $`-2`$ (top $`\to -1`$, $`x - 2 \to -4`$) you get $`\lim_{x\to -2^-} f = -\infty`$ and $`\lim_{x\to-2^+} f = +\infty`$.
+
+</Callout>
+
+Not only fractions do this: $`\tan x`$ has one at every odd multiple of $`\frac\pi2`$, and $`\lim_{x\to0^+}\ln x = -\infty`$.
+
+<FunctionPlot
+	fns={[{ fn: '(x+1)/(x^2-4)', label: '(x+1)/(x²−4)', domain: [-6, -2.001] }, { fn: '(x+1)/(x^2-4)', domain: [-1.999, 1.999], color: '#3d7dd8' }, { fn: '(x+1)/(x^2-4)', domain: [2.001, 6], color: '#3d7dd8' }]}
+	bbox={[-6, 6, 6, -6]}
+	caption="Vertical asymptotes at x = ±2. Far out, the graph flattens towards y = 0."
+/>
+
+<Exercise id="va-list" type="set" params={{ a: { min: 2, max: 6, value: 2 } }} answer={['-a', 'a']} difficulty="easy"
+	mistakes={[{ answer: ['a'], why: 'The bottom is zero at two places: $x^2 = {a^2}$ has a negative solution too.' }]}>
+
+List the $`x`$-values of all vertical asymptotes of <M t={String.raw`g(x) = \dfrac{3x}{x^2 - {a^2}}`} />, separated by commas.
+
+<Hint>
+
+Where is the bottom zero but not the top?
+
+</Hint>
+
+<Solution>
+
+<M t={'x^2 - {a^2} = 0'} /> at <M t={String.raw`\pm {a}`} />, where the top is <M t={String.raw`\pm {3*a} \ne 0`} />. Both are asymptotes.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="va-hole" difficulty="medium">
+
+Where does $`f(x) = \dfrac{x^2 - 1}{x^2 - x}`$ have vertical asymptotes?
+
+<Choice why="At $x = 1$ the top is zero too, so the factor $x - 1$ cancels: that's a hole, not an asymptote.">At $`x = 0`$ and $`x = 1`$</Choice>
+<Choice correct>Only at $`x = 0`$</Choice>
+<Choice why="That factor cancels. Check what is left of the denominator after cancelling.">Only at $`x = 1`$</Choice>
+<Choice why="Those are where the top is zero. Asymptotes come from the bottom.">At $`x = -1`$ and $`x = 1`$</Choice>
+
+<Hint>
+
+Factor both: $`x^2 - 1 = (x-1)(x+1)`$ and $`x^2 - x = x(x - 1)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+f(x) = \frac{(x-1)(x+1)}{x(x-1)} = \frac{x + 1}{x} \quad (x \ne 1).
+```
+
+At $`x = 1`$ the factor cancels and $`f \to 2`$: a hole. At $`x = 0`$ it's 1 over almost nothing: an asymptote.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="one-sided-infinite" difficulty="medium">
+
+Find $`\displaystyle\lim_{x\to 3^+}\frac{x}{3 - x}`$.
+
+<Choice why="Check the sign of $3 - x$ when $x$ is just above 3.">$`+\infty`$</Choice>
+<Choice correct>$`-\infty`$</Choice>
+<Choice why="That is the limit as $x \to \infty$, not as $x \to 3$.">$`-1`$</Choice>
+<Choice why="A top near 3 over a bottom near 0 is huge, not tiny.">0</Choice>
+
+<Hint>
+
+Just above 3, what signs do $`x`$ and $`3 - x`$ have?
+
+</Hint>
+
+<Solution>
+
+Top $`\to 3`$, and $`3 - x`$ is small and negative. Positive over tiny negative: $`-\infty`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lorentz" difficulty="medium">
+
+In special relativity, the energy needed to bring a spacecraft of mass $`m`$ to speed $`v`$ is $`(\gamma - 1)mc^2`$, where $`\gamma = \dfrac{1}{\sqrt{1 - v^2/c^2}}`$ and $`c`$ is the speed of light. What is $`\displaystyle\lim_{v\to c^-} \gamma`$?
+
+<Choice why="$\gamma = 1$ at $v = 0$. Near $c$ the square root in the bottom gets tiny.">1</Choice>
+<Choice why="$\gamma$ is a pure number, with no units; it can't approach a speed.">$`c`$</Choice>
+<Choice correct>$`+\infty`$</Choice>
+<Choice why="A limit never needs the value at the point; it asks where $\gamma$ heads as $v$ gets close.">It does not exist because $`\gamma`$ is undefined at $`v = c`$</Choice>
+
+<Hint>
+
+Just below $`c`$, what happens to $`1 - v^2/c^2`$?
+
+</Hint>
+
+<Solution>
+
+$`1 - v^2/c^2 \to 0^+`$, so its square root is tiny and positive, and $`\gamma \to +\infty`$. The energy bill grows without bound: $`v = c`$ is a vertical asymptote, and nothing with mass gets there.
+
+</Solution>
+
+</Exercise>
+
+## Limits at infinity and horizontal asymptotes
+
+Now let the input run. As $`x \to \infty`$, $`\frac1x`$ goes $`0.1, 0.001, 0.000001, \ldots`$
+
+<Callout type="definition" title="Limit at infinity">
+
+$`\displaystyle\lim_{x\to\infty} f(x) = L`$ means $`f(x)`$ can be made as close to $`L`$ as we like by taking $`x`$ large enough. Precisely: for every $`\varepsilon \gt 0`$ there is a number $`N`$ such that $`x \gt N`$ implies $`|f(x) - L| \lt \varepsilon`$. Likewise for $`x\to-\infty`$.
+
+If either $`\lim_{x\to\infty} f(x) = L`$ or $`\lim_{x\to-\infty} f(x) = L`$, the line $`y = L`$ is a *horizontal asymptote*.
+
+</Callout>
+
+Everything rests on
+
+```math
+\lim_{x\to\pm\infty}\frac{1}{x^n} = 0 \quad\text{for every whole number } n \ge 1
+```
+
+(and for every $`n \gt 0`$ as $`x \to \infty`$), plus the limit laws from [computing limits](/learn/calculus/computing-limits), which work at infinity too.
+
+<Callout type="warning" title="Graphs may cross horizontal asymptotes">
+
+A horizontal asymptote is about the far distance only. $`\frac{\sin x}{x}`$ crosses $`y = 0`$ at every multiple of $`\pi`$ on its way there. A vertical asymptote $`x = a`$ is different: the graph shoots off beside it, so it can meet that line at most once, at $`x = a`$ itself.
+
+</Callout>
+
+## Dominant terms
+
+At $`x = 1000`$, $`3x^2 - x + 7 = 2\,999\,007`$, and $`3x^2`$ alone is $`3\,000\,000`$. The highest power, the *dominant term*, swamps the rest. For a rational function, divide top and bottom by the highest power of $`x`$ in the denominator.
+
+<Callout type="example" title="Equal degrees">
+
+```math
+\lim_{x\to\infty}\frac{3x^2 - x + 7}{5x^2 + 2}
+= \lim_{x\to\infty}\frac{3 - \frac1x + \frac{7}{x^2}}{5 + \frac{2}{x^2}}
+= \frac{3 - 0 + 0}{5 + 0} = \frac35.
+```
+
+The ratio of the leading coefficients.
+
+</Callout>
+
+<FadedExample title="Find the limit of (6x² + 5)/(2x² − x) as x → ∞">
+<Line>The highest power in the denominator is $`x^2`$. Divide top and bottom by it: the top becomes $`6 + \frac{5}{x^2}`$.</Line>
+<Line answer="2 - 1/x" vars={['x']} prompt="The bottom becomes">The bottom becomes $`2 - \frac1x`$.</Line>
+<Line answer={3} prompt="As x → ∞, the limit is">$`\dfrac{6 + 0}{2 - 0} = 3`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Bottom-heavy">
+
+```math
+\lim_{x\to\infty}\frac{4x + 1}{x^2 - 3}
+= \lim_{x\to\infty}\frac{\frac4x + \frac1{x^2}}{1 - \frac3{x^2}}
+= \frac{0}{1} = 0.
+```
+
+</Callout>
+
+<Callout type="example" title="Top-heavy">
+
+```math
+\lim_{x\to\infty}\frac{x^3 - 2}{x^2 + 1}
+= \lim_{x\to\infty}\frac{x - \frac2{x^2}}{1 + \frac{1}{x^2}} = \infty,
+```
+
+since the top behaves like $`x`$ and the bottom like 1. No horizontal asymptote.
+
+</Callout>
+
+<Callout type="key" title="Rational functions at infinity">
+
+For $`\dfrac{a_n x^n + \cdots}{b_m x^m + \cdots}`$ as $`x \to \pm\infty`$:
+
+- $`n \lt m`$ (bottom-heavy): the limit is 0.
+- $`n = m`$: the limit is $`\dfrac{a_n}{b_m}`$.
+- $`n \gt m`$ (top-heavy): it goes to $`\pm\infty`$. If $`n = m + 1`$ the graph hugs a slanted line, a *slant asymptote*, which you find by polynomial division.
+
+</Callout>
+
+Slider $`m`$ sets the numerator's degree (the denominator is always degree 2). Zoom out and watch the dominant terms take over. Some values of $`a`$ turn a vertical asymptote into a hole: find them.
+
+<AsymptoteExplorer />
+
+<Exercise id="hz-equal" params={{ a: { min: 2, max: 9, value: 3 }, b: { min: 2, max: 9, value: 5 } }} where="a != b" answer="a/b" difficulty="easy"
+	mistakes={[{ answer: 'b/a', why: 'Upside down: the top coefficient goes on top.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to\infty}\frac{{a}x^2 - x}{{b}x^2 + 2}`} />.
+
+<Hint>
+
+Same degree top and bottom.
+
+</Hint>
+
+<Solution>
+
+Divide by $`x^2`$: <M t={String.raw`\dfrac{{a} - \frac1x}{{b} + \frac{2}{x^2}} \to \dfrac{{a}}{{b}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="hz-bottom" answer={0} difficulty="easy"
+	mistakes={[{ answer: '7', why: 'The ratio of leading coefficients only counts when the degrees are equal. Here the bottom has the higher degree.' }]}>
+
+Find $`\displaystyle\lim_{x\to -\infty}\frac{7x + 100}{x^2 + 1}`$.
+
+<Hint>
+
+The denominator has higher degree.
+
+</Hint>
+
+<Solution>
+
+Divide by $`x^2`$: $`\dfrac{\frac7x + \frac{100}{x^2}}{1 + \frac1{x^2}} \to \dfrac{0}{1} = 0`$. The direction doesn't matter.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="avg-cost" params={{ F: { list: [5000, 8000, 3000, 12000], value: 5000 }, v: { min: 12, max: 25, value: 20 } }} answer="v" unit="€" difficulty="easy"
+	mistakes={[{ answer: '0', why: 'Only the fixed part, spread over more and more crates, shrinks to nothing. Each crate still costs its own materials.' }]}>
+
+For a brewery, the cost of brewing $`q`$ crates is <M t={'C(q) = {F} + {v}q'} /> euros. What does the average cost per crate, $`\frac{C(q)}{q}`$, approach as production grows without bound? What does that mean for the business?
+
+<Hint>
+
+Split the fraction: <M t={String.raw`\frac{{F}}{q} + {v}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lim_{q\to\infty}\left(\frac{{F}}{q} + {v}\right) = 0 + {v} = {v}.`} display />
+
+The rent gets spread so thin it vanishes, leaving the €<P e="v" money /> per crate.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="brine-tank" params={{ c: { list: [30, 35, 25], value: 30 }, r: { list: [25, 20, 40, 50], value: 25 } }} answer="c" unit="g/L" difficulty="medium"
+	mistakes={[{ answer: 'c*r/5000', why: 'For huge $t$ the 5000 in the bottom is negligible next to the $t$ term, so compare the $t$ terms.' }]}>
+
+A 5000 L aquarium of fresh water is being turned into a marine tank. Water with <P e="c" /> g of salt per litre is pumped in at <P e="r" /> L per minute (pretend the tank never overflows). After $`t`$ minutes the salt concentration is
+
+<M t={String.raw`C(t) = \frac{{c} \cdot {r}t}{5000 + {r}t} \text{ g/L}.`} display />
+
+What does $`C(t)`$ approach in the long run?
+
+<Hint>
+
+Equal degrees: compare the leading coefficients.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lim_{t\to\infty}\frac{{c*r}t}{5000 + {r}t} = \frac{{c*r}}{{r}} = {c} \text{ g/L}.`} display />
+
+Eventually the original fresh water is a rounding error, and the tank is as salty as the water going in.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="top-heavy-choice" difficulty="easy">
+
+What is $`\displaystyle\lim_{x\to\infty}\frac{2x^3 - 5x}{x^2 + 4}`$?
+
+<Choice why="The ratio of leading coefficients only works when the degrees are equal; here the top has the higher degree.">2</Choice>
+<Choice why="That would need the bottom to have the higher degree.">0</Choice>
+<Choice correct>$`+\infty`$</Choice>
+<Choice why="The $-5x$ is swamped by $2x^3$, which is positive for large $x$.">$`-\infty`$</Choice>
+
+<Hint>
+
+Keep only the dominant terms: $`\frac{2x^3}{x^2}`$.
+
+</Hint>
+
+<Solution>
+
+It behaves like $`\frac{2x^3}{x^2} = 2x \to +\infty`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="slant" params={{ a: { list: [2, 3], value: 2 }, b: { min: 2, max: 5, value: 3 } }} answer="a*x + a + b" difficulty="medium"
+	mistakes={[{ answer: 'a*x', why: 'That is only the first term of the quotient. Keep dividing.' }]}>
+
+Find the slant asymptote of <M t={String.raw`f(x) = \dfrac{{a}x^2 + {b}x + 1}{x - 1}`} />. Give the right-hand side of $`y = \ldots`$.
+
+<Hint>
+
+Long division: <M t={String.raw`{a}x^2 + {b}x + 1 = (x - 1)(\text{something}) + \text{remainder}`} />.
+
+</Hint>
+
+<Hint>
+
+The quotient starts with <M t={'{a}x'} />. Subtract <M t={'{a}x(x - 1) = {a}x^2 - {a}x'} /> and continue.
+
+</Hint>
+
+<Solution>
+
+<M t={'{a}x^2 + {b}x + 1 = (x - 1)({a}x + {a + b}) + {a + b + 1}'} />, so
+
+<M t={String.raw`f(x) = {a}x + {a + b} + \frac{{a + b + 1}}{x - 1}.`} display />
+
+The last term dies away, leaving <M t={'y = {a}x + {a + b}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Roots and the sign of x
+
+This one catches almost everyone: $`\sqrt{x^2} = |x|`$, which is $`-x`$ when $`x`$ is negative.
+
+<Callout type="example" title="Different asymptotes left and right">
+
+Find the horizontal asymptotes of $`f(x) = \dfrac{\sqrt{4x^2 + 1}}{x}`$.
+
+$`\sqrt{4x^2 + 1} = |x|\sqrt{4 + \frac{1}{x^2}}`$, so
+
+```math
+f(x) = \frac{|x|}{x}\sqrt{4 + \tfrac1{x^2}} \to
+\begin{cases} 1 \cdot 2 = 2 & x \to \infty, \\ (-1)\cdot 2 = -2 & x \to -\infty. \end{cases}
+```
+
+Two asymptotes: $`y = 2`$ on the right, $`y = -2`$ on the left.
+
+</Callout>
+
+<Callout type="example" title="∞ − ∞">
+
+$`\lim_{x\to\infty}\left(\sqrt{x^2 + x} - x\right)`$ is "$`\infty - \infty`$", another indeterminate form. Conjugate again:
+
+```math
+\sqrt{x^2 + x} - x = \frac{(x^2 + x) - x^2}{\sqrt{x^2 + x} + x} = \frac{x}{\sqrt{x^2 + x} + x} = \frac{1}{\sqrt{1 + \frac1x} + 1} \to \frac{1}{2}.
+```
+
+</Callout>
+
+<Exercise id="root-neg-inf" answer="-1/2" difficulty="hard"
+	mistakes={[{ answer: '1/2', why: 'For negative $x$, $\\sqrt{x^2}$ is $-x$, not $x$: the top is positive and the bottom negative.' }]}>
+
+Find $`\displaystyle\lim_{x\to-\infty}\frac{\sqrt{x^2 + 1}}{2x}`$.
+
+<Hint>
+
+For negative $`x`$, $`\sqrt{x^2} = |x| = -x`$.
+
+</Hint>
+
+<Solution>
+
+For $`x \lt 0`$, $`\sqrt{x^2 + 1} = -x\sqrt{1 + \frac1{x^2}}`$, so
+
+```math
+\frac{\sqrt{x^2 + 1}}{2x} = \frac{-x\sqrt{1 + \frac{1}{x^2}}}{2x} = -\frac12\sqrt{1 + \tfrac1{x^2}} \to -\frac12.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conj-infinity" params={{ c: { list: [6, 4, 8, 10, 12], value: 6 } }} answer="c/2" difficulty="hard"
+	mistakes={[{ answer: '0', why: '$\\infty - \\infty$ is indeterminate: both terms grow, and the question is how their difference behaves.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to\infty}\left(\sqrt{x^2 + {c}x} - x\right)`} />.
+
+<Steps>
+<Step answer="c*x" vars={['x']}>Multiply and divide by <M t={String.raw`\sqrt{x^2 + {c}x} + x`} />. What is the new top?</Step>
+<Step answer={2}>Divide top and bottom by $`x`$. What does the bottom approach?</Step>
+</Steps>
+
+<Hint>
+
+Multiply and divide by <M t={String.raw`\sqrt{x^2 + {c}x} + x`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt{x^2 + {c}x} - x = \frac{{c}x}{\sqrt{x^2 + {c}x} + x} = \frac{{c}}{\sqrt{1 + \frac{{c}}{x}} + 1} \to \frac{{c}}{2} = {c/2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Beyond polynomials: who wins the race?
+
+Outside polynomials, the pecking order is
+
+```math
+\ln x \;\ll\; x^p \;\ll\; e^x \qquad (\text{any } p \gt 0),
+```
+
+as $`x\to\infty`$, where $`f \ll g`$ means $`\frac{f}{g} \to 0`$. So $`x^{10}e^{-x} \to 0`$, however big $`x^{10}`$ gets first. [L'Hôpital's rule](/learn/calculus/lhopitals-rule) proves it.
+
+<FunctionPlot
+	fns={[{ fn: 'log(x)', label: 'ln x' }, { fn: 'sqrt(x)', label: '√x' }, { fn: 'x^2', label: 'x²' }, { fn: 'e^x', label: 'eˣ' }]}
+	bbox={[-0.5, 20, 6, -2]}
+	caption="The growth race. eˣ leaves everyone behind."
+/>
+
+<Callout type="engineering" title="Fully charged">
+
+A capacitor charging through a resistor has $`V(t) = V_0\left(1 - e^{-t/RC}\right)`$, with horizontal asymptote $`V_0`$. It never gets there, so engineers call it full after $`5RC`$, when it's within 1%. Checking a model's limits like this is also the fastest way to catch one that's wrong.
+
+</Callout>
+
+<Exercise id="terminal-velocity" params={{ V: { list: [50, 40, 60, 70], value: 50 }, k: { list: [0.2, 0.1, 0.5], value: 0.2 } }} answer="V" unit="m/s" difficulty="easy"
+	mistakes={[{ answer: '0', why: 'The exponential dies away, but it is subtracted from 1, so the bracket heads to 1.' }]}>
+
+A wind tunnel's fan is switched on, and $`t`$ seconds later the air in the test section moves at <M t={String.raw`v(t) = {V}\left(1 - e^{-{k}t}\right)`} /> m/s. What speed does it settle at, $`\lim_{t\to\infty} v(t)`$?
+
+<Hint>
+
+What happens to <M t={'e^{-{k}t}'} /> as $`t`$ grows?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`e^{-{k}t} \to 0`} />, so <M t={'v(t) \\to {V}(1 - 0) = {V}'} /> m/s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="growth-race" difficulty="medium">
+
+Which of these is largest for very large $`x`$?
+
+<Choice why="A huge power wins for a long while, but any exponential overtakes every power eventually.">$`x^{100}`$</Choice>
+<Choice correct>$`e^x`$</Choice>
+<Choice why="Logarithms grow slower than any power, whatever the constant in front.">$`1000\ln x`$</Choice>
+<Choice why="A big constant in front doesn't change who wins in the long run.">$`10^{6}x^{2}`$</Choice>
+
+<Hint>
+
+Exponentials beat every power eventually.
+
+</Hint>
+
+<Solution>
+
+$`e^x`$ beats any power, and powers beat logs. Though it takes $`e^x`$ until about $`x \approx 650`$ to pass $`x^{100}`$ for good. "Eventually" can be a long way off.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Blow-ups give vertical asymptotes. For fractions, find zeros of the bottom that don't cancel, then check signs.
+- Limits at $`\pm\infty`$ give horizontal asymptotes. Divide by the top power of the denominator and let the dominant terms decide.
+- $`\sqrt{x^2} = |x|`$, and $`\infty - \infty`$ needs a conjugate.
+- $`\ln x \ll x^p \ll e^x`$.
+
+Next, [continuity](/learn/calculus/continuity): the functions where substitution just works, and the Intermediate Value Theorem.

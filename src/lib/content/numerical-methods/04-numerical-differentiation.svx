@@ -1,0 +1,500 @@
+---
+title: Numerical Differentiation
+description: Derivatives from function values, and why a smaller step can make things worse.
+keywords: [numerical differentiation, finite differences, forward difference, central difference, second derivative, truncation error, rounding error, step size, Richardson extrapolation, automatic differentiation]
+minutes: 35
+section: Foundations
+prerequisites: [calculus/the-derivative, calculus/taylor-series, numerical-methods/floating-point-and-errors]
+warmup: ['calculus/the-derivative#def-at-point', 'calculus/taylor-series#taylor-exp-2', 'numerical-methods/floating-point-and-errors#kappa-minus-one']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import FiniteDiffStencil from '#lib/demos/numerical-methods/FiniteDiffStencil.svelte';
+	import FiniteDiffError from '#lib/demos/numerical-methods/FiniteDiffError.svelte';
+	import StencilWeights from '#lib/demos/numerical-methods/StencilWeights.svelte';
+</script>
+
+A weather balloon radios down its altitude every second. The ground station wants its climb rate, and no sensor measures that. You can evaluate a function, but not its derivative. The definition suggests the obvious fix:
+
+```math
+f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h} \quad\leadsto\quad f'(x) \approx \frac{f(x + h) - f(x)}{h} \text{ for small } h.
+```
+
+So how small? Try $`f(x) = e^x`$ at $`x = 1`$, where the answer is $`e = 2.718281828\ldots`$:
+
+| $`h`$ | $`\frac{f(1+h) - f(1)}{h}`$ | error |
+| --- | --- | --- |
+| $`10^{-1}`$ | 2.85884195487 | $`1.4 \times 10^{-1}`$ |
+| $`10^{-2}`$ | 2.73191865579 | $`1.4 \times 10^{-2}`$ |
+| $`10^{-4}`$ | 2.71841774708 | $`1.4 \times 10^{-4}`$ |
+| $`10^{-6}`$ | 2.71828318743 | $`1.4 \times 10^{-6}`$ |
+| $`10^{-8}`$ | 2.71828182186 | $`6.6 \times 10^{-9}`$ |
+| $`10^{-10}`$ | 2.71828337617 | $`1.5 \times 10^{-6}`$ |
+| $`10^{-12}`$ | 2.71871414270 | $`4.3 \times 10^{-4}`$ |
+
+The error falls until $`h \approx 10^{-8}`$, then climbs. Smaller $`h`$, worse answer. By the end of this lesson you'll know why, and how to beat it.
+
+## Finite-difference formulas
+
+A *finite difference* approximates a derivative with function values at nearby points.
+
+<Callout type="definition" title="First-derivative formulas">
+
+```math
+\begin{aligned}
+\text{forward:}\quad & f'(x) \approx \frac{f(x + h) - f(x)}{h} \\[4pt]
+\text{backward:}\quad & f'(x) \approx \frac{f(x) - f(x - h)}{h} \\[4pt]
+\text{central:}\quad & f'(x) \approx \frac{f(x + h) - f(x - h)}{2h}
+\end{aligned}
+```
+
+</Callout>
+
+All three are secant slopes. Drag the point and change $`h`$, and see which secant hugs the tangent best.
+
+<FiniteDiffStencil />
+
+## Truncation error
+
+Taylor tells you how good each one is:
+
+```math
+f(x + h) = f(x) + h f'(x) + \frac{h^2}{2} f''(x) + \frac{h^3}{6} f'''(x) + \cdots
+```
+
+Rearrange:
+
+```math
+\frac{f(x + h) - f(x)}{h} = f'(x) + \underbrace{\frac{h}{2} f''(x) + \cdots}_{\text{truncation error}}.
+```
+
+The *truncation error* is what you'd get wrong even with perfect arithmetic. Here it's about $`\frac{h}{2}f''(x)`$, proportional to $`h`$: the forward difference is *first-order*, $`O(h)`$.
+
+Expand $`f(x - h)`$ as well and subtract. The even powers cancel:
+
+```math
+\frac{f(x + h) - f(x - h)}{2h} = f'(x) + \frac{h^2}{6} f'''(x) + O(h^4).
+```
+
+The central difference is *second-order*. Halve $`h`$ and the error drops by 4, not 2.
+
+<Callout type="key">
+
+A method has *order* $`p`$ if its error behaves like $`C h^p`$: a straight line of slope $`p`$ on a log-log plot. Shrinking $`h`$ a hundredfold gains 2 digits at order 1 and 4 digits at order 2.
+
+</Callout>
+
+<Exercise id="forward-square" params={{ a: { min: 2, max: 6, value: 3 }, h: { list: [0.1, 0.2, 0.5], value: 0.1 } }} answer="2*a + h" difficulty="easy"
+	mistakes={[{ answer: '2*a', why: 'That is the exact derivative. The forward difference has a truncation error of about $h/2 \\cdot f\'\'$.' }]}>
+
+Estimate <M t={String.raw`f'({a})`} /> for $`f(x) = x^2`$ with the forward difference and <M t={String.raw`h = {h}`} />.
+
+<Hint>
+
+<M t={String.raw`f({a + h}) = {(a + h)^2}`} /> and <M t={String.raw`f({a}) = {a^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{(a + h)^2} - {a^2}}{{h}} = {2*a + h}`} />. The error is <M t={String.raw`{h} = \tfrac{1}{2}\,h\,f''({a})`} />, as Taylor predicts.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="central-square" params={{ a: { min: 2, max: 6, value: 3 }, h: { list: [0.1, 0.2, 0.5], value: 0.1 } }} answer="2*a" difficulty="easy"
+	mistakes={[{ answer: '2*a + h', why: 'That is the forward difference. The central one uses $f(x + h)$ and $f(x - h)$.' }, { answer: '4*a', why: 'The two points are $2h$ apart, so divide by $2h$, not $h$.' }]}>
+
+Use the central difference with <M t={String.raw`h = {h}`} /> to estimate <M t={String.raw`f'({a})`} /> for $`f(x) = x^2`$.
+
+<Hint>
+
+<M t={String.raw`f({a + h}) = {(a + h)^2}`} /> and <M t={String.raw`f({a - h}) = {(a - h)^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{(a + h)^2} - {(a - h)^2}}{{2*h}} = {2*a}`} />, exact. The error involves $`f'''`$, which is zero for a quadratic.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="central-ratio" params={{ k: { list: [2, 3, 4, 10], value: 2 } }} answer="k^2" difficulty="easy"
+	mistakes={[{ answer: 'k', why: 'That would be a first-order method. The central difference is second order.' }]}>
+
+A central-difference estimate has error $`8 \times 10^{-6}`$ with step $`h`$. By roughly what factor does the error shrink with <M t={String.raw`h/{k}`} />, ignoring rounding?
+
+<Hint>
+
+The error is proportional to $`h^2`$.
+
+</Hint>
+
+<Hint>
+
+What happens to $`h^2`$ when $`h`$ is divided by <P e="k" />?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}^2 = {k^2}`} />, so to about <M t={String.raw`{8/k^2} \times 10^{-6}`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+### Derivatives from data
+
+With measurements, the sampling rate fixes $`h`$. Use central differences inside the data and one-sided formulas at the ends.
+
+<Callout type="example" title="Velocity from position samples">
+
+A high-speed camera logs a javelin's height above its release point every 0.5 s:
+
+| $`t`$ (s) | 0 | 0.5 | 1.0 | 1.5 | 2.0 |
+| --- | --- | --- | --- | --- | --- |
+| $`y`$ (m) | 0 | 8.775 | 15.1 | 18.975 | 20.4 |
+
+Central at $`t = 1`$: $`\dfrac{18.975 - 8.775}{1.0} = 10.2`$ m/s, exactly right for $`y = 20t - 4.9t^2`$. Forward gives $`(18.975 - 15.1)/0.5 = 7.75`$ m/s. Badly off.
+
+</Callout>
+
+<FadedExample title="The javelin's velocity at t = 1.5 s">
+<Line>Neighbours: $`y(1.0) = 15.1`$ and $`y(2.0) = 20.4`$, so $`2h = 1.0`$ s.</Line>
+<Line answer="5.3" prompt="central difference (m/s) =">$`\dfrac{20.4 - 15.1}{1.0} = 5.3`$ m/s, exact for $`y = 20t - 4.9t^2`$.</Line>
+<Line answer="2.85" prompt="forward difference (m/s) =">$`\dfrac{20.4 - 18.975}{0.5} = 2.85`$ m/s, off by the curvature again.</Line>
+</FadedExample>
+
+<Exercise id="data-velocity" params={{ y1: { min: 3, max: 6, step: 0.1, value: 4.9 }, y2: { min: 14, max: 22, step: 0.1, value: 19.6 } }} where="y2 > 2*y1 + 2" answer="y2/2" unit="m/s" difficulty="easy"
+	mistakes={[{ answer: 'y2 - y1', why: 'That is a forward difference from $t = 1$. The central one spans $t = 0$ to $t = 2$.' }]}>
+
+A supercar launching from rest has covered $`0`$, <P e="y1" /> and <P e="y2" /> m at $`t = 0, 1, 2`$ s. Estimate its speed at $`t = 1`$ s with a central difference.
+
+<Hint>
+
+Here $`h = 1`$ s, so divide by $`2h = 2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`v(1) \approx \dfrac{{y2} - 0}{2 \times 1} = {y2/2}`} /> m/s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="battery-time-left" params={{ g: { min: 40, max: 70, value: 55 }, d1: { min: 5, max: 8, value: 7 }, d2: { min: 9, max: 11, value: 9 } }} answer="g/(d1 + d2)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: 'g/(2*(d1 + d2))', why: 'The two readings you use are 1 hour apart ($2h$), not half an hour.' }]}>
+
+A car's fuel gauge reads <P e="g + d1" />% at 14:00, <P e="g" />% at 14:30 and <P e="g - d2" />% at 15:00. Estimate the rate it's dropping at 14:30 with a central difference, then how many hours the <P e="g" />% left would last at that rate (to 2 decimal places).
+
+<Hint>
+
+$`h = 0.5`$ h, so the central difference divides by 1 h.
+
+</Hint>
+
+<Solution>
+
+Rate <M t={String.raw`\approx \dfrac{{g - d2} - {g + d1}}{2 \times 0.5} = {-(d1 + d2)}`} /> percentage points per hour. Time left <M t={String.raw`\approx {g}/{d1 + d2} \approx {g/(d1 + d2)}`} digits={2} /> hours. The gauge is dropping faster and faster, so a forward difference (<P e="2*d2" /> per hour) and a backward one (<P e="2*d1" /> per hour) would disagree.
+
+</Solution>
+
+</Exercise>
+
+## Second derivatives
+
+Add the expansions of $`f(x + h)`$ and $`f(x - h)`$ instead, and the odd terms cancel.
+
+<Callout type="definition" title="Central second difference">
+
+```math
+f''(x) \approx \frac{f(x + h) - 2f(x) + f(x - h)}{h^2}, \qquad \text{error } \frac{h^2}{12} f^{(4)}(x) + O(h^4).
+```
+
+</Callout>
+
+Remember the weights $`1, -2, 1`$. This is how the heat and wave equations get put on a grid, and it's where the tridiagonal matrices in the linear-systems lessons come from.
+
+<Exercise id="data-acceleration" params={{ y1: { min: 3, max: 6, step: 0.1, value: 4.9 }, y2: { min: 14, max: 22, step: 0.1, value: 19.6 } }} where="y2 > 2*y1 + 2" answer="y2 - 2*y1" unit="m/s²" difficulty="medium"
+	mistakes={[{ answer: '(y2 - 2*y1)/4', why: 'The denominator is $h^2$ with $h = 1$ s, the spacing between neighbouring samples.' }]}>
+
+A supercar launching from rest has covered $`0`$, <P e="y1" /> and <P e="y2" /> m at $`t = 0, 1, 2`$ s. Estimate its acceleration at $`t = 1`$ s with the central second difference.
+
+<Hint>
+
+Weights $`1, -2, 1`$, divided by $`h^2 = 1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`a \approx \dfrac{{y2} - 2({y1}) + 0}{1^2} = {y2 - 2*y1}`} /> m/s², about <P e="(y2 - 2*y1)/9.8" digits={1} /> g.
+
+</Solution>
+
+</Exercise>
+
+### Where the formulas come from
+
+Every finite-difference formula is the derivative of an interpolating polynomial. Differentiate the parabola through three neighbouring points and you get the central difference and the $`1, -2, 1`$ rule. More points, higher order, like this fourth-order *five-point* formula:
+
+```math
+f'(x) \approx \frac{-f(x + 2h) + 8f(x + h) - 8f(x - h) + f(x - 2h)}{12h}
+```
+
+<StencilWeights
+	rows={[
+		{ label: 'forward f′', w: { '0': -1, '1': 1 }, div: 'h' },
+		{ label: 'central f′', w: { '-1': -1, '1': 1 }, div: '2h' },
+		{ label: 'central f″', w: { '-1': 1, '0': -2, '1': 1 }, div: 'h²' },
+		{ label: 'five-point f′', w: { '-2': 1, '-1': -8, '1': 8, '2': -1 }, div: '12h' }
+	]}
+	alt="Four rows of five grid points, x minus 2h to x plus 2h. Forward difference for f prime: weights minus 1 at x and 1 at x plus h, divided by h. Central difference for f prime: minus 1 at x minus h and 1 at x plus h, divided by 2h. Central second difference: 1, minus 2, 1 at x minus h, x, x plus h, divided by h squared. Five-point formula for f prime: 1, minus 8, 0, 8, minus 1, divided by 12h."
+	caption="Each formula is a set of weights on nearby grid points. For any derivative the weights add up to 0."
+/>
+
+Or pick unknown weights and make the Taylor expansion match $`f'(x)`$ for as many terms as possible. Try it.
+
+<Exercise id="one-sided-coeff" answer={2} difficulty="hard"
+	mistakes={[{ answer: '1', why: 'That is the forward-difference weight. With a third point, the $h^2 f\'\'$ term must cancel too.' }]}>
+
+At the left end of your data you have only $`f(x)`$, $`f(x + h)`$, $`f(x + 2h)`$. Find the second-order formula
+
+```math
+f'(x) \approx \frac{a f(x) + b f(x + h) + c f(x + 2h)}{h}.
+```
+
+What is $`b`$?
+
+<Steps>
+<Step answer="-4c" vars={['c']}>Matching the $`h^2 f''`$ terms gives $`\tfrac{1}{2}b + 2c = 0`$. Write $`b`$ in terms of $`c`$.</Step>
+<Step answer={-0.5}>Matching the $`h f'`$ terms gives $`b + 2c = 1`$. What is $`c`$?</Step>
+</Steps>
+
+<StencilWeights
+	rows={[{ label: 'f′(x) ≈', w: { '0': 'a', '1': 'b', '2': 'c' }, div: 'h' }]}
+	from={0}
+	to={2}
+	alt="Three grid points x, x plus h and x plus 2h at the left end of the data, with unknown weights a, b and c, divided by h."
+	caption="A one-sided stencil: only points to the right of x are available."
+/>
+
+<Hint>
+
+Taylor-expand to $`h^2`$ and match the coefficients of $`f`$, $`hf'`$ and $`h^2 f''`$.
+
+</Hint>
+
+<Hint>
+
+You need $`a + b + c = 0`$, $`b + 2c = 1`$ and $`\tfrac{1}{2}b + 2c = 0`$.
+
+</Hint>
+
+<Solution>
+
+From $`\frac{b}{2} + 2c = 0`$, $`b = -4c`$. Then $`-4c + 2c = 1`$ gives $`c = -\tfrac{1}{2}`$, $`b = 2`$, $`a = -\tfrac{3}{2}`$:
+
+```math
+f'(x) \approx \frac{-3f(x) + 4f(x + h) - f(x + 2h)}{2h}.
+```
+
+</Solution>
+
+</Exercise>
+
+## Rounding error: the other side of the V
+
+Now the mystery. For tiny $`h`$, $`f(x + h)`$ and $`f(x)`$ are nearly equal, and subtracting them is the [cancellation](/learn/numerical-methods/floating-point-and-errors) from lesson one. Each carries an absolute error of about $`\varepsilon \lvert f(x)\rvert`$, and dividing by $`h`$ blows it up:
+
+```math
+\text{rounding error} \approx \frac{2\varepsilon\lvert f(x)\rvert}{h}.
+```
+
+For the forward difference the total is roughly
+
+```math
+E(h) \approx \underbrace{\frac{M}{2}\,h}_{\text{truncation}} + \underbrace{\frac{2\varepsilon F}{h}}_{\text{rounding}},
+\qquad M \approx \lvert f''\rvert,\ F \approx \lvert f\rvert.
+```
+
+One term falls with $`h`$, the other rises. Minimise:
+
+```math
+h^* = 2\sqrt{\frac{\varepsilon F}{M}} \approx \sqrt{\varepsilon} \approx 10^{-8}, \qquad E(h^*) \approx 2\sqrt{\varepsilon F M} \approx 10^{-8}.
+```
+
+A forward difference gets you about 8 digits out of 16, however clever you are with $`h`$. The central difference does better: $`h^* \sim \varepsilon^{1/3} \approx 6 \times 10^{-6}`$, error around $`\varepsilon^{2/3} \approx 10^{-11}`$. Higher order buys a larger best step and a smaller best error.
+
+On the plot, the right arm of each V is truncation (slope = order), the left arm is rounding (slope −1). Switch to single precision and watch the bottom rise to around $`10^{-4}`$.
+
+<FiniteDiffError />
+
+<Exercise id="optimal-h" params={{ c: { min: 1, max: 9, value: 2 }, k: { list: [16, 14, 12], value: 16 } }} answer="sqrt(2*c*10^(-k))" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 'sqrt(c*10^(-k))', why: 'Check the factor: setting $1/2 - c\\varepsilon/h^2 = 0$ gives $h^2 = 2c\\varepsilon$.' }]}>
+
+A forward difference's total error is modelled as <M t={String.raw`E(h) = \dfrac{h}{2} + \dfrac{{c} \times 10^{-{k}}}{h}`} />. Find the $`h^*`$ that minimises it.
+
+<Hint>
+
+Solve <M t={String.raw`\frac{1}{2} - \frac{{c}\times 10^{-{k}}}{h^2} = 0`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h^2 = {2*c} \times 10^{-{k}}`} />, so $`h^* \approx `$ <P e="sqrt(2*c*10^(-k))" />, and there $`E(h^*) = h^*`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="best-step-choice" difficulty="medium">
+
+You need $`f'(x)`$ in double precision, with $`f`$, $`f''`$ and $`f'''`$ all about 1. Which choice is most accurate?
+
+<Choice why="Smaller isn't better: rounding error grows like ε/h, here about 0.2.">Forward difference with $`h = 10^{-15}`$</Choice>
+<Choice why="The best a forward difference can do, about 8 digits. A second-order formula does better.">Forward difference with $`h = 10^{-8}`$</Choice>
+<Choice correct why="Order 2 lets the best step be larger, so rounding hurts less: about 1e-11.">Central difference with $`h = 10^{-5}`$</Choice>
+<Choice why="Far below the central difference's best step: rounding error ε/h is about 1e-4.">Central difference with $`h = 10^{-12}`$</Choice>
+
+<Hint>
+
+Estimate $`h/2 + 2\varepsilon/h`$ for forward and $`h^2/6 + \varepsilon/h`$ for central, with $`\varepsilon \approx 10^{-16}`$.
+
+</Hint>
+
+<Solution>
+
+- Forward, $`h = 10^{-15}`$: rounding $`\approx 2 \times 10^{-1}`$.
+- Forward, $`h = 10^{-8}`$: about $`10^{-8}`$.
+- Central, $`h = 10^{-5}`$: about $`10^{-11}`$. Best.
+- Central, $`h = 10^{-12}`$: rounding $`\approx 10^{-4}`$.
+
+</Solution>
+
+</Exercise>
+
+### Noisy data is much worse
+
+With real measurements, "rounding error" becomes sensor noise $`\delta`$, perhaps $`10^{-3}`$ instead of $`10^{-16}`$. Differentiation amplifies noise; it's ill-conditioned. Integration, happily, averages noise away.
+
+<Exercise id="noise-amplification" params={{ d: { list: [0.01, 0.005, 0.02, 0.001], value: 0.01 }, h: { list: [0.001, 0.002, 0.01], value: 0.001 } }} answer="d/h" difficulty="medium"
+	mistakes={[{ answer: 'd/(2*h)', why: 'Worst case, the two samples err in opposite directions, so the numerator is $2\\delta$.' }]}>
+
+A position sensor has errors up to <M t={String.raw`\delta = {d}`} /> m and samples every <M t={String.raw`h = {h}`} /> s. In the worst case, how large is the noise-induced error in a central-difference velocity, in m/s?
+
+<Hint>
+
+Worst case: one sample is $`+\delta`$ off, the other $`-\delta`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{\delta - (-\delta)}{2h} = \dfrac{{d}}{{h}} = {d/h}`} /> m/s. Sampling faster makes it worse, so smooth the signal first.
+
+</Solution>
+
+</Exercise>
+
+## Richardson extrapolation
+
+If you know how the error depends on $`h`$, you can cancel it. The central difference has $`D(h) = f'(x) + c h^2 + O(h^4)`$, so
+
+```math
+D(h) \approx f' + ch^2, \qquad D(h/2) \approx f' + \tfrac{1}{4}ch^2.
+```
+
+Eliminate $`c`$:
+
+<Callout type="definition" title="Richardson extrapolation (for an O(h²) method)">
+
+```math
+f'(x) \approx \frac{4D(h/2) - D(h)}{3},
+```
+
+with error $`O(h^4)`$. In general, for a method of order $`p`$: $`\dfrac{2^p D(h/2) - D(h)}{2^p - 1}`$.
+
+</Callout>
+
+Two mediocre answers, one good one. You'll see this trick again in integration and in adaptive ODE solvers.
+
+<Exercise id="richardson" answer={0.99999979} tol={0.00000005} difficulty="medium"
+	mistakes={[{ answer: '2*1.0004167188 - 1.0016675002', why: 'Those weights cancel an $O(h)$ error. The central difference is $O(h^2)$, so use $2^2 = 4$.' }]}>
+
+For $`f(x) = e^x`$ at $`x = 0`$ (exact derivative 1), central differences give $`D(0.1) = 1.0016675002`$ and $`D(0.05) = 1.0004167188`$. Apply Richardson extrapolation and give the result to 8 decimal places.
+
+<Hint>
+
+Compute $`(4 \times 1.0004167188 - 1.0016675002)/3`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{4.0016668752 - 1.0016675002}{3} = \frac{2.9999993750}{3} = 0.99999979.
+```
+
+Error down from $`4.2 \times 10^{-4}`$ to $`2.1 \times 10^{-7}`$, with no new function evaluations.
+
+</Solution>
+
+</Exercise>
+
+## Beyond finite differences
+
+<Callout type="engineering" title="How neural networks get their gradients">
+
+PyTorch and JAX don't use finite differences. *Automatic differentiation* applies the chain rule to every operation in the program, giving derivatives exact to rounding with no step size at all. Finite differences survive as the way to test those gradients: compare with a central difference at $`h \approx 10^{-5}`$ and expect 6–10 matching digits.
+
+</Callout>
+
+<Exercise id="reproduce-v" difficulty="hard">
+
+Reproduce the V: for $`f(x) = \sin x`$ at $`x = 1`$, compute the forward, central and five-point errors for $`h = 10^{-1}, 10^{-1.5}, \ldots, 10^{-15}`$ and plot them on log-log axes. Do the slopes and minima match the theory?
+
+<Hint>
+
+```python
+import numpy as np, matplotlib.pyplot as plt
+h = 10.0 ** -np.arange(1, 15.5, 0.5)
+x = 1.0
+fwd = (np.sin(x + h) - np.sin(x)) / h
+```
+
+</Hint>
+
+<Solution>
+
+```python
+import numpy as np, matplotlib.pyplot as plt
+f, df, x = np.sin, np.cos, 1.0
+h = 10.0 ** -np.arange(1, 15.5, 0.5)
+fwd  = (f(x+h) - f(x)) / h
+cen  = (f(x+h) - f(x-h)) / (2*h)
+five = (-f(x+2*h) + 8*f(x+h) - 8*f(x-h) + f(x-2*h)) / (12*h)
+for d, lab in [(fwd, "forward"), (cen, "central"), (five, "five-point")]:
+    plt.loglog(h, abs(d - df(x)), "o-", label=lab)
+plt.xlabel("h"); plt.ylabel("error"); plt.legend(); plt.show()
+```
+
+Right-arm slopes 1, 2 and 4. Minima near $`h \approx 10^{-8}, 10^{-5}, 10^{-3}`$ with errors around $`10^{-8}, 10^{-11}, 10^{-13}`$, matching $`h^* \sim \varepsilon^{1/(p+1)}`$ and $`E^* \sim \varepsilon^{p/(p+1)}`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Forward differences are $`O(h)`$, central differences $`O(h^2)`$, and $`1, -2, 1`$ over $`h^2`$ gives $`f''`$. Truncation error shrinks with $`h`$, rounding error grows like $`\varepsilon/h`$, so there's a best step: about $`10^{-8}`$ forward, $`10^{-5}`$ central. Differentiation amplifies noise. For gradients of code, use automatic differentiation.
+
+Integration is the opposite: robust and forgiving. Next: [numerical integration](/learn/numerical-methods/numerical-integration).

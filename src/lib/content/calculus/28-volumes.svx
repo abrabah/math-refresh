@@ -1,0 +1,471 @@
+---
+title: Volumes by Slicing, Discs, Washers and Shells
+description: Slice a solid into thin pieces you can measure, then add them up.
+keywords: [volume, slicing, cross-section, disc method, washer method, shell method, solid of revolution, Cavalieri, cone, sphere, torus, tank]
+minutes: 45
+section: Applications of integrals
+prerequisites: [calculus/area-between-curves, calculus/fundamental-theorem]
+warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/area-between-curves#abc-x-x2', 'calculus/area-between-curves#abc-horizontal']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SolidOfRevolution3D from '#lib/demos/calculus/SolidOfRevolution3D.svelte';
+	import SquareCrossSectionsOnDisc from '#lib/demos/calculus/SquareCrossSectionsOnDisc.svelte';
+	import RegionAboutLineY1 from '#lib/demos/calculus/RegionAboutLineY1.svelte';
+	import ShellUnrolled from '#lib/demos/calculus/ShellUnrolled.svelte';
+	import TorusFromDisc from '#lib/demos/calculus/TorusFromDisc.svelte';
+</script>
+
+A water tower's tank is a bowl: a parabola spun round a vertical axis. How many cubic metres does it hold when the water is 4 m deep?
+
+Shapes made by spinning a flat region round an axis are *solids of revolution*. Their volumes come from the trick we used for areas: cut into thin pieces you can measure, then add them up.
+
+## Volume by slicing
+
+Slice a loaf into pieces of thickness $`\Delta x`$. A slice whose face has area $`A(x)`$ holds about $`A(x)\,\Delta x`$. Add them all and let $`\Delta x\to 0`$:
+
+<Callout type="definition" title="Volume by cross-sections">
+
+If a solid lies between $`x = a`$ and $`x = b`$, and its cross-section perpendicular to the $`x`$-axis at $`x`$ has area $`A(x)`$, then
+
+```math
+V = \int_a^b A(x)\,dx.
+```
+
+</Callout>
+
+That's the whole theory. The rest of the lesson is finding $`A(x)`$.
+
+<Callout type="example" title="A square pyramid">
+
+The Great Pyramid of Giza has a square base of side 230 m and height 147 m. Put the apex at $`x = 0`$ and measure downwards. By similar triangles the cross-section at depth $`x`$ is a square of side $`230\,\frac{x}{147}`$, so
+
+```math
+V = \int_0^{147}\frac{230^2}{147^2}x^2\,dx = \frac{230^2}{147^2}\cdot\frac{147^3}{3} = \frac{230^2\cdot 147}{3} \approx 2.59\times10^6\ \text{m}^3.
+```
+
+The same steps prove $`V = \frac13(\text{base area})(\text{height})`$ for every pyramid and cone.
+
+</Callout>
+
+A consequence, known as Cavalieri's principle: two solids of the same height with equal cross-sections at every level have equal volumes. A tilted stack of coins holds as much metal as a straight one. Same $`A(x)`$, same integral.
+
+<Exercise id="vol-cross-squares" answer="128/3" difficulty="medium"
+	mistakes={[{ answer: '32/3', why: 'The side of the square is the full width of the base, $2\\sqrt{4 - x^2}$, not half of it.' }]}>
+
+A solid has the disc $`x^2 + y^2 \le 4`$ as its base. Every cross-section perpendicular to the $`x`$-axis is a square with one side across the base. Find its volume.
+
+<SquareCrossSectionsOnDisc />
+
+<Hint>
+
+At $`x`$, the base runs from $`y = -\sqrt{4 - x^2}`$ to $`\sqrt{4 - x^2}`$, and that's the square's side.
+
+</Hint>
+
+<Hint>
+
+$`A(x) = 4(4 - x^2)`$ for $`-2 \le x \le 2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \int_{-2}^{2}4(4 - x^2)\,dx = 4\Big[4x - \frac{x^3}{3}\Big]_{-2}^{2} = 4\left(\frac{16}{3} + \frac{16}{3}\right) = \frac{128}{3} \approx 42.7.
+```
+
+</Solution>
+
+</Exercise>
+
+## The disc method
+
+Spin the region under $`y = f(x)`$, $`a \le x \le b`$, round the $`x`$-axis. Each cross-section is a *disc* of radius $`f(x)`$ and area $`\pi f(x)^2`$.
+
+<Callout type="theorem" title="Disc method (rotation about the x-axis)">
+
+```math
+V = \int_a^b\pi\,\big[f(x)\big]^2\,dx = \int_a^b\pi\,(\text{radius})^2\,dx.
+```
+
+</Callout>
+
+In Discs mode the demo spins the region under $`y = \sqrt x`$ round the $`x`$-axis. Drag the sweep angle to build the solid and move the red slice: its volume, $`\pi(\sqrt x)^2\Delta x`$, is the integrand.
+
+<SolidOfRevolution3D />
+
+<Callout type="example" title="The paraboloid from the demo">
+
+```math
+V = \int_0^4\pi(\sqrt x)^2\,dx = \pi\int_0^4 x\,dx = \pi\cdot\frac{16}{2} = 8\pi \approx 25.1.
+```
+
+</Callout>
+
+<FadedExample title="Spin y = x, 0 ≤ x ≤ 3, round the x-axis">
+<Line>Each slice is a disc centred on the axis.</Line>
+<Line answer="x" prompt="radius at x =">Its radius is the height of the curve, $`x`$.</Line>
+<Line answer="9pi" prompt="V =">$`V = \int_0^3 \pi x^2\,dx = \pi\cdot\frac{27}{3} = 9\pi`$, a cone.</Line>
+</FadedExample>
+
+<Callout type="example" title="The volume of a sphere">
+
+Spin the semicircle $`y = \sqrt{r^2 - x^2}`$, $`-r \le x \le r`$:
+
+```math
+V = \int_{-r}^{r}\pi(r^2 - x^2)\,dx = \pi\Big[r^2x - \frac{x^3}{3}\Big]_{-r}^{r} = \pi\left(\frac{2r^3}{3} + \frac{2r^3}{3}\right) = \frac43\pi r^3.
+```
+
+Archimedes needed a brilliant balancing argument for this. You needed three lines.
+
+</Callout>
+
+<Exercise id="vol-disc-x2" params={{ b: { min: 1, max: 3, value: 1 } }} answer="pi*b^5/5" difficulty="easy"
+	mistakes={[{ answer: 'pi*b^3/3', why: 'The disc area is $\\pi(\\text{radius})^2$: square the radius $x^2$ before integrating.' }]}>
+
+The region under $`y = x^2`$, <M t={String.raw`0 \le x \le {b}`} />, is rotated about the $`x`$-axis. Find the volume.
+
+<Hint>
+
+The radius is $`x^2`$, so each disc has area $`\pi x^4`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V = \int_0^{{b}}\pi(x^2)^2\,dx = \pi\int_0^{{b}}x^4\,dx = \frac{{b^5}}{5}\pi.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vol-cone" answer="pi*r^2*h/3" vars={['r', 'h']} difficulty="medium"
+	mistakes={[{ answer: 'pi*r^2*h', why: 'That is the whole cylinder. The disc radius shrinks to 0 at the tip.' }]}>
+
+Derive the volume of a cone with base radius $`r`$ and height $`h`$ by rotating $`y = \frac{r}{h}x`$, $`0 \le x \le h`$, about the $`x`$-axis. Give your answer in terms of `r` and `h`.
+
+<Hint>
+
+The disc at $`x`$ has radius $`\frac{r}{h}x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \int_0^h\pi\frac{r^2}{h^2}x^2\,dx = \pi\frac{r^2}{h^2}\cdot\frac{h^3}{3} = \frac13\pi r^2h.
+```
+
+A third of the matching cylinder.
+
+</Solution>
+
+</Exercise>
+
+## The washer method
+
+If the region sits between two curves, $`g(x) \le y \le f(x)`$, away from the axis, each slice is a disc with a hole: a *washer*.
+
+<Callout type="theorem" title="Washer method">
+
+```math
+V = \int_a^b\pi\Big(\big[R(x)\big]^2 - \big[r(x)\big]^2\Big)\,dx,
+```
+
+where $`R(x)`$ is the outer radius and $`r(x)`$ the inner radius.
+
+</Callout>
+
+The classic slip is $`\pi(R - r)^2`$. That's a disc whose radius is the gap, not a ring. Subtract areas: $`\pi R^2 - \pi r^2`$.
+
+In Washers mode, the demo spins the region between $`y = \frac{x}{2}`$ and $`y = \sqrt x`$, which meet at 0 and 4. The inside is a cone, the outside a paraboloid:
+
+```math
+V = \int_0^4\pi\left(x - \frac{x^2}{4}\right)dx = \pi\left(8 - \frac{16}{3}\right) = \frac{8\pi}{3}.
+```
+
+<Exercise id="vol-washer" answer="2*pi/15" difficulty="medium"
+	mistakes={[{ answer: 'pi/30', why: 'You used $\\pi(R - r)^2$. A washer is a big disc minus a small one: $\\pi R^2 - \\pi r^2$.' }]}>
+
+The region between $`y = x`$ and $`y = x^2`$ ($`0 \le x \le 1`$) is rotated about the $`x`$-axis. Find the volume.
+
+<Hint>
+
+$`R = x`$ and $`r = x^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \int_0^1\pi\big(x^2 - x^4\big)\,dx = \pi\left(\frac13 - \frac15\right) = \frac{2\pi}{15}.
+```
+
+</Solution>
+
+</Exercise>
+
+### Rotating about other lines
+
+About the line $`y = k`$, radii are distances to that line, $`\lvert y - k\rvert`$. About a vertical axis, slice horizontally and integrate in $`y`$.
+
+<Exercise id="vol-other-axis" answer="16*pi/15" difficulty="hard"
+	mistakes={[{ answer: '8*pi/5', why: 'Those radii are measured from the $x$-axis. Measure them from the axis of rotation, $y = 1$.' }]}>
+
+The region between $`y = x^2`$ and $`y = 1`$ is rotated about the line $`y = 1`$. Find the volume.
+
+<RegionAboutLineY1 />
+
+<Hint>
+
+The region touches the axis, so the slices are solid discs, of radius $`1 - x^2`$ for $`-1 \le x \le 1`$.
+
+</Hint>
+
+<Hint>
+
+$`(1 - x^2)^2 = 1 - 2x^2 + x^4`$.
+
+</Hint>
+
+<Steps>
+<Step answer="1 - x^2" vars={['x']}>What is the radius of the disc at $`x`$, for $`-1 \le x \le 1`$?</Step>
+<Step answer="16/15">What is $`\int_{-1}^{1}(1 - x^2)^2\,dx`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+V = \int_{-1}^{1}\pi(1 - x^2)^2\,dx = 2\pi\int_0^1(1 - 2x^2 + x^4)\,dx = 2\pi\left(1 - \frac23 + \frac15\right) = 2\pi\cdot\frac{8}{15} = \frac{16\pi}{15}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vol-tank" params={{ d: { min: 2, max: 6, value: 4 } }} answer="pi*d^2/2" unit="m³" difficulty="medium"
+	mistakes={[{ answer: 'pi*d^3/3', why: 'At height $y$ the radius is $x = \\sqrt y$, not $y$.' }]}>
+
+The water tower's bowl is $`y = x^2`$ (metres) rotated about the $`y`$-axis. How much water does it hold when the water is <P e="d" /> m deep? Give an exact answer or three significant figures.
+
+<Hint>
+
+At height $`y`$ the water surface is a disc of radius $`\sqrt y`$.
+
+</Hint>
+
+<Solution>
+
+Each horizontal slice has area $`\pi y`$:
+
+<M t={String.raw`V = \int_0^{{d}}\pi y\,dy = \pi\cdot\frac{{d^2}}{2} = {d^2/2}\pi \approx {pi*d^2/2}\ \text{m}^3,`} digits={1} display />
+
+about <P e="round(pi*d^2/2)*1000" /> litres.
+
+</Solution>
+
+</Exercise>
+
+## The shell method
+
+Now spin the region under $`y = 2x - x^2`$ ($`0 \le x \le 2`$) round the $`y`$-axis. Horizontal slices would mean solving for $`x`$ with the quadratic formula, two branches, washers. Ugly.
+
+Instead, take a thin vertical strip at distance $`x`$ from the axis, height $`f(x)`$, width $`\Delta x`$. Spun round, it sweeps out a *cylindrical shell*, a tin can with no ends. Slit it and flatten it and you have a thin sheet, $`2\pi x`$ long, $`f(x)`$ high, $`\Delta x`$ thick.
+
+<ShellUnrolled />
+
+<Callout type="theorem" title="Shell method (rotation about the y-axis)">
+
+```math
+V = \int_a^b 2\pi x\,f(x)\,dx = \int_a^b 2\pi\,(\text{radius})(\text{height})\,dx.
+```
+
+</Callout>
+
+In Shells mode, move the shell radius: the red cylinder is one shell.
+
+<Callout type="example" title="Shells for y = 2x − x²">
+
+```math
+V = \int_0^2 2\pi x\,(2x - x^2)\,dx = 2\pi\int_0^2(2x^2 - x^3)\,dx = 2\pi\left(\frac{16}{3} - 4\right) = \frac{8\pi}{3}.
+```
+
+No square roots anywhere.
+
+</Callout>
+
+<Exercise id="vol-shell" params={{ b: { min: 1, max: 3, value: 1 } }} answer="pi*b^4/2" difficulty="medium"
+	mistakes={[{ answer: 'pi*b^5/5', why: 'That is the disc integral, which spins the region round the $x$-axis.' }]}>
+
+The region under $`y = x^2`$, <M t={String.raw`0 \le x \le {b}`} />, is rotated about the $`y`$-axis. Use shells to find the volume.
+
+<Hint>
+
+Radius $`x`$, height $`x^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V = \int_0^{{b}} 2\pi x\cdot x^2\,dx = 2\pi\cdot\frac{{b^4}}{4} = \frac{{b^4}}{2}\pi.`} display />
+
+The region on the other side of the curve gives <M t={String.raw`\pi\int_0^{{b^2}} y\,dy = \frac{{b^4}}{2}\pi`} /> too. Together they make a cylinder of radius <P e="b" /> and height <P e="b^2" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vol-rugby-ball" params={{ a: { min: 13, max: 16, value: 15 }, w: { min: 8, max: 11, value: 10 } }} answer="4*pi*a*w^2/3" unit="cm³" difficulty="medium"
+	mistakes={[{ answer: '4*pi*a^2*w/3', why: 'That spins the ellipse round its short axis. Here the discs are stacked along the long axis, with radius $y$.' }]}>
+
+Model a rugby ball as the ellipse <M t={String.raw`\dfrac{x^2}{{a}^2} + \dfrac{y^2}{{w}^2} \le 1`} /> (in cm) spun round its long axis, the $`x`$-axis. Use discs to find its volume. Give an exact answer or three significant figures.
+
+<Hint>
+
+The radius at $`x`$ is <M t={String.raw`y = {w}\sqrt{1 - x^2/{a^2}}`} />, so the disc area is <M t={String.raw`{w^2}\pi\left(1 - \frac{x^2}{{a^2}}\right)`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V = \int_{-{a}}^{{a}}{w^2}\pi\left(1 - \frac{x^2}{{a^2}}\right)dx = {w^2}\pi\Big[x - \frac{x^3}{{3*a^2}}\Big]_{-{a}}^{{a}} = {w^2}\pi\cdot\frac{{4*a}}{3} \approx {4*pi*a*w^2/3} \text{ cm}^3.`} digits={0} display />
+
+About <P e="4*pi*a*w^2/3000" digits={1} /> litres. In general a spun ellipse gives $`\frac43\pi ab^2`$, a sphere stretched along one axis.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vol-choose-method" difficulty="easy">
+
+The region under $`y = \sin x`$, $`0 \le x \le \pi`$, is rotated about the $`y`$-axis. Which method gives the simplest integral?
+
+<Choice correct>Shells: $`\displaystyle\int_0^{\pi}2\pi x\sin x\,dx`$</Choice>
+<Choice why="Discs in $x$ are slices across the $x$-axis: that integral spins the region round the wrong axis.">Discs in $`x`$: $`\displaystyle\int_0^{\pi}\pi\sin^2 x\,dx`$</Choice>
+<Choice why="It works, but you must invert $\sin$ on two branches. Shells avoid solving for $x$ at all.">Washers in $`y`$, using $`x = \arcsin y`$ and $`x = \pi - \arcsin y`$</Choice>
+<Choice why="Any region spun round an axis has a volume; the only question is which slices make it easy.">Volume can't be computed for this region</Choice>
+
+<Hint>
+
+Which options are about the wrong axis, or need $`x`$ as a function of $`y`$?
+
+</Hint>
+
+<Solution>
+
+Shells: radius $`x`$, height $`\sin x`$, and $`\int_0^\pi 2\pi x\sin x\,dx = 2\pi^2`$ by one [integration by parts](/learn/calculus/integration-by-parts). Washers work but drag in arcsines. The disc integral is about the wrong axis.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="key" title="Discs/washers or shells?">
+
+| Slices are… | relative to the axis | Integrand | Variable |
+| --- | --- | --- | --- |
+| Discs / washers | **perpendicular** | $`\pi(R^2 - r^2)`$ | along the axis |
+| Shells | **parallel** | $`2\pi(\text{radius})(\text{height})`$ | across the axis |
+
+Use whichever lets you write radius and height without inverting a function. If one gives a nasty integral, try the other.
+
+</Callout>
+
+<Callout type="engineering">
+
+CT and MRI scanners measure a tumour's volume by outlining it on each slice, multiplying each area by the slice thickness and adding up. That's a Riemann sum for $`\int A(x)\,dx`$, done for real.
+
+</Callout>
+
+<Exercise id="vol-ct-scan" answer={3.8} unit="cm³" difficulty="easy"
+	mistakes={[{ answer: 7.6, why: 'That adds areas. Each slice is a slab 0.5 cm thick, so multiply by the thickness.' }]}>
+
+A CT scan cuts through a tumour in slices 0.5 cm apart. The outlined areas on successive slices are 1.2, 2.0, 2.4, 1.6 and 0.4 cm². Estimate the tumour's volume by treating each slice as a 0.5 cm-thick slab.
+
+<Hint>
+
+Volume ≈ (sum of areas) × thickness.
+
+</Hint>
+
+<Solution>
+
+```math
+V \approx 0.5\,(1.2 + 2.0 + 2.4 + 1.6 + 0.4) = 0.5 \times 7.6 = 3.8 \text{ cm}^3.
+```
+
+A Riemann sum for $`\int A(x)\,dx`$. Thinner slices give a better estimate, and a higher radiation dose.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vol-torus" answer="6*pi^2" difficulty="hard">
+
+A doughnut (torus) is made by rotating the disc $`(x - 3)^2 + y^2 \le 1`$ about the $`y`$-axis. Find its volume. Give an exact answer or three significant figures.
+
+<TorusFromDisc />
+
+<Hint>
+
+Shells: at radius $`x`$, $`2 \le x \le 4`$, the strip has height $`2\sqrt{1 - (x - 3)^2}`$.
+
+</Hint>
+
+<Hint>
+
+With $`u = x - 3`$, the $`u\sqrt{1 - u^2}`$ part is odd and the rest is a half-disc.
+
+</Hint>
+
+<Steps>
+<Step answer="2*sqrt(1 - (x - 3)^2)" vars={['x']} domain={[2.1, 3.9]}>A vertical strip at radius $`x`$ ($`2 \le x \le 4`$) cuts the disc. What is its height?</Step>
+<Step answer="pi/2">With $`u = x - 3`$, what is $`\int_{-1}^{1}\sqrt{1 - u^2}\,du`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+V = \int_2^4 2\pi x\cdot 2\sqrt{1 - (x - 3)^2}\,dx = 4\pi\int_{-1}^{1}(u + 3)\sqrt{1 - u^2}\,du.
+```
+
+The odd term vanishes, and $`\int_{-1}^{1}\sqrt{1 - u^2}\,du = \frac\pi2`$, so
+
+```math
+V = 4\pi\cdot 3\cdot\frac\pi2 = 6\pi^2 \approx 59.2.
+```
+
+In general $`2\pi^2Rr^2 = (2\pi R)(\pi r^2)`$: the disc's area times the distance its centre travels (Pappus's theorem).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vol-sphere-self" difficulty="medium">
+
+Use shells to rederive the volume of a sphere of radius $`r`$, by rotating the right half of the disc $`x^2 + y^2 \le r^2`$ about the $`y`$-axis.
+
+<Hint>
+
+A strip at radius $`x`$ has height $`2\sqrt{r^2 - x^2}`$; then put $`u = r^2 - x^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \int_0^r 2\pi x\cdot 2\sqrt{r^2 - x^2}\,dx.
+```
+
+With $`u = r^2 - x^2`$, $`du = -2x\,dx`$: $`V = 2\pi\int_0^{r^2}u^{1/2}\,du = 2\pi\cdot\frac23(r^2)^{3/2} = \frac43\pi r^3`$. ✓
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Volume is $`\int A(x)\,dx`$; the only work is finding $`A(x)`$. Slices across the axis give discs, $`\pi R^2`$, or washers, $`\pi(R^2 - r^2)`$: subtract areas, not radii. Strips along the axis give shells, $`2\pi(\text{radius})(\text{height})`$. For other axes, measure radii to that axis.
+
+Next, [arc length and surface area](/learn/calculus/arc-length-and-surface-area): the length of a curve and the area of a curved skin.

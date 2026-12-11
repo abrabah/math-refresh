@@ -1,0 +1,597 @@
+---
+title: Mixed Problems
+description: Harder problems that each need tools from two or more Foundations lessons, with no label saying which.
+keywords: [mixed problems, practice, review, interleaving, problem solving, exponential equations, logarithms, quadratics, trigonometry, series]
+minutes: 60
+section: Mixed problems
+prerequisites: [foundations/logarithms, foundations/quadratic-equations, foundations/sequences-and-summation]
+warmup: ['foundations/quadratic-equations#factor-solve', 'foundations/logarithms#solve-log-eq', 'foundations/sequences-and-summation#geo-term']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, P, M, Steps, Step } from '#components';
+	import SolarPanelDiagonal from '#lib/demos/foundations/SolarPanelDiagonal.svelte';
+</script>
+
+At the end of a lesson you know which tool to reach for, because it's the one you just learned. Real problems don't come labelled. Each one below needs ideas from at least two lessons, and part of the work is spotting which.
+
+Give each a proper go before opening a hint. The hints point at a strategy, not the answer.
+
+## Equations in disguise
+
+<Exercise id="mix-1" type="set" params={{ p: { min: 0, max: 2, value: 1 }, q: { min: 1, max: 4, value: 2 } }} where="q > p" answer={['p', 'q']} difficulty="medium" builds={['foundations/exponential-functions', 'foundations/exponents-and-roots', 'foundations/quadratic-equations']}>
+
+Solve <M t={String.raw`4^x - {2^p + 2^q} \cdot 2^x + {2^(p + q)} = 0`} />. Enter all solutions separated by commas.
+
+<Hint>
+
+Write $`4^x`$ as a power of 2.
+
+</Hint>
+
+<Hint>
+
+Substitute $`u = 2^x`$ and look at what kind of equation you get.
+
+</Hint>
+
+<Solution>
+
+$`4^x = (2^2)^x = (2^x)^2`$, so with $`u = 2^x`$:
+
+<M t={String.raw`u^2 - {2^p + 2^q}u + {2^(p + q)} = 0 \;\Longrightarrow\; (u - {2^p})(u - {2^q}) = 0 \;\Longrightarrow\; u = {2^p} \text{ or } u = {2^q}.`} display />
+
+<M t={String.raw`2^x = {2^p}`} /> gives <M t={'x = {p}'} />, and <M t={String.raw`2^x = {2^q}`} /> gives <M t={'x = {q}'} />.
+
+</Solution>
+
+<Steps>
+<Step answer="u^2" vars={['u']}>With $`u = 2^x`$, what does $`4^x`$ become?</Step>
+<Step type="set" answer={['2^p', '2^q']}>Solve the resulting quadratic. What are the two values of $`u`$?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-2" params={{ a: { min: 20000, max: 50000, step: 5000, value: 30000 }, g: { min: 2, max: 8, value: 4 } }} answer="a*((1 + g/100)^10 - 1)/(g/100)" tol={0.001} unit="€" difficulty="medium"
+	mistakes={[
+		{ answer: 'a*(1 + g/100)^10', why: 'That is the sales of a single year, not the total over ten years.' },
+		{ answer: 'a*((1 + g/100)^11 - 1)/(g/100)', why: 'That adds up 11 years. Count the terms: the first year has no growth factor yet.' }
+	]}
+	builds={['foundations/fractions-decimals-percentages', 'foundations/sequences-and-summation']}>
+
+A small vineyard sells €<P e="a" money /> of wine in its first year, and its sales grow by <P e="g" /> % every year. How much does it sell in total over its first 10 years? Round to the nearest cent.
+
+<Hint>
+
+Turn the <P e="g" /> % growth into a multiplier and write down the first three years' sales.
+
+</Hint>
+
+<Hint>
+
+You are adding the terms of a geometric sequence.
+
+</Hint>
+
+<Solution>
+
+The yearly sales are <M t={String.raw`{a}, {a} \cdot {1 + g/100}, {a} \cdot {1 + g/100}^2, \dots`} />, a geometric sequence with <M t={'a = {a}'} /> and <M t={'r = {1 + g/100}'} />. The sum of 10 terms is
+
+<M t={String.raw`S_{10} = {a} \cdot \frac{{1 + g/100}^{10} - 1}{{1 + g/100} - 1} \approx {a*((1 + g/100)^10 - 1)/(g/100)}.`} digits={2} display />
+
+About €<P e="a*((1 + g/100)^10 - 1)/(g/100) - 10*a" money /> more than ten years at the first year's level.
+
+</Solution>
+
+<Steps>
+<Step answer="1 + g/100">What does each year's sales get multiplied by?</Step>
+<Step answer="((1 + g/100)^10 - 1)/(g/100)">The total is the first year's sales times $`1 + r + r^2 + \dots + r^9`$. What is that sum of ten powers?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-3" params={{ k: { min: 2, max: 5, value: 3 }, b: { list: [2, 3, 4], value: 2 } }} answer="(e^(x - k) + 1)/b"
+	mistakes={[{ answer: '(e^(x - k) - 1)/b', why: 'Check the sign when you undo the $-1$ inside the logarithm.' }]}
+	difficulty="medium" builds={['foundations/composition-and-inverse-functions', 'foundations/logarithms', 'foundations/linear-equations-and-inequalities']}>
+
+Find the inverse of <M t={String.raw`f(x) = {k} + \ln({b}x - 1)`} />, for <M t={String.raw`x > \frac{1}{b}`} />.
+
+<Hint>
+
+Write $`y = f(x)`$ and solve for $`x`$, peeling off the outermost operation first.
+
+</Hint>
+
+<Hint>
+
+Once the logarithm is alone on one side, exponentiate both sides.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{aligned} y &= {k} + \ln({b}x - 1) \\ y - {k} &= \ln({b}x - 1) \\ e^{y - {k}} &= {b}x - 1 \\ x &= \frac{e^{y - {k}} + 1}{b}. \end{aligned}`} display />
+
+Swap the names: <M t={String.raw`f^{-1}(x) = \dfrac{e^{x - {k}} + 1}{b}`} />.
+
+</Solution>
+
+<Steps>
+<Step answer="e^(y - k)" vars={['y']}>Write $`y = f(x)`$. What does <M t={'{b}x - 1'} /> equal, in terms of $`y`$?</Step>
+<Step answer="(e^(y - k) + 1)/b" vars={['y']}>Now solve for $`x`$ in terms of $`y`$.</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-4" answer={2} unit="m" difficulty="hard" builds={['foundations/systems-of-equations', 'foundations/quadratic-equations', 'foundations/functions']}>
+
+The cross-section of a skate bowl is a parabola $`y = ax^2 + bx + c`$, with $`x`$ and $`y`$ in metres. A laser survey finds the points $`(1, 2)`$, $`(2, 3)`$ and $`(3, 6)`$ on it. How high above the reference level is the bottom of the bowl, in metres?
+
+<Hint>
+
+Each point gives one equation in $`a`$, $`b`$ and $`c`$.
+
+</Hint>
+
+<Hint>
+
+Subtract the equations in pairs to get rid of $`c`$ first.
+
+</Hint>
+
+<Hint>
+
+With the formula in hand, complete the square.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+a + b + c &= 2 \\
+4a + 2b + c &= 3 \\
+9a + 3b + c &= 6
+\end{aligned}
+```
+
+Subtracting consecutive equations: $`3a + b = 1`$ and $`5a + b = 3`$, so $`2a = 2`$, $`a = 1`$, $`b = -2`$, and $`c = 3`$. Then
+
+```math
+y = x^2 - 2x + 3 = (x - 1)^2 + 2,
+```
+
+which is smallest at $`x = 1`$, where $`y = 2`$. The bottom is 2 m up, and the surveyor happened to hit it.
+
+</Solution>
+
+<Steps>
+<Step answer={1}>Eliminate $`c`$, then $`b`$. What is $`a`$?</Step>
+<Step answer="x^2 - 2x + 3" vars={['x']}>What is the parabola's equation, $`y = \dots`$?</Step>
+<Step answer={1} unit="m">At which $`x`$ is the bottom of the bowl?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-5" type="set" answer="pi/6, 5*pi/6" difficulty="hard" builds={['foundations/trig-identities-and-equations', 'foundations/quadratic-equations', 'foundations/unit-circle-and-trig-functions']}>
+
+Solve $`2\cos^2 x = 3\sin x`$ for $`0 \le x < 2\pi`$. Enter all solutions separated by commas.
+
+<Hint>
+
+Rewrite everything in terms of one trig function.
+
+</Hint>
+
+<Hint>
+
+You get a quadratic in $`\sin x`$. Check each root against the range of sine.
+
+</Hint>
+
+<Solution>
+
+Use $`\cos^2 x = 1 - \sin^2 x`$ and let $`s = \sin x`$:
+
+```math
+2(1 - s^2) = 3s \;\Longrightarrow\; 2s^2 + 3s - 2 = 0 \;\Longrightarrow\; (2s - 1)(s + 2) = 0.
+```
+
+$`s = -2`$ is impossible, since $`-1 \le \sin x \le 1`$. So $`\sin x = \frac12`$, giving $`x = \frac{\pi}{6}`$ or $`x = \frac{5\pi}{6}`$.
+
+</Solution>
+
+<Steps>
+<Step type="set" answer="1/2, -2">Write the equation as a quadratic in $`s = \sin x`$. What are its two roots?</Step>
+<Step answer="1/2">Which of those can $`\sin x`$ actually equal?</Step>
+</Steps>
+
+</Exercise>
+
+## Models of real things
+
+<Exercise id="mix-6" answer={0.6516} tol={0.002} unit="s" difficulty="hard"
+	mistakes={[{ answer: 0.1352, why: 'You solved for the gap $12 - V$ being 9 V. The voltage rises towards 12, so the exponential term is what is still missing.' }]}
+	builds={['foundations/exponents-and-roots', 'foundations/exponential-functions', 'foundations/logarithms']}>
+
+A 12 V battery charges a 47 μF capacitor through a 10 kΩ resistor. The capacitor voltage is $`V(t) = 12\left(1 - e^{-t/\tau}\right)`$, where the time constant is $`\tau = RC`$ (in seconds when $`R`$ is in ohms and $`C`$ in farads). How long does it take to reach 9 V? Give the answer in seconds to 3 significant figures.
+
+<Hint>
+
+Convert the prefixes first: μ is $`10^{-6}`$ and k is $`10^3`$.
+
+</Hint>
+
+<Hint>
+
+Get the exponential on its own, then take the natural log.
+
+</Hint>
+
+<Solution>
+
+$`\tau = (10 \times 10^3)(47 \times 10^{-6}) = 0.47`$ s. Then
+
+```math
+9 = 12\left(1 - e^{-t/0.47}\right) \;\Longrightarrow\; e^{-t/0.47} = \frac14 \;\Longrightarrow\; t = 0.47 \ln 4 \approx 0.652 \text{ s}.
+```
+
+Reaching three quarters of the supply always takes $`\tau \ln 4 \approx 1.39\,\tau`$, whatever the components.
+
+</Solution>
+
+<Steps>
+<Step answer={0.47} unit="s">What is the time constant $`\tau = RC`$?</Step>
+<Step answer="1/4">At 9 V, what is the value of $`e^{-t/\tau}`$?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-7" answer={22.62} tol={0.002} unit="°" difficulty="hard"
+	mistakes={[{ answer: 67.38, why: 'That is the angle the diagonal makes with the short side.' }]}
+	builds={['foundations/right-triangle-trigonometry', 'foundations/quadratic-equations']}>
+
+A rectangular solar panel has a diagonal of 13 dm, and its long side is 7 dm longer than its short side. What angle does the diagonal make with the long side? Give the answer in degrees to 2 decimal places.
+
+<SolarPanelDiagonal />
+
+<Hint>
+
+Call the short side $`x`$ and use Pythagoras to get an equation for it.
+
+</Hint>
+
+<Hint>
+
+Only one root of that equation makes sense as a length. Then pick the trig ratio that uses the two sides you know.
+
+</Hint>
+
+<Solution>
+
+```math
+x^2 + (x + 7)^2 = 13^2 \;\Longrightarrow\; 2x^2 + 14x - 120 = 0 \;\Longrightarrow\; x^2 + 7x - 60 = 0 \;\Longrightarrow\; (x + 12)(x - 5) = 0.
+```
+
+So the sides are 5 dm and 12 dm. The angle $`\theta`$ with the long side has the short side opposite it:
+
+```math
+\theta = \arctan\frac{5}{12} \approx 22.62^\circ.
+```
+
+</Solution>
+
+<Steps>
+<Step answer={5} unit="dm">How long is the short side?</Step>
+<Step answer={12} unit="dm">And the long side?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-8" answer={19} unit="days" difficulty="hard"
+	mistakes={[
+		{ answer: 18, why: 'After 18 days the total is still under a million. You need the first whole day past your bound.' },
+		{ answer: 20, why: 'That is when a single day brings in a million newcomers. The question asks about the running total.' }
+	]}
+	builds={['foundations/sequences-and-summation', 'foundations/logarithms', 'foundations/linear-equations-and-inequalities']}>
+
+An online challenge spreads fast: 3 people take part on day 1, 6 new people on day 2, 12 on day 3, doubling every day. On which day does the total number of participants first exceed one million?
+
+<Hint>
+
+Write the total after $`n`$ days as a formula in $`n`$.
+
+</Hint>
+
+<Hint>
+
+Set up an inequality, isolate the power, and use a logarithm to bring $`n`$ down.
+
+</Hint>
+
+<Solution>
+
+The daily numbers form a geometric sequence with ratio 2, so after $`n`$ days $`S_n = 3(2^n - 1)`$ people. We need
+
+```math
+3(2^n - 1) > 10^6 \;\Longrightarrow\; 2^n > 333\,334.3 \;\Longrightarrow\; n > \frac{\ln 333\,334.3}{\ln 2} \approx 18.35.
+```
+
+So day 19. Check: after 18 days 786,429 people have taken part, after 19 days 1,572,861. On day 19 alone 786,432 join, which is why real chains run out of people within weeks.
+
+</Solution>
+
+<Steps>
+<Step answer="3(2^n - 1)" vars={['n']}>What is the total number of participants after $`n`$ days?</Step>
+<Step answer={18.35} tol={0.002}>For which $`n`$ (not necessarily whole) is that total exactly $`10^6`$? Two decimals.</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-9" difficulty="hard" builds={['foundations/polynomials-and-rational-functions', 'foundations/composition-and-inverse-functions']}>
+
+Let $`f(x) = \dfrac{2x + 1}{x - 3}`$. Which asymptotes does the graph of $`f^{-1}`$ have?
+
+<Choice why="Those are the asymptotes of $f$ itself. Reflecting in $y = x$ changes them.">Vertical $`x = 3`$, horizontal $`y = 2`$</Choice>
+<Choice correct why="Reflecting in $y = x$ turns a vertical asymptote into a horizontal one and vice versa.">Vertical $`x = 2`$, horizontal $`y = 3`$</Choice>
+<Choice why="$x = -1/2$ is where $f$ crosses the $x$-axis, a zero, not an asymptote.">Vertical $`x = -\frac12`$, horizontal $`y = 3`$</Choice>
+<Choice why="$-1/3$ is $f(0)$, the $y$-intercept, and $x = 3$ belongs to $f$, not its inverse.">Vertical $`x = 3`$, horizontal $`y = -\frac13`$</Choice>
+
+<Hint>
+
+First find the asymptotes of $`f`$ itself.
+
+</Hint>
+
+<Hint>
+
+The graph of an inverse is the mirror image in $`y = x`$. What happens to a vertical line under that reflection?
+
+</Hint>
+
+<Solution>
+
+$`f`$ has a vertical asymptote $`x = 3`$ and, from the leading coefficients, a horizontal asymptote $`y = 2`$. Reflecting in $`y = x`$ swaps them: $`f^{-1}`$ has vertical $`x = 2`$ and horizontal $`y = 3`$.
+
+Check algebraically: solving $`y = \frac{2x + 1}{x - 3}`$ for $`x`$ gives $`f^{-1}(x) = \frac{3x + 1}{x - 2}`$.
+
+</Solution>
+
+<Steps>
+<Step answer={3}>Where is the vertical asymptote of $`f`$ itself? Give the $`x`$-value.</Step>
+<Step answer={2}>And its horizontal asymptote? Give the $`y`$-value.</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-10" answer="1/600" tol={0.002} unit="s" difficulty="hard"
+	mistakes={[{ answer: '1/200', why: 'That is the peak of $\\sin(100\\pi t)$ alone. The cosine part shifts the combined peak.' }]}
+	builds={['foundations/trig-identities-and-equations', 'foundations/unit-circle-and-trig-functions', 'foundations/right-triangle-trigonometry']}>
+
+Two 50 Hz signals, $`\sin(100\pi t)`$ and $`\sqrt3\cos(100\pi t)`$ volts, are added. At what first positive time $`t`$ does the combined voltage reach its peak?
+
+<Hint>
+
+Write $`\sin\theta + \sqrt3\cos\theta`$ as a single sine wave $`R\sin(\theta + \varphi)`$.
+
+</Hint>
+
+<Hint>
+
+$`R`$ and $`\varphi`$ come from a right triangle with legs 1 and $`\sqrt3`$. Then ask where sine is largest.
+
+</Hint>
+
+<Solution>
+
+$`R = \sqrt{1^2 + (\sqrt3)^2} = 2`$ and $`\tan\varphi = \sqrt3`$, so $`\varphi = \frac{\pi}{3}`$:
+
+```math
+\sin(100\pi t) + \sqrt3\cos(100\pi t) = 2\sin\left(100\pi t + \frac{\pi}{3}\right).
+```
+
+The peak of 2 V comes first when $`100\pi t + \frac{\pi}{3} = \frac{\pi}{2}`$, so $`100\pi t = \frac{\pi}{6}`$ and $`t = \frac{1}{600}`$ s, about 1.67 ms.
+
+</Solution>
+
+<Steps>
+<Step answer={2}>Writing the sum as $`R\sin(100\pi t + \varphi)`$, what is $`R`$?</Step>
+<Step answer="pi/3">What is $`\varphi`$, in radians?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-13" params={{ h: { min: 370, max: 460, value: 408 } }} answer="sqrt((6371 + h)^2 - 6371^2)" tol={0.002} unit="km" difficulty="medium"
+	mistakes={[{ answer: 'sqrt((6371 + h)^2 + 6371^2)', why: 'You added the squares. Which side of the right triangle is the hypotenuse?' }]}
+	builds={['foundations/right-triangle-trigonometry', 'foundations/exponents-and-roots', 'foundations/algebraic-expressions']}>
+
+Schools can talk to the International Space Station by amateur radio (the ARISS programme), but only while the station is above their horizon. The ISS orbits about <P e="h" /> km up. Taking Earth's radius as 6,371 km, how far away in a straight line is the station when it sits exactly on a school's horizon? Give the answer to the nearest km.
+
+<Hint>
+
+The line of sight to the horizon just touches the Earth, so it meets the radius there at a right angle.
+
+</Hint>
+
+<Hint>
+
+The hypotenuse runs from Earth's centre to the station. A difference of two squares saves some arithmetic.
+
+</Hint>
+
+<Solution>
+
+The right triangle has hypotenuse <M t={'6371 + {h} = {6371 + h}'} /> km and one leg 6,371 km (the radius to the horizon point). The line of sight $`d`$ is the other leg:
+
+<M t={String.raw`d = \sqrt{{6371 + h}^2 - 6371^2} = \sqrt{({6371 + h} - 6371)({6371 + h} + 6371)} = \sqrt{{h} \cdot {12742 + h}} \approx {sqrt((6371 + h)^2 - 6371^2)} \text{ km}.`} digits={0} display />
+
+At the start of a pass the station is over 2,000 km away, roughly the distance from London to Athens.
+
+</Solution>
+
+<Steps>
+<Step answer="6371 + h" unit="km">How long is the hypotenuse, from Earth's centre to the station?</Step>
+<Step answer="(6371 + h)^2 - 6371^2" unit="km²">What is $`d^2`$?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-14" answer="800/3" tol={0.002} unit="mg" difficulty="hard"
+	mistakes={[
+		{ answer: 400, why: 'That treats 12 hours as one half-life. How many 6-hour periods pass between feeds?' },
+		{ answer: '200/3', why: 'That is the level just before a feed, at the trough.' }
+	]}
+	builds={['foundations/exponential-functions', 'foundations/sequences-and-summation']}>
+
+A lab feeds a cell culture 200 mg of glucose every 12 hours. The cells use it up so that the glucose in the dish halves every 6 hours. After many days, how much glucose is in the dish just after a feed? Give the answer in mg to 1 decimal place.
+
+<Hint>
+
+How much of one feed is left when the next one arrives, 12 hours later?
+
+</Hint>
+
+<Hint>
+
+Just after the $`n`$th feed, the dish holds that feed plus what remains of every earlier one. Add them up.
+
+</Hint>
+
+<Solution>
+
+12 hours is two half-lives, so a quarter of each feed survives to the next one. Just after a feed the dish holds
+
+```math
+200 + 200 \cdot \tfrac14 + 200 \cdot \left(\tfrac14\right)^2 + \cdots \;\longrightarrow\; \frac{200}{1 - \frac14} \approx 266.7 \text{ mg}.
+```
+
+The level settles at a peak of 266.7 mg and a trough of 66.7 mg.
+
+</Solution>
+
+<Steps>
+<Step answer="1/4">What fraction of one feed is still in the dish when the next feed arrives?</Step>
+<Step answer={250} unit="mg">How much glucose is in the dish just after the second feed?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-15" answer={11} difficulty="hard"
+	mistakes={[
+		{ answer: 10, why: 'Fret 10 is still short of 300 mm. You need the first whole fret past your bound.' },
+		{ answer: 14, why: 'You made the vibrating length less than 300 mm. The question asks for the distance from the nut.' }
+	]}
+	builds={['foundations/exponents-and-roots', 'foundations/logarithms', 'foundations/linear-equations-and-inequalities']}>
+
+On a guitar with a 650 mm scale, the vibrating string length when pressing fret $`n`$ is $`650 \cdot 2^{-n/12}`$ mm, so each fret raises the note by one semitone. Which is the first fret more than 300 mm from the nut?
+
+<Hint>
+
+The distance from the nut to fret $`n`$ is the full scale minus the vibrating length.
+
+</Hint>
+
+<Hint>
+
+Isolate the power of 2, then take logs. Watch the inequality sign when you divide by a negative number.
+
+</Hint>
+
+<Solution>
+
+```math
+650\left(1 - 2^{-n/12}\right) > 300 \;\Longrightarrow\; 2^{-n/12} < \frac{350}{650} \;\Longrightarrow\; \frac{n}{12} > \log_2 \frac{650}{350} \approx 0.893.
+```
+
+So $`n > 10.72`$, and the answer is fret 11. Check: fret 10 sits at 285.2 mm and fret 11 at 305.7 mm. The 12th fret is exactly halfway, at 325 mm: half the string, double the frequency, one octave up.
+
+</Solution>
+
+<Steps>
+<Step answer="650(1 - 2^(-n/12))" vars={['n']} unit="mm">How far is fret $`n`$ from the nut?</Step>
+<Step answer={10.72} tol={0.002}>For which $`n`$ (not necessarily whole) is that distance exactly 300 mm? Two decimals.</Step>
+</Steps>
+
+</Exercise>
+
+## Putting it all together
+
+<Exercise id="mix-11" type="set" answer="0, ln(2)" difficulty="hard" builds={['foundations/polynomials-and-rational-functions', 'foundations/exponential-functions', 'foundations/logarithms']}>
+
+Solve $`e^{3x} - 2e^{2x} - e^x + 2 = 0`$. Enter all solutions separated by commas (you may type `ln(2)`).
+
+<Hint>
+
+A substitution turns this into a polynomial equation.
+
+</Hint>
+
+<Hint>
+
+Group the four terms in pairs, or guess a small root and use the factor theorem.
+
+</Hint>
+
+<Hint>
+
+Not every root of the polynomial can be a value of $`e^x`$.
+
+</Hint>
+
+<Solution>
+
+With $`u = e^x`$:
+
+```math
+u^3 - 2u^2 - u + 2 = u^2(u - 2) - (u - 2) = (u - 2)(u - 1)(u + 1) = 0.
+```
+
+$`e^x = -1`$ has no solution, since $`e^x > 0`$. $`e^x = 1`$ gives $`x = 0`$ and $`e^x = 2`$ gives $`x = \ln 2`$.
+
+</Solution>
+
+<Steps>
+<Step answer="u^3 - 2u^2 - u + 2" vars={['u']}>Substitute $`u = e^x`$. What polynomial in $`u`$ must be zero?</Step>
+<Step type="set" answer="2, 1, -1">What are its roots?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="mix-12" difficulty="hard" builds={['foundations/numbers-and-arithmetic', 'foundations/logarithms', 'foundations/exponents-and-roots']}>
+
+Show that $`\log_2 3`$ is irrational.
+
+<Hint>
+
+Suppose it is a fraction $`\frac{p}{q}`$ of positive whole numbers, and aim for a contradiction.
+
+</Hint>
+
+<Hint>
+
+Undo the logarithm, then raise both sides to the power $`q`$. Look at even and odd.
+
+</Hint>
+
+<Solution>
+
+Since $`3 > 1`$, $`\log_2 3 > 0`$. Suppose $`\log_2 3 = \frac{p}{q}`$ with $`p, q`$ positive integers. Then
+
+```math
+2^{p/q} = 3 \;\Longrightarrow\; 2^p = 3^q.
+```
+
+The left side is even (as $`p \ge 1`$) and the right side is a product of odd numbers, so odd. They can't be equal, so no such fraction exists.
+
+</Solution>
+
+<Steps>
+<Step answer="q" vars={['p', 'q']}>If $`\log_2 3 = \frac{p}{q}`$, then $`2^p = 3^n`$. What is $`n`$, in terms of $`p`$ and $`q`$?</Step>
+<Step type="text" answer={['even']}>For a whole number $`p \ge 1`$, is $`2^p`$ even or odd?</Step>
+</Steps>
+
+</Exercise>
+
+## What to remember
+
+Before computing, ask what the problem is really made of: a quadratic hiding in $`2^x`$ or $`\sin x`$, a geometric series behind a percentage, a log to bring down an exponent. After a substitution, check every root against what the original quantity can actually be.

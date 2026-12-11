@@ -1,0 +1,560 @@
+---
+title: Taylor Series
+description: How your calculator really computes sin x, and how wrong it can be.
+keywords: [Taylor series, Maclaurin series, Taylor polynomial, remainder, Taylor's theorem, Lagrange remainder, binomial series, small-angle approximation, e^x series, sin series, Euler's formula]
+minutes: 45
+section: Sequences & series
+prerequisites: [calculus/power-series, calculus/linear-approximation, calculus/higher-derivatives]
+warmup: ['calculus/power-series#coeff-4-x', 'calculus/linear-approximation#la-linearise-sqrt', 'calculus/higher-derivatives#exp-second']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SeriesTaylorExplorer from '#lib/demos/calculus/SeriesTaylorExplorer.svelte';
+</script>
+
+Type 0.5 and press `sin`. Instantly: $`0.479425538604203`$. The chip can only add, subtract, multiply and divide, and there's no tiny circle in there to measure. So how does it know?
+
+This polynomial nearly does the job:
+
+```math
+\sin x \approx x - \frac{x^3}{6} + \frac{x^5}{120}.
+```
+
+At $`x = 0.5`$ it gives $`0.5 - 0.0208333 + 0.0002604 = 0.4794271`$: five decimals from a handful of multiplications. More terms, more digits. The question is where $`1, -\frac16, \frac{1}{120}`$ come from, and the answer works for nearly every function you know.
+
+## From tangent lines to Taylor polynomials
+
+You've taken the first step already. Near $`a`$, the tangent line is the [linear approximation](/learn/calculus/linear-approximation):
+
+```math
+f(x) \approx f(a) + f'(a)(x - a).
+```
+
+It matches the value and slope of $`f`$ at $`a`$, but it can't bend. So add a quadratic term to match the second derivative too, then a cubic for the third, and so on.
+
+Which coefficients? Take $`p(x) = c_0 + c_1(x-a) + c_2(x-a)^2 + c_3(x-a)^3 + \cdots`$, differentiate repeatedly, and set $`x = a`$ so every $`(x - a)`$ term vanishes:
+
+```math
+\begin{aligned}
+p(a) &= c_0, \\
+p'(a) &= c_1, \\
+p''(a) &= 2c_2, \\
+p'''(a) &= 3\cdot 2\, c_3, \\
+p^{(k)}(a) &= k!\, c_k.
+\end{aligned}
+```
+
+To match $`f^{(k)}(a)`$, choose $`c_k = \dfrac{f^{(k)}(a)}{k!}`$. That's the whole trick.
+
+<Callout type="definition" title="Taylor polynomial and Taylor series">
+
+Let $`f`$ have derivatives of all orders at $`a`$. The *Taylor polynomial of degree $`n`$* of $`f`$ at $`a`$ is
+
+```math
+T_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \cdots + \frac{f^{(n)}(a)}{n!}(x - a)^n.
+```
+
+Letting $`n \to \infty`$ gives the *Taylor series* of $`f`$ at $`a`$. When $`a = 0`$, both are called *Maclaurin* polynomials and series.
+
+</Callout>
+
+Here $`f^{(k)}`$ is the $`k`$-th derivative, $`f^{(0)} = f`$ and $`0! = 1`$. And if $`f`$ equals any power series near $`a`$, it must be this one. Last lesson's tricks were producing Taylor series all along.
+
+Play first. With $`\sin x`$ at $`a = 0`$, each extra degree widens the region where red hugs blue. Then try $`\ln(1 + x)`$: however high you go, the fit stops at $`-1`$ and $`1`$.
+
+<SeriesTaylorExplorer />
+
+## The classic Maclaurin series
+
+<Callout type="example" title="The exponential function">
+
+$`f(x) = e^x`$ is its own derivative, so $`f^{(k)}(0) = e^0 = 1`$ for every $`k`$, and $`c_k = \frac{1}{k!}`$:
+
+```math
+e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \cdots
+```
+
+$`R = \infty`$, and at $`x = 1`$ you get a fast route to $`e = 1 + 1 + \frac12 + \frac16 + \frac{1}{24} + \cdots = 2.71828\ldots`$
+
+</Callout>
+
+<FadedExample title="Maclaurin T₂ of e²ˣ">
+<Line>$`f(x) = e^{2x}`$, so $`f(0) = 1`$, $`f'(0) = 2`$ and $`f''(0) = 4`$.</Line>
+<Line answer="2" prompt="c₂ = f''(0)/2! =">$`c_2 = \frac{4}{2!} = 2`$.</Line>
+<Line answer="1 + 2x + 2x^2" vars={['x']} prompt="T₂(x) =">$`T_2(x) = 1 + 2x + 2x^2`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Sine and cosine">
+
+The derivatives of $`\sin x`$ cycle $`\sin, \cos, -\sin, -\cos, \sin, \ldots`$, which at 0 are $`0, 1, 0, -1, 0, 1, \ldots`$ Only odd powers survive, with alternating signs:
+
+```math
+\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \cdots = \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n+1}}{(2n+1)!}.
+```
+
+There's the calculator polynomial: $`3! = 6`$ and $`5! = 120`$. Differentiate term by term for cosine:
+
+```math
+\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \cdots = \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n}}{(2n)!}.
+```
+
+Odd function, odd powers; even function, even powers. Both have $`R = \infty`$.
+
+</Callout>
+
+<Callout type="example" title="A Taylor series not centred at 0">
+
+Find the Taylor series of $`\ln x`$ at $`a = 1`$. There's no Maclaurin series, since $`\ln 0`$ is undefined.
+
+| $`k`$ | $`f^{(k)}(x)`$ | $`f^{(k)}(1)`$ | $`c_k = f^{(k)}(1)/k!`$ |
+| --- | --- | --- | --- |
+| 0 | $`\ln x`$ | 0 | 0 |
+| 1 | $`x^{-1}`$ | 1 | 1 |
+| 2 | $`-x^{-2}`$ | $`-1`$ | $`-\frac12`$ |
+| 3 | $`2x^{-3}`$ | 2 | $`\frac13`$ |
+| 4 | $`-6x^{-4}`$ | $`-6`$ | $`-\frac14`$ |
+
+The pattern is $`c_k = \frac{(-1)^{k+1}}{k}`$ for $`k \ge 1`$:
+
+```math
+\ln x = (x - 1) - \frac{(x-1)^2}{2} + \frac{(x-1)^3}{3} - \cdots, \qquad 0 < x \le 2.
+```
+
+It's the $`\ln(1 + u)`$ series with $`u = x - 1`$, as it has to be.
+
+</Callout>
+
+<Exercise id="taylor-exp-2" answer="1 + x + x^2/2" difficulty="easy"
+	mistakes={[{ answer: '1 + x + x^2', why: 'The coefficient is $f\'\'(0)$ divided by $2!$.' }]}>
+
+Write the Maclaurin polynomial $`T_2(x)`$ of $`e^x`$.
+
+<Hint>
+
+Use $`T_2(x) = f(0) + f'(0)\,x + \dfrac{f''(0)}{2!}x^2`$.
+
+</Hint>
+
+<Hint>
+
+Every derivative of $`e^x`$ is $`e^x`$, which is 1 at $`x = 0`$.
+
+</Hint>
+
+<Solution>
+
+$`T_2(x) = 1 + x + \dfrac{x^2}{2}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="taylor-cos-4" answer="1 - x^2/2 + x^4/24" difficulty="easy"
+	mistakes={[{ answer: '1 + x^2/2 + x^4/24', why: 'The signs alternate: $\\cos\'\'(0) = -1$.' }]}>
+
+Write the Maclaurin polynomial $`T_4(x)`$ of $`\cos x`$.
+
+<Hint>
+
+The even-power terms up to $`x^4`$: $`1 - \frac{x^2}{2!} + \frac{x^4}{4!}`$.
+
+</Hint>
+
+<Solution>
+
+$`T_4(x) = 1 - \dfrac{x^2}{2} + \dfrac{x^4}{24}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="taylor-sqrt-4" params={{ s: { min: 2, max: 6, value: 2 } }} answer="s + (x - s^2)/(2*s) - (x - s^2)^2/(8*s^3)" difficulty="medium"
+	mistakes={[{ answer: 's + (x - s^2)/(2*s) - (x - s^2)^2/(4*s^3)', why: 'The $(x - a)^2$ coefficient is $f\'\'(a)$ divided by $2!$.' }]}>
+
+Find the Taylor polynomial $`T_2(x)`$ of $`f(x) = \sqrt x`$ centred at <M t={String.raw`a = {s^2}`} />.
+
+<Hint>
+
+$`f'(x) = \frac12 x^{-1/2}`$ and $`f''(x) = -\frac14 x^{-3/2}`$. Evaluate at <P e="s^2" />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`f({s^2}) = {s}`} />, <M t={String.raw`f'({s^2}) = \frac1{{2*s}}`} />, <M t={String.raw`f''({s^2}) = -\frac{1}{{4*s^3}}`} />, and remember to divide by $`2!`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T_2(x) = {s} + \frac1{{2*s}}(x - {s^2}) - \frac{1/{4*s^3}}{2}(x - {s^2})^2 = {s} + \frac{x - {s^2}}{{2*s}} - \frac{(x-{s^2})^2}{{8*s^3}}.`} display />
+
+Check: <M t={String.raw`T_2({s^2 + 0.1}) \approx {s + 0.1/(2*s) - 0.01/(8*s^3)}`} digits={6} />, and <M t={String.raw`\sqrt{{s^2 + 0.1}} \approx {sqrt(s^2 + 0.1)}`} digits={6} />.
+
+</Solution>
+
+</Exercise>
+
+## A table to remember
+
+Learn these by heart, intervals included. Nearly every other series is built from them.
+
+| Function | Maclaurin series | Valid for |
+| --- | --- | --- |
+| $`\dfrac{1}{1-x}`$ | $`1 + x + x^2 + x^3 + \cdots`$ | $`\lvert x\rvert < 1`$ |
+| $`e^x`$ | $`1 + x + \dfrac{x^2}{2!} + \dfrac{x^3}{3!} + \cdots`$ | all $`x`$ |
+| $`\sin x`$ | $`x - \dfrac{x^3}{3!} + \dfrac{x^5}{5!} - \cdots`$ | all $`x`$ |
+| $`\cos x`$ | $`1 - \dfrac{x^2}{2!} + \dfrac{x^4}{4!} - \cdots`$ | all $`x`$ |
+| $`\ln(1+x)`$ | $`x - \dfrac{x^2}{2} + \dfrac{x^3}{3} - \cdots`$ | $`-1 < x \le 1`$ |
+| $`\arctan x`$ | $`x - \dfrac{x^3}{3} + \dfrac{x^5}{5} - \cdots`$ | $`-1 \le x \le 1`$ |
+| $`(1+x)^k`$ | $`1 + kx + \dfrac{k(k-1)}{2!}x^2 + \dfrac{k(k-1)(k-2)}{3!}x^3 + \cdots`$ | $`\lvert x\rvert < 1`$ |
+
+The last is Newton's *binomial series*. For whole $`k`$ it stops after $`k + 1`$ terms; for $`k = \frac12`$ or $`k = -1`$ it runs for ever. With $`k = -1`$ and $`-x`$ for $`x`$, it's the geometric series again.
+
+<Exercise id="binomial-sqrt" answer="1 + x/2 - x^2/8" difficulty="medium"
+	mistakes={[
+		{ answer: '1 + x/2 - x^2/4', why: 'The $x^2$ coefficient is $k(k-1)$ divided by $2!$.' },
+		{ answer: '1 + x/2 + x^2/8', why: 'With $k = \\frac12$, $k - 1$ is negative.' }
+	]}>
+
+Use the binomial series with $`k = \frac12`$ to find the first three terms of the Maclaurin series of $`\sqrt{1 + x}`$.
+
+<Hint>
+
+The $`x^2`$ coefficient is $`\dfrac{k(k-1)}{2} = \dfrac{\frac12 \cdot (-\frac12)}{2}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\sqrt{1 + x} = 1 + \frac12 x + \frac{\frac12\left(-\frac12\right)}{2}x^2 + \cdots = 1 + \frac x2 - \frac{x^2}{8} + \cdots
+```
+
+So $`\sqrt{1.02} \approx 1 + 0.01 - 0.00005 = 1.00995`$ (true: $`1.0099505\ldots`$).
+
+</Solution>
+
+</Exercise>
+
+## How good is the approximation? Taylor's theorem
+
+An approximation is only as good as your grip on its error, the *remainder* $`R_n(x) = f(x) - T_n(x)`$.
+
+<Callout type="theorem" title="Taylor's theorem (Lagrange form of the remainder)">
+
+If $`f`$ has $`n + 1`$ continuous derivatives on an interval containing $`a`$ and $`x`$, then
+
+```math
+R_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}
+```
+
+for some number $`c`$ between $`a`$ and $`x`$. Consequently, if $`\lvert f^{(n+1)}\rvert \le M`$ between $`a`$ and $`x`$,
+
+```math
+\lvert R_n(x) \rvert \le \frac{M}{(n+1)!}\lvert x - a\rvert^{n+1}.
+```
+
+</Callout>
+
+It's the next term of the series with the derivative taken at a mystery point $`c`$. You never find $`c`$; you bound the derivative instead. For $`n = 0`$ it's the [Mean Value Theorem](/learn/calculus/extreme-values).
+
+The bound says the error is small when $`x`$ is near $`a`$, the degree is high (that factorial grows ferociously), and the derivatives are tame.
+
+<Callout type="example" title="How many terms for e?">
+
+Use $`T_n(1) = 1 + 1 + \frac1{2!} + \cdots + \frac1{n!}`$. Every derivative of $`e^x`$ is at most $`e < 3`$ on $`[0, 1]`$, so
+
+```math
+\lvert R_n(1)\rvert \le \frac{3}{(n+1)!}.
+```
+
+For $`n = 7`$ that's $`\frac{3}{40320} \approx 0.000074`$, so $`T_7(1) = 2.71825\ldots`$ is good to about four decimals. The true error is $`0.000028`$.
+
+</Callout>
+
+<Callout type="example" title="Does the series actually equal the function?">
+
+The series equals $`f(x)`$ exactly when $`R_n(x) \to 0`$. For $`e^x`$, with $`M = e^{\lvert x\rvert}`$,
+
+```math
+\lvert R_n(x)\rvert \le e^{\lvert x\rvert}\frac{\lvert x\rvert^{n+1}}{(n+1)!} \to 0,
+```
+
+since factorials beat powers ([sequences](/learn/calculus/sequences)). So $`e^x`$ equals its series everywhere, and the same argument with $`M = 1`$ handles $`\sin`$ and $`\cos`$.
+
+</Callout>
+
+<Callout type="warning" title="A Taylor series can converge to the wrong function">
+
+Take $`f(x) = e^{-1/x^2}`$ for $`x \ne 0`$, with $`f(0) = 0`$. It's so flat at 0 that every derivative there is 0, so its Maclaurin series is $`0 + 0x + 0x^2 + \cdots = 0`$. That converges everywhere and equals $`f`$ only at 0. Functions that do match their Taylor series near every point are *analytic*, and polynomials, $`e^x`$, $`\sin`$, $`\cos`$, $`\ln`$ and rational functions all are, wherever they're defined.
+
+</Callout>
+
+For alternating series like $`\sin`$ and $`\cos`$, the [alternating series bound](/learn/calculus/convergence-tests) is quicker: the error is at most the first term you dropped.
+
+<Exercise id="small-angle-error" params={{ u: { min: 0.05, max: 0.3, step: 0.05, value: 0.1 } }} answer="u^3/6" difficulty="easy"
+	mistakes={[{ answer: 'u^3/3', why: 'The omitted term is $x^3/3!$, and $3! = 6$.' }]}>
+
+The small-angle approximation $`\sin x \approx x`$ keeps only the first term of the series. Using the alternating series bound, what is its maximum error at <M t={String.raw`x = {u}`} /> radians (about <P e="u*180/pi" digits={1} />°)?
+
+<Hint>
+
+The first omitted term is $`\frac{x^3}{6}`$.
+
+</Hint>
+
+<Solution>
+
+At most <M t={String.raw`\dfrac{{u}^3}{6} = \dfrac{{u^3}}{6} \approx {u^3/6}`} digits={6} />, under <P e="100*u^2/6" digits={2} />% of the value.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="degree-for-e" params={{ k: { list: [3, 4, 5, 6], value: 6 } }} answer="k + 3" difficulty="hard"
+	mistakes={[{ answer: 'k + 4', why: 'That is $n + 1$. The question asks for the degree $n$.' }]}>
+
+Using the bound $`\lvert R_n(1)\rvert \le \dfrac{3}{(n+1)!}`$ from the example, what is the smallest degree $`n`$ that guarantees $`T_n(1)`$ approximates $`e`$ with error less than <M t={String.raw`10^{-{k}}`} />?
+
+<Hint>
+
+You need <M t={String.raw`(n+1)! > {3*10^k}`} />; list factorials: $`6! = 720`$, $`7! = 5040`$, $`8! = 40\,320`$, …
+
+</Hint>
+
+<Steps>
+<Step answer="3*10^k">The bound is below <M t={String.raw`10^{-{k}}`} /> when $`(n+1)!`$ exceeds what number?</Step>
+<Step answer="k + 4">What is the smallest whole number whose factorial exceeds it?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\frac{3}{(n+1)!} < 10^{-{k}}`} /> means <M t={String.raw`(n+1)! > {3*10^k}`} />. <M t={String.raw`{k+3}! = {(k+3)!}`} /> is too small and <M t={String.raw`{k+4}! = {(k+4)!}`} /> is enough, so <M t={String.raw`n = {k+3}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="taylor-horizon-drop" params={{ dk: { min: 2, max: 10, value: 5 } }} answer="1000*dk^2/12742" unit="m" difficulty="medium"
+	mistakes={[{ answer: '1000*dk^2/6371', why: 'The $T_2$ term is $\\frac{u^2}{2}$: keep the 2 in the denominator.' }]}>
+
+A surveyor looks along a perfectly level line of sight down a long, straight canal. Because the Earth curves, the water surface <P e="dk" /> km away lies $`R(1 - \cos\frac{d}{R})`$ below that line, with $`R = 6371`$ km and <M t={String.raw`d = {dk}`} /> km. Use $`T_2`$ of cosine to estimate this drop, in metres.
+
+<Hint>
+
+$`\cos u \approx 1 - \frac{u^2}{2}`$, so the drop is about $`\frac{d^2}{2R}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+R\left(1 - \cos\frac dR\right) \approx R\cdot\frac{d^2}{2R^2} = \frac{d^2}{2R}.
+```
+
+<M t={String.raw`\frac{({1000*dk} \text{ m})^2}{2 \times 6\,371\,000 \text{ m}} \approx {1000*dk^2/12742} \text{ m}.`} digits={2} display />
+
+The next term is about twenty million times smaller. Doubling the distance quadruples the drop.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="What your calculator actually does">
+
+A maths library first uses periodicity and symmetry to move $`x`$ into a small interval such as $`[-\frac{\pi}{4}, \frac{\pi}{4}]`$. Then it evaluates a polynomial of degree around 13, with coefficients nudged slightly off the Taylor ones to spread the error evenly over the interval.
+
+</Callout>
+
+<Exercise id="relativity-gamma" answer="1 + x/2 + 3x^2/8" difficulty="medium"
+	mistakes={[{ answer: '1 - x/2 + 3x^2/8', why: 'The series is in $-x$, and $(-\\frac12)(-x)$ is positive.' }]}>
+
+In special relativity, $`\gamma = (1 - x)^{-1/2}`$ where $`x = v^2/c^2`$. Find the first three terms of its Maclaurin series in $`x`$.
+
+<Hint>
+
+Binomial series with $`k = -\frac12`$, and $`-x`$ in place of $`x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+(1 - x)^{-1/2} = 1 + \left(-\tfrac12\right)(-x) + \frac{\left(-\frac12\right)\left(-\frac32\right)}{2}(-x)^2 + \cdots = 1 + \frac x2 + \frac{3x^2}{8} + \cdots
+```
+
+So $`\gamma \approx 1 + \frac{v^2}{2c^2}`$, and the kinetic energy $`(\gamma - 1)mc^2 \approx \frac12 mv^2 + \frac{3}{8}\frac{mv^4}{c^2}`$. Newton's formula is the first term.
+
+</Solution>
+
+</Exercise>
+
+## Working with series: new series from old
+
+High derivatives by hand are a slog. Build from the table instead: substitute, multiply, differentiate, integrate. Whatever power series you get is the Taylor series, by uniqueness.
+
+<Callout type="example" title="Substitution: the bell curve">
+
+Replace $`x`$ by $`-x^2`$ in the exponential series:
+
+```math
+e^{-x^2} = 1 - x^2 + \frac{x^4}{2!} - \frac{x^6}{3!} + \cdots = \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n}}{n!}.
+```
+
+That's the bell curve of the normal distribution, and it has no elementary antiderivative. Its series doesn't care:
+
+```math
+\int_0^{x} e^{-t^2}\,dt = x - \frac{x^3}{3} + \frac{x^5}{5 \cdot 2!} - \frac{x^7}{7\cdot 3!} + \cdots
+```
+
+Normal-distribution probabilities can be computed this way.
+
+</Callout>
+
+<Callout type="example" title="Limits by series">
+
+Series often beat [L'Hôpital's rule](/learn/calculus/lhopitals-rule) at limits:
+
+```math
+\lim_{x\to 0} \frac{1 - \cos x}{x^2} = \lim_{x\to 0} \frac{\frac{x^2}{2} - \frac{x^4}{24} + \cdots}{x^2} = \lim_{x\to 0}\left(\frac12 - \frac{x^2}{24} + \cdots\right) = \frac12.
+```
+
+</Callout>
+
+<Exercise id="coeff-exp-neg-x2" params={{ m: { list: [2, 3, 4], value: 3 } }} answer="(-1)^m/factorial(m)" difficulty="easy"
+	mistakes={[{ answer: '-(-1)^m/factorial(m)', why: 'Check the sign: $(-x^2)^{m}$ is negative only for odd powers.' }]}>
+
+What is the coefficient of <M t={String.raw`x^{{2*m}}`} /> in the Maclaurin series of $`e^{-x^2}`$?
+
+<Hint>
+
+Look at the <M t={String.raw`\frac{u^{{m}}}{{m}!}`} /> term of $`e^u`$ with $`u = -x^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{u^{{m}}}{{m}!} = \frac{(-x^2)^{{m}}}{{m!}} = {(-1)^m}\cdot\frac{x^{{2*m}}}{{m!}}`} />. The coefficient is <M t={String.raw`\frac{{(-1)^m}}{{m!}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="limit-sin-x3" answer="-1/6" difficulty="medium"
+	mistakes={[{ answer: '1/6', why: 'Check the sign: $\\sin x - x$ starts with $-\\frac{x^3}{6}$.' }]}>
+
+Use the sine series to find $`\displaystyle\lim_{x\to 0} \frac{\sin x - x}{x^3}`$.
+
+<Hint>
+
+$`\sin x - x = -\frac{x^3}{6} + \frac{x^5}{120} - \cdots`$
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{\sin x - x}{x^3} = \frac{-\frac{x^3}{6} + \frac{x^5}{120} - \cdots}{x^3} = -\frac16 + \frac{x^2}{120} - \cdots \to -\frac16.
+```
+
+L'Hôpital would need three rounds for this.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="integral-bell" answer="26/35" difficulty="medium">
+
+Approximate $`\displaystyle\int_0^1 e^{-x^2}\,dx`$ using the terms of the series up to $`x^6`$ (four terms).
+
+<Hint>
+
+Integrate $`1 - x^2 + \frac{x^4}{2} - \frac{x^6}{6}`$ from 0 to 1.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^1 \left(1 - x^2 + \frac{x^4}{2} - \frac{x^6}{6}\right)dx = 1 - \frac13 + \frac1{10} - \frac1{42} = \frac{26}{35} \approx 0.742857.
+```
+
+The true value is $`0.746824\ldots`$, and the next term, $`+\frac{1}{9 \cdot 4!} = \frac{1}{216} \approx 0.0046`$, bounds the error.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="derivative-from-series" params={{ m: { min: 6, max: 12, value: 10 }, p: { list: [2, 3], value: 2 } }} answer="factorial(m)/factorial(m-p)" difficulty="hard"
+	mistakes={[{ answer: '1/factorial(m-p)', why: 'That is the coefficient. The derivative is the coefficient times ${m}!$.' }]}>
+
+Let <M t={String.raw`f(x) = x^{{p}} e^x`} />. Find <M t={String.raw`f^{({m})}(0)`} />, the derivative of order <P e="m" /> at 0, without differentiating <P e="m" /> times.
+
+<Hint>
+
+Multiply the series of $`e^x`$ by <M t={String.raw`x^{{p}}`} /> and find the coefficient of <M t={String.raw`x^{{m}}`} />.
+
+</Hint>
+
+<Hint>
+
+The coefficient of <M t={String.raw`x^{{m}}`} /> in a Maclaurin series is <M t={String.raw`\dfrac{f^{({m})}(0)}{{m}!}`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="m - p">In <M t={String.raw`x^{{p}} e^x = \sum_{n=0}^{\infty} \frac{x^{n+{p}}}{n!}`} />, which $`n`$ gives the <M t={String.raw`x^{{m}}`} /> term?</Step>
+<Step answer="1/factorial(m-p)">What is the coefficient of <M t={String.raw`x^{{m}}`} />?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`x^{{p}} e^x = \sum_{n=0}^{\infty} \frac{x^{n+{p}}}{n!}.`} display />
+
+The <M t={String.raw`x^{{m}}`} /> term has <M t={String.raw`n = {m-p}`} />, coefficient <M t={String.raw`\frac{1}{{m-p}!}`} />, and that equals <M t={String.raw`\frac{f^{({m})}(0)}{{m}!}`} />:
+
+<M t={String.raw`f^{({m})}(0) = \frac{{m}!}{{m-p}!} = {m!/(m-p)!}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="recognise-cos" answer={-1} difficulty="medium">
+
+Find the sum of $`\displaystyle\sum_{n=0}^{\infty} \frac{(-1)^n \pi^{2n}}{(2n)!} = 1 - \frac{\pi^2}{2!} + \frac{\pi^4}{4!} - \cdots`$
+
+<Hint>
+
+Which table entry has $`(2n)!`$ underneath and alternating signs?
+
+</Hint>
+
+<Solution>
+
+It's the cosine series at $`x = \pi`$: $`\cos\pi = -1`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="key" title="Euler's formula">
+
+Feed $`i\theta`$ (with $`i^2 = -1`$) to the exponential series and sort the even powers from the odd:
+
+```math
+e^{i\theta} = 1 + i\theta - \frac{\theta^2}{2!} - i\frac{\theta^3}{3!} + \frac{\theta^4}{4!} + \cdots = \underbrace{\left(1 - \frac{\theta^2}{2!} + \cdots\right)}_{\cos\theta} + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \cdots\right)}_{\sin\theta}.
+```
+
+So $`e^{i\theta} = \cos\theta + i\sin\theta`$, and at $`\theta = \pi`$, $`e^{i\pi} + 1 = 0`$. AC circuit analysis runs on this; more in [polar form and Euler's formula](/learn/complex-transforms/polar-form-and-eulers-formula).
+
+</Callout>
+
+## What to remember
+
+The Taylor series of $`f`$ at $`a`$ is $`\sum \frac{f^{(k)}(a)}{k!}(x - a)^k`$, built to match every derivative at $`a`$. Know the table by heart, and build new series from it rather than differentiating ten times.
+
+The error after degree $`n`$ is at most $`\frac{M}{(n+1)!}\lvert x - a\rvert^{n+1}`$, and the series equals $`f`$ exactly when that goes to 0.
+
+Next, a change of scene: describing curves with [parametric equations and polar coordinates](/learn/calculus/parametric-and-polar).

@@ -1,0 +1,558 @@
+---
+title: Quadratic Equations
+description: Four ways to solve an equation with x², and how to tell in advance how many answers you'll get.
+keywords: [quadratic, quadratic equation, parabola, roots, zero product property, factoring, completing the square, vertex form, quadratic formula, discriminant, Vieta, projectile]
+minutes: 45
+section: Numbers & algebra
+prerequisites: [foundations/algebraic-expressions, foundations/linear-equations-and-inequalities, foundations/exponents-and-roots]
+warmup: ['foundations/algebraic-expressions#factor-trinomial', 'foundations/algebraic-expressions#expand-square', 'foundations/exponents-and-roots#simplify-sqrt98']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ParabolaRootsExplorer from '#lib/demos/foundations/ParabolaRootsExplorer.svelte';
+	import CompletingSquareArea from '#lib/demos/foundations/CompletingSquareArea.svelte';
+	import LabelledRectangle from '#lib/demos/foundations/LabelledRectangle.svelte';
+</script>
+
+Throw a ball upward at 12 m/s from a height of 1.5 m. After $`t`$ seconds it's at
+
+```math
+h(t) = 1.5 + 12t - 4.9t^2 \text{ metres}.
+```
+
+When does it land? You need $`1.5 + 12t - 4.9t^2 = 0`$, and the tricks from the last lesson stall on that $`t^2`$. This is a *quadratic equation*, and it's the first kind of equation that can have two answers, one, or none.
+
+## Quadratic equations and parabolas
+
+<Callout type="definition" title="Quadratic equation">
+
+A *quadratic equation* in $`x`$ can be written in the *standard form*
+
+```math
+ax^2 + bx + c = 0, \qquad a \ne 0.
+```
+
+Its solutions are called *roots*.
+
+</Callout>
+
+The graph of $`y = ax^2 + bx + c`$ is a *parabola*, a U that opens up if $`a \gt 0`$ and down if $`a \lt 0`$. The roots are where it crosses the $`x`$-axis, where $`y = 0`$. Twice, once, or not at all: that's where the three cases come from.
+
+Push the coefficients around and watch the roots merge and vanish. Keep an eye on $`\Delta`$; it gets explained below.
+
+<ParabolaRootsExplorer />
+
+## Method 1: square roots
+
+No $`x`$ term? Isolate $`x^2`$ and take square roots. Both of them:
+
+```math
+x^2 = 9 \quad\Rightarrow\quad x = 3 \ \text{or}\ x = -3, \qquad\text{written } x = \pm 3.
+```
+
+A squared bracket works too: $`(x - 2)^2 = 5`$ gives $`x = 2 \pm \sqrt 5`$. And $`x^2 = -4`$ has no real solutions at all.
+
+<Exercise id="sqrt-method" type="set" params={{ a: { list: [2, 3, 5], value: 2 }, k: { min: 2, max: 9, value: 7 } }} answer={['-k', 'k']} difficulty="easy"
+	mistakes={[{ answer: ['k'], why: 'A square has two square roots: a negative number squared is positive too.' }]}>
+
+Solve <M t={'{a}x^2 - {a*k^2} = 0'} />. Enter all solutions, separated by commas.
+
+<Hint>
+
+Isolate $`x^2`$ first.
+
+</Hint>
+
+<Solution>
+
+<M t={'x^2 = {k^2}'} />, so <M t={'x = \\pm {k}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Method 2: factoring
+
+Everything here rests on one plain fact.
+
+<Callout type="theorem" title="Zero-product property">
+
+If $`A \cdot B = 0`$, then $`A = 0`$ or $`B = 0`$ (or both).
+
+</Callout>
+
+So factor, and each factor hands you a root:
+
+```math
+x^2 - 5x + 6 = 0 \;\Rightarrow\; (x - 2)(x - 3) = 0 \;\Rightarrow\; x = 2 \ \text{or}\ x = 3.
+```
+
+<Callout type="warning" title="Two classic traps">
+
+- It only works when the product equals zero. $`(x - 1)(x - 2) = 6`$ does not give $`x - 1 = 6`$. Expand and rearrange first: $`x^2 - 3x - 4 = 0`$, so $`(x - 4)(x + 1) = 0`$.
+- Don't divide by $`x`$. From $`x^2 = 3x`$ that leaves only $`x = 3`$ and silently loses $`x = 0`$. Write $`x(x - 3) = 0`$ instead.
+
+</Callout>
+
+<Exercise id="factor-solve" type="set" params={{ r: { min: 1, max: 6, value: 2 }, s: { min: 2, max: 9, value: 4 } }} where="r < s" answer={['r', 's']} difficulty="easy"
+	mistakes={[{ answer: ['-r', '-s'], why: 'Check the signs: $x - a = 0$ gives $x = a$, not $-a$.' }]}>
+
+Solve <M t={'x^2 - {r + s}x + {r*s} = 0'} /> by factoring.
+
+<Hint>
+
+Two numbers that multiply to <P e="r*s" /> and add to <P e="-(r + s)" />.
+
+</Hint>
+
+<Solution>
+
+<M t={'(x - {r})(x - {s}) = 0'} />, so <M t={'x = {r}'} /> or <M t={'x = {s}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="factor-no-divide" type="set" params={{ a: { list: [2, 3, 4, 5], value: 3 }, k: { min: 2, max: 9, value: 4 } }} answer={[0, 'k']} difficulty="medium"
+	mistakes={[{ answer: ['k'], why: 'Dividing both sides by $x$ throws away a solution. Factor instead.' }]}>
+
+Solve <M t={'{a}x^2 = {a*k}x'} />. Enter all solutions.
+
+<Hint>
+
+Bring everything to one side and take out <M t={'{a}x'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{a}x(x - {k}) = 0'} />, so <M t={'x = 0'} /> or <M t={'x = {k}'} />. Dividing by $`x`$ would have lost the 0.
+
+</Solution>
+
+</Exercise>
+
+## Method 3: completing the square
+
+Factoring needs friendly numbers. *Completing the square* doesn't. Since $`\left(x + \tfrac{b}{2}\right)^2 = x^2 + bx + \tfrac{b^2}{4}`$,
+
+```math
+x^2 + bx = \left(x + \frac{b}{2}\right)^2 - \left(\frac{b}{2}\right)^2.
+```
+
+Halve the $`x`$ coefficient, square it, add it and take it away again.
+
+<CompletingSquareArea b={6} />
+
+<Callout type="example" title="Solving by completing the square">
+
+Solve $`x^2 + 6x + 2 = 0`$. Half of 6 is 3, and $`3^2 = 9`$:
+
+```math
+\begin{aligned}
+x^2 + 6x + 2 &= (x + 3)^2 - 9 + 2 = (x + 3)^2 - 7 \\
+(x + 3)^2 - 7 &= 0 \\
+(x + 3)^2 &= 7 \\
+x + 3 &= \pm\sqrt7 \\
+x &= -3 \pm \sqrt 7
+\end{aligned}
+```
+
+That's $`x \approx -0.354`$ or $`x \approx -5.646`$.
+
+</Callout>
+
+<FadedExample title="Solve x² + 10x + 7 = 0 by completing the square">
+<Line>Half of 10 is 5.</Line>
+<Line answer="25" prompt="(half of 10)² =">Square it: $`5^2 = 25`$, so $`x^2 + 10x = (x + 5)^2 - 25`$.</Line>
+<Line answer="18" prompt="x² + 10x + 7 = 0 becomes (x + 5)² =">$`(x + 5)^2 - 25 + 7 = 0`$, so $`(x + 5)^2 = 18`$.</Line>
+<Line>$`x + 5 = \pm\sqrt{18}`$, so $`x = -5 \pm 3\sqrt2`$.</Line>
+</FadedExample>
+
+If $`a \ne 1`$, divide everything by $`a`$ first.
+
+There's a bonus. $`y = (x + 3)^2 - 7`$ is smallest when the square is zero, so its lowest point, the *vertex*, is $`(-3, -7)`$. In general $`y = a(x - h)^2 + k`$ has its vertex at $`(h, k)`$, a lowest point if $`a \gt 0`$ and a highest point if $`a \lt 0`$; this is *vertex form*.
+
+<FunctionPlot
+	fns={[{ fn: 'a*(x - h)^2 + k', label: 'y = a(x − h)² + k' }]}
+	params={{ a: { min: -2, max: 2, value: 1, step: 0.1 }, h: { min: -4, max: 4, value: -1, step: 0.5 }, k: { min: -5, max: 5, value: -3, step: 0.5 } }}
+	points={[{ x: 'h', y: 'k', label: 'vertex (h, k)' }]}
+	bbox={[-7, 7, 7, -7]}
+	caption="Vertex form: h slides the vertex sideways, k slides it up and down."
+/>
+
+<Exercise id="complete-square-pq" type="vector" params={{ m: { min: 2, max: 7, value: 4 }, c: { min: -9, max: 9, value: 3 } }} where="c != 0 and c != m^2" answer={['-m', 'c - m^2']} difficulty="medium"
+	mistakes={[
+		{ answer: ['-m', 'c + m^2'], why: "Completing the square adds the square, so you must take it away again: subtract it, don't add it." },
+		{ answer: ['m', 'c - m^2'], why: 'Check the sign of $p$: half of the $x$ coefficient keeps its sign.' }
+	]}>
+
+Write <M t={'x^2 - {2*m}x + {c}'} /> as $`(x + p)^2 + q`$. Enter $`p`$ and $`q`$ in that order, separated by a comma.
+
+<Hint>
+
+Half of <P e="-2*m" /> is <P e="-m" />, and <M t={'({-m})^2 = {m^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'(x - {m})^2 - {m^2} + {c} = (x - {m})^2 + {c - m^2}'} />, so <M t={'p = {-m}'} />, <M t={'q = {c - m^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ticket-price-max" answer={15} unit="€" difficulty="hard">
+
+A theatre finds it sells $`600 - 20p`$ tickets when the price is $`p`$ euros, so its takings are $`R = p(600 - 20p)`$. Complete the square to find the price that brings in the most money.
+
+<Hint>
+
+$`R = -20(p^2 - 30p)`$. Complete the square inside the bracket.
+
+</Hint>
+
+<Steps>
+<Step answer="600p - 20p^2" vars={['p']}>Expand $`R = p(600 - 20p)`$.</Step>
+<Step answer={-30}>Take out $`-20`$: $`R = -20(p^2 + bp)`$. What is $`b`$?</Step>
+<Step answer={4500} unit="€">Completing the square gives $`R = -20(p - h)^2 + k`$. What is $`k`$, the most money the theatre can take?</Step>
+</Steps>
+
+<Solution>
+
+```math
+R = -20\left[(p - 15)^2 - 225\right] = -20(p - 15)^2 + 4500.
+```
+
+The vertex is at $`p = 15`$: 300 tickets at 15 € bring in 4500 €. Any price above or below takes in less.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="complete-square-solve" type="set" params={{ m: { min: 1, max: 5, value: 2 }, c: { min: 1, max: 9, value: 1 } }} where="round(sqrt(m^2 + c))^2 != m^2 + c" answer={['m - sqrt(m^2 + c)', 'm + sqrt(m^2 + c)']} difficulty="medium"
+	mistakes={[{ answer: ['m - sqrt(c)', 'm + sqrt(c)'], why: 'When you complete the square you add the square of half the $x$ coefficient, so it has to be taken away again before you take roots.' }]}>
+
+Solve <M t={'x^2 - {2*m}x - {c} = 0'} /> by completing the square. Give exact answers (type roots like `sqrt(2)`), separated by a comma.
+
+<Hint>
+
+<M t={'x^2 - {2*m}x = (x - {m})^2 - {m^2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(x - {m})^2 - {m^2} - {c} = 0 \;\Rightarrow\; (x - {m})^2 = {m^2 + c} \;\Rightarrow\; x = {m} \pm \sqrt{{m^2 + c}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Method 4: the quadratic formula
+
+Complete the square on $`ax^2 + bx + c = 0`$ once, with letters, and you never have to do it again.
+
+<Callout type="theorem" title="The quadratic formula">
+
+The solutions of $`ax^2 + bx + c = 0`$ (with $`a \ne 0`$) are
+
+```math
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}.
+```
+
+</Callout>
+
+<Callout type="note" title="Where the formula comes from">
+
+Divide by $`a`$, then complete the square:
+
+```math
+\begin{aligned}
+x^2 + \frac{b}{a}x + \frac{c}{a} &= 0 \\
+\left(x + \frac{b}{2a}\right)^2 - \frac{b^2}{4a^2} + \frac{c}{a} &= 0 \\
+\left(x + \frac{b}{2a}\right)^2 &= \frac{b^2 - 4ac}{4a^2} \\
+x + \frac{b}{2a} &= \pm\frac{\sqrt{b^2 - 4ac}}{2a} \\
+x &= \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\end{aligned}
+```
+
+</Callout>
+
+<Callout type="example" title="Using the formula">
+
+Solve $`2x^2 + 3x - 2 = 0`$, with $`a = 2`$, $`b = 3`$, $`c = -2`$:
+
+```math
+x = \frac{-3 \pm \sqrt{3^2 - 4\cdot 2\cdot(-2)}}{2\cdot 2} = \frac{-3 \pm\sqrt{9 + 16}}{4} = \frac{-3 \pm 5}{4}.
+```
+
+So $`x = \tfrac12`$ or $`x = -2`$. The sign to watch: $`-4ac = +16`$ here.
+
+</Callout>
+
+<Exercise id="formula-nice" type="set" params={{ a: { list: [2, 3, 4, 5], value: 3 }, q: { min: 1, max: 5, value: 2 } }} where="a*q > 2" answer={['1/a', '-q']} difficulty="easy"
+	mistakes={[{ answer: ['-1/a', 'q'], why: 'Both roots have the wrong sign: the formula starts with $-b$.' }]}>
+
+Solve <M t={'{a}x^2 + {a*q - 1}x - {q} = 0'} /> with the quadratic formula.
+
+<Hint>
+
+<M t={'a = {a}'} />, <M t={'b = {a*q - 1}'} />, <M t={'c = {-q}'} />; the number under the root is a perfect square.
+
+</Hint>
+
+<Solution>
+
+<M t={'b^2 - 4ac = {(a*q - 1)^2} + {4*a*q} = {(a*q + 1)^2}'} />, so
+
+<M t={String.raw`x = \frac{-{a*q - 1} \pm {a*q + 1}}{{2*a}} \quad\Rightarrow\quad x = \frac{2}{{2*a}} = \frac{1}{{a}} \ \text{or}\ x = \frac{{-2*a*q}}{{2*a}} = {-q}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="formula-irrational" type="set" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 4, max: 9, value: 5 }, c: { min: 1, max: 3, value: 1 } }} where="b^2 - 4*a*c > 0 and round(sqrt(b^2 - 4*a*c))^2 != b^2 - 4*a*c" answer={['(b + sqrt(b^2 - 4*a*c))/(2*a)', '(b - sqrt(b^2 - 4*a*c))/(2*a)']} difficulty="medium"
+	mistakes={[{ answer: ['(-b + sqrt(b^2 - 4*a*c))/(2*a)', '(-b - sqrt(b^2 - 4*a*c))/(2*a)'], why: 'Watch the sign of $b$: here $b$ is negative, so $-b$ is positive.' }]}>
+
+Solve <M t={'{a}x^2 - {b}x + {c} = 0'} />. Give exact answers or decimals to at least 3 significant figures.
+
+<Hint>
+
+<M t={'b^2 - 4ac = {b^2 - 4*a*c}'} />, not a perfect square.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x = \frac{{b} \pm \sqrt{b^2 - 4*a*c}}{{2*a}} \approx {(b + sqrt(b^2 - 4*a*c))/(2*a)} \ \text{or}\ {(b - sqrt(b^2 - 4*a*c))/(2*a)}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+## The discriminant
+
+The part under the root, $`\Delta = b^2 - 4ac`$, is the *discriminant*. It tells you how many roots there are before you find any:
+
+| $`\Delta = b^2 - 4ac`$ | roots | the parabola |
+| --- | --- | --- |
+| $`\Delta \gt 0`$ | two different real roots | crosses the $`x`$-axis twice |
+| $`\Delta = 0`$ | one repeated root $`x = -\frac{b}{2a}`$ | touches the axis at its vertex |
+| $`\Delta \lt 0`$ | no real roots | misses the axis entirely |
+
+Scroll back to the explorer and make $`\Delta`$ negative: the red points vanish. (Solutions still exist among the [complex numbers](/learn/complex-transforms/complex-numbers), just not on the real line.)
+
+Two more facts fall out of the formula. The axis of symmetry is $`x = -\tfrac{b}{2a}`$, halfway between the roots. And adding or multiplying the roots gives *Vieta's formulas*:
+
+```math
+x_1 + x_2 = -\frac{b}{a}, \qquad x_1 x_2 = \frac{c}{a}.
+```
+
+<Exercise id="discriminant-count" difficulty="easy">
+
+How many real solutions does $`4x^2 - 12x + 9 = 0`$ have?
+
+<Choice why="Two roots need $b^2 - 4ac > 0$. Work out $b^2$ and $4ac$ here and compare.">two</Choice>
+<Choice correct why="$\Delta = 0$: the parabola just touches the axis.">one</Choice>
+<Choice why="No roots needs $b^2 - 4ac < 0$. Check the sign: $c = 9$ is positive, so $4ac$ is subtracted.">none</Choice>
+
+<Hint>
+
+Compute $`b^2 - 4ac`$.
+
+</Hint>
+
+<Solution>
+
+$`\Delta = 144 - 144 = 0`$: one repeated root, $`x = \tfrac32`$. In fact $`4x^2 - 12x + 9 = (2x - 3)^2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fountain-height" difficulty="medium">
+
+A fountain jet leaves the nozzle at 8 m/s, so a drop is $`h = 8t - 5t^2`$ metres up after $`t`$ seconds. How many times does a drop pass the height 3.2 m?
+
+<Choice why="That's what usually happens, but compute the discriminant of $5t^2 - 8t + 3.2 = 0$ before assuming it.">twice, once going up and once coming down</Choice>
+<Choice correct>once, at the very top</Choice>
+<Choice why="Never would need $\Delta < 0$. Here $64 - 4 \cdot 5 \cdot 3.2$ is not negative.">never</Choice>
+
+<Hint>
+
+Rearrange $`8t - 5t^2 = 3.2`$ to standard form and compute $`\Delta`$.
+
+</Hint>
+
+<Solution>
+
+$`5t^2 - 8t + 3.2 = 0`$ has $`\Delta = 64 - 4 \cdot 5 \cdot 3.2 = 0`$: one repeated root, $`t = 0.8`$ s. So 3.2 m is exactly the top of the arc. Ask about 3 m and $`\Delta \gt 0`$; ask about 4 m and $`\Delta \lt 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="discriminant-k" type="set" params={{ c: { min: 2, max: 9, value: 3 } }} answer={['-2*c', '2*c']} difficulty="hard"
+	mistakes={[
+		{ answer: ['-c', 'c'], why: 'The discriminant is $b^2 - 4ac$: check you kept the 4.' },
+		{ answer: ['2*c'], why: 'A negative $k$ squares to the same number. There is a second value.' }
+	]}>
+
+For which $`k`$ does <M t={'x^2 + kx + {c^2} = 0'} /> have exactly one real solution? Enter all of them.
+
+<Hint>
+
+Exactly one solution means $`\Delta = 0`$.
+
+</Hint>
+
+<Steps>
+<Step answer="k^2 - 4*c^2" vars={['k']}>Write the discriminant $`\Delta`$ in terms of $`k`$.</Step>
+<Step answer="4*c^2">For which value of $`k^2`$ is it zero?</Step>
+</Steps>
+
+<Solution>
+
+<M t={'k^2 - {4*c^2} = 0'} />, so <M t={'k = \\pm {2*c}'} />, giving <M t={'(x + {c})^2'} /> and <M t={'(x - {c})^2'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vieta-sum" params={{ a: { min: 2, max: 5, value: 2 }, b: { min: 3, max: 11, value: 7 }, c: { min: 1, max: 6, value: 3 } }} where="b^2 > 4*a*c and b/a != round(b/a)" answer="b/a" difficulty="medium"
+	mistakes={[{ answer: '-b/a', why: 'The sum is $-b/a$, and here $b$ itself is negative.' }, { answer: 'c/a', why: 'That is the product of the roots, not the sum.' }]}>
+
+Without solving, find the sum of the roots of <M t={'{a}x^2 - {b}x + {c} = 0'} />.
+
+<Hint>
+
+$`x_1 + x_2 = -b/a`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`-\dfrac{{-b}}{{a}} = \dfrac{{b}}{{a}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Which method when?
+
+- No $`x`$ term, or a squared bracket: square roots.
+- Small whole numbers that factor at a glance: factoring, fastest by far.
+- Anything else: the formula. It never fails.
+- You want the maximum or minimum: completing the square.
+
+<Callout type="engineering">
+
+A car's braking distance grows with the square of its speed. Go from 50 to 100 km/h and you need roughly four times the road to stop, not twice.
+
+</Callout>
+
+<Exercise id="ball-lands" answer={2.568} tol={0.0005} unit="s" difficulty="hard">
+
+A ball thrown upward has height $`h(t) = 1.5 + 12t - 4.9t^2`$ metres. After how many seconds does it hit the ground? Give 3 decimal places.
+
+<Hint>
+
+Use the formula with $`a = -4.9`$, $`b = 12`$, $`c = 1.5`$.
+
+</Hint>
+
+<Hint>
+
+One root is negative, before the throw.
+
+</Hint>
+
+<Steps>
+<Step answer={173.4}>With $`a = -4.9`$, $`b = 12`$, $`c = 1.5`$, what is $`\Delta = b^2 - 4ac`$?</Step>
+<Step answer={-0.119} tol={0.01}>The formula gives two roots. What is the negative one, to 3 decimal places?</Step>
+</Steps>
+
+<Solution>
+
+$`\Delta = 144 + 29.4 = 173.4`$, $`\sqrt{173.4} \approx 13.168`$:
+
+```math
+t = \frac{-12 \pm 13.168}{-9.8} \quad\Rightarrow\quad t \approx -0.119 \ \text{or}\ t \approx 2.568.
+```
+
+The ball lands after about 2.568 s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="stopping-distance" answer={50} unit="mph" difficulty="hard">
+
+The UK Highway Code's stopping distances follow the rule of thumb $`d = v + \dfrac{v^2}{20}`$ feet at $`v`$ miles per hour. A child steps out 175 feet ahead. What is the highest speed from which you can stop in time?
+
+<Hint>
+
+Multiply $`v + \tfrac{v^2}{20} = 175`$ by 20 and put it in standard form.
+
+</Hint>
+
+<Hint>
+
+$`v^2 + 20v - 3500 = 0`$, and $`\Delta = 14\,400`$.
+
+</Hint>
+
+<Steps>
+<Step answer="v^2 + 20v - 3500" vars={['v']}>Multiply $`v + \tfrac{v^2}{20} = 175`$ by 20 and bring everything to the left. What is the left-hand side?</Step>
+<Step answer={120}>What is $`\sqrt{\Delta}`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+v = \frac{-20 \pm \sqrt{400 + 14\,000}}{2} = \frac{-20 \pm 120}{2} \quad\Rightarrow\quad v = 50 \ \text{or}\ v = -70.
+```
+
+A negative speed makes no sense, so 50 mph. The $`v^2`$ term is why 70 mph needs 315 feet, not the 245 you would get by scaling in proportion.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rectangle-area" answer={6} unit="m" difficulty="medium"
+	mistakes={[{ answer: 10, why: 'Check the signs in your factors: the negative root is the one to throw out.' }]}>
+
+A room is 4 m longer than it is wide, with a floor area of $`60\ \text{m}^2`$. How wide is it?
+
+<LabelledRectangle
+	long="w + 4"
+	short="w"
+	inside="area 60 m²"
+	vars={['w']}
+	alt="A rectangular floor plan: the short side is w and the long side is w + 4 metres. The area inside is 60 square metres."
+/>
+
+<Hint>
+
+Width $`w`$, length $`w + 4`$.
+
+</Hint>
+
+<Solution>
+
+$`w^2 + 4w - 60 = 0`$, so $`(w + 10)(w - 6) = 0`$. Widths aren't negative: 6 m.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Get it to $`ax^2 + bx + c = 0`$ first. Then take roots (with $`\pm`$), factor, complete the square, or use $`x = \dfrac{-b \pm\sqrt{b^2 - 4ac}}{2a}`$.
+
+$`\Delta = b^2 - 4ac`$ counts the roots before you look. In word problems, throw out the answers that make no sense.
+
+Next: [systems of equations](/learn/foundations/systems-of-equations).

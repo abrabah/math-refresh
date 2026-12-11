@@ -1,0 +1,469 @@
+---
+title: Exponents and Roots
+description: Repeated multiplication, its laws, roots, fractional powers and scientific notation.
+keywords: [exponent, power, index, base, exponent laws, negative exponent, zero exponent, fractional exponent, square root, cube root, nth root, surd, radical, rationalise, scientific notation, standard form]
+minutes: 35
+section: Numbers & algebra
+prerequisites: [foundations/numbers-and-arithmetic, foundations/fractions-decimals-percentages]
+warmup: ['foundations/numbers-and-arithmetic#sign-product', 'foundations/fractions-decimals-percentages#simplify-fraction']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import SquareCubeScaling from '#lib/demos/foundations/SquareCubeScaling.svelte';
+</script>
+
+Fold a sheet of paper, 0.1 mm thick, in half. Again. And again. After 10 folds it's about 10 cm thick. After 42, if paper allowed it, it would reach past the Moon.
+
+Doubling over and over is what exponents describe, and it gets out of hand fast.
+
+## Powers
+
+For a number $`a`$ and a natural number $`n`$,
+
+```math
+a^n = \underbrace{a \cdot a \cdot \ldots \cdot a}_{n \text{ factors}}.
+```
+
+$`a`$ is the *base* and $`n`$ the *exponent* (or *power*, or *index*). $`a^2`$ is "$`a`$ squared", the area of a square; $`a^3`$ is "$`a`$ cubed", the volume of a cube.
+
+```math
+2^5 = 2\cdot2\cdot2\cdot2\cdot2 = 32, \qquad (-3)^3 = -27, \qquad (-3)^4 = 81, \qquad \left(\tfrac12\right)^3 = \tfrac18.
+```
+
+A negative base to an even power is positive, to an odd power negative. Count the minus signs.
+
+## The exponent laws
+
+Every law is just counting factors. $`a^3 \cdot a^2 = (a\cdot a\cdot a)(a \cdot a) = a^5`$: three plus two.
+
+<Callout type="theorem" title="Exponent laws">
+
+For $`a, b \ne 0`$ and integers $`m, n`$ (negative exponents are defined below):
+
+| Law | Formula | Example |
+| --- | --- | --- |
+| product | $`a^m \cdot a^n = a^{m+n}`$ | $`x^3 \cdot x^4 = x^7`$ |
+| quotient | $`\dfrac{a^m}{a^n} = a^{m-n}`$ | $`\dfrac{5^7}{5^5} = 5^2 = 25`$ |
+| power of a power | $`(a^m)^n = a^{mn}`$ | $`(2^3)^2 = 2^6 = 64`$ |
+| power of a product | $`(ab)^n = a^n b^n`$ | $`(3x)^2 = 9x^2`$ |
+| power of a quotient | $`\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}`$ | $`\left(\dfrac{2}{5}\right)^3 = \dfrac{8}{125}`$ |
+
+</Callout>
+
+<Callout type="warning" title="What the laws do not say">
+
+- $`(a + b)^2 \ne a^2 + b^2`$. Powers spread over products, not sums: $`(1 + 2)^2 = 9`$, but $`1^2 + 2^2 = 5`$. The real expansion is in the next lesson.
+- $`a^m \cdot b^n`$ doesn't combine unless the bases match, or the exponents do.
+- $`2^3 \cdot 2^4 = 2^7`$, not $`4^7`$. The base stays put.
+
+</Callout>
+
+<Exercise id="product-law" answer={128} difficulty="easy"
+	mistakes={[
+		{ answer: 4096, why: 'You multiplied the exponents. Multiplying powers of the same base adds them.' },
+		{ answer: 16384, why: 'The base stays 2; only the exponents combine.' }
+	]}>
+
+A 3-bit code has $`2^3`$ patterns. Tack 4 more bits on the end and each of those can be followed by any of $`2^4`$ patterns. Compute $`2^3 \cdot 2^4`$, the number of 7-bit codes.
+
+<Hint>
+
+Add the exponents.
+
+</Hint>
+
+<Solution>
+
+$`2^{3+4} = 2^7 = 128`$. That's why the original 7-bit ASCII character set has exactly 128 characters.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simplify-laws" params={{ a: { min: 2, max: 4, value: 3 }, b: { min: 2, max: 4, value: 4 }, c: { min: 1, max: 5, value: 2 }, d: { min: 2, max: 8, value: 5 } }} where="a*b + c - d >= 2 and a*b != a + b" answer="x^(a*b + c - d)" difficulty="easy"
+	mistakes={[{ answer: 'x^(a + b + c - d)', why: 'A power of a power multiplies the exponents.' }]}>
+
+Simplify <M t={String.raw`\dfrac{(x^{a})^{b} \cdot x^{c}}{x^{d}}`} /> to a single power of $`x`$.
+
+<Hint>
+
+Start with <M t={String.raw`(x^{a})^{b} = x^{a*b}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{(x^{a})^{b} \cdot x^{c}}{x^{d}} = \frac{x^{a*b} \cdot x^{c}}{x^{d}} = \frac{x^{a*b + c}}{x^{d}} = x^{a*b + c - d}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Zero and negative exponents
+
+"Zero factors of $`a`$" means nothing on its own. Let the quotient law decide:
+
+```math
+\frac{a^3}{a^3} = a^{3 - 3} = a^0, \qquad\text{but also}\qquad \frac{a^3}{a^3} = 1.
+```
+
+So $`a^0 = 1`$. Likewise $`\dfrac{a^2}{a^5} = a^{-3}`$, while cancelling gives $`\dfrac{a\cdot a}{a\cdot a\cdot a\cdot a\cdot a} = \dfrac{1}{a^3}`$.
+
+<Callout type="definition" title="Zero and negative exponents">
+
+For $`a \ne 0`$ and a natural number $`n`$:
+
+```math
+a^0 = 1, \qquad a^{-n} = \frac{1}{a^n}.
+```
+
+</Callout>
+
+A negative exponent means reciprocal, not negative: $`2^{-3} = \tfrac18`$. Walk down $`2^3 = 8, 2^2 = 4, 2^1 = 2, 2^0 = 1, 2^{-1} = \tfrac12`$ and each step halves. It also flips fractions: $`\left(\dfrac{a}{b}\right)^{-n} = \left(\dfrac{b}{a}\right)^{n}`$.
+
+<Exercise id="negative-exponent" params={{ r: { min: 3, max: 10, value: 5 } }} answer="1/r^2" difficulty="easy"
+	mistakes={[
+		{ answer: '-r^2', why: 'A negative exponent means reciprocal, not negative.' },
+		{ answer: '1/(2*r)', why: 'Squaring multiplies the number by itself, not by 2.' }
+	]}>
+
+Light from a bulb spreads out, so its brightness falls off like $`d^{-2}`$ with distance $`d`$. Compute <M t={'{r}^{-2}'} />, the fraction of its brightness at 1 m that you get at <P e="r" /> m.
+
+<Hint>
+
+Take the reciprocal of <M t={'{r}^2'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r}^{-2} = \dfrac{1}{r^2} = {1/r^2}`} digits={4} />, just <P e="100/r^2" digits={2} /> % of the brightness at 1 m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="negative-fraction-exponent" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 2, max: 5, value: 3 }, n: { list: [3, 2], value: 3 } }} where="a < b and gcd(a, b) == 1" answer="(b/a)^n" difficulty="medium"
+	mistakes={[
+		{ answer: '(a/b)^n', why: 'The minus sign in the exponent flips the fraction.' },
+		{ answer: '-(a/b)^n', why: 'A negative exponent means reciprocal, not negative.' }
+	]}>
+
+Compute <M t={String.raw`\left(\dfrac{a}{b}\right)^{-{n}}`} />.
+
+<Hint>
+
+Flip the fraction to make the exponent positive.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\left(\dfrac{b}{a}\right)^{n} = \dfrac{b^n}{a^n}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Roots
+
+The *square root* $`\sqrt{a}`$ of $`a \ge 0`$ is the non-negative number whose square is $`a`$. $`\sqrt{25} = 5`$. Yes, $`(-5)^2 = 25`$ too, but the symbol always means the non-negative one. Negative numbers have no real square roots.
+
+The *n-th root* $`\sqrt[n]{a}`$ is the number whose $`n`$-th power is $`a`$: $`\sqrt[3]{8} = 2`$, $`\sqrt[4]{81} = 3`$. Even roots behave like square roots: they need $`a \ge 0`$ and give the non-negative answer. Odd roots of negatives are fine: $`\sqrt[3]{-8} = -2`$.
+
+<Callout type="warning" title="The square root of a square">
+
+$`\sqrt{x^2} = |x|`$, not $`x`$. Try $`x = -3`$: $`\sqrt{9} = 3`$.
+
+</Callout>
+
+### Simplifying roots
+
+For $`a, b \ge 0`$, roots split over products and quotients:
+
+```math
+\sqrt{ab} = \sqrt{a}\,\sqrt{b}, \qquad \sqrt{\frac{a}{b}} = \frac{\sqrt a}{\sqrt b}.
+```
+
+So pull out the biggest perfect square:
+
+```math
+\sqrt{72} = \sqrt{36 \cdot 2} = \sqrt{36}\,\sqrt{2} = 6\sqrt{2}.
+```
+
+<FadedExample title="Simplify √50">
+<Line answer="25" prompt="Biggest perfect square that divides 50:">$`50 = 25 \cdot 2`$.</Line>
+<Line answer="5*sqrt(2)" prompt="So √50 =">$`\sqrt{50} = \sqrt{25}\,\sqrt{2} = 5\sqrt{2}`$.</Line>
+</FadedExample>
+
+Not over sums, though: $`\sqrt{9 + 16} = 5`$, while $`\sqrt 9 + \sqrt{16} = 7`$.
+
+To *rationalise the denominator*, get the root out of the bottom by multiplying top and bottom by it:
+
+```math
+\frac{6}{\sqrt{3}} = \frac{6}{\sqrt3}\cdot\frac{\sqrt3}{\sqrt3} = \frac{6\sqrt3}{3} = 2\sqrt3.
+```
+
+<Exercise id="simplify-sqrt98" params={{ k: { min: 3, max: 9, value: 7 }, m: { list: [2, 3, 5], value: 2 } }} answer="k" difficulty="easy"
+	mistakes={[{ answer: 'k^2', why: 'That is the perfect square inside the root; what comes out is its square root.' }]}>
+
+Write <M t={String.raw`\sqrt{k^2*m}`} /> as <M t={String.raw`a\sqrt{m}`} />. What is $`a`$?
+
+<Hint>
+
+Find a perfect square that divides <P e="k^2*m" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k^2*m} = {k^2} \cdot {m}`} />, so <M t={String.raw`\sqrt{k^2*m} = {k}\sqrt{m}`} /> and <M t={'a = {k}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rationalise" params={{ a: { min: 2, max: 9, value: 5 }, m: { list: [2, 3, 5, 7], value: 2 } }} where="mod(a, m) != 0" answer="a*sqrt(m)/m" difficulty="medium"
+	mistakes={[{ answer: 'a*sqrt(m)', why: 'You multiplied the top by the root but forgot the bottom.' }]}>
+
+Rationalise the denominator of <M t={String.raw`\dfrac{a}{\sqrt{m}}`} />. (Type roots as `sqrt(2)`.)
+
+<Hint>
+
+Multiply top and bottom by <M t={String.raw`\sqrt{m}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{a}{\sqrt{m}}\cdot\dfrac{\sqrt{m}}{\sqrt{m}} = \dfrac{{a}\sqrt{m}}{m}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sqrt-of-square" difficulty="medium">
+
+For which real $`x`$ is $`\sqrt{x^2} = x`$?
+
+<Choice why="Try x = −3: the root of 9 is 3, not −3.">for all real $`x`$</Choice>
+<Choice correct why="The root of a square is |x|, which is x only when x isn't negative.">exactly when $`x \ge 0`$</Choice>
+<Choice why="For negative x the root gives −x, the positive one, so it can't equal x.">exactly when $`x \le 0`$</Choice>
+<Choice why="Those work, but so does every other non-negative number.">only for $`x = 0`$ and $`x = 1`$</Choice>
+
+<Hint>
+
+When is $`|x| = x`$?
+
+</Hint>
+
+<Solution>
+
+$`\sqrt{x^2} = |x|`$, which equals $`x`$ exactly when $`x \ge 0`$.
+
+</Solution>
+
+</Exercise>
+
+## Fractional exponents
+
+What could $`9^{1/2}`$ mean? If the power-of-a-power law still holds, $`\left(9^{1/2}\right)^2 = 9^{1} = 9`$. So $`9^{1/2}`$ squares to 9: it's $`\sqrt 9 = 3`$. Roots are powers in disguise.
+
+<Callout type="definition" title="Fractional exponents">
+
+For $`a \gt 0`$, a natural number $`n`$ and an integer $`m`$:
+
+```math
+a^{1/n} = \sqrt[n]{a}, \qquad a^{m/n} = \left(\sqrt[n]{a}\right)^m = \sqrt[n]{a^m}.
+```
+
+</Callout>
+
+Bottom of the fraction is the root, top is the power. Take the root first and the numbers stay small:
+
+```math
+8^{2/3} = \left(\sqrt[3]{8}\right)^2 = 2^2 = 4, \qquad 32^{-3/5} = \frac{1}{\left(\sqrt[5]{32}\right)^3} = \frac{1}{2^3} = \frac18.
+```
+
+For positive bases all the laws still work, which is why engineers write $`x^{1/2}`$ rather than $`\sqrt x`$. Then $`\sqrt{x}\cdot\sqrt[3]{x} = x^{1/2}\,x^{1/3} = x^{5/6}`$ with no thought at all.
+
+Slide $`n`$ and look for the point every curve passes through. Then try a negative $`n`$ and watch the curve shoot up near 0.
+
+<FunctionPlot
+	fns={[{ fn: 'x^n', label: 'y = xⁿ', domain: [0.001, 6] }, { fn: 'x', label: 'y = x', dash: true, domain: [0, 6] }]}
+	params={{ n: { min: -2, max: 3, value: 0.5, step: 0.25 } }}
+	points={[{ x: 1, y: 1, label: '(1, 1)' }]}
+	bbox={[-0.5, 5, 5, -0.7]}
+	caption="Powers of x for x > 0. Try n = 2, 1, 0.5, 0, −1."
+/>
+
+<Exercise id="fractional-exp" answer={9} difficulty="medium"
+	mistakes={[{ answer: 18, why: 'A fractional exponent is a root and a power, not a multiplication by the fraction.' }]}>
+
+Kepler's third law says a planet whose year lasts $`T`$ Earth years orbits at $`T^{2/3}`$ times Earth's distance from the Sun. Compute $`27^{2/3}`$ for an asteroid with a 27-year orbit.
+
+<Hint>
+
+Cube root first, then square.
+
+</Hint>
+
+<Solution>
+
+$`\left(\sqrt[3]{27}\right)^2 = 3^2 = 9`$. Nine times Earth's distance, close to Saturn's orbit (about 9.5).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="negative-fractional-exp" params={{ r: { list: [2, 3, 4, 5], value: 2 }, n: { list: [4, 2, 3], value: 4 }, m: { min: 1, max: 3, value: 3 } }} where="m < n and gcd(m, n) == 1 and r^n <= 81" answer="1/r^m" difficulty="medium"
+	mistakes={[{ answer: 'r^m', why: 'You forgot the minus sign in the exponent: it means reciprocal.' }]}>
+
+Compute <M t={'{r^n}^{-{m}/{n}}'} />.
+
+<Hint>
+
+Minus means reciprocal, the bottom of the fraction is the root, the top is the power.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r^n}^{-{m}/{n}} = \dfrac{1}{\left(\sqrt[{n}]{r^n}\right)^{m}} = \dfrac{1}{{r}^{m}} = \dfrac{1}{r^m}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cube-root-expr" params={{ k: { min: 2, max: 5, value: 2 }, p: { min: 1, max: 4, value: 2 } }} answer="k*x^p" difficulty="medium"
+	mistakes={[{ answer: 'k^3*x^p', why: 'The power 1/3 applies to the number in front too.' }]}>
+
+Simplify <M t={String.raw`\left({k^3}x^{3*p}\right)^{1/3}`} /> for $`x \gt 0`$.
+
+<Hint>
+
+<M t={String.raw`({k^3}x^{3*p})^{1/3} = {k^3}^{1/3}\cdot (x^{3*p})^{1/3}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k^3}^{1/3} = {k}`} /> and <M t={String.raw`(x^{3*p})^{1/3} = x^{p}`} />, so the answer is <M t={'{k}x^{p}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Scientific notation
+
+Very big and very small numbers go in *scientific notation* (or *standard form*):
+
+```math
+a \times 10^{n}, \qquad 1 \le |a| \lt 10,\quad n \text{ an integer}.
+```
+
+| quantity | ordinary | scientific |
+| --- | --- | --- |
+| speed of light | 300 000 000 m/s | $`3.0 \times 10^{8}`$ m/s |
+| Earth–Sun distance | 150 000 000 000 m | $`1.5 \times 10^{11}`$ m |
+| width of a human hair | 0.00007 m | $`7 \times 10^{-5}`$ m |
+| electron mass | 0.000…000911 kg (30 zeros) | $`9.11 \times 10^{-31}`$ kg |
+
+The exponent counts how far the decimal point moves. To multiply or divide, deal with the front numbers and the powers of ten separately:
+
+```math
+(4 \times 10^{6})(5 \times 10^{-2}) = 20 \times 10^{4} = 2.0 \times 10^{5}.
+```
+
+The last step tucks $`20 = 2.0 \times 10^1`$ into the power of ten. Calculators show it as `2.0e5`.
+
+<Callout type="engineering" title="Why giant ants can't exist">
+
+Double an animal's size and its surface area grows by $`2^2 = 4`$, its weight by $`2^3 = 8`$. Its legs' strength goes with their cross-section, an area. So weight outruns strength. This square–cube law is one reason there are no dog-sized ants.
+
+<SquareCubeScaling />
+
+</Callout>
+
+<Exercise id="light-from-sun" answer={500} unit="s" difficulty="medium">
+
+Light travels at $`3.0 \times 10^{8}`$ m/s and the Sun is $`1.5 \times 10^{11}`$ m away. How many seconds does sunlight take to reach Earth?
+
+<Hint>
+
+Time is distance divided by speed.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{1.5 \times 10^{11}}{3.0 \times 10^{8}} = 0.5 \times 10^{3} = 500 \text{ s},
+```
+
+a little over 8 minutes.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="photos-on-drive" params={{ b: { list: [4, 2, 5, 8], value: 4 } }} answer="10^6/b" unit="photos" difficulty="easy"
+	mistakes={[{ answer: '10^2/b', why: 'Dividing powers of ten subtracts the exponents, it does not divide them.' }]}>
+
+A 1 TB drive holds $`10^{12}`$ bytes, and a phone photo is about <M t={String.raw`{b} \times 10^{6}`} /> bytes. How many photos fit?
+
+<Hint>
+
+Divide, handling <M t={String.raw`1 \div {b}`} /> and the powers of ten separately.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{10^{12}}{{b} \times 10^6} = {1/b} \times 10^{6}`} />, so <P e="10^6/b" /> photos.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="paper-folding" answer={439805} tol={0.01} unit="km" difficulty="hard">
+
+A sheet of paper 0.1 mm thick doubles in thickness with each fold. How thick, in kilometres, would it be after 42 folds? (3 significant figures; $`2^{42} \approx 4.398 \times 10^{12}`$.)
+
+<Steps>
+<Step answer={439804651110} tol={0.01} unit="mm">How thick is it after 42 folds, in millimetres?</Step>
+<Step answer={1000000} unit="mm">How many millimetres are there in a kilometre?</Step>
+</Steps>
+
+<Hint>
+
+After $`n`$ folds it's $`0.1 \times 2^n`$ mm.
+
+</Hint>
+
+<Hint>
+
+$`1 \text{ km} = 10^6 \text{ mm}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+0.1 \times 2^{42}\ \text{mm} \approx 0.1 \times 4.398 \times 10^{12}\ \text{mm} = 4.398 \times 10^{11}\ \text{mm} = 4.398 \times 10^{5}\ \text{km}.
+```
+
+About 440 000 km. The Moon averages about 384 000 km away.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+The laws come from counting factors: add exponents when multiplying, subtract when dividing, multiply for a power of a power. $`a^0 = 1`$, and a negative exponent means reciprocal.
+
+$`a^{m/n}`$ is the $`n`$-th root, then the $`m`$-th power. $`\sqrt{x^2} = |x|`$. Neither powers nor roots split over sums.
+
+Next: [algebraic expressions](/learn/foundations/algebraic-expressions).

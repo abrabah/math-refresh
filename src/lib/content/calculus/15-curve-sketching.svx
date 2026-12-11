@@ -1,0 +1,500 @@
+---
+title: Curve Sketching
+description: Read a graph's whole shape from its first and second derivatives.
+keywords: [increasing, decreasing, first derivative test, second derivative test, concavity, concave up, concave down, inflection point, local maximum, local minimum, graph sketching]
+minutes: 40
+section: Applications of derivatives
+prerequisites: [calculus/extreme-values, calculus/higher-derivatives]
+warmup: ['calculus/extreme-values#ev-crit-cubic', 'calculus/higher-derivatives#second-poly', 'calculus/higher-derivatives#concavity-point']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import CurveSignColouring from '#lib/demos/calculus/CurveSignColouring.svelte';
+</script>
+
+Why sketch by hand when software plots anything instantly? Because a plot only shows the window you asked for. Zoom out too far and a peak vanishes. Zoom in too far and a bend looks straight.
+
+The derivatives don't care about windows. $`f'`$ tells you where the graph rises and falls, $`f''`$ which way it bends, and together they give you a sketch no plotting window can fool.
+
+## Rising and falling: the sign of f′
+
+$`f'(x)`$ is the slope of the tangent. Positive means uphill, left to right. Negative means downhill.
+
+<Callout type="definition" title="Increasing and decreasing">
+
+A function $`f`$ is *increasing* on an interval if $`x_1 < x_2`$ implies $`f(x_1) < f(x_2)`$ for all $`x_1, x_2`$ in the interval. It is *decreasing* if $`x_1 < x_2`$ implies $`f(x_1) > f(x_2)`$.
+
+</Callout>
+
+<Callout type="theorem" title="Increasing/decreasing test">
+
+Suppose $`f`$ is differentiable on an interval $`I`$.
+
+- If $`f'(x) > 0`$ for all $`x`$ in $`I`$, then $`f`$ is increasing on $`I`$.
+- If $`f'(x) < 0`$ for all $`x`$ in $`I`$, then $`f`$ is decreasing on $`I`$.
+
+</Callout>
+
+Obvious, but it needs the [Mean Value Theorem](/learn/calculus/extreme-values): $`f(x_2) - f(x_1) = f'(c)(x_2 - x_1)`$, and the right side is positive when $`f' > 0`$.
+
+In practice you build a *sign chart*. Find the critical numbers, where $`f' = 0`$ or doesn't exist. They chop the line into intervals, and if $`f'`$ is continuous it keeps one sign on each, so one test point per interval is enough.
+
+<Callout type="example" title="A sign chart">
+
+Let $`f(x) = x^3 - 3x^2 - 9x + 5`$. Then
+
+```math
+f'(x) = 3x^2 - 6x - 9 = 3(x^2 - 2x - 3) = 3(x + 1)(x - 3).
+```
+
+| interval | test point | sign of $`(x+1)`$ | sign of $`(x-3)`$ | sign of $`f'`$ | $`f`$ is |
+| --- | --- | --- | --- | --- | --- |
+| $`x < -1`$ | $`-2`$ | − | − | + | increasing |
+| $`-1 < x < 3`$ | $`0`$ | + | − | − | decreasing |
+| $`x > 3`$ | $`4`$ | + | + | + | increasing |
+
+Up to $`x = -1`$, down to $`x = 3`$, then up forever.
+
+</Callout>
+
+<FadedExample title="Sign chart for f(x) = x³ − 3x²">
+<Line>$`f'(x) = 3x^2 - 6x = 3x(x - 2)`$.</Line>
+<Line type="set" answer={[0, 2]} prompt="Critical numbers (as a list):">The critical numbers are $`0`$ and $`2`$.</Line>
+<Line answer={-3} prompt="Test point x = 1: f'(1) =">$`f'(1) = -3`$, so $`f`$ falls on $`0 < x < 2`$.</Line>
+<Line>Test points $`-1`$ and $`3`$ give $`f' = 9 > 0`$: rising before 0 and after 2.</Line>
+</FadedExample>
+
+With "sign of f′" selected, green means rising and red falling. Slide $`x`$ across a colour change and watch $`f'`$ hit zero.
+
+<CurveSignColouring />
+
+<Exercise id="incr-interval" params={{ k: { min: 1, max: 4, value: 2 } }} difficulty="easy">
+
+On which set is <M t={'f(x) = x^3 - {3*k^2}x'} /> increasing?
+
+<Choice why="That is where $f'$ is negative, so $f$ is falling there."><M t={'-{k} < x < {k}'} /></Choice>
+<Choice correct><M t={'x < -{k}'} /> and <M t={'x > {k}'} /></Choice>
+<Choice why="Positive $x$ is not the same as positive $f'$: test a point just right of 0."><M t={'x > 0'} /></Choice>
+<Choice why="Those are the zeros of $f$; rising and falling depend on the zeros of $f'$."><M t={String.raw`x < -\sqrt{{3*k^2}}`} /> and <M t={String.raw`x > \sqrt{{3*k^2}}`} /></Choice>
+
+<Hint>
+
+Factor <M t={"f'(x) = 3x^2 - {3*k^2}"} />.
+
+</Hint>
+
+<Hint>
+
+Test one point in each interval cut out by <M t={String.raw`x = \pm {k}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={"f'(x) = 3(x-{k})(x+{k})"} />: <M t={"f'({-k-1}) = {3*(k+1)^2 - 3*k^2}"} />, <M t={"f'(0) = {-3*k^2}"} />, <M t={"f'({k+1}) = {3*(k+1)^2 - 3*k^2}"} />. Increasing for <M t={'x < -{k}'} /> and <M t={'x > {k}'} />. The last option uses the zeros of $`f`$, not $`f'`$, a common mix-up.
+
+</Solution>
+
+</Exercise>
+
+## Peaks and valleys: the first derivative test
+
+At a smooth peak the graph stops rising and starts falling, so $`f'`$ goes from $`+`$ to $`-`$. (These are the local extrema from [extreme values](/learn/calculus/extreme-values).)
+
+<Callout type="theorem" title="First derivative test">
+
+Let $`c`$ be a critical number of a continuous function $`f`$.
+
+- If $`f'`$ changes from positive to negative at $`c`$, then $`f`$ has a *local maximum* at $`c`$.
+- If $`f'`$ changes from negative to positive at $`c`$, then $`f`$ has a *local minimum* at $`c`$.
+- If $`f'`$ has the same sign on both sides of $`c`$, then $`f`$ has no local extremum at $`c`$.
+
+</Callout>
+
+For our cubic, $`x = -1`$ goes $`+ \to -`$, a local maximum of $`f(-1) = 10`$. And $`x = 3`$ goes $`- \to +`$, a local minimum of $`f(3) = -22`$.
+
+<Callout type="warning" title="f′(c) = 0 does not guarantee a peak">
+
+$`f(x) = x^3`$ has $`f'(0) = 0`$, but $`f' = 3x^2 \geq 0`$ on both sides. The graph pauses and keeps climbing. Always check for the sign change.
+
+</Callout>
+
+<Exercise id="local-max-value" params={{ k: { min: 1, max: 4, value: 2 } }} answer="2*k^3" difficulty="easy"
+	mistakes={[
+		{ answer: '-2*k^3', why: 'That is the local minimum value. Check where $f\'$ goes from + to −.' },
+		{ answer: '-k', why: 'That is where the maximum is; the question asks for the value of $f$ there.' }
+	]}>
+
+Find the local maximum value of <M t={'f(x) = x^3 - {3*k^2}x'} />.
+
+<Hint>
+
+$`f'`$ goes from $`+`$ to $`-`$ at <M t={'x = -{k}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'f(-{k}) = (-{k})^3 - {3*k^2}(-{k}) = {-k^3} + {3*k^3} = {2*k^3}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quartic-min" params={{ a: { min: 1, max: 3, value: 1 } }} answer="3*a" difficulty="medium"
+	mistakes={[{ answer: 0, why: "Check the sign of $f'$ on both sides of 0: it doesn't change." }]}>
+
+<M t={'f(x) = x^4 - {4*a}x^3'} /> has two critical numbers. At what $`x`$ does it have a local minimum?
+
+<Hint>
+
+<M t={"f'(x) = 4x^2(x - {3*a})"} />, and $`4x^2`$ is never negative.
+
+</Hint>
+
+<Solution>
+
+$`f'`$ has the sign of <M t={'x - {3*a}'} />: negative before <P e="3*a" /> (apart from the zero at 0), positive after. Local minimum at <M t={'x = {3*a}'} />, where <M t={'f({3*a}) = {-27*a^4}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="quartic-zero" difficulty="medium">
+
+For the same $`f(x) = x^4 - 4x^3`$, what happens at the critical number $`x = 0`$?
+
+<Choice why="A maximum needs $f'$ to go from + to −; here it is negative on both sides.">A local maximum</Choice>
+<Choice why="A minimum needs $f'$ to go from − to +; here it is negative on both sides.">A local minimum</Choice>
+<Choice correct>Neither: the graph levels off for an instant and keeps falling</Choice>
+<Choice why="A polynomial is differentiable everywhere; here $f'(0) = 0$.">$`f`$ is not differentiable there</Choice>
+
+<Hint>
+
+Check the sign of $`4x^2(x-3)`$ just either side of 0.
+
+</Hint>
+
+<Solution>
+
+$`f' < 0`$ on both sides, so no extremum. A horizontal tangent, and the graph carries on down. Try $`\tfrac14 x^4 - x^3`$ in the demo.
+
+</Solution>
+
+</Exercise>
+
+### Reading the graph of f′
+
+Sometimes all you have is $`f'`$, as data or a graph. Above the axis, $`f`$ rises. Below, it falls.
+
+<FunctionPlot fns={[{ fn: 'x^2 - x - 2', label: "graph of f′(x)", color: '#7b61c9' }]} bbox={[-3, 5, 4, -4]} caption="This is the graph of the DERIVATIVE f′, not of f." />
+
+<Exercise id="read-fprime" answer={-1} difficulty="medium"
+	mistakes={[{ answer: 2, why: "There $f'$ goes from negative to positive, so $f$ has a minimum." }]}>
+
+The derivative of a function $`f`$ is $`f'(x) = x^2 - x - 2`$ (the plot above). At what $`x`$ does $`f`$ itself have a local maximum?
+
+<Hint>
+
+Look for where $`f'`$ crosses the axis going downward.
+
+</Hint>
+
+<Solution>
+
+$`f'(x) = (x + 1)(x - 2)`$ goes from above to below the axis at $`x = -1`$, so $`f`$ peaks there. (At $`x = 2`$ it has a minimum.) The top of the $`f'`$ graph is irrelevant; only the crossings matter.
+
+</Solution>
+
+</Exercise>
+
+## Bending: concavity and the second derivative
+
+Two increasing curves can look nothing alike. One sweeps upward like a rocket launch. The other flattens out like a film's total box-office takings after its opening weeks. That bending is controlled by $`f''`$, the rate of change of the slope (see [higher derivatives](/learn/calculus/higher-derivatives)).
+
+<Callout type="definition" title="Concavity">
+
+$`f`$ is *concave up* on an interval if its slope $`f'`$ is increasing there. The graph bends upward like a cup ∪ and lies above its tangent lines.
+
+$`f`$ is *concave down* if $`f'`$ is decreasing. The graph bends downward like a cap ∩ and lies below its tangent lines.
+
+</Callout>
+
+<Callout type="theorem" title="Concavity test">
+
+- If $`f''(x) > 0`$ on an interval, $`f`$ is concave up there.
+- If $`f''(x) < 0`$ on an interval, $`f`$ is concave down there.
+
+</Callout>
+
+<Callout type="definition" title="Inflection point">
+
+A point $`(c, f(c))`$ on the graph, where $`f`$ is continuous, is an *inflection point* if the concavity changes there: from up to down or from down to up.
+
+</Callout>
+
+Find where $`f'' = 0`$ or doesn't exist, then check that $`f''`$ really changes sign. $`x^4`$ has $`f''(0) = 0`$, but $`12x^2 \geq 0`$ both sides, so no inflection.
+
+<Callout type="example" title="Concavity of our cubic">
+
+$`f''(x) = 6x - 6`$: negative for $`x < 1`$, positive after. Concave down, then up, with an inflection point at $`(1, -6)`$.
+
+It sits exactly halfway between the max at $`-1`$ and the min at $`3`$. Every cubic with two critical points does that.
+
+</Callout>
+
+Switch the demo to "sign of f″". Blue is concave up, orange concave down. Put $`P`$ on an inflection point and the dashed tangent crosses the curve, which never happens at an ordinary point.
+
+<Callout type="tip" title="A memory aid">
+
+Concave up holds water like a cup (∪), a smile, $`f'' > 0`$. Concave down spills it (∩), a frown, $`f'' < 0`$.
+
+</Callout>
+
+<Exercise id="inflection-cubic" params={{ b: { min: 1, max: 4, value: 2 } }} answer="b" difficulty="easy"
+	mistakes={[{ answer: '2*b', why: "That is where $f' = 0$, a local minimum. Inflection is about $f''$." }]}>
+
+At what $`x`$ does <M t={'f(x) = x^3 - {3*b}x^2 + 5'} /> have an inflection point?
+
+<Hint>
+
+Set $`f''(x)`$ to zero.
+
+</Hint>
+
+<Solution>
+
+<M t={"f''(x) = 6x - {6*b}"} />, which changes sign at <M t={'x = {b}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inflection-quartic" type="set" params={{ c: { min: 1, max: 3, value: 1 } }} answer={['-c', 'c']} difficulty="medium"
+	mistakes={[{ answer: ['-sqrt(3)*c', '0', 'sqrt(3)*c'], why: "Those are where $f' = 0$. Inflection points come from $f''$." }]}>
+
+Find the $`x`$-coordinates of all inflection points of <M t={'f(x) = x^4 - {6*c^2}x^2'} />. Enter them separated by commas.
+
+<Hint>
+
+<M t={"f''(x) = 12(x-{c})(x+{c})"} />; check the sign changes.
+
+</Hint>
+
+<Solution>
+
+$`f''`$ is $`+`$, then $`-`$, then $`+`$, changing at <M t={'x = -{c}'} /> and <M t={'x = {c}'} /> (both with <M t={'f = {-5*c^4}'} />).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="concavity-meaning" difficulty="easy">
+
+A start-up's monthly users $`U(t)`$ satisfy $`U'(t) > 0`$ and $`U''(t) < 0`$. What does that mean?
+
+<Choice why="$U' > 0$ means users are going up, not down.">Users are decreasing, but more slowly each month</Choice>
+<Choice correct>Users are growing, but the growth is slowing down</Choice>
+<Choice why="Growing faster would need $U'' > 0$.">Users are growing faster and faster</Choice>
+<Choice why="At a maximum $U' = 0$; here it is still positive.">Users have reached their maximum</Choice>
+
+<Hint>
+
+$`U''`$ is about whether $`U'`$ goes up or down.
+
+</Hint>
+
+<Solution>
+
+$`U' > 0`$: still growing. $`U'' < 0`$: the growth rate is falling. Increasing and concave down: the growth is running out of steam.
+
+</Solution>
+
+</Exercise>
+
+## The second derivative test
+
+A shortcut. If $`f'(c) = 0`$ and the graph is a cup at $`c`$, the flat spot is the bottom of the cup.
+
+<Callout type="theorem" title="Second derivative test">
+
+Suppose $`f'(c) = 0`$ and $`f''`$ is continuous near $`c`$.
+
+- If $`f''(c) > 0`$, then $`f`$ has a *local minimum* at $`c`$.
+- If $`f''(c) < 0`$, then $`f`$ has a *local maximum* at $`c`$.
+- If $`f''(c) = 0`$, the test is *inconclusive*: use the first derivative test instead.
+
+</Callout>
+
+For our cubic, $`f''(-1) = -12`$ (max) and $`f''(3) = 12`$ (min). Same answer as the sign chart, less work.
+
+<Exercise id="second-test" params={{ A: { list: [4, 9, 16, 25, 6.25], value: 4 } }} answer="2*sqrt(A)" unit="m" difficulty="medium"
+	mistakes={[{ answer: 'sqrt(A)', why: 'That is the side $x$ at the critical point; the question asks for the value of $f$ there.' }]}>
+
+A rectangular vegetable bed of area <P e="A" /> m² has sides $`x`$ and <M t={String.raw`\frac{{A}}{x}`} /> metres, so half its perimeter is <M t={String.raw`f(x) = x + \dfrac{{A}}{x}`} /> for $`x > 0`$. Use the second derivative test to classify the critical point of $`f`$, then give the value of $`f`$ there.
+
+<Hint>
+
+<M t={String.raw`f'(x) = 1 - \dfrac{{A}}{x^2}`} /> and <M t={String.raw`f''(x) = \dfrac{{2*A}}{x^3}`} />.
+
+</Hint>
+
+<Solution>
+
+$`f' = 0`$ at <M t={'x = {sqrt(A)}'} />, and <M t={"f''({sqrt(A)}) = {2/sqrt(A)} > 0"} digits={3} />, so a local minimum of <M t={'f({sqrt(A)}) = {2*sqrt(A)}'} /> m. The square bed needs the least edging: <P e="4*sqrt(A)" /> m in all.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="second-test-fails" difficulty="medium">
+
+For $`f(x) = x^4`$, $`f'(0) = 0`$ and $`f''(0) = 0`$. What can you conclude?
+
+<Choice why="$f'' = 0$ is not enough: $f'' = 12x^2$ doesn't change sign at 0.">$`f`$ has an inflection point at $`0`$</Choice>
+<Choice why="$f''(0) = 0$ means the test is inconclusive, not that there is no extremum.">$`f`$ has neither a maximum nor a minimum at $`0`$</Choice>
+<Choice correct>The second derivative test says nothing; the first derivative test shows a minimum</Choice>
+<Choice why="$x^4 \ge 0 = f(0)$, so 0 is as low as it gets.">$`f`$ has a local maximum at $`0`$</Choice>
+
+<Hint>
+
+Look at the sign of $`f'(x) = 4x^3`$ around 0.
+
+</Hint>
+
+<Solution>
+
+The second derivative test is silent. $`4x^3`$ goes from negative to positive, so it's a minimum. $`x^3`$ (nothing) and $`-x^4`$ (a maximum) also have $`f'(0) = f''(0) = 0`$, which is why the test can't decide.
+
+</Solution>
+
+</Exercise>
+
+## The full checklist
+
+To sketch $`y = f(x)`$:
+
+1. **Domain.** Where is $`f`$ defined?
+2. **Intercepts.** $`f(0)`$, and the zeros of $`f`$ if they're easy.
+3. **Symmetry.** Even ($`f(-x) = f(x)`$) or odd ($`f(-x) = -f(x)`$)?
+4. **Asymptotes.** Vertical where $`f`$ blows up; horizontal from $`\lim_{x\to\pm\infty} f(x)`$ (see [limits at infinity](/learn/calculus/limits-at-infinity)).
+5. **f′.** Increasing, decreasing, local extrema.
+6. **f″.** Concavity and inflection points.
+7. **Draw.** Key points and asymptotes first, then the right shape on each piece.
+
+<Callout type="example" title="A full sketch: f(x) = x²/(x² − 1)">
+
+1. **Domain:** $`x \neq \pm 1`$.
+2. **Intercepts:** only the origin.
+3. **Symmetry:** even.
+4. **Asymptotes:** $`f(x) = \dfrac{1}{1 - 1/x^2} \to 1`$ at both ends, so $`y = 1`$. Vertical asymptotes at $`x = \pm 1`$; as $`x \to 1^+`$, $`f \to +\infty`$, and as $`x \to 1^-`$, $`f \to -\infty`$.
+5. **First derivative**, by the quotient rule:
+
+```math
+f'(x) = \frac{2x(x^2 - 1) - x^2 \cdot 2x}{(x^2 - 1)^2} = \frac{-2x}{(x^2 - 1)^2}.
+```
+
+Increasing for $`x < 0`$, decreasing for $`x > 0`$ (skipping $`\pm 1`$). Local maximum at $`(0, 0)`$.
+
+6. **Second derivative:**
+
+```math
+f''(x) = \frac{6x^2 + 2}{(x^2 - 1)^3}.
+```
+
+Concave up for $`\lvert x \rvert > 1`$, down for $`\lvert x \rvert < 1`$. The change happens at $`\pm 1`$, which aren't in the domain, so no inflection points.
+
+7. **Sketch:** a ∩ arch between the asymptotes, peaking at the origin, and two outer branches falling from $`+\infty`$ towards $`y = 1`$.
+
+</Callout>
+
+<FunctionPlot
+	fns={[
+		{ fn: 'x^2/(x^2-1)', label: 'f(x) = x²/(x² − 1)', domain: [-5, -1.03] },
+		{ fn: 'x^2/(x^2-1)', domain: [-0.97, 0.97], color: '#3d7dd8' },
+		{ fn: 'x^2/(x^2-1)', domain: [1.03, 5], color: '#3d7dd8' },
+		{ fn: '1', label: 'asymptote y = 1', dash: true, color: '#8a94a6' }
+	]}
+	bbox={[-5, 5, 5, -5]}
+	caption="Everything the checklist found: the asymptotes, the peak at the origin, the bend on each piece."
+/>
+
+<Exercise id="sketch-xexp" difficulty="hard">
+
+Sketch $`f(x) = x e^{-x}`$ with the checklist. Find the local extremum, the inflection point and the behaviour as $`x \to \pm\infty`$.
+
+<Hint>
+
+$`f'(x) = (1 - x)e^{-x}`$, and $`e^{-x} > 0`$ always.
+
+</Hint>
+
+<Hint>
+
+$`f''(x) = (x - 2)e^{-x}`$, and $`e^{-x}`$ beats $`x`$ as $`x \to \infty`$.
+
+</Hint>
+
+<Solution>
+
+- **Domain:** everything. **Intercept:** $`(0, 0)`$. No symmetry.
+- **Ends:** $`x e^{-x} = x / e^x \to 0`$ as $`x \to \infty`$ ([L'Hôpital's rule](/learn/calculus/lhopitals-rule) proves it), and $`f \to -\infty`$ as $`x \to -\infty`$.
+- **f′:** positive before 1, negative after. Maximum at $`(1, 1/e) \approx (1, 0.368)`$.
+- **f″:** negative before 2, positive after. Inflection at $`(2, 2/e^2) \approx (2, 0.271)`$.
+
+A steep rise through the origin to a peak at 1, then a long slow decay, concave up from 2 on. It's a decent model of a drug level after a pill.
+
+</Solution>
+
+</Exercise>
+
+## Where the inflection point matters
+
+<Callout type="engineering" title="When take-up peaks">
+
+Plot the share of households owning a new technology, say a washing machine or a smartphone, and you get an S-shaped curve. The inflection point is where take-up is fastest. After it, $`f'' < 0`$ and each year adds fewer new owners than the last: the market is heading for saturation.
+
+</Callout>
+
+<Exercise id="inflection-logistic" params={{ K: { list: [4, 3, 5, 9], value: 4 } }} answer="log(K)" difficulty="hard"
+	mistakes={[{ answer: '-log(K)', why: 'Check the sign: if $e^{-t} = c$, then $-t = \\ln c$.' }]}>
+
+A population follows <M t={String.raw`P(t) = \dfrac{100}{1 + {K}e^{-t}}`} />. At what time $`t`$ is it growing fastest, that is, where is the inflection point? Give an exact answer.
+
+<Hint>
+
+A logistic curve grows fastest at half its limit, so solve $`P = 50`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\dfrac{100}{1 + {K}e^{-t}} = 50`} /> means <M t={'{K}e^{-t} = 1'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P' = \dfrac{{100*K} e^{-t}}{(1 + {K}e^{-t})^2}`} />, and differentiating again,
+
+<M t={String.raw`P''(t) = \frac{{100*K}e^{-t}\,({K}e^{-t} - 1)}{(1 + {K}e^{-t})^3}.`} display />
+
+It changes sign when <M t={'{K}e^{-t} = 1'} />, so <M t={String.raw`t = \ln {K} \approx {log(K)}`} digits={3} />, where $`P = 50`$.
+
+</Solution>
+
+<Steps>
+<Step answer={50}>At the inflection point, what is $`P`$ (half its limit)?</Step>
+<Step answer="1/K">Then what is $`e^{-t}`$?</Step>
+</Steps>
+
+</Exercise>
+
+## What to remember
+
+$`f'`$ gives up or down, and a sign change gives a max or min. $`f''`$ gives the bend, and a sign change in $`f''`$ is an inflection point.
+
+The second derivative test is quick but goes silent when $`f''(c) = 0`$. Add domain, intercepts, symmetry and asymptotes and you can sketch almost anything.
+
+Next, [optimisation](/learn/calculus/optimization): the cheapest can, the biggest box, the shortest route.

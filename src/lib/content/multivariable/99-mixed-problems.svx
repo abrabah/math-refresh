@@ -1,0 +1,514 @@
+---
+title: Mixed Problems
+description: Harder problems that each need two or more ideas from the module, and nobody tells you which.
+keywords: [mixed problems, review, practice, interleaving, gradient, Lagrange multipliers, multiple integrals, Green's theorem, Stokes' theorem, divergence theorem, least squares]
+minutes: 60
+section: Mixed problems
+prerequisites: [multivariable/lagrange-multipliers, multivariable/triple-integrals, multivariable/surface-integrals-divergence-and-stokes]
+warmup: ['multivariable/lagrange-multipliers#linear-on-circle', 'multivariable/triple-integrals#cyl-paraboloid', 'multivariable/surface-integrals-divergence-and-stokes#cube-flux']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Steps, Step, P, M } from '#components';
+	import BeamSection from '#lib/demos/multivariable/BeamSection.svelte';
+	import SemicircleGate from '#lib/demos/multivariable/SemicircleGate.svelte';
+	import HalfEllipsePath from '#lib/demos/multivariable/HalfEllipsePath.svelte';
+	import CylinderPlaneCut from '#lib/demos/multivariable/CylinderPlaneCut.svelte';
+</script>
+
+Every problem here needs at least two ideas from different lessons. You won't be told which ones.
+
+That's the point: in real work, choosing the tool is half the job. Give each problem a proper try before you open a hint, and treat the hints as nudges on strategy, not answers.
+
+## Derivatives in several variables
+
+<Exercise id="mix-1" params={{ vx: { list: [-0.2, 0.1, 0.2, 0.3, 0.5], value: 0.3 }, vy: { list: [-0.3, 0.2, 0.4, 0.6], value: 0.4 } }} where="vx + 2*vy != 0" answer="-5*vx - 10*vy" unit="°C/s" difficulty="medium" builds={['multivariable/partial-derivatives', 'multivariable/tangent-planes-and-chain-rule', 'multivariable/gradient-and-directional-derivatives']}
+	mistakes={[{ answer: '5*vx + 10*vy', why: 'Check the sign of the gradient: the temperature falls away from the hot spot.' }]}>
+
+The temperature near a hot spot on a circuit board is $`T(x, y) = 20 + \dfrac{90}{1 + x^2 + y^2}`$ °C, with $`x, y`$ in mm. A thermal probe passes through $`(1, 2)`$ with velocity <M t={'({vx}, {vy})'} /> mm/s. How fast is the temperature it reads changing at that moment?
+
+<Steps>
+<Step answer={6}>What is $`1 + x^2 + y^2`$ at $`(1, 2)`$?</Step>
+<Step answer="[-5, -10]" type="vector">What is $`\nabla T(1, 2)`$?</Step>
+</Steps>
+
+<Hint>
+
+The probe's reading is $`T(x(t), y(t))`$, so this is a chain rule question.
+
+</Hint>
+
+<Hint>
+
+The chain rule for a moving point is a dot product: gradient times velocity.
+
+</Hint>
+
+<Solution>
+
+```math
+\nabla T = -\frac{180}{(1 + x^2 + y^2)^2}\,(x, y), \qquad \nabla T(1, 2) = -\frac{180}{36}(1, 2) = (-5, -10).
+```
+
+<M t={String.raw`\frac{dT}{dt} = \nabla T \cdot \mathbf v = (-5)({vx}) + (-10)({vy}) = {-5*vx - 10*vy} \text{ °C/s}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" answer="sqrt(14)" difficulty="hard" builds={['multivariable/gradient-and-directional-derivatives', 'multivariable/lagrange-multipliers', 'linear-algebra/lines-and-planes']}>
+
+A flat plate with equation $`x + y + z = c`$ is pushed towards an egg-shaped part, the ellipsoid $`\dfrac{x^2}{4} + y^2 + \dfrac{z^2}{9} = 1`$, from the first-octant side. For which $`c > 0`$ does the plate just touch the part?
+
+<Steps>
+<Step answer="2k" type="expr" vars={['k']}>At the touching point $`\nabla g = k(1, 1, 1)`$, with $`g = \frac{x^2}{4} + y^2 + \frac{z^2}{9}`$. Write $`x`$ in terms of $`k`$.</Step>
+<Step answer="sqrt(2/7)">With $`y = k/2`$ and $`z = 9k/2`$ too, the point lies on the ellipsoid. What is $`k > 0`$?</Step>
+</Steps>
+
+<Hint>
+
+At the touching point, the plate is the tangent plane of the ellipsoid.
+
+</Hint>
+
+<Hint>
+
+So the gradient of the ellipsoid's equation there must be parallel to the plate's normal $`(1, 1, 1)`$.
+
+</Hint>
+
+<Solution>
+
+With $`g = \frac{x^2}{4} + y^2 + \frac{z^2}{9}`$, set $`\nabla g = \left(\frac{x}{2}, 2y, \frac{2z}{9}\right) = k(1, 1, 1)`$ for some number $`k`$, so $`x = 2k`$, $`y = k/2`$, $`z = 9k/2`$.
+
+On the ellipsoid:
+
+```math
+k^2 + \frac{k^2}{4} + \frac{9k^2}{4} = \frac{7k^2}{2} = 1 \quad\Rightarrow\quad k = \sqrt{2/7}.
+```
+
+Then $`c = x + y + z = 2k + \frac{k}{2} + \frac{9k}{2} = 7k = \sqrt{14}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" answer="5/2" unit="°C" difficulty="medium" builds={['multivariable/multivariable-optimization', 'multivariable/lagrange-multipliers']}
+	mistakes={[{ answer: '9/4', why: 'The coldest point is not on the shore. Check the interior critical point too.' }]}>
+
+A weather model gives the afternoon temperature over a round island $`x^2 + y^2 \le 1`$ ($`x, y`$ in tens of km) as $`T(x, y) = x^2 + 2y^2 - x`$, in °C relative to the sea. What is the difference between the hottest and coldest temperatures on the island?
+
+<Steps>
+<Step answer="-1/4">What is $`T`$ at the critical point inside the island?</Step>
+<Step answer="9/4">On the boundary $`T = 2 - x^2 - x`$. What is its largest value for $`-1 \le x \le 1`$?</Step>
+</Steps>
+
+<Hint>
+
+Extremes on a closed disc happen either at interior critical points or on the boundary circle.
+
+</Hint>
+
+<Hint>
+
+On the boundary, use $`y^2 = 1 - x^2`$ (or Lagrange) to get a one-variable problem.
+
+</Hint>
+
+<Solution>
+
+Interior: $`T_x = 2x - 1 = 0`$, $`T_y = 4y = 0`$, so $`(\frac12, 0)`$ with $`T = -\frac14`$.
+
+Boundary: $`T = x^2 + 2(1 - x^2) - x = 2 - x^2 - x`$ for $`-1 \le x \le 1`$. Its maximum is at $`x = -\frac12`$: $`T = \frac94`$. Its minimum is at $`x = 1`$: $`T = 0`$.
+
+Hottest $`\frac94`$, coldest $`-\frac14`$, difference $`\frac52`$ °C.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" params={{ bw: { list: [50, 80, 100, 120], value: 100 }, hh: { list: [150, 200, 250, 300], value: 200 } }} answer="100*(1/bw + 3/hh)" tol={0.015} unit="%" difficulty="medium" builds={['multivariable/double-integrals', 'multivariable/tangent-planes-and-chain-rule']}
+	mistakes={[{ answer: '100*(1/bw + 1/hh)', why: 'The height enters $I$ cubed, so its relative error counts three times.' }]}>
+
+A rectangle $`R`$ has width <M t={'b = {bw}'} /> mm and height <M t={'h = {hh}'} /> mm. Let $`I = \iint_R y^2\,dA`$, with $`y`$ measured from the horizontal axis through the centre. If each dimension can be up to 1 mm too large, estimate the maximum percentage error in $`I`$.
+
+<BeamSection caption="The rectangle, with y measured from the centre line." />
+
+<Steps>
+<Step answer={3}>Integrating gives $`I = b\,h^n/12`$. What is $`n`$?</Step>
+<Step answer="300/hh" unit="%">How many percent of error does the height alone contribute?</Step>
+</Steps>
+
+<Hint>
+
+First get a formula for $`I`$ in terms of $`b`$ and $`h`$ by integrating over the rectangle.
+
+</Hint>
+
+<Hint>
+
+Then use the differential, or take logs, to turn small errors in $`b`$ and $`h`$ into a relative error in $`I`$.
+
+</Hint>
+
+<Solution>
+
+```math
+I = \int_{-b/2}^{b/2}\int_{-h/2}^{h/2} y^2\,dy\,dx = b \cdot \frac{h^3}{12}.
+```
+
+Taking logs, $`\ln I = \ln b + 3\ln h - \ln 12`$, so
+
+```math
+\frac{dI}{I} = \frac{db}{b} + 3\,\frac{dh}{h}.
+```
+
+<M t={String.raw`\frac{1}{{bw}} + 3 \cdot \frac{1}{{hh}} \approx {1/bw + 3/hh}`} digits={4} />, so about <P e="100*(1/bw + 3/hh)" digits={2} /> %. The height counts three times as much because it enters cubed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-5" type="vector" answer={[0.7, 0.07]} difficulty="hard" builds={['multivariable/multivariable-optimization', 'multivariable/partial-derivatives', 'linear-algebra/least-squares']}>
+
+Fit $`d = a v + b v^2`$ by least squares to these data:
+
+| $`v`$ | 10 | 20 | 30 | 40 |
+| --- | --- | --- | --- | --- |
+| $`d`$ | 15.5 | 40.5 | 84.5 | 140 |
+
+Find the least-squares values of $`a`$ and $`b`$. Enter $`(a, b)`$.
+
+<Steps>
+<Step answer={9100}>The normal equations need $`\sum v_i d_i`$. What is it?</Step>
+<Step answer={0.07}>Solve $`3000a + 100\,000b = 9100`$ and $`100\,000a + 3\,540\,000b = 317\,800`$. What is $`b`$?</Step>
+</Steps>
+
+<Hint>
+
+Write the sum of squared errors $`S(a, b)`$ and set both partial derivatives to zero.
+
+</Hint>
+
+<Hint>
+
+You get the normal equations $`A^T A\,\mathbf x = A^T \mathbf d`$, a 2×2 linear system.
+
+</Hint>
+
+<Solution>
+
+$`S = \sum (d_i - a v_i - b v_i^2)^2`$. Setting $`S_a = S_b = 0`$:
+
+```math
+\begin{aligned}
+a\sum v_i^2 + b\sum v_i^3 &= \sum v_i d_i \\
+a\sum v_i^3 + b\sum v_i^4 &= \sum v_i^2 d_i
+\end{aligned}
+\quad\Rightarrow\quad
+\begin{aligned}
+3000a + 100\,000b &= 9100 \\
+100\,000a + 3\,540\,000b &= 317\,800
+\end{aligned}
+```
+
+Multiply the first by $`100/3`$ and subtract: $`\frac{620\,000}{3}b = \frac{43\,400}{3}`$, so $`b = 0.07`$. Then $`3000a = 9100 - 7000`$, so $`a = 0.7`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-6" answer="3/2" unit="J" difficulty="hard" builds={['multivariable/vector-fields-and-line-integrals', 'multivariable/lagrange-multipliers', 'linear-algebra/eigenvalues-and-eigenvectors']}>
+
+A robot arm drags a part through a force field $`\mathbf F = (2x + y,\; x + 2y)`$ N (positions in m), from the origin to some point on the unit circle $`x^2 + y^2 = 1`$, along any path it likes. What is the most work the field can do on the part?
+
+<Steps>
+<Step answer="x^2 + x*y + y^2" type="antiderivative" vars={['x', 'y']}>$`\mathbf F`$ is conservative. Find a potential $`\varphi`$.</Step>
+<Step answer="3/4">The Lagrange equations for $`\varphi`$ on the circle make $`(x, y)`$ an eigenvector of $`\begin{pmatrix} 1 & 1/2 \\ 1/2 & 1 \end{pmatrix}`$. What is that matrix's determinant?</Step>
+</Steps>
+
+<Hint>
+
+Check whether $`\mathbf F`$ is conservative. If it is, the path doesn't matter, only the endpoint.
+
+</Hint>
+
+<Hint>
+
+That leaves maximising a quadratic function on a circle.
+
+</Hint>
+
+<Solution>
+
+$`\partial_y(2x + y) = 1 = \partial_x(x + 2y)`$, so $`\mathbf F = \nabla\varphi`$ with $`\varphi = x^2 + xy + y^2`$. The work is $`\varphi(\text{end}) - \varphi(0, 0) = \varphi(\text{end})`$.
+
+Maximise $`\varphi`$ on $`x^2 + y^2 = 1`$. Lagrange: $`2x + y = 2\lambda x`$, $`x + 2y = 2\lambda y`$. This is the eigenvalue problem for $`\begin{pmatrix} 1 & 1/2 \\ 1/2 & 1 \end{pmatrix}`$, and on the unit circle $`\varphi = \lambda`$. The eigenvalues are $`\frac32`$ and $`\frac12`$.
+
+Maximum work $`\frac32`$ J, at $`\pm\left(\frac{1}{\sqrt2}, \frac{1}{\sqrt2}\right)`$.
+
+</Solution>
+
+</Exercise>
+
+## Integrals over regions
+
+<Exercise id="mix-7" answer="3pi/16" unit="m" difficulty="medium" builds={['multivariable/double-integrals', 'multivariable/polar-coordinates-in-integrals']}>
+
+A semicircular steel gate of radius 1 m stands on its straight edge, the region $`x^2 + y^2 \le 1`$, $`y \ge 0`$. It is reinforced so that its density is proportional to height, $`\delta = k y`$. How high is its centre of mass?
+
+<SemicircleGate />
+
+<Steps>
+<Step answer="2/3">Take $`k = 1`$. What is the mass $`\iint_D y\,dA`$?</Step>
+<Step answer="pi/8">And the moment $`\iint_D y\cdot y\,dA`$?</Step>
+</Steps>
+
+<Hint>
+
+You need two integrals, the mass and the moment about the bottom edge. The constant $`k`$ cancels.
+
+</Hint>
+
+<Hint>
+
+The region is half a disc. Choose coordinates that make its limits constants.
+
+</Hint>
+
+<Solution>
+
+In polar coordinates, $`0 \le r \le 1`$, $`0 \le \theta \le \pi`$, and $`dA = r\,dr\,d\theta`$:
+
+```math
+\begin{aligned}
+M &= k\int_0^\pi\!\int_0^1 r\sin\theta \cdot r\,dr\,d\theta = k \cdot \tfrac13 \cdot 2 = \tfrac{2k}{3}, \\
+M_x &= k\int_0^\pi\!\int_0^1 r^2\sin^2\theta \cdot r\,dr\,d\theta = k \cdot \tfrac14 \cdot \tfrac{\pi}{2} = \tfrac{k\pi}{8}.
+\end{aligned}
+```
+
+$`\bar y = \dfrac{M_x}{M} = \dfrac{3\pi}{16} \approx 0.589`$ m, higher than the $`\frac{4}{3\pi} \approx 0.424`$ m of a uniform gate.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-8" answer="2*sqrt(2*ln(10))" tol={0.005} unit="mm" difficulty="hard" builds={['multivariable/polar-coordinates-in-integrals', 'multivariable/double-integrals', 'calculus/improper-integrals']}>
+
+A CNC drill's hole positions scatter around the target with density
+
+```math
+p(x, y) = \frac{1}{2\pi\sigma^2}\, e^{-(x^2 + y^2)/(2\sigma^2)}, \qquad \sigma = 2 \text{ mm}.
+```
+
+What radius $`R`$ (in mm) contains 90% of the holes?
+
+<Steps>
+<Step answer="1 - e^(-R^2/8)" type="expr" vars={['R']}>With $`\sigma = 2`$, what fraction of holes lies within radius $`R`$? (A formula in $`R`$.)</Step>
+<Step answer="8*ln(10)">Setting it to 0.9, what is $`R^2`$?</Step>
+</Steps>
+
+<Hint>
+
+The fraction inside radius $`R`$ is the double integral of $`p`$ over the disc of radius $`R`$.
+
+</Hint>
+
+<Hint>
+
+In polar coordinates the extra factor $`r`$ makes the integral elementary.
+
+</Hint>
+
+<Solution>
+
+```math
+P(R) = \int_0^{2\pi}\!\int_0^R \frac{1}{2\pi\sigma^2}\,e^{-r^2/(2\sigma^2)}\,r\,dr\,d\theta = 1 - e^{-R^2/(2\sigma^2)}.
+```
+
+Set $`P(R) = 0.9`$: $`e^{-R^2/(2\sigma^2)} = 0.1`$, so $`R = \sigma\sqrt{2\ln 10} = 2\sqrt{2\ln 10} \approx 4.29`$ mm.
+
+</Solution>
+
+</Exercise>
+
+## Vector calculus
+
+<Exercise id="mix-9" answer="2pi" difficulty="hard" builds={['multivariable/vector-fields-and-line-integrals', 'multivariable/greens-theorem']}>
+
+Find the work done by $`\mathbf F = (2xy + y,\; x^2 + 3x)`$ along the upper half of the ellipse $`\dfrac{x^2}{4} + y^2 = 1`$, from $`(2, 0)`$ to $`(-2, 0)`$.
+
+<HalfEllipsePath />
+
+<Steps>
+<Step answer={2}>What is $`Q_x - P_y`$?</Step>
+<Step answer="pi">What is the area of the upper half of the ellipse?</Step>
+</Steps>
+
+<Hint>
+
+The path isn't closed, but one straight segment would close it.
+
+</Hint>
+
+<Hint>
+
+Use Green's theorem on the closed loop, then subtract the work along the segment you added.
+
+</Hint>
+
+<Solution>
+
+Close the path with the segment from $`(-2, 0)`$ to $`(2, 0)`$. The loop is anticlockwise around the upper half-ellipse $`D`$, with area $`\frac12\pi \cdot 2 \cdot 1 = \pi`$.
+
+```math
+\oint \mathbf F \cdot d\mathbf r = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA = \iint_D \big((2x + 3) - (2x + 1)\big)\,dA = 2\pi.
+```
+
+On the segment $`y = 0`$ and $`dy = 0`$, so $`\mathbf F \cdot d\mathbf r = P\,dx = 0`$. The work along the arc is $`2\pi - 0 = 2\pi`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-13" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 1, max: 3, value: 2 }, da: { list: [0.3, 0.5, 0.8], value: 0.5 }, db: { list: [0.1, 0.2, 0.3], value: 0.2 } }} where="a > b" answer="pi*(b*da + a*db)" unit="km²/h" difficulty="medium" builds={['multivariable/greens-theorem', 'multivariable/tangent-planes-and-chain-rule']}
+	mistakes={[{ answer: 'pi*da*db', why: 'The area $\\pi ab$ is a product: each rate multiplies the other semi-axis.' }]}>
+
+Fire crews often model a wind-driven wildfire's burnt area as an ellipse, $`x = a\cos t`$, $`y = b\sin t`$. Right now it reaches <P e="a" /> km from its centre along the wind and <P e="b" /> km across it (<M t={'a = {a}'} />, <M t={'b = {b}'} />), with $`a`$ growing at <P e="da" /> km/h and $`b`$ at <P e="db" /> km/h. How fast is the burnt area growing?
+
+<Steps>
+<Step answer="pi*a*b">What is the burnt area now, in km²?</Step>
+<Step answer="pi*b*da">How fast would it grow if only $`a`$ were changing?</Step>
+</Steps>
+
+<Hint>
+
+First get the area from the boundary alone, with $`\tfrac12\oint_C(x\,dy - y\,dx)`$.
+
+</Hint>
+
+<Hint>
+
+The area is then a function of two quantities that both change with time.
+
+</Hint>
+
+<Solution>
+
+Green's theorem gives $`A = \tfrac12\int_0^{2\pi} ab\,dt = \pi ab`$. By the chain rule,
+
+```math
+\frac{dA}{dt} = \pi\left(b\,\frac{da}{dt} + a\,\frac{db}{dt}\right).
+```
+
+<M t={String.raw`\pi({b} \cdot {da} + {a} \cdot {db}) = {b*da + a*db}\pi \approx {pi*(b*da + a*db)} \text{ km}^2/\text{h}`} digits={2} />. About <P e="100*pi*(b*da + a*db)" digits={0} /> hectares an hour, and the rate itself keeps growing as the fire does.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-10" answer="2pi" difficulty="hard" builds={['multivariable/surface-integrals-divergence-and-stokes', 'multivariable/tangent-planes-and-chain-rule', 'multivariable/polar-coordinates-in-integrals']}>
+
+The cylinder $`x^2 + y^2 = 1`$ is cut by the plane $`z = 2 - x`$, giving a tilted ellipse $`C`$. Find $`\oint_C \mathbf F \cdot d\mathbf r`$ for $`\mathbf F = (z, x, y)`$, with $`C`$ traversed anticlockwise when seen from above.
+
+<CylinderPlaneCut R={1} a={1} b={0} c={2} plane="z = 2 − x" cylinder="x² + y² = 1" caption="C is where the slanted plane cuts the cylinder, traversed anticlockwise seen from above." />
+
+<Steps>
+<Step answer="[1, 1, 1]" type="vector">What is $`\nabla\times\mathbf F`$?</Step>
+<Step answer={2}>The upward normal of $`z = 2 - x`$ is $`(1, 0, 1)\,dA`$. What is the curl dotted with it?</Step>
+</Steps>
+
+<Hint>
+
+Parametrising $`C`$ works but is messy. Swap the curve for a surface it bounds.
+
+</Hint>
+
+<Hint>
+
+Take the flat piece of the plane inside the cylinder, and use the normal you'd use for a tangent plane, $`(-z_x, -z_y, 1)`$.
+
+</Hint>
+
+<Solution>
+
+$`\nabla \times \mathbf F = (1, 1, 1)`$. The surface $`z = 2 - x`$ over the unit disc has upward normal $`(-z_x, -z_y, 1)\,dA = (1, 0, 1)\,dA`$, matching the anticlockwise orientation.
+
+```math
+\oint_C \mathbf F \cdot d\mathbf r = \iint_{x^2 + y^2 \le 1} (1, 1, 1)\cdot(1, 0, 1)\,dA = 2 \cdot \pi = 2\pi.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-11" answer="84pi" difficulty="hard" builds={['multivariable/surface-integrals-divergence-and-stokes', 'multivariable/triple-integrals']}>
+
+A cylindrical tank occupies $`x^2 + y^2 \le 4`$, $`0 \le z \le 3`$ (in m). Find the total outward flux of $`\mathbf F = (x^3,\; y^3,\; z)`$ through its whole surface: side, top and bottom.
+
+<Steps>
+<Step answer="3x^2 + 3y^2 + 1" vars={['x', 'y', 'z']}>What is $`\nabla\cdot\mathbf F`$?</Step>
+<Step answer={14}>In cylindrical coordinates, what is $`\int_0^2 (3r^2 + 1)\,r\,dr`$?</Step>
+</Steps>
+
+<Hint>
+
+Three surfaces means three flux integrals, unless one theorem replaces them all.
+
+</Hint>
+
+<Hint>
+
+After the divergence theorem, pick the coordinates that fit a cylinder.
+
+</Hint>
+
+<Solution>
+
+$`\nabla \cdot \mathbf F = 3x^2 + 3y^2 + 1 = 3r^2 + 1`$. In cylindrical coordinates:
+
+```math
+\iiint_E (3r^2 + 1)\,dV = \int_0^3\!\int_0^{2\pi}\!\int_0^2 (3r^2 + 1)\,r\,dr\,d\theta\,dz = 3 \cdot 2\pi \cdot (12 + 2) = 84\pi.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" difficulty="hard" builds={['multivariable/surface-integrals-divergence-and-stokes', 'multivariable/greens-theorem', 'multivariable/triple-integrals']}>
+
+A point charge at the origin produces a field proportional to $`\mathbf E = \dfrac{\mathbf r}{|\mathbf r|^3}`$. What is the outward flux of $`\mathbf E`$ through the surface of the cube $`-1 \le x, y, z \le 1`$?
+
+<Choice why="The divergence is 0 everywhere except the origin, which is inside the cube, so the theorem can't be used directly.">$`0`$, because $`\nabla \cdot \mathbf E = 0`$</Choice>
+<Choice correct>$`4\pi`$</Choice>
+<Choice why="That is only an upper bound, and $\mathbf E$ isn't perpendicular to the faces away from their centres.">$`24`$, because $`|\mathbf E| \le 1`$ on each face of area 4</Choice>
+<Choice why="Cutting out a small sphere around the charge swaps the cube for a sphere, where the flux is easy.">It can't be found without integrating over all six faces</Choice>
+
+<Steps>
+<Step answer="1/4">On a sphere of radius 2 about the origin, what is $`\mathbf E\cdot\mathbf n`$?</Step>
+<Step answer="16pi">What is that sphere's area?</Step>
+</Steps>
+
+<Hint>
+
+$`\nabla \cdot \mathbf E = 0`$ everywhere except the origin, where $`\mathbf E`$ isn't defined. Is the divergence theorem allowed here?
+
+</Hint>
+
+<Hint>
+
+Cut out a small sphere around the origin, the same trick as for Green's theorem with a hole.
+
+</Hint>
+
+<Solution>
+
+The region between the cube and a small sphere of radius $`a`$ has $`\nabla \cdot \mathbf E = 0`$, so the flux out of the cube equals the flux out of the sphere. On the sphere $`\mathbf E \cdot \mathbf n = \frac{1}{a^2}`$, and its area is $`4\pi a^2`$, giving $`4\pi`$.
+
+This is Gauss's law: the flux depends only on the enclosed charge, not on the shape of the surface.
+
+</Solution>
+
+</Exercise>
+
+If you got stuck, notice where: picking the tool, or using it. The first gets better with exactly this kind of practice.

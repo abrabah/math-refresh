@@ -1,0 +1,461 @@
+---
+title: The DFT and the FFT
+description: How a computer finds a spectrum, and the two traps of aliasing and leakage.
+keywords: [sampling, aliasing, Nyquist, Nyquist-Shannon sampling theorem, anti-aliasing filter, discrete Fourier transform, DFT, FFT, Cooley-Tukey, frequency resolution, bins, spectral leakage, window, Hann, zero padding, MP3, OFDM]
+minutes: 50
+section: Fourier analysis
+prerequisites: [complex-transforms/fourier-transform, complex-transforms/powers-and-roots-of-complex-numbers]
+warmup: ['complex-transforms/powers-and-roots-of-complex-numbers#eighth-root-angle', 'complex-transforms/fourier-transform#pulse-first-zero']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import AliasingDemo from '#lib/demos/complex-transforms/AliasingDemo.svelte';
+	import DftExplorer from '#lib/demos/complex-transforms/DftExplorer.svelte';
+	import AliasFolding from '#lib/demos/complex-transforms/AliasFolding.svelte';
+	import LeakageSeam from '#lib/demos/complex-transforms/LeakageSeam.svelte';
+	import FftButterfly from '#lib/demos/complex-transforms/FftButterfly.svelte';
+</script>
+
+A 128 kbit/s MP3 is about a tenth the size of the CD audio it came from. The encoder cuts the music into blocks of about a thousand samples, takes the spectrum of each, and drops what your ear won't miss, such as quiet tones masked by loud neighbours.
+
+That needs two steps: turning a signal into numbers (**sampling**) and getting a spectrum from a finite list of numbers (the **DFT**, computed by the **FFT**). Each has a trap. Sample too slowly and frequencies disguise themselves as others. Analyse a block that doesn't hold whole cycles and energy smears everywhere.
+
+## Sampling
+
+An analogue-to-digital converter measures $`x(t)`$ every $`T_s`$ seconds:
+
+```math
+x[n] = x(nT_s), \qquad n = 0, 1, 2, \ldots
+```
+
+The **sampling rate** is $`f_s = 1/T_s`$. CD audio uses 44.1 kHz, telephone speech 8 kHz.
+
+### Aliasing
+
+Sample $`\cos(2\pi f t)`$ to get $`\cos(2\pi n f/f_s)`$. Now try $`f + f_s`$:
+
+```math
+\cos\!\left(2\pi n \frac{f + f_s}{f_s}\right) = \cos\!\left(2\pi n \frac{f}{f_s} + 2\pi n\right) = \cos\!\left(2\pi n \frac{f}{f_s}\right).
+```
+
+Identical samples. Cosine is even, so $`f_s - f`$ matches too. After sampling, $`f`$, $`f_s - f`$, $`f_s + f`$, … can't be told apart, and a high frequency shows up disguised as a low one: an **alias**.
+
+Start with $`f = 3`$ Hz and $`f_s = 20`$ Hz. Then push $`f`$ past 10 Hz, or drop $`f_s`$ below 6 Hz, and the red samples fit a much slower dashed cosine just as well.
+
+<AliasingDemo />
+
+Wagon wheels that creep backwards in films are the same effect: the camera samples at 24 frames a second.
+
+<Callout type="theorem" title="Nyquist–Shannon sampling theorem">
+
+If a signal has no frequencies at or above $`f_\text{max}`$, samples taken at
+
+```math
+f_s > 2 f_\text{max}
+```
+
+determine it completely. $`f_s/2`$ is the **Nyquist frequency**. Sampled frequencies fold into $`0`$ to $`f_s/2`$: a tone at $`f`$ shows up at its distance from the nearest multiple of $`f_s`$.
+
+</Callout>
+
+<AliasFolding />
+
+The theorem even says how to rebuild $`x(t)`$: a sinc at each sample, added up. But aliasing can't be undone afterwards, so converters put an analogue *anti-aliasing filter* in front. CDs sample at 44.1 kHz, not 40, to give that filter room to roll off between 20 and 22.05 kHz.
+
+<Exercise id="cd-nyquist" answer={22.05} unit="kHz" difficulty="easy"
+	mistakes={[{ answer: 88.2, why: "You doubled the sampling rate. The Nyquist frequency is the highest frequency the samples can hold." }]}>
+
+CD audio is sampled at 44.1 kHz. What is its Nyquist frequency?
+
+<Hint>
+
+Half the sampling rate.
+
+</Hint>
+
+<Solution>
+
+22.05 kHz, just above the roughly 20 kHz limit of hearing.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="alias-7k" params={{ fs: { list: [8, 10, 12, 16, 20], value: 10 }, f: { min: 5, max: 19, value: 7 } }} where="f > fs/2 and f < fs and f != 0.75*fs" answer="fs - f" unit="kHz" difficulty="medium"
+	mistakes={[{ answer: 'f', why: 'A tone above the Nyquist frequency $f_s/2$ cannot show up at its own frequency.' }, { answer: 'f - fs/2', why: 'Measure the distance to the nearest multiple of $f_s$, not to the Nyquist frequency.' }]}>
+
+A <P e="f" /> kHz tone is sampled at <P e="fs" /> kHz with no anti-aliasing filter. At what frequency does it appear in the sampled data?
+
+<Hint>
+
+Find the distance from <P e="f" /> kHz to the nearest multiple of <P e="fs" /> kHz.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{fs} - {f} = {fs - f}`} /> kHz: <M t={String.raw`\cos(2\pi\cdot {f}n/{fs}) = \cos(2\pi n - 2\pi\cdot {fs - f}n/{fs}) = \cos(2\pi\cdot {fs - f}n/{fs})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="wagon-wheel" params={{ r: { min: 25, max: 29, value: 25 } }} answer="r - 24" unit="Hz" difficulty="medium"
+	mistakes={[{ answer: 'r', why: 'The camera only looks 24 times a second, so the true rate is aliased.' }]}>
+
+A wheel's spoke pattern repeats <P e="r" /> times per second (that is, a spoke passes the top <P e="r" /> times a second). A camera films it at 24 frames per second. At what rate does the spoke pattern **appear** to rotate in the film?
+
+<Hint>
+
+It's a <P e="r" /> Hz signal sampled at 24 Hz.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r} - 24 = {r - 24}`} /> Hz. Each frame the pattern moves <M t={String.raw`{r}/24`} /> of a spoke spacing, which looks like <M t={String.raw`{r - 24}/24`} />. At <P e="48 - r" /> repeats a second it would also show <P e="r - 24" /> Hz, but backwards.
+
+</Solution>
+
+</Exercise>
+
+## The discrete Fourier transform
+
+A computer has $`N`$ samples and can't integrate forever. So it correlates the block against $`N`$ complex exponentials that each fit a whole number of cycles into it.
+
+<Callout type="definition" title="Discrete Fourier transform (DFT)">
+
+The **DFT** of $`x[0], \ldots, x[N-1]`$ is the list $`X[0], \ldots, X[N-1]`$ given by
+
+```math
+X[k] = \sum_{n=0}^{N-1} x[n]\,e^{-j2\pi kn/N}, \qquad k = 0, 1, \ldots, N-1,
+```
+
+and the **inverse DFT** recovers the samples exactly:
+
+```math
+x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k]\,e^{j2\pi kn/N}.
+```
+
+</Callout>
+
+The probe for bin $`k`$ makes exactly $`k`$ turns per block, so in hertz
+
+```math
+f_k = k\,\frac{f_s}{N}, \qquad \Delta f = \frac{f_s}{N} = \frac{1}{N T_s}.
+```
+
+The bin spacing $`\Delta f`$ is the **frequency resolution**, one over the block's duration. Separating tones 1 Hz apart takes about a second of data, however fast you sample.
+
+### Built from roots of unity
+
+With $`W = e^{-j2\pi/N}`$, an $`N`$th root of unity ([Powers and Roots](/learn/complex-transforms/powers-and-roots-of-complex-numbers)), $`X[k] = \sum_n x[n] W^{kn}`$: a matrix with entries $`W^{kn}`$. For $`N = 4`$, $`W = -j`$:
+
+```math
+\begin{bmatrix} X[0] \\ X[1] \\ X[2] \\ X[3] \end{bmatrix} =
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ 1 & -j & -1 & j \\ 1 & -1 & 1 & -1 \\ 1 & j & -1 & -j \end{bmatrix}
+\begin{bmatrix} x[0] \\ x[1] \\ x[2] \\ x[3] \end{bmatrix}.
+```
+
+The rows are orthogonal, so the inverse is just the conjugate matrix divided by $`N`$.
+
+<Callout type="example" title="A 4-point DFT by hand">
+
+Take $`x = [1, 2, 3, 4]`$:
+
+```math
+\begin{aligned}
+X[0] &= 1 + 2 + 3 + 4 = 10,\\
+X[1] &= 1 + 2(-j) + 3(-1) + 4(j) = -2 + 2j,\\
+X[2] &= 1 - 2 + 3 - 4 = -2,\\
+X[3] &= 1 + 2(j) + 3(-1) + 4(-j) = -2 - 2j.
+\end{aligned}
+```
+
+$`X[0]`$ is the plain sum (the DC part), and $`X[3] = \overline{X[1]}`$.
+
+</Callout>
+
+<FadedExample title="The 4-point DFT of x = [2, 0, 1, 1]">
+<Line>Multiply by the rows of the matrix, with $`W = -j`$.</Line>
+<Line>$`X[0] = 2 + 0 + 1 + 1 = 4`$.</Line>
+<Line answer={[1, 1]} type="vector" prompt="X[1] as re, im =">$`X[1] = 2 + 0(-j) + 1(-1) + 1(j) = 1 + j`$.</Line>
+<Line answer={2} prompt="X[2] =">$`X[2] = 2 - 0 + 1 - 1 = 2`$.</Line>
+<Line>$`X[3] = \overline{X[1]} = 1 - j`$, since the signal is real.</Line>
+</FadedExample>
+
+<Exercise id="dft-cos" answer={[0, 2, 0, 2]} type="vector" difficulty="medium"
+	mistakes={[{ answer: [0, 1, 0, 1], why: "The DFT has no $1/N$ in front: add the terms, don't average them." }]}>
+
+Compute the 4-point DFT of $`x = [1, 0, -1, 0]`$. (All four values turn out to be real; type them as a list.)
+
+<Hint>
+
+Only $`x[0]`$ and $`x[2]`$ are non-zero, so $`X[k] = 1 - W^{2k}`$ with $`W = -j`$.
+
+</Hint>
+
+<Solution>
+
+$`W^{2k} = (-1)^k`$, so $`X = [0, 2, 0, 2]`$.
+
+$`x[n] = \cos(\pi n / 2)`$ is one cycle per block: bin 1, plus its negative-frequency mirror in bin 3.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dft-x1" params={{ a: { min: 1, max: 6, value: 1 }, b: { min: 1, max: 6, value: 2 }, c: { min: 1, max: 6, value: 3 }, d: { min: 1, max: 6, value: 4 } }} where="a != c and b != d" answer={['a - c', 'd - b']} type="vector" difficulty="easy"
+	mistakes={[{ answer: ['a - c', 'b - d'], why: 'That is $X[3]$: bin 1 multiplies by $(-j)^n$, so $x[1]$ gets $-j$.' }]}>
+
+Compute $`X[1]`$ for the 4-point DFT of <M t={String.raw`x = [{a}, {b}, {c}, {d}]`} />. Type its real and imaginary parts as `re, im`.
+
+<Hint>
+
+$`(-j)^n`$ for $`n = 0, 1, 2, 3`$ is $`1, -j, -1, j`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X[1] = {a} + {b}(-j) + {c}(-1) + {d}(j)`} />, so the real part is <P e="a - c" /> and the imaginary part <P e="d - b" />.
+
+</Solution>
+
+</Exercise>
+
+### Reading the DFT of a real signal
+
+- $`X[N - k] = \overline{X[k]}`$. Bins above $`N/2`$ are negative frequencies with nothing new, so plots stop at $`N/2`$, the Nyquist frequency.
+- A sinusoid $`A\cos(2\pi f_k n T_s + \varphi)`$ sitting on bin $`k`$ (with $`0 < k < N/2`$) gives $`\lvert X[k] \rvert = AN/2`$. So the amplitude is $`2\lvert X[k] \rvert / N`$ and the phase is $`\angle X[k] = \varphi`$.
+- Parseval: $`\sum_n \lvert x[n] \rvert^2 = \frac1N\sum_k \lvert X[k] \rvert^2`$.
+
+<Exercise id="dft-symmetry" params={{ k: { min: 1, max: 3, value: 3 }, p: { min: -4, max: 4, value: 1 }, q: { list: [-4, -3, -2, 2, 3, 4], value: 2 } }} where="p != 0" answer={['p', 'q']} type="vector" difficulty="medium"
+	mistakes={[{ answer: ['p', '-q'], why: 'You copied the bin as it is. For a real signal the mirror bin holds the complex conjugate.' }]}>
+
+An 8-point DFT of a real signal has <M t={String.raw`X[{k}] = {p} - {q}j`} />. What is <M t={String.raw`X[{8 - k}]`} />? Type `re, im`.
+
+<Hint>
+
+<M t={String.raw`{8 - k} = 8 - {k}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X[{8 - k}] = \overline{X[{k}]} = {p} + {q}j`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bin-spacing" params={{ fs: { list: [8000, 16000, 44100, 48000], value: 8000 }, N: { list: [256, 512, 1024, 2048, 4096], value: 1024 } }} answer="fs/N" unit="Hz" difficulty="easy"
+	mistakes={[{ answer: 'N/fs', why: 'That is the block duration in seconds; the bin spacing is its reciprocal.' }]}>
+
+A vibration sensor is sampled at <M t={String.raw`f_s = {fs}`} /> Hz and analysed in blocks of <M t={String.raw`N = {N}`} /> samples. What is the bin spacing $`\Delta f`$?
+
+<Hint>
+
+$`\Delta f = f_s/N`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{fs}/{N} = {fs/N}`} /> Hz, one over the block length of <P e="N/fs" digits={4} /> s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bin-index" params={{ f: { min: 250, max: 3750, step: 125, value: 1000 } }} answer="f*1024/8000" difficulty="easy"
+	mistakes={[{ answer: 'f/1024', why: 'Divide the frequency by the bin spacing $f_s/N$, not by $N$.' }]}>
+
+With $`f_s = 8000`$ Hz and $`N = 1024`$ (bin spacing 7.8125 Hz), which bin $`k`$ contains a <P e="f" /> Hz tone?
+
+<Hint>
+
+Solve <M t={String.raw`k\,\Delta f = {f}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k = {f}/7.8125 = {f*1024/8000}`} />, with its mirror at bin <P e="1024 - f*1024/8000" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="heart-rate-resolution" params={{ fs: { list: [25, 50, 100], value: 25 }, T: { list: [4, 5, 6, 8, 10, 12, 15, 20], value: 8 } }} answer="60/T" difficulty="medium"
+	mistakes={[{ answer: '1/T', why: 'That is the bin spacing in hertz; convert it to beats per minute.' }]}>
+
+Suppose a smartwatch's optical sensor samples your wrist's blood flow at <P e="fs" /> Hz and finds your pulse with a DFT of the last <P e="T" /> seconds. How finely can it resolve your heart rate, in beats per minute?
+
+<Hint>
+
+Find $`\Delta f`$ in Hz, then convert: 1 Hz is 60 beats per minute.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`N = {fs} \times {T} = {fs*T}`} />, so <M t={String.raw`\Delta f = {fs}/{fs*T} = {1/T}`} digits={4} /> Hz, or <M t={String.raw`{1/T} \times 60 = {60/T}`} digits={3} /> beats per minute. Only the <P e="T" /> s window matters: <M t={String.raw`\Delta f = 1/{T}`} /> Hz whatever the sampling rate. Finer readings need longer windows or interpolating between bins.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dft-amplitude" params={{ N: { list: [128, 256, 512, 1024], value: 256 }, A: { min: 1, max: 9, value: 3 } }} answer="A" difficulty="medium"
+	mistakes={[{ answer: 'A/2', why: 'Half the amplitude sits in the mirror bin, so the formula has a factor of 2.' }]}>
+
+A small hummingbird hovering at a feeder beats its wings about 50 times a second, and a microphone picks up the hum (in millivolts). A <P e="N" />-point DFT of the recording puts the hum exactly on a bin, where <M t={String.raw`\lvert X[k] \rvert = {A*N/2}`} />. What is the hum's amplitude in millivolts?
+
+<Hint>
+
+$`A = 2\lvert X[k] \rvert / N`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A = 2 \times {A*N/2} / {N} = {A}`} /> mV. The 2 is there because the mirror bin holds the other half.
+
+</Solution>
+
+</Exercise>
+
+## Spectral leakage and windows
+
+The DFT secretly assumes the block repeats forever. A tone with whole cycles in the block joins up smoothly and lands in one bin. One that doesn't leaves a jump where the end meets the start, and the jump spreads energy into every bin. That's **spectral leakage**.
+
+<LeakageSeam />
+
+The defaults (8 Hz and 20 Hz, $`N = 64`$, $`\Delta f = 1`$ Hz) give two clean bars. Move tone 1 to 8.5 Hz: the bar drops to about 0.65 and grows a skirt. Then tick **Hann window**.
+
+<DftExplorer />
+
+A **window** tapers the block to zero at both ends so the jump vanishes. The usual choice is the *Hann window*:
+
+```math
+w[n] = \frac12\left(1 - \cos\frac{2\pi n}{N}\right).
+```
+
+You pay with a slightly wider peak and gain far less leakage, so a weak tone next to a loud one stops being buried. (The demo doubles the window so amplitudes still read correctly.)
+
+Three more practical points:
+
+- More data gives finer bins. Put tones at 8 and 9 Hz and compare $`N = 16`$ with $`N = 256`$.
+- *Zero padding*, appending zeros, gives more bins but only interpolates the same spectrum. Smoother plot, no extra resolution.
+- Noise spreads over all bins while a tone piles into one, so longer blocks dig weak tones out of noise.
+
+<Exercise id="zero-padding" difficulty="medium">
+
+You have 0.1 s of a recording containing two tones 5 Hz apart, and the DFT shows one blurred peak. A colleague suggests appending 0.9 s of zeros so the DFT has 10 times as many bins. What happens?
+
+<Choice why="More bins are not more resolution: the zeros add no information about the tones.">The two tones become clearly separated, because Δf is now 1 Hz</Choice>
+<Choice correct>The plot becomes smoother, but the two tones still blur together</Choice>
+<Choice why="Padding doesn't remove the jump at the block's ends; a window does that.">Leakage disappears completely</Choice>
+<Choice why="Padding is exact: it samples the same underlying spectrum more finely.">The DFT becomes inaccurate because the zeros are not real data</Choice>
+
+<Hint>
+
+Resolution depends on how long you actually listened.
+
+</Hint>
+
+<Solution>
+
+Each peak is still about $`1/0.1 = 10`$ Hz wide, so 5 Hz apart stays merged. You need at least 0.2 s of real data.
+
+</Solution>
+
+</Exercise>
+
+## The fast Fourier transform
+
+Done directly, $`N`$ outputs times $`N`$ products each is about $`N^2`$ multiplications. For a million samples that's $`10^{12}`$, hopeless in real time. The FFT gets it down to about $`N\log_2 N`$.
+
+### Divide and conquer
+
+For even $`N`$, split the sum into even samples $`n = 2m`$ and odd ones $`n = 2m + 1`$:
+
+```math
+X[k] = \sum_{m=0}^{N/2 - 1} x[2m]\,W_N^{2mk} + W_N^{k}\sum_{m=0}^{N/2 - 1} x[2m+1]\,W_N^{2mk}, \qquad W_N = e^{-j2\pi/N}.
+```
+
+$`W_N^2 = W_{N/2}`$, so each sum is an $`N/2`$-point DFT: $`E[k]`$ of the evens, $`O[k]`$ of the odds. They repeat every $`N/2`$, and $`W_N^{k + N/2} = -W_N^k`$, so
+
+```math
+X[k] = E[k] + W_N^k\,O[k], \qquad X[k + N/2] = E[k] - W_N^k\,O[k], \qquad k = 0, \ldots, \tfrac{N}{2} - 1.
+```
+
+That's the **butterfly**: one multiplication by the *twiddle factor* $`W_N^k`$ buys two outputs. Split again and again down to 1-point DFTs. For $`N = 2^m`$ that's $`\log_2 N`$ levels of about $`N`$ operations each.
+
+<FftButterfly />
+
+| $`N`$ | direct $`N^2`$ | FFT $`N\log_2 N`$ | speed-up |
+| --- | --- | --- | --- |
+| 64 | 4 096 | 384 | 11× |
+| 1 024 | 1 048 576 | 10 240 | 102× |
+| 1 048 576 | $`1.1 \times 10^{12}`$ | $`2.1 \times 10^7`$ | 52 000× |
+
+<Callout type="history">
+
+Gauss used the idea in 1805 for asteroid orbits and never published it prominently. Cooley and Tukey's 1965 paper arrived just as computers made it matter, partly prompted by the problem of detecting nuclear tests from seismometer data.
+
+</Callout>
+
+<Exercise id="fft-speedup" params={{ m: { min: 8, max: 16, value: 12 } }} answer="2^m/m" difficulty="medium"
+	mistakes={[{ answer: 'm', why: 'That is $\\log_2 N$; the speed-up is $N^2$ divided by $N\\log_2 N$.' }]}>
+
+A guitar-tuner app analyses blocks of <M t={String.raw`N = {2^m}`} /> samples. By what factor does the FFT cut the work, comparing $`N\log_2 N`$ with the direct $`N^2`$?
+
+<Hint>
+
+The ratio is $`N/\log_2 N`$, and <M t={String.raw`{2^m} = 2^{m}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{2^m}}{{m}} \approx {2^m/m}`} digits={0} />. That is about <P e="2^m*m" /> multiplications instead of <P e="4^m" /> per block, which is what lets the tuner update many times a second.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="butterfly-n2" params={{ a: { min: 1, max: 9, value: 3 }, b: { min: 1, max: 9, value: 4 } }} where="a != b" answer={['a + b', 'a - b']} type="vector" difficulty="hard"
+	mistakes={[{ answer: ['a + b', 'b - a'], why: 'The odd sample is subtracted: $X[1] = E[0] - O[0]$.' }]}>
+
+Use the butterfly to compute the 2-point DFT of <M t={String.raw`x = [{a}, {b}]`} />. (For $`N = 2`$, the "even" and "odd" halves are single samples, $`E[0] = x[0]`$ and $`O[0] = x[1]`$, and $`W_2^0 = 1`$.) Type $`X[0], X[1]`$.
+
+<Hint>
+
+$`X[0] = E[0] + O[0]`$ and $`X[1] = E[0] - O[0]`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X[0] = {a + b}`} /> and <M t={String.raw`X[1] = {a - b}`} />. The definition agrees: <M t={String.raw`{a} + {b}e^{-j\pi} = {a - b}`} />. Every FFT is $`\frac{N}{2}\log_2 N`$ of these sum-and-difference steps.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Wi-Fi">
+
+Wi-Fi and 4G use OFDM: the transmitter puts data straight into the bins of an inverse FFT and the receiver gets it back with an FFT. Many narrow subcarriers shrug off echoes far better than one wide channel.
+
+</Callout>
+
+## What to remember
+
+- Sampling at $`f_s`$ can't tell $`f`$ from $`f \pm f_s`$ or $`f_s - f`$. Sample above $`2f_\text{max}`$ and filter first.
+- Bin $`k`$ is $`kf_s/N`$; resolution is $`1/(\text{block duration})`$; amplitude is $`2\lvert X[k] \rvert/N`$.
+- Tones that don't fit the block leak; a Hann window helps; zero padding only smooths.
+- The FFT splits into evens and odds recursively: $`N\log_2 N`$ instead of $`N^2`$.
+
+Systems that switch on at $`t = 0`$, with initial conditions and maybe growing responses, need a complex frequency: the [Laplace Transform](/learn/complex-transforms/laplace-transform).

@@ -1,0 +1,500 @@
+---
+title: Discrete Distributions
+description: Four ready-made distributions for counting successes, waits and rare events.
+keywords: [Bernoulli, binomial distribution, geometric distribution, Poisson distribution, pmf, success, trials, rare events, Poisson approximation, memoryless, rate, defects, call centre]
+minutes: 45
+section: Describing data & probability
+prerequisites: [probability-statistics/random-variables-and-expectation, probability-statistics/counting]
+warmup: ['probability-statistics/counting#committee', 'probability-statistics/random-variables-and-expectation#expected-cars']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import DiscreteDistributionExplorer from '#lib/demos/probability-statistics/DiscreteDistributionExplorer.svelte';
+	import BinomialArrangements from '#lib/demos/probability-statistics/BinomialArrangements.svelte';
+	import PoissonSlivers from '#lib/demos/probability-statistics/PoissonSlivers.svelte';
+</script>
+
+A factory makes LED bulbs, 2% of them defective. What's the chance a box of 50 has none? Its support line gets 3 calls a minute on average. How often does a minute bring 5 or more?
+
+Different questions, same trick. Each matches a standard distribution, a ready-made pmf for a situation that keeps recurring. Recognise four of them and a lot of practical questions take one line.
+
+## Bernoulli trials
+
+The simplest experiment has two outcomes, called **success** and **failure**: the bulb is faulty or not, the free throw goes in or not. "Success" is just the outcome we count, even when it's a defect.
+
+<Callout type="definition" title="Bernoulli distribution">
+
+$`X \sim \text{Bernoulli}(p)`$ means $`X = 1`$ (success) with probability $`p`$ and $`X = 0`$ (failure) with probability $`1 - p`$.
+
+```math
+E[X] = p, \qquad \operatorname{Var}(X) = p(1 - p).
+```
+
+</Callout>
+
+The mean is $`0 \cdot (1-p) + 1 \cdot p = p`$. Since $`X^2 = X`$ for 0 and 1, $`\operatorname{Var}(X) = p - p^2`$. It peaks at $`p = 0.5`$, where you're least sure what will happen.
+
+## The binomial distribution
+
+Repeat the trial a fixed number of times and count successes. The conditions spell **BINS**:
+
+- **B**inary: each trial is a success or a failure;
+- **I**ndependent trials;
+- **N**: a fixed number $`n`$ of trials;
+- **S**ame probability of success $`p`$ in every trial.
+
+<Callout type="definition" title="Binomial distribution">
+
+The number of successes $`X`$ in $`n`$ independent trials with success probability $`p`$ has the **binomial distribution**, $`X \sim \text{Bin}(n, p)`$:
+
+```math
+P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \qquad k = 0, 1, \ldots, n,
+```
+
+```math
+E[X] = np, \qquad \operatorname{Var}(X) = np(1-p).
+```
+
+</Callout>
+
+Why that formula? Any one sequence with $`k`$ successes, like SSFSF…, has probability $`p^k(1-p)^{n-k}`$ by independence. There are $`\binom{n}{k}`$ ways to place the successes, from [Counting](/learn/probability-statistics/counting). Multiply.
+
+<BinomialArrangements n={4} k={2} />
+
+The mean and variance are even quicker. $`X`$ is a sum of $`n`$ independent Bernoulli($`p`$) variables, so by [the previous lesson](/learn/probability-statistics/random-variables-and-expectation) $`E[X] = np`$ and $`\operatorname{Var}(X) = np(1-p)`$.
+
+<Callout type="example" title="The box of LED bulbs">
+
+$`X`$ = number of defective bulbs in a box of 50, so $`X \sim \text{Bin}(50, 0.02)`$.
+
+```math
+P(X = 0) = \binom{50}{0}(0.02)^0(0.98)^{50} = 0.98^{50} \approx 0.364.
+```
+
+```math
+P(X = 1) = \binom{50}{1}(0.02)^1(0.98)^{49} = 50 \times 0.02 \times 0.98^{49} \approx 0.372.
+```
+
+So $`P(X \le 1) \approx 0.736`$. The average box has $`E[X] = 50 \times 0.02 = 1`$ dud.
+
+</Callout>
+
+<FadedExample title="A 70% free-throw shooter takes 6 shots. P(exactly 4 in)?">
+<Line>$`X \sim \text{Bin}(6, 0.7)`$, and we want $`P(X = 4)`$.</Line>
+<Line answer="15" prompt="Number of ways to place 4 hits among 6 shots =">There are $`\binom{6}{4} = 15`$ ways to place the 4 hits.</Line>
+<Line>Each such sequence has probability $`0.7^4 \times 0.3^2 = 0.2401 \times 0.09 = 0.021609`$.</Line>
+<Line answer="15*0.021609" tol={0.003} prompt="P(X = 4) =">So $`P(X = 4) = 15 \times 0.021609 \approx 0.324`$.</Line>
+</FadedExample>
+
+Play with $`p`$: small $`p`$ skews right, $`p = 0.5`$ is symmetric, large $`p`$ skews left. Push $`n`$ up and a bell appears, a preview of the [normal distribution](/learn/probability-statistics/normal-distribution). The $`k`$ slider shades $`P(X \le k)`$.
+
+<DiscreteDistributionExplorer initial="binomial" />
+
+<Exercise id="ten-coins" params={{ n: { min: 6, max: 12, value: 10 }, k: { min: 2, max: 10, value: 5 } }} where="k <= n - 2" answer="combinations(n, k)/2^n" tol={0.003} difficulty="easy"
+	mistakes={[{ answer: '0.5^n', why: 'That is the probability of one particular sequence. Count how many sequences have that many heads.' }]}>
+
+You toss a fair coin <P e="n" /> times. What is the probability of exactly <P e="k" /> heads?
+
+<Hint>
+
+<M t={'X \\sim \\text{Bin}({n}, 0.5)'} />, and you need <M t={'\\binom{n}{k}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X = {k}) = \\binom{n}{k} (0.5)^{k} (0.5)^{n-k} = \\frac{{combinations(n, k)}}{{2^n}} \\approx {combinations(n, k)/2^n}'} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="qc-none" params={{ n: { min: 20, max: 80, step: 10, value: 50 }, q: { list: [0.01, 0.02, 0.03, 0.05], value: 0.02 } }} answer="(1-q)^n" tol={0.003} difficulty="easy"
+	mistakes={[{ answer: '1 - n*q', why: 'Subtracting $n$ times the no-show rate overcounts mornings with two or more no-shows. Multiply the chances that each patient shows instead.' }]}>
+
+A vaccination clinic books <P e="n" /> appointments for a morning, and each patient independently fails to show up with probability <P e="q" />. What is the probability that all <P e="n" /> turn up?
+
+<Hint>
+
+All <P e="n" /> must show, each with probability <P e="1 - q" />.
+
+</Hint>
+
+<Solution>
+
+With $`X`$ the number of no-shows, <M t={'X \\sim \\text{Bin}({n}, {q})'} /> and <M t={'P(X = 0) = {1-q}^{n} \\approx {(1-q)^n}'} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="binomial-sd" params={{ n: { min: 20, max: 100, step: 10, value: 50 }, p: { list: [0.02, 0.05, 0.1], value: 0.02 } }} where="abs(n*p*(1-p) - 1) > 0.015" answer="sqrt(n*p*(1-p))" tol={0.003} difficulty="medium"
+	mistakes={[
+		{ answer: 'n*p*(1-p)', why: 'That is the variance. The standard deviation is its square root.' },
+		{ answer: 'sqrt(n*p)', why: 'The binomial variance has a factor $1 - p$ as well.' }
+	]}>
+
+For <M t={'X \\sim \\text{Bin}({n}, {p})'} />, the number of defective bulbs in a box, what is the standard deviation of $`X`$?
+
+<Hint>
+
+Square root of $`np(1-p)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\operatorname{Var}(X) = {n} \\cdot {p} \\cdot {1-p} = {n*p*(1-p)}'} />, so <M t={'\\sigma = \\sqrt{{n*p*(1-p)}} \\approx {sqrt(n*p*(1-p))}'} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="guessing-exam" answer={0.01386} tol={0.01} difficulty="hard"
+	mistakes={[{ answer: '0.009922', why: 'That is the chance of exactly 10. Passing means 10 or more.' }]}>
+
+A test has 20 questions with 4 options each. A student guesses every answer at random, and the pass mark is 10. What is the probability of passing? (A spreadsheet, calculator or the demo will help.)
+
+<Steps>
+<Step answer={0.25}>The score is binomial with $`n = 20`$. What is $`p`$?</Step>
+<Step answer={0.98614} tol={0.001}>What is $`P(X \le 9)`$?</Step>
+</Steps>
+
+<Hint>
+
+$`X \sim \text{Bin}(20, 0.25)`$; you need $`P(X \ge 10) = 1 - P(X \le 9)`$.
+
+</Hint>
+
+<Hint>
+
+In the demo, set $`n = 20`$, $`p = 0.25`$, $`k = 9`$.
+
+</Hint>
+
+<Solution>
+
+$`P(X \le 9) \approx 0.98614`$, so
+
+```math
+P(X \ge 10) = \sum_{k=10}^{20} \binom{20}{k}(0.25)^k(0.75)^{20-k} \approx 0.0139.
+```
+
+About 1 in 72. The expected score is only $`np = 5`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="overbooking" answer={0.03403} tol={0.01} difficulty="hard"
+	mistakes={[{ answer: '0.95^102', why: 'That is only the case where all 102 show up. Exactly 101 also bumps someone.' }]}>
+
+An airline sells 102 tickets for a 100-seat flight. Each passenger shows up independently with probability 0.95. What is the probability that more than 100 passengers show up, so someone gets bumped?
+
+<Steps>
+<Step answer="0.95^102" tol={0.01}>What is $`P(X = 102)`$?</Step>
+<Step answer="102*0.95^101*0.05" tol={0.01}>What is $`P(X = 101)`$?</Step>
+</Steps>
+
+<Hint>
+
+$`X \sim \text{Bin}(102, 0.95)`$. "More than 100" means $`X = 101`$ or $`X = 102`$.
+
+</Hint>
+
+<Solution>
+
+```math
+P(X = 102) = 0.95^{102} \approx 0.0053, \qquad P(X = 101) = 102 \times 0.95^{101} \times 0.05 \approx 0.0287,
+```
+
+so $`P(X > 100) \approx 0.034`$. On about 1 flight in 29 someone is bumped, and the airline fills seats that no-shows would have left empty.
+
+</Solution>
+
+</Exercise>
+
+## The geometric distribution
+
+Now don't fix the number of trials. Keep going until the first success, and count how long it took.
+
+<Callout type="definition" title="Geometric distribution">
+
+In independent trials with success probability $`p`$, let $`X`$ be the number of the trial on which the **first success** occurs. Then $`X \sim \text{Geom}(p)`$:
+
+```math
+P(X = k) = (1-p)^{k-1}\,p, \qquad k = 1, 2, 3, \ldots
+```
+
+```math
+E[X] = \frac{1}{p}, \qquad \operatorname{Var}(X) = \frac{1-p}{p^2}, \qquad P(X > k) = (1-p)^k.
+```
+
+</Callout>
+
+$`k - 1`$ failures, then a success. The tail $`P(X > k) = (1-p)^k`$ just says the first $`k`$ all failed. And the mean is what you'd guess: if 1 call in 5 makes a sale, expect 5 calls per sale.
+
+<Callout type="note">
+
+Some books count the failures before the first success instead, $`Y = X - 1`$, with values $`0, 1, 2, \ldots`$ and mean $`\frac{1-p}{p}`$. Check which one you're reading.
+
+</Callout>
+
+The geometric distribution is **memoryless**. After $`m`$ failures, the wait from here looks exactly like the wait from the start:
+
+```math
+P(X > m + k \mid X > m) = \frac{(1-p)^{m+k}}{(1-p)^m} = (1-p)^k = P(X > k).
+```
+
+Success is never "due". Believing otherwise is the **gambler's fallacy**: after ten boys in a row on a maternity ward, a girl is no likelier than before.
+
+<Exercise id="geom-fourth" params={{ p: { list: [0.1, 0.2, 0.25, 0.4, 0.5], value: 0.2 }, k: { min: 3, max: 6, value: 4 } }} answer="(1-p)^(k-1)*p" difficulty="easy"
+	mistakes={[{ answer: '(1-p)^k*p', why: 'If the first success is on call $k$, only the $k - 1$ calls before it fail.' }]}>
+
+A salesperson closes a sale on <P e="100*p" />% of calls, independently. What is the probability that the first sale comes on call number <P e="k" />?
+
+<Hint>
+
+<P e="k - 1" /> failures at <P e="1 - p" /> each, then a success.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X = {k}) = {1-p}^{k-1} \\times {p} \\approx {(1-p)^(k-1)*p}'} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="geom-mean" params={{ p: { list: [0.1, 0.2, 0.25, 0.4, 0.5], value: 0.2 } }} answer="1/p" difficulty="easy"
+	mistakes={[{ answer: '(1-p)/p', why: 'That counts only the failed calls before the sale. The call that makes the sale counts too.' }]}>
+
+A salesperson closes a sale on <P e="100*p" />% of calls, independently. On average, how many calls do they make to get the first sale?
+
+<Hint>
+
+$`E[X] = 1/p`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'E[X] = 1/{p} = {1/p}'} /> calls.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="geom-memoryless" params={{ p: { list: [0.1, 0.2, 0.25, 0.4, 0.5], value: 0.2 }, m: { min: 3, max: 8, value: 5 }, k: { min: 2, max: 5, value: 3 } }} answer="(1-p)^k" difficulty="medium"
+	mistakes={[{ answer: '(1-p)^(m+k)', why: 'The failed casts already happened; you are given them. Only the casts still to come matter.' }]}>
+
+An angler gets a bite on <P e="100*p" />% of casts, independently. She has made <P e="m" /> casts without a bite. What is the probability that the next <P e="k" /> casts also get nothing?
+
+<Hint>
+
+Memoryless: the first <P e="m" /> failures don't matter.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X > {m+k} \\mid X > {m}) = P(X > {k}) = {1-p}^{k} \\approx {(1-p)^k}'} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+## The Poisson distribution
+
+Some counts have no natural number of trials: calls in a minute, typos on a page, decays in a second. If events happen independently at a constant average rate, the count in a fixed interval is Poisson.
+
+<Callout type="definition" title="Poisson distribution">
+
+If events occur independently at an average rate of $`\lambda`$ (Greek "lambda") per interval, the number $`X`$ in one interval has the **Poisson distribution**, $`X \sim \text{Poisson}(\lambda)`$:
+
+```math
+P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}, \qquad k = 0, 1, 2, \ldots
+```
+
+```math
+E[X] = \lambda, \qquad \operatorname{Var}(X) = \lambda.
+```
+
+</Callout>
+
+Where does it come from? Chop the interval into $`n`$ slivers, each holding an event with probability $`\lambda/n`$. The count is $`\text{Bin}(n, \lambda/n)`$, and as $`n \to \infty`$, $`\left(1 - \frac{\lambda}{n}\right)^n \to e^{-\lambda}`$ turns it into the Poisson pmf. Poisson is the binomial with many trials and a tiny $`p`$.
+
+<PoissonSlivers />
+
+Rates scale with the interval. At 3 calls a minute, 2 minutes is Poisson(6) and 10 seconds is Poisson(0.5).
+
+<Callout type="example" title="The support line">
+
+Calls arrive at an average of 3 per minute, so $`X \sim \text{Poisson}(3)`$ for one minute.
+
+```math
+P(X = 0) = e^{-3} \approx 0.050, \qquad P(X = 5) = \frac{e^{-3}\, 3^5}{5!} = \frac{243\,e^{-3}}{120} \approx 0.101.
+```
+
+$`P(X \ge 5) = 1 - P(X \le 4) \approx 1 - 0.815 = 0.185`$. Nearly one minute in five, which is the number a manager needs for staffing.
+
+</Callout>
+
+<DiscreteDistributionExplorer initial="poisson" />
+
+<Exercise id="poisson-five" params={{ lam: { min: 2, max: 6, value: 3 }, k: { min: 2, max: 6, value: 5 } }} answer="exp(-lam)*lam^k/factorial(k)" tol={0.005} difficulty="easy"
+	mistakes={[{ answer: 'exp(-lam)*lam^k', why: 'The Poisson pmf divides by $k!$.' }]}>
+
+A website gets <P e="lam" /> sign-ups per hour on average. Assuming a Poisson model, what is the probability of exactly <P e="k" /> sign-ups in a given hour?
+
+<Hint>
+
+<M t={'\\lambda = {lam}'} />, <M t={'k = {k}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X = {k}) = \\frac{e^{-{lam}} \\cdot {lam}^{k}}{{k}!} = \\frac{{lam^k}}{{factorial(k)}}e^{-{lam}} \\approx {exp(-lam)*lam^k/factorial(k)}'} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="goalless-draw" params={{ lam: { list: [1.5, 2, 2.5, 3], value: 2.5 } }} answer="e^(-lam)" tol={0.01} difficulty="easy">
+
+Suppose the total number of goals in a football match is Poisson with mean <P e="lam" />. What is the probability of a 0–0 draw?
+
+<Hint>
+
+$`P(X = 0) = e^{-\lambda}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X = 0) = e^{-{lam}} \\approx {exp(-lam)}'} digits={3} />, roughly one match in <P e="exp(lam)" digits={0} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="poisson-none" params={{ r: { min: 2, max: 5, value: 3 }, t: { min: 2, max: 4, value: 2 } }} answer="e^(-r*t)" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 'e^(-r)', why: 'That is for one minute. Scale the rate to the whole period first.' }]}>
+
+Calls arrive at <P e="r" /> per minute on average. What is the probability that no call arrives in a <P e="t" />-minute period?
+
+<Hint>
+
+Scale the rate to 2 minutes first.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\lambda = {r} \\times {t} = {r*t}'} />, so <M t={'P(X = 0) = e^{-{r*t}} \\approx {exp(-r*t)}'} digits={6} />, about once in <P e="exp(r*t)" digits={0} /> such stretches.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="poisson-approx" params={{ n: { list: [500, 1000, 2000], value: 1000 }, p: { list: [0.001, 0.002, 0.003], value: 0.002 }, k: { min: 1, max: 4, value: 3 } }} answer="exp(-n*p)*(n*p)^k/factorial(k)" tol={0.005} difficulty="medium">
+
+A <P e="n" />-seat theatre is full. Each audience member, independently, has probability <P e="p" /> of needing first aid during the show. Use the Poisson approximation to estimate the probability that exactly <P e="k" /> people need first aid.
+
+<Hint>
+
+$`\lambda = np`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'\\lambda = {n} \\times {p} = {n*p}'} />:
+
+<M t={'P(X = {k}) \\approx \\frac{e^{-{n*p}} \\cdot {n*p}^{k}}{{k}!} \\approx {exp(-n*p)*(n*p)^k/factorial(k)}'} digits={4} display />
+
+The exact binomial gives <P e="combinations(n, k)*p^k*(1-p)^(n-k)" digits={4} />. Tick "overlay Poisson(np)" in the first demo to compare for any $`n`$ and $`p`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history" title="Death by horse kick">
+
+In 1898 Ladislaus Bortkiewicz showed that the number of Prussian cavalry soldiers killed by horse kicks, per corps per year, followed a Poisson distribution. Rare, independent, roughly constant rate: the textbook conditions, met in the least textbook way.
+
+</Callout>
+
+## Choosing the right model
+
+| Situation | Model | Mean | Variance |
+| --- | --- | --- | --- |
+| one trial, success or failure | Bernoulli($`p`$) | $`p`$ | $`p(1-p)`$ |
+| number of successes in $`n`$ independent trials | Bin($`n, p`$) | $`np`$ | $`np(1-p)`$ |
+| trial number of the first success | Geom($`p`$) | $`1/p`$ | $`(1-p)/p^2`$ |
+| number of random events in an interval at rate $`\lambda`$ | Poisson($`\lambda`$) | $`\lambda`$ | $`\lambda`$ |
+
+Check the assumptions before trusting the formula. Bulbs from one faulty batch aren't independent. Call rates change through the day, though hour by hour Poisson may still work. Sampling without replacement from a small population breaks "same $`p`$", as with the circuit boards in [Counting](/learn/probability-statistics/counting); if the sample is under about 5–10% of the population, the binomial is still close.
+
+<Exercise id="choose-model" difficulty="medium">
+
+A proofreader counts the typos on each page of a long manuscript. Which model is most natural for the number of typos on a page?
+
+<Choice why="Bernoulli is a single yes/no trial. A page can have any number of typos.">Bernoulli</Choice>
+<Choice why="Close, but the word count varies by page and p is tiny and unknown. That limit is exactly what Poisson is for.">Binomial with n = number of words</Choice>
+<Choice why="Geometric counts trials until the first success, not how many events fall in a fixed interval.">Geometric</Choice>
+<Choice correct>Poisson</Choice>
+
+<Hint>
+
+Is there a fixed number of trials, or rare events in an interval?
+
+</Hint>
+
+<Solution>
+
+Rare events at a roughly constant rate, counted per page: Poisson. Technically it's binomial with huge $`n`$ and tiny $`p`$, which is exactly when Poisson applies.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="poisson-at-least-3" params={{ lam: { min: 3, max: 6, value: 4 } }} answer="1 - exp(-lam)*(1 + lam + lam^2/2)" tol={0.005} difficulty="hard"
+	mistakes={[
+		{ answer: 'exp(-lam)*(1 + lam + lam^2/2)', why: 'That is $P(X \\le 2)$, the nights they can cope. Take the complement.' },
+		{ answer: '1 - exp(-lam)*(1 + lam + lam^2/2 + lam^3/6)', why: 'You also removed $P(3)$, but 3 arrivals already need extra staff.' }
+	]}>
+
+An emergency room sees <P e="lam" /> cardiac patients per night on average and has staff ready for 2. What is the probability that 3 or more arrive on a given night, so extra staff must be called?
+
+<Steps>
+<Step answer="exp(-lam)*lam^2/2" tol={0.005}>What is $`P(X = 2)`$?</Step>
+<Step answer="exp(-lam)*(1 + lam + lam^2/2)" tol={0.005}>What is $`P(X \le 2)`$?</Step>
+</Steps>
+
+<Hint>
+
+<M t={'1 - [P(0) + P(1) + P(2)]'} /> with <M t={'\\lambda = {lam}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'P(X \\le 2) = e^{-{lam}}\\left(1 + {lam} + \\frac{{lam^2}}{2}\\right) = {1 + lam + lam^2/2}e^{-{lam}} \\approx {exp(-lam)*(1 + lam + lam^2/2)},'} digits={4} display />
+
+so <M t={'P(X \\ge 3) \\approx {1 - exp(-lam)*(1 + lam + lam^2/2)}'} digits={3} />. Most nights they're staffed for the wrong number.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Fixed number of independent trials, count the successes: binomial, mean $`np`$.
+- Wait for the first success: geometric, mean $`1/p`$, and it has no memory.
+- Rare events at a steady rate: Poisson, mean and variance both $`\lambda`$. It's the binomial with large $`n`$ and small $`p`$.
+
+All of these count things. Waiting times, lengths and weights need a new idea, probability density, in [Continuous Distributions](/learn/probability-statistics/continuous-distributions).

@@ -1,0 +1,640 @@
+---
+title: Floating Point and Errors
+description: Why 0.1 + 0.2 isn't 0.3, and how to tell when rounding will bite.
+keywords: [floating point, IEEE 754, machine epsilon, rounding error, cancellation, absolute error, relative error, condition number, significant digits]
+minutes: 40
+section: Foundations
+prerequisites: [boolean-algebra/binary-and-number-systems, calculus/linear-approximation]
+warmup: ['boolean-algebra/binary-and-number-systems#bin-to-dec', 'boolean-algebra/binary-and-number-systems#dec-to-bin', 'calculus/linear-approximation#la-dy']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M } from '#components';
+	import FloatExplorer from '#lib/demos/numerical-methods/FloatExplorer.svelte';
+	import CancellationPlot from '#lib/demos/numerical-methods/CancellationPlot.svelte';
+	import FloatBitLayout from '#lib/demos/numerical-methods/FloatBitLayout.svelte';
+	import FloatSpacing from '#lib/demos/numerical-methods/FloatSpacing.svelte';
+</script>
+
+On 25 February 1991, a Patriot missile battery in Dhahran, Saudi Arabia, failed to intercept a Scud. The Scud hit a barracks and killed 28 soldiers. The culprit was a rounding error.
+
+The Patriot counted time in tenths of a second and multiplied by $`1/10`$, stored in a 24-bit register. But $`1/10`$ has no exact binary form, so it was chopped to
+
+```math
+0.099999904632568\ldots \quad\text{instead of}\quad 0.1,
+```
+
+about $`9.5 \times 10^{-8}`$ short per tick. After 100 hours of uptime, that's $`3.6`$ million ticks:
+
+```math
+3.6 \times 10^{6} \times 9.54 \times 10^{-8} \approx 0.34 \text{ s}.
+```
+
+A Scud covers about 1700 m/s. The radar looked more than half a kilometre off, saw nothing, and stood down.
+
+*Numerical methods* is the craft of computing with finite precision anyway: knowing when errors stay small, when they grow, and how to keep them in check.
+
+## Measuring error
+
+Call the true value $`x`$ and the approximation $`\hat{x}`$ ("x hat").
+
+<Callout type="definition" title="Absolute and relative error">
+
+```math
+\text{absolute error} = \lvert \hat{x} - x \rvert, \qquad
+\text{relative error} = \frac{\lvert \hat{x} - x \rvert}{\lvert x \rvert} \quad (x \neq 0).
+```
+
+</Callout>
+
+Relative error is usually the one that matters. A millimetre is nothing on a bridge and a disaster on a microchip. A relative error of about $`10^{-p}`$ means roughly $`p`$ *correct significant digits*. It's only a rule of thumb: $`22/7`$ below has relative error $`4 \times 10^{-4}`$ yet matches $`\pi`$ in just 3 digits.
+
+<Callout type="example" title="Approximations of π">
+
+| approximation | absolute error | relative error | correct digits |
+| --- | --- | --- | --- |
+| $`3.14`$ | $`1.59 \times 10^{-3}`$ | $`5.07 \times 10^{-4}`$ | 3 |
+| $`22/7 = 3.142857\ldots`$ | $`1.26 \times 10^{-3}`$ | $`4.02 \times 10^{-4}`$ | 3 |
+| $`355/113 = 3.1415929\ldots`$ | $`2.67 \times 10^{-7}`$ | $`8.49 \times 10^{-8}`$ | 7 |
+
+</Callout>
+
+<Exercise id="rel-error-e" params={{ a: { list: [2.72, 2.7, 2.718, 2.7183, 2.71828], value: 2.72 } }} answer="abs(a - 2.718281828459045)/2.718281828459045" tol={0.02} difficulty="easy"
+	mistakes={[{ answer: 'abs(a - 2.718281828459045)', why: 'That is the absolute error. Relative error divides it by the true value.' }]}>
+
+$`e = 2.718281828\ldots`$ is approximated by <P e="a" />. Find the relative error, to two significant figures.
+
+<Hint>
+
+Start with the absolute error, <M t={String.raw`\lvert {a} - 2.718281828 \rvert`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{\lvert {a} - 2.718281828\rvert}{2.718281828} = \frac{{abs(a - 2.718281828459045)}}{2.718281828} \approx {abs(a - 2.718281828459045)/2.718281828459045}`} digits={10} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rel-error-earth" params={{ r: { list: [6400, 6350, 6300, 6380, 6000], value: 6400 } }} answer="abs(r - 6371)/6371" tol={0.01} difficulty="easy"
+	mistakes={[{ answer: 'abs(r - 6371)', why: 'That is the absolute error in km. Divide it by the true radius.' }]}>
+
+A flight-planning app rounds Earth's mean radius, 6,371 km, to <P e="r" /> km. What is the relative error, to three significant figures?
+
+<Hint>
+
+Divide the absolute error by the true value, 6,371 km.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{\lvert {r} - 6371\rvert}{6371} = \dfrac{{abs(r - 6371)}}{6371} \approx {abs(r - 6371)/6371}`} digits={5} />, about <P e="100*abs(r - 6371)/6371" digits={2} />%. Every great-circle distance it computes inherits that error, about <P e="17000*abs(r - 6371)/6371" digits={0} /> km on the 17,000 km London–Sydney route.
+
+</Solution>
+
+</Exercise>
+
+## Where errors come from
+
+Before blaming the computer, check the other suspects. The model may ignore air resistance; the measured data may be off. *Truncation error* comes from stopping an infinite process early, like cutting a Taylor series after three terms, and most of this course is about it. *Rounding error* comes from storing every result in finitely many bits. That's the rest of this lesson.
+
+## Numbers in binary
+
+Computers count in base 2: $`13 = 1101_2 = 8 + 4 + 1`$. Fractions use negative powers of two:
+
+```math
+0.625 = 0.101_2 = \tfrac{1}{2} + \tfrac{1}{8}.
+```
+
+A fraction ends in binary only if its denominator, in lowest terms, is a power of 2. So $`3/8`$ is exact, but $`1/10`$ repeats forever, the way $`1/3`$ does in decimal:
+
+```math
+0.1 = 0.0\,0011\,0011\,0011\,0011\ldots_2
+```
+
+It has to be cut somewhere. Hence the Patriot, and the most-asked question on programming forums:
+
+```python
+>>> 0.1 + 0.2
+0.30000000000000004
+>>> 0.1 + 0.2 == 0.3
+False
+```
+
+<Exercise id="exact-binary" difficulty="easy">
+
+Which of these can **not** be stored exactly in binary floating point?
+
+<Choice why="0.5 = 1/2: the denominator is a power of two, so it ends in binary.">0.5</Choice>
+<Choice why="0.375 = 3/8, and 8 is a power of two: exactly 0.011 in binary.">0.375</Choice>
+<Choice correct why="1/5 has a factor 5 in the denominator, so its binary expansion repeats forever.">0.2</Choice>
+<Choice why="12.75 = 51/4: a power-of-two denominator, so it is exact.">12.75</Choice>
+
+<Hint>
+
+Write each as a fraction in lowest terms and look at the denominator.
+
+</Hint>
+
+<Solution>
+
+$`0.5 = 1/2`$, $`0.375 = 3/8`$ and $`12.75 = 51/4`$ have power-of-two denominators. $`0.2 = 1/5`$ doesn't, so $`0.0011\,0011\ldots_2`$ never ends.
+
+</Solution>
+
+</Exercise>
+
+## Floating point
+
+Scientific notation lets a few digits cover both $`6 \times 10^{23}`$ and $`1.6 \times 10^{-19}`$. A *floating-point number* is the same trick in base 2:
+
+```math
+x = \pm\, 1.f_1 f_2 \ldots f_p{}_{\,(2)} \times 2^{e}.
+```
+
+The digits $`1.f_1 f_2\ldots`$ are the *significand* (or mantissa) and $`e`$ is the *exponent*. The leading bit of a nonzero number is always 1, so it isn't stored: a free extra bit.
+
+<Callout type="definition" title="IEEE 754 double precision">
+
+A *double* (`float` in Python, `number` in JavaScript, `double` in C) uses 64 bits:
+
+- 1 sign bit $`s`$,
+- 11 exponent bits, storing $`E = e + 1023`$ (the bias 1023 keeps negative exponents positive),
+- 52 fraction bits $`f`$.
+
+The value is $`(-1)^s \times 1.f_{(2)} \times 2^{E - 1023}`$. A *single* (`float32`) uses 1 + 8 + 23 bits with bias 127.
+
+</Callout>
+
+Type a number, pick a preset, or click bits to flip them.
+
+<FloatExplorer />
+
+Try 0.1: it's stored as $`0.1000000000000000055511151231257827\ldots`$, a hair too big. So is 0.2, and their sum lands just above the double nearest 0.3. Then flip the last fraction bit of 1 to get the next double, $`1 + 2^{-52}`$, and switch to 32-bit to see 0.1 keep only about 8 digits.
+
+<Exercise id="decode-float32" answer={5} difficulty="medium">
+
+A 32-bit float has sign bit `0`, exponent bits `10000001` and fraction bits `0100…0` (a 1 in the second position). What number is it?
+
+<FloatBitLayout sign="0" exponent="10000001" fraction="01" />
+
+<Hint>
+
+The exponent field is $`10000001_2 = 129`$; subtract the bias 127.
+
+</Hint>
+
+<Hint>
+
+The significand is $`1.01_2 = 1 + \tfrac{1}{4}`$.
+
+</Hint>
+
+<Solution>
+
+Exponent $`129 - 127 = 2`$, significand $`1.01_2 = 1.25`$, so $`+1.25 \times 2^2 = 5`$.
+
+</Solution>
+
+</Exercise>
+
+### Special values
+
+The all-zeros and all-ones exponent fields are reserved:
+
+| exponent field | fraction | meaning |
+| --- | --- | --- |
+| all zeros | 0 | $`\pm 0`$ (yes, there is a negative zero) |
+| all zeros | nonzero | **subnormal** numbers, filling the gap near 0 with reduced precision |
+| all ones | 0 | $`\pm\infty`$, e.g. `1/0` or overflow |
+| all ones | nonzero | **NaN** ("not a number"), e.g. `0/0` or `sqrt(-1)` |
+
+Doubles run from about $`2.2 \times 10^{-308}`$ to $`1.8 \times 10^{308}`$. Past the top is *overflow* ($`\infty`$); below the bottom is *underflow* (0 or a subnormal).
+
+## Machine epsilon and rounding
+
+Between 1 and 2, doubles sit $`2^{-52}`$ apart. Between 2 and 4 the gap doubles, and so on. Absolute spacing grows with size, but relative spacing stays about the same.
+
+<FloatSpacing />
+
+<Callout type="definition" title="Machine epsilon and unit roundoff">
+
+*Machine epsilon* $`\varepsilon_{\text{mach}}`$ is the gap between 1 and the next floating-point number. The *unit roundoff* is $`u = \varepsilon_{\text{mach}}/2`$.
+
+| format | $`\varepsilon_{\text{mach}}`$ | $`u`$ | about |
+| --- | --- | --- | --- |
+| single (32-bit) | $`2^{-23} \approx 1.19 \times 10^{-7}`$ | $`2^{-24} \approx 5.96 \times 10^{-8}`$ | 7 digits |
+| double (64-bit) | $`2^{-52} \approx 2.22 \times 10^{-16}`$ | $`2^{-53} \approx 1.11 \times 10^{-16}`$ | 16 digits |
+
+</Callout>
+
+IEEE arithmetic rounds every result to the nearest representable number (ties to an even last bit). That gives one model you can reason with:
+
+<Callout type="theorem" title="The standard model">
+
+If $`x`$ is in the normal range, its stored value is $`\operatorname{fl}(x) = x(1 + \delta)`$ with $`\lvert\delta\rvert \le u`$. Moreover, for each basic operation $`\circ \in \{+, -, \times, \div\}`$ (and for $`\sqrt{\ }`$),
+
+```math
+\operatorname{fl}(a \circ b) = (a \circ b)(1 + \delta), \qquad \lvert\delta\rvert \le u.
+```
+
+Each *single* operation is correctly rounded: its relative error is at most $`u`$.
+
+</Callout>
+
+One operation is nearly perfect. Trouble comes from long chains, and from operations that magnify errors already present. You can find machine epsilon by halving until adding it to 1 does nothing:
+
+```python
+eps = 1.0
+while 1.0 + eps / 2 > 1.0:
+    eps /= 2
+print(eps)          # 2.220446049250313e-16
+```
+
+<Exercise id="eps-single" answer="2^-23" difficulty="easy">
+
+What is machine epsilon for 32-bit single precision, with 23 fraction bits? (Type `2^-23` or a decimal.)
+
+<Hint>
+
+The next number after $`1 = 1.000\ldots0_2`$ has a 1 in the last of the 23 fraction places.
+
+</Hint>
+
+<Solution>
+
+The next single after 1 is $`1 + 2^{-23}`$, so $`\varepsilon_{\text{mach}} = 2^{-23} \approx 1.19 \times 10^{-7}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="largest-integer" answer={9007199254740992} tol={1e-17} difficulty="medium">
+
+Doubles store every integer exactly up to a point, then start skipping. What is the smallest positive integer $`n`$ such that $`n + 1`$ is **not** exactly representable as a double? (`2^53` style is accepted.)
+
+<Hint>
+
+52 fraction bits plus the hidden bit make 53 significant bits.
+
+</Hint>
+
+<Hint>
+
+At $`2^{53}`$ the spacing between doubles becomes $`2^{53} \times 2^{-52} = 2`$.
+
+</Hint>
+
+<Solution>
+
+Every integer up to $`2^{53}`$ fits in 53 bits. Beyond that the spacing is 2, so $`2^{53} + 1 = 9\,007\,199\,254\,740\,993`$ rounds back to $`2^{53}`$. The answer is $`n = 2^{53} = 9\,007\,199\,254\,740\,992`$, which is why JavaScript's `Number.MAX_SAFE_INTEGER` is $`2^{53} - 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="game-world-jitter" params={{ d: { list: [100, 20, 50, 250, 500, 1000], value: 100 } }} answer="2^(floor(log2(1000*d)) - 23)*1000" tol={0.005} unit="mm" difficulty="medium"
+	mistakes={[{ answer: '2^(floor(log2(1000*d)) - 52)*1000', why: 'That uses the 52 fraction bits of a double; these positions are 32-bit floats.' }]}>
+
+A game engine stores positions in metres as 32-bit floats (23 fraction bits). A player has walked <P e="d" /> km from the world origin, so $`x = `$ <P e="1000*d" /> m. What is the gap between neighbouring representable positions there, in millimetres?
+
+<Hint>
+
+Find the power of two just below <P e="1000*d" />: that is $`2^{k}`$ with $`k = `$ <P e="floor(log2(1000*d))" />.
+
+</Hint>
+
+<Solution>
+
+Spacing <M t={String.raw`= 2^{{floor(log2(1000*d))}} \times 2^{-23} = 2^{{floor(log2(1000*d)) - 23}}`} /> m $`=`$ <P e="2^(floor(log2(1000*d)) - 23)*1000" /> mm. Every position snaps to that grid, which is why characters jitter far from the origin and big open-world games quietly recentre the world on the player.
+
+</Solution>
+
+</Exercise>
+
+## Arithmetic that breaks the rules
+
+Rounding quietly breaks school arithmetic. Addition stops being associative:
+
+```python
+>>> (1e16 + 1) - 1e16
+0.0                       # the 1 was rounded away
+>>> 1e16 + (1 - 1e16)
+0.0
+>>> (0.1 + 0.2) + 0.3, 0.1 + (0.2 + 0.3)
+(0.6000000000000001, 0.6)
+```
+
+Near $`10^{16}`$ the doubles are 2 apart, so adding 1 does nothing. And small errors pile up:
+
+```python
+s = 0.0
+for _ in range(1_000_000):
+    s += 0.1
+print(s)      # 100000.00000133288
+```
+
+*Kahan summation* fixes this by carrying the bits lost at each step in a correction term:
+
+```python
+def kahan_sum(xs):
+    s, c = 0.0, 0.0            # c holds the lost low-order bits
+    for x in xs:
+        y = x - c
+        t = s + y
+        c = (t - s) - y        # what was rounded away when forming t
+        s = t
+    return s
+# kahan_sum([0.1] * 1_000_000) -> 100000.0
+```
+
+<Callout type="tip" title="Never test floats for exact equality">
+
+Test `abs(a - b) <= tol * max(abs(a), abs(b))` instead of `a == b` (Python has `math.isclose`). And count with integers: `t = n * dt` beats adding `dt` to `t` a million times. That's the Patriot's lesson in one line.
+
+</Callout>
+
+<Exercise id="patriot-20h" params={{ h: { min: 8, max: 100, step: 4, value: 20 } }} answer="h*3600*10*9.54e-8" tol={0.01} unit="s" difficulty="medium"
+	mistakes={[{ answer: 'h*3600*9.54e-8', why: 'The error is per tick, and the clock ticks 10 times a second.' }]}>
+
+The Patriot's stored $`1/10`$ was $`9.54 \times 10^{-8}`$ too small, and the clock ticked every 0.1 s. What was the timing error after <P e="h" /> hours?
+
+<Hint>
+
+Count the ticks: 10 per second.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{h} \times 3600 \times 10 = {h*36000}`} /> ticks:
+
+<M t={String.raw`{h*36000} \times 9.54 \times 10^{-8} \approx {h*36000*9.54e-8} \text{ s}.`} digits={4} display />
+
+About <P e="h*36000*9.54e-8*1700" digits={0} /> m at Scud speed, and growing with uptime. The official workaround was to reboot regularly.
+
+</Solution>
+
+</Exercise>
+
+## Catastrophic cancellation
+
+The most dangerous operation in floating point looks harmless: subtracting two nearly equal numbers. If $`a`$ and $`b`$ agree in their first 12 digits, $`a - b`$ keeps only about 4 good ones. The leading digits cancel and the rounding noise moves to the front.
+
+<Callout type="example" title="A limit that goes wrong">
+
+$`\dfrac{1 - \cos x}{x^2} \to \dfrac{1}{2}`$ as $`x \to 0`$. In double precision:
+
+| $`x`$ | $`(1-\cos x)/x^2`$ |
+| --- | --- |
+| $`10^{-4}`$ | 0.49999999696 |
+| $`10^{-6}`$ | 0.50004445029 |
+| $`10^{-8}`$ | 0 |
+
+At $`x = 10^{-8}`$, $`\cos x = 1 - 5 \times 10^{-17}`$ rounds to exactly 1. Rewrite with $`1 - \cos x = 2\sin^2(x/2)`$ and the subtraction is gone: $`2\sin^2(x/2)/x^2`$ gives 0.5 to full precision.
+
+</Callout>
+
+<CancellationPlot />
+
+<Callout type="key">
+
+More digits won't cure cancellation. Algebra will: rewrite so nearly equal numbers are never subtracted, using an identity, a conjugate, or a Taylor series for small arguments. Libraries ship the common fixes, such as `expm1(x)` for $`e^x - 1`$ and `log1p(x)` for $`\ln(1 + x)`$.
+
+</Callout>
+
+<Exercise id="conjugate-trick" answer={5} tol={1e-6} difficulty="medium">
+
+For $`x = 10^{12}`$, computing $`\sqrt{x + 1} - \sqrt{x}`$ in double precision gives $`5.00004 \times 10^{-7}`$, wrong in the fifth digit. Rewrite it to avoid cancellation and give its value in units of $`10^{-7}`$ (so the naive result would be 5.00004), to at least 6 significant figures.
+
+<Hint>
+
+Multiply and divide by $`\sqrt{x+1} + \sqrt{x}`$.
+
+</Hint>
+
+<Hint>
+
+The numerator becomes $`(x + 1) - x = 1`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\sqrt{x+1} - \sqrt{x} = \frac{(x+1) - x}{\sqrt{x+1} + \sqrt{x}} = \frac{1}{\sqrt{x+1} + \sqrt{x}}.
+```
+
+The denominator is about $`2 \times 10^{6}`$, giving $`4.99999999999875 \times 10^{-7} \approx 5.000000 \times 10^{-7}`$, good to all 16 digits. In units of $`10^{-7}`$: 5.00000.
+
+</Solution>
+
+</Exercise>
+
+### The quadratic formula, revisited
+
+Solve $`x^2 - 10^{8}x + 1 = 0`$. The roots are about $`10^{8}`$ and $`10^{-8}`$, and the textbook formula for the small one is
+
+```math
+x_2 = \frac{-b - \sqrt{b^2 - 4ac}}{2a} = \frac{10^{8} - \sqrt{10^{16} - 4}}{2}.
+```
+
+That subtracts two numbers within $`2 \times 10^{-8}`$ of each other, and returns $`7.45 \times 10^{-9}`$: 25% wrong. Instead, compute the large root, where the signs add, then use that the roots multiply to $`c/a`$:
+
+```math
+x_1 = \frac{-b + \sqrt{b^2 - 4ac}}{2a} \approx 10^8 \quad\text{(no cancellation since } -b > 0\text{)},
+\qquad x_2 = \frac{c}{a\,x_1}.
+```
+
+```python
+import math
+def quadratic_roots(a, b, c):
+    d = math.sqrt(b*b - 4*a*c)
+    q = -(b + math.copysign(d, b)) / 2   # adds two numbers of the same sign
+    return q / a, c / q
+print(quadratic_roots(1, -1e8, 1))      # (100000000.0, 1e-08)
+```
+
+<Exercise id="quadratic-small-root" params={{ p: { list: [8, 6, 7, 9], value: 8 }, c: { min: 1, max: 9, value: 1 } }} answer="2*c/(10^p + sqrt(10^(2*p) - 4*c))" difficulty="medium"
+	mistakes={[{ answer: '10^p', why: 'That is the large root. The question asks for the small one.' }]}>
+
+Using the stable method, find the small root of <M t={String.raw`x^2 - 10^{p}x + {c} = 0`} /> to 6 significant figures.
+
+<Hint>
+
+The large root is about <M t={String.raw`x_1 \approx 10^{p}`} />, and the roots multiply to <M t={String.raw`\mathit{c}/a = {c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_2 = \dfrac{\mathit{c}}{a\, x_1} \approx \dfrac{{c}}{10^{p}} = {c} \times 10^{-{p}}`} />, correct to 6 figures: the large root differs from <M t={String.raw`10^{p}`} /> only in the far digits.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="which-cancels" difficulty="medium">
+
+For large positive $`x`$, which expression suffers from catastrophic cancellation?
+
+<Choice why="An addition of two positives followed by a division: every step keeps its relative accuracy.">$`\dfrac{1}{x^2 + 1}`$</Choice>
+<Choice correct>$`\ln(x + 1) - \ln x`$</Choice>
+<Choice why="Both terms are positive and added, so nothing cancels. It is the minus version that would cancel.">$`\sqrt{x^2 + 1} + x`$</Choice>
+<Choice why="A product has no cancellation; it may underflow for huge x, but that is a different problem.">$`x e^{-x}`$</Choice>
+
+<Hint>
+
+Look for a subtraction of two things that grow nearly equal.
+
+</Hint>
+
+<Solution>
+
+$`\ln(x+1)`$ and $`\ln x`$ become nearly equal. Use $`\ln(1 + 1/x)`$, or better `log1p(1/x)`.
+
+</Solution>
+
+</Exercise>
+
+## Conditioning
+
+Some problems amplify errors however cleverly you compute. If a tiny nudge to the input moves the output a lot, no algorithm can rescue slightly wrong data. That's a property of the problem, not the method.
+
+<Callout type="definition" title="Condition number">
+
+For evaluating a differentiable function $`f`$ at $`x`$, the relative *condition number* is
+
+```math
+\kappa(x) = \left\lvert \frac{x\, f'(x)}{f(x)} \right\rvert.
+```
+
+It is the factor by which a small relative error in $`x`$ is magnified in $`f(x)`$:
+
+```math
+\frac{\lvert f(x + \Delta x) - f(x)\rvert}{\lvert f(x)\rvert} \approx \kappa(x)\, \frac{\lvert \Delta x\rvert}{\lvert x\rvert}.
+```
+
+</Callout>
+
+It falls out of the linear approximation $`f(x + \Delta x) - f(x) \approx f'(x)\Delta x`$. If $`\kappa \approx 10^{k}`$, expect to lose about $`k`$ digits. Small $`\kappa`$ is *well-conditioned*, large $`\kappa`$ is *ill-conditioned*.
+
+<Callout type="example" title="Conditioning of subtraction">
+
+$`f(x) = x - 1`$ has $`\kappa(x) = \left\lvert\dfrac{x \cdot 1}{x - 1}\right\rvert`$, which blows up near $`x = 1`$. That's cancellation seen from above. Compare $`e^x`$, with a tame $`\kappa = \lvert x \rvert`$, and $`\tan x`$ near $`\pi/2`$: $`\tan(1.5707) \approx 10\,381`$ but $`\tan(1.5708) \approx -272\,242`$.
+
+</Callout>
+
+Keep two words apart. *Conditioning* belongs to the problem: how sensitive is the exact answer? *Stability* belongs to the algorithm: does it add more error than the problem forces?
+
+The naive quadratic formula is an unstable algorithm for a well-conditioned problem. That's the happy case, because a better algorithm fixes it. An ill-conditioned problem needs better data or more precision.
+
+<Callout type="key">
+
+Accuracy of the result $`\lesssim`$ condition number $`\times`$ (data error + algorithm error). A stable algorithm keeps the second term near $`u`$.
+
+</Callout>
+
+<Exercise id="kappa-sqrt" answer={0.5} difficulty="easy">
+
+Find the condition number of $`f(x) = \sqrt{x}`$ for $`x > 0`$.
+
+<Hint>
+
+$`f'(x) = \dfrac{1}{2\sqrt{x}}`$; substitute into $`\lvert x f'(x)/f(x)\rvert`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\kappa = \left\lvert \frac{x \cdot \frac{1}{2\sqrt{x}}}{\sqrt{x}} \right\rvert = \frac{1}{2}.
+```
+
+Square roots halve relative errors.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kappa-minus-one" params={{ m: { min: 1, max: 5, value: 1 }, k: { min: 2, max: 5, value: 3 } }} answer="(1 + m*10^(-k))/(m*10^(-k))" difficulty="medium"
+	mistakes={[{ answer: 'm*10^(-k)/(1 + m*10^(-k))', why: 'The fraction is upside down: $\\kappa = |x f\'(x)/f(x)|$ has $f(x) = x - 1$ in the denominator.' }]}>
+
+Find the condition number of $`f(x) = x - 1`$ at $`x = `$ <P e="1 + m*10^(-k)" />. Roughly how many digits do you lose?
+
+<Hint>
+
+$`\kappa(x) = \lvert x/(x - 1) \rvert`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\kappa({1 + m*10^(-k)}) = \dfrac{{1 + m*10^(-k)}}{{m*10^(-k)}} = {(1 + m*10^(-k))/(m*10^(-k))}`} digits={2} />: about <P e="round(log10((1 + m*10^(-k))/(m*10^(-k))))" /> digits gone out of 16.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kappa-exp" answer="abs(x)" vars={['x']} difficulty="medium">
+
+Find the condition number of $`f(x) = e^x`$ as a function of $`x`$.
+
+<Hint>
+
+$`f'(x) = e^x`$, so most of it cancels.
+
+</Hint>
+
+<Solution>
+
+```math
+\kappa(x) = \left\lvert \frac{x e^x}{e^x} \right\rvert = \lvert x\rvert.
+```
+
+So $`e^{100}`$ from an input with relative error $`10^{-16}`$ has relative error about $`10^{-14}`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Why banks count in cents">
+
+Money is stored as integer cents or a decimal type, never as a binary float. A price of 0.10 can't be stored exactly, and a billion transactions later the pennies wouldn't add up.
+
+</Callout>
+
+<Exercise id="implement-kahan" difficulty="hard">
+
+Sum $`\sum_{k=1}^{10^7} \frac{1}{k}`$ three ways: forwards, backwards from $`k = 10^7`$, and with Kahan summation. Use 32-bit floats if you can (`numpy.float32` in Python, `Math.fround` after every operation in JavaScript). Which is most accurate, and why does reverse order help?
+
+<Hint>
+
+The exact value is $`16.69531136585996\ldots`$.
+
+</Hint>
+
+<Hint>
+
+Once the forward sum is about 15, adding $`10^{-7}`$ in single precision changes nothing.
+
+</Hint>
+
+<Solution>
+
+Forwards stalls at about 15.404: each new $`1/k`$ is below half the float spacing at that size and vanishes. Backwards adds the small terms while the sum is still small, giving about 16.686. Kahan recovers the lost bits each step and gives 16.695311, essentially the correctly rounded answer.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Relative error of about $`10^{-p}`$ means about $`p`$ good digits. Doubles give roughly 16 digits, and each operation is off by at most $`u \approx 1.1 \times 10^{-16}`$, but errors accumulate.
+
+Subtracting nearly equal numbers destroys digits; fix it with algebra. The condition number $`\kappa = \lvert x f'(x)/f(x)\rvert`$ says how sensitive the problem is, and stability says whether your algorithm makes it worse.
+
+Next: [finding roots of equations](/learn/numerical-methods/root-finding).

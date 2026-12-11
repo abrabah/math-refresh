@@ -1,0 +1,477 @@
+---
+title: Confidence Intervals
+description: A range of plausible values, and what "95% confident" really means.
+keywords: [confidence interval, margin of error, confidence level, critical value, z interval, t interval, proportion, sample size, interpretation, coverage, A/B test]
+minutes: 40
+section: Inference
+prerequisites: [probability-statistics/sampling-and-estimation, probability-statistics/normal-distribution, probability-statistics/law-of-large-numbers-and-clt]
+warmup: ['probability-statistics/sampling-and-estimation#se-mean', 'probability-statistics/sampling-and-estimation#se-prop', 'probability-statistics/normal-distribution#z-score']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import NormalCentralArea from '#lib/demos/probability-statistics/NormalCentralArea.svelte';
+	import IntervalsOnLine from '#lib/demos/probability-statistics/IntervalsOnLine.svelte';
+	import HundredConfidenceIntervals from '#lib/demos/probability-statistics/HundredConfidenceIntervals.svelte';
+</script>
+
+*"Support for the proposal is 44%, with a margin of error of plus or minus 3 points."*
+
+The pollster isn't claiming to know the true figure. They give a range, 41% to 47%, and a promise about how often ranges built this way contain the truth. That range is a *confidence interval*.
+
+## From point estimate to interval
+
+[Last lesson](/learn/probability-statistics/sampling-and-estimation) gave us an estimate $`\bar x`$ and its standard error. Pretend for now that we know $`\sigma`$. By the central limit theorem,
+
+```math
+\bar X \approx N\!\left(\mu, \frac{\sigma^2}{n}\right), \quad\text{so}\quad P\!\left(-1.96 \le \frac{\bar X - \mu}{\sigma/\sqrt n} \le 1.96\right) \approx 0.95.
+```
+
+Rearrange to get $`\mu`$ in the middle:
+
+```math
+P\!\left(\bar X - 1.96\frac{\sigma}{\sqrt n} \le \mu \le \bar X + 1.96\frac{\sigma}{\sqrt n}\right) \approx 0.95.
+```
+
+Look at what's random here. Not $`\mu`$, which is fixed. The interval is, because its ends depend on $`\bar X`$. It catches $`\mu`$ in 95% of samples.
+
+<Callout type="definition" title="Confidence interval for a mean (σ known)">
+
+A *confidence interval* for $`\mu`$ with *confidence level* $`C`$ is
+
+```math
+\bar x \pm z^* \frac{\sigma}{\sqrt n},
+```
+
+where the *critical value* $`z^*`$ leaves a central area $`C`$ under the standard normal curve. The quantity $`z^*\sigma/\sqrt n`$ is the *margin of error*.
+
+| confidence level $`C`$ | 80% | 90% | 95% | 99% |
+| --- | --- | --- | --- | --- |
+| $`z^*`$ | 1.282 | 1.645 | 1.960 | 2.576 |
+
+</Callout>
+
+<NormalCentralArea level={95} z={1.96} />
+
+Every interval in this course has the same shape:
+
+```math
+\text{estimate} \;\pm\; (\text{critical value}) \times (\text{standard error}).
+```
+
+<Callout type="example" title="Weight of grapefruit">
+
+A farm's grapefruit weights have $`\sigma = 14`$ g. 49 fruit have mean $`\bar x = 502`$ g. Find a 95% interval for the true mean weight $`\mu`$.
+
+1. Standard error: $`\sigma/\sqrt n = 14/7 = 2`$ g.
+2. Margin of error: $`1.96 \times 2 = 3.92`$ g.
+3. Interval: $`502 \pm 3.92`$, from 498.08 g to 505.92 g.
+
+<IntervalsOnLine
+	min={496} max={508} ticks={[496, 498, 500, 502, 504, 506, 508]} unit="g"
+	intervals={[{ lo: 498.08, hi: 505.92, mid: 502, label: '95% interval for μ', ends: true }]}
+	reference={{ value: 500, label: 'contract: 500 g' }}
+	alt="A number line from 496 to 508 g. The 95% interval runs from 498.08 to 505.92 g with a dot at the sample mean 502. A dashed line at the contract value 500 g falls inside the interval."
+	caption="The contract's 500 g sits inside the interval, so the data can't rule it out."
+/>
+
+If a buyer's contract asks for a 500 g average, the true mean could be anything from 2 g under to 6 g over: the data can't rule out a crop that's spot on.
+
+</Callout>
+
+<FadedExample title="A 95% interval for bolt lengths">
+<Line>Bolt lengths have $`\sigma = 0.6`$ mm, and 36 bolts have mean $`\bar x = 50.4`$ mm.</Line>
+<Line answer="0.1" prompt="Standard error σ/√n =">Standard error: $`0.6/\sqrt{36} = 0.1`$ mm.</Line>
+<Line answer="0.196" prompt="Margin of error (95%) =">Margin of error: $`1.96 \times 0.1 = 0.196`$ mm.</Line>
+<Line>Interval: $`50.4 \pm 0.196`$, from 50.204 to 50.596 mm.</Line>
+</FadedExample>
+
+<Exercise id="ci-me" params={{ s: { min: 8, max: 20, value: 14 }, r: { min: 5, max: 10, value: 7 } }} answer="1.645*s/r" tol={0.005} unit="g" difficulty="easy"
+	mistakes={[
+		{ answer: '1.96*s/r', why: 'That uses $z^* = 1.96$, the 95% value. This interval is 90%.' },
+		{ answer: '1.645*s', why: 'You multiplied $z^*$ by $\\sigma$ itself. The margin uses the standard error.' },
+		{ answer: '1.645*s/r^2', why: 'You divided $\\sigma$ by $n$. The standard error divides by $\\sqrt n$.' }
+	]}>
+
+A farm's grapefruit weights have <M t={'\\sigma = {s}'} /> g. For a sample of <P e="r^2" /> fruit, what is the margin of error of a 90% interval for the mean weight? ($`z^* = 1.645`$.)
+
+<Hint>
+
+The standard error is <M t={String.raw`{s}/\sqrt{{r^2}} = {s/r}`} digits={3} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1.645 \times {s/r} = {1.645*s/r}`} digits={3} /> g. Less confidence than 95%, so a narrower interval.
+
+</Solution>
+
+</Exercise>
+
+## What "95% confident" means
+
+Below, the true mean is $`\mu = 50`$, which in real life you'd never know. Each line is a 95% interval from a fresh sample: blue if it catches 50, red if it misses. Click *Draw 100 more* a few times.
+
+<HundredConfidenceIntervals />
+
+The tally settles near 95%. That long-run capture rate is the *coverage*, and it's what the confidence level promises. Switch to 80% or 99% and the miss rate follows; raise $`n`$ and the intervals shrink but still miss about 5% of the time.
+
+<Callout type="key" title="The correct interpretation">
+
+The confidence level describes the method, not any one interval. Repeat the study many times and about 95% of the intervals would contain the true value.
+
+A computed interval like $`[498.1, 505.9]`$ either contains $`\mu`$ or it doesn't. You just don't know which.
+
+</Callout>
+
+<Callout type="warning" title="Common misinterpretations">
+
+For a 95% interval $`[498.1, 505.9]`$ for the mean grapefruit weight:
+
+- ✗ *"95% probability that $`\mu`$ is between 498.1 and 505.9."* Classically, $`\mu`$ isn't random. (Bayesian *credible intervals* do say this, using a prior.)
+- ✗ *"95% of grapefruit weigh between 498.1 and 505.9 g."* It's about the mean. Single fruit vary with SD 14 g.
+- ✗ *"Another sample's mean will land in here with 95% probability."* The next mean is centred on $`\mu`$, not on this $`\bar x`$.
+- ✗ *"It covers all errors."* Only random sampling error. A biased sample or a faulty scale isn't included.
+
+</Callout>
+
+<Exercise id="ci-interpret" difficulty="medium">
+
+From a random sample of 200 employees, a company computes a 95% confidence interval for the mean commute: 31 to 37 minutes. Which statement is correct?
+
+<Choice why="That's about individual commutes. The interval is for the mean, and individuals vary far more.">95% of employees commute between 31 and 37 minutes</Choice>
+<Choice why="The sample mean is known exactly (34 minutes). There is nothing uncertain about it.">There is a 95% probability that the mean commute of this sample is between 31 and 37 minutes</Choice>
+<Choice correct>The method used produces intervals that contain the true mean commute time in 95% of samples</Choice>
+<Choice why="New sample means centre on the true mean, not on this sample's mean, so they needn't land in this interval 95% of the time.">If the survey is repeated, 95% of the new sample means will fall between 31 and 37 minutes</Choice>
+
+<Hint>
+
+Is it about individuals or the mean, and about this interval or the procedure?
+
+</Hint>
+
+<Solution>
+
+The 95% is the procedure's success rate. The first option confuses the mean with individuals. The second is about the sample mean, which is known exactly (34). The fourth centres future means on this sample instead of on $`\mu`$.
+
+</Solution>
+
+</Exercise>
+
+## What controls the width?
+
+The margin $`z^*\,\sigma/\sqrt n`$ has three dials. More confidence means a bigger $`z^*`$ and a wider interval; 100% confidence gets you "between 0 and infinity". More data shrinks it like $`1/\sqrt n`$. Noisier data widen it.
+
+Reducing noise is the only free lunch. Otherwise you pay in sample size.
+
+<Exercise id="ci-narrower" difficulty="easy">
+
+Which change makes a confidence interval for a mean narrower, other things being equal?
+
+<Choice why="More confidence needs a bigger $z^*$, which widens the interval.">Increasing the confidence level from 95% to 99%</Choice>
+<Choice correct why="Four times the data doubles $\sqrt n$ and halves the width.">Increasing the sample size from 100 to 400</Choice>
+<Choice why="A larger $\sigma$ means noisier data, so a wider interval.">Using a population with a larger standard deviation</Choice>
+<Choice why="Decimal places change how the interval is written, not how wide it is.">Reporting more decimal places</Choice>
+
+<Hint>
+
+Which part of $`z^*\sigma/\sqrt n`$ does each option change?
+
+</Hint>
+
+<Solution>
+
+From $`n = 100`$ to 400 doubles $`\sqrt n`$ and halves the width. More confidence or a larger $`\sigma`$ widens it; decimal places do nothing.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ci-ratio" answer={1.314} tol={0.005} difficulty="medium"
+	mistakes={[{ answer: 0.7609, why: 'You divided the 95% critical value by the 99% one. Which interval is the wider?' }]}>
+
+How many times wider is a 99% interval than a 95% one from the same data ($`\sigma`$ known)? Use $`z^* = 2.576`$ and $`1.960`$.
+
+<Hint>
+
+Only the critical value changes.
+
+</Hint>
+
+<Solution>
+
+$`2.576 / 1.960 \approx 1.314`$: about 31% wider.
+
+</Solution>
+
+</Exercise>
+
+### Choosing a sample size in advance
+
+For a target margin $`m`$, solve $`z^*\sigma/\sqrt n \le m`$:
+
+```math
+n \ge \left(\frac{z^*\,\sigma}{m}\right)^2.
+```
+
+Always round up.
+
+<Exercise id="ci-sample-size" params={{ s: { min: 10, max: 20, value: 15 }, w: { list: [2, 2.5, 3, 4], value: 2 } }} where="ceil((1.96*s/w)^2) > (1.96*s/w)^2" answer="ceil((1.96*s/w)^2)" difficulty="medium"
+	mistakes={[
+		{ answer: 'floor((1.96*s/w)^2)', why: 'You rounded down, so the margin would come out slightly too big. Sample sizes always round up.' },
+		{ answer: 'ceil(1.96*s/w)', why: 'You forgot to square: the margin shrinks like $1/\\sqrt n$, not $1/n$.' }
+	]}>
+
+A nutritionist wants teenagers' mean daily sugar intake to within ± <P e="w" /> g with 95% confidence. Earlier studies suggest <M t={'\\sigma \\approx {s}'} /> g. What is the smallest sample size?
+
+<Hint>
+
+<M t={String.raw`n \ge (1.96 \times {s} / {w})^2`} />, rounded up.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(1.96 \times {s}/{w})^2 = {1.96*s/w}^2 = {(1.96*s/w)^2}`} digits={2} />, so <M t={'n = {ceil((1.96*s/w)^2)}'} />.
+
+</Solution>
+
+</Exercise>
+
+## When σ is unknown: the t interval
+
+You almost never know $`\sigma`$, so you use $`s`$. But $`s`$ is estimated too, which adds uncertainty, most of all in small samples. For normal data,
+
+```math
+T = \frac{\bar X - \mu}{s/\sqrt n}
+```
+
+follows a *t distribution with $`n - 1`$ degrees of freedom*. It's a normal curve with heavier tails, and it approaches the normal as $`n`$ grows. Who found it, and why, is in [the lesson on t-tests](/learn/probability-statistics/t-tests-and-comparing-groups).
+
+<Callout type="definition" title="t confidence interval for a mean">
+
+```math
+\bar x \pm t^*_{n-1}\,\frac{s}{\sqrt n},
+```
+
+where $`t^*_{n-1}`$ is the t critical value with $`n - 1`$ degrees of freedom. Some 95% values:
+
+| df | 4 | 9 | 15 | 29 | 99 | ∞ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $`t^*`$ (95%) | 2.776 | 2.262 | 2.131 | 2.045 | 1.984 | 1.960 |
+
+It's reliable when the data are roughly normal, or when $`n`$ is about 30 or more and the data aren't badly skewed. The demo above uses t intervals.
+
+</Callout>
+
+<Callout type="example" title="Caffeine content">
+
+10 cans of an energy drink: $`\bar x = 81.3`$ mg, $`s = 3.2`$ mg. With $`t^*_9 = 2.262`$:
+
+```math
+81.3 \pm 2.262 \times \frac{3.2}{\sqrt{10}} = 81.3 \pm 2.262 \times 1.012 = 81.3 \pm 2.29.
+```
+
+So 79.0 to 83.6 mg. With $`z^* = 1.96`$ you'd get $`\pm 1.98`$: too narrow, and short of 95% coverage.
+
+</Callout>
+
+<Exercise id="t-interval" params={{ xb: { min: 3, max: 6, step: 0.1, value: 4.2 }, sd: { list: [0.6, 0.8, 1, 1.2], value: 0.8 } }} answer="xb - 2.131*sd/4" tol={0.002} difficulty="medium"
+	mistakes={[
+		{ answer: 'xb - 1.96*sd/4', why: 'You used $z^* = 1.96$. With $s$ estimated from 16 values, use the t critical value.' },
+		{ answer: 'xb - 2.131*sd', why: 'You multiplied by the standard deviation. The margin uses the standard error, $s/\\sqrt n$.' }
+	]}>
+
+16 resistors from a new supplier have mean <P e="xb" /> Ω and standard deviation <P e="sd" /> Ω. Find the lower endpoint of a 95% confidence interval for the mean. ($`t^*_{15} = 2.131`$.)
+
+<Hint>
+
+The standard error is <M t={String.raw`{sd}/\sqrt{16} = {sd/4}`} />.
+
+</Hint>
+
+<Hint>
+
+Margin of error <M t={String.raw`= 2.131 \times {sd/4}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{SE} = {sd}/4 = {sd/4}`} />, margin <M t={String.raw`= 2.131 \times {sd/4} = {2.131*sd/4}`} digits={3} />. The interval is <M t={String.raw`{xb} \pm {2.131*sd/4}`} digits={3} />, from <P e="xb - 2.131*sd/4" digits={3} /> to <P e="xb + 2.131*sd/4" digits={3} /> Ω.
+
+</Solution>
+
+</Exercise>
+
+## Confidence intervals for proportions
+
+The estimate is $`\hat p`$ and its standard error $`\sqrt{\hat p(1 - \hat p)/n}`$, so
+
+```math
+\hat p \pm z^*\sqrt{\frac{\hat p(1 - \hat p)}{n}}.
+```
+
+Use it with at least about 10 successes and 10 failures. For small samples, the *plus-four* interval helps: add two successes and two failures first.
+
+With $`n = 1000`$ and $`\hat p`$ near 0.5, the 95% margin is $`1.96\sqrt{0.25/1000} \approx 0.031`$. There's the pollster's "plus or minus 3 points".
+
+<Exercise id="prop-ci" params={{ k: { min: 501, max: 530, value: 520 } }} answer="k/1000 + 1.96*sqrt(k/1000*(1 - k/1000)/1000)" tol={0.002} difficulty="medium"
+	mistakes={[
+		{ answer: 'k/1000 - 1.96*sqrt(k/1000*(1 - k/1000)/1000)', why: 'That is the lower endpoint. The question asks for the upper one.' },
+		{ answer: 'k/1000 + 1.96*k/1000*(1 - k/1000)/1000', why: 'You forgot the square root in the standard error.' }
+	]}>
+
+<P e="k" /> of 1,000 randomly sampled voters support a ballot measure. Find the upper endpoint of a 95% confidence interval for the true proportion.
+
+<Hint>
+
+<M t={String.raw`\hat p = {k/1000}`} />; compute <M t={String.raw`\operatorname{SE} = \sqrt{{k/1000} \times {1 - k/1000}/1000}`} />.
+
+</Hint>
+
+<Hint>
+
+The SE is about <P e="sqrt(k/1000*(1 - k/1000)/1000)" digits={4} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{SE} = \sqrt{{k/1000*(1 - k/1000)}/1000} \approx {sqrt(k/1000*(1 - k/1000)/1000)}`} digits={4} />, margin <M t={String.raw`= 1.96 \times {sqrt(k/1000*(1 - k/1000)/1000)} \approx {1.96*sqrt(k/1000*(1 - k/1000)/1000)}`} digits={4} />. The interval is from <P e="k/1000 - 1.96*sqrt(k/1000*(1 - k/1000)/1000)" digits={3} /> to <P e="k/1000 + 1.96*sqrt(k/1000*(1 - k/1000)/1000)" digits={3} />. It includes 0.5, so "majority supports measure" overstates it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="poll-n" answer={1052} tol={0.003} difficulty="hard"
+	mistakes={[{ answer: 0.1052, why: 'You used 3 for the margin. As a proportion, 3 points is 0.03.' }]}>
+
+A report says: *"44% support the plan; margin of error 3 points at 95% confidence."* Assuming a simple random sample and the standard formula, roughly how many people were polled?
+
+<Steps>
+<Step answer="0.03/1.96" tol={0.005}>The margin is $`1.96 \times \operatorname{SE}`$. What standard error gives a margin of 0.03?</Step>
+<Step answer="0.44*0.56/(0.03/1.96)^2" tol={0.003}>That SE equals $`\sqrt{0.44 \times 0.56/n}`$. Square both sides and solve for $`n`$.</Step>
+</Steps>
+
+<Hint>
+
+Solve $`1.96\sqrt{0.44 \times 0.56 / n} = 0.03`$ for $`n`$.
+
+</Hint>
+
+<Hint>
+
+Square both sides: $`0.44 \times 0.56 / n = (0.03/1.96)^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+n = \left(\frac{1.96}{0.03}\right)^2 \times 0.44 \times 0.56 = 4268.4 \times 0.2464 \approx 1052.
+```
+
+</Solution>
+
+</Exercise>
+
+## Comparing two groups: the A/B test
+
+Often the question is whether B beats A, and by how much. For independent samples the variances add, so
+
+```math
+(\hat p_B - \hat p_A) \pm z^*\sqrt{\frac{\hat p_A(1 - \hat p_A)}{n_A} + \frac{\hat p_B(1 - \hat p_B)}{n_B}}.
+```
+
+Means work the same way. An interval entirely above 0 says B is better. One that contains 0 says the data can't tell.
+
+<IntervalsOnLine
+	min={-6} max={6}
+	intervals={[
+		{ lo: 1, hi: 5, mid: 3, label: 'entirely above 0: B is better', color: 'green' },
+		{ lo: -1.6, hi: 3.2, mid: 0.8, label: "contains 0: can't tell", color: 'gold' },
+		{ lo: -5, hi: -1.2, mid: -3.1, label: 'entirely below 0: A is better', color: 'red' }
+	]}
+	reference={{ value: 0, label: 'no difference' }}
+	axisLabel="B − A"
+	alt="Three intervals for the difference B minus A, above a number line with a dashed line at 0 labelled no difference. A green interval lies entirely to the right of 0: B is better. A gold interval straddles 0: can't tell. A red interval lies entirely to the left of 0: A is better."
+	caption="All that matters for the verdict is where 0 falls."
+/>
+
+<Exercise id="ab-ci" answer={0.01025} tol={0.01} difficulty="hard"
+	mistakes={[{ answer: 0.00211, why: 'You added the two standard errors. Add the variances, then take the square root.' }]}>
+
+A nursery compares two seed suppliers. 200 of 2,000 seeds from supplier A fail to germinate; 260 of 2,000 from supplier B. Find the lower endpoint of a 95% confidence interval for $`p_B - p_A`$.
+
+<Steps>
+<Step answer="sqrt(0.1*0.9/2000 + 0.13*0.87/2000)" tol={0.01}>What is the standard error of $`\hat p_B - \hat p_A`$?</Step>
+<Step answer="1.96*sqrt(0.1*0.9/2000 + 0.13*0.87/2000)" tol={0.01}>What is the 95% margin of error?</Step>
+</Steps>
+
+<Hint>
+
+$`\hat p_A = 0.10`$, $`\hat p_B = 0.13`$.
+
+</Hint>
+
+<Hint>
+
+$`\operatorname{SE} = \sqrt{0.10 \times 0.90/2000 + 0.13 \times 0.87/2000}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\operatorname{SE} = \sqrt{0.000045 + 0.0000566} = \sqrt{0.0001016} \approx 0.01008.
+```
+
+Margin $`= 1.96 \times 0.01008 \approx 0.0198`$. The interval is $`0.03 \pm 0.0198 = [0.0102, 0.0498]`$. B's seeds fail 1 to 5 points more often, which tells the nursery far more than "yes, B is worse".
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Read the interval, not just the verdict">
+
+A trial finds a new road surface cuts tyre noise by 0.5 to 12 dB (95% interval). "Significant", yes. But it says: probably quieter, and nobody knows whether by a barely audible amount or a lot. Whether it's worth the money depends on where in that range the truth lies.
+
+</Callout>
+
+<Exercise id="ci-why-not-prob" difficulty="hard">
+
+A friend computes a 95% interval for an airline's average flight delay: 14.2 to 15.8 minutes. She says: *"So there's a 95% chance the true average is in there."* Explain what's wrong, give the correct statement, then say why her phrasing is a forgivable shortcut.
+
+<Hint>
+
+Once the interval is computed, is anything still random?
+
+</Hint>
+
+<Hint>
+
+The 95% describes the procedure; think about repeating the study.
+
+</Hint>
+
+<Solution>
+
+Classically the true average is fixed, and once computed so is the interval. It contains the truth or it doesn't, and no randomness is left for a probability. The 95% belongs to the procedure: before sampling, there was a 95% chance the interval would catch the mean.
+
+Correct: *"We are 95% confident the true average is between 14.2 and 15.8 minutes: the interval came from a method that captures the true mean 95% of the time."*
+
+Forgivable because, with no other information, betting on the interval wins 95% of the time, and a Bayesian analysis with a vague prior often gives nearly the same interval with her reading. The worse mistakes are thinking it describes individual flights or covers sampling bias.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A confidence interval is estimate ± critical value × standard error: $`\bar x \pm t^*\,s/\sqrt n`$ for a mean, $`\hat p \pm z^*\sqrt{\hat p(1 - \hat p)/n}`$ for a proportion, and add variances for a difference.
+
+The confidence level belongs to the method, not to one interval. Width grows with confidence and noise and shrinks like $`1/\sqrt n`$.
+
+Intervals ask how big an effect is. Next, [hypothesis testing](/learn/probability-statistics/hypothesis-testing) asks whether there's one at all.

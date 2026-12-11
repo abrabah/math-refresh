@@ -1,0 +1,503 @@
+---
+title: Second-Order Linear Homogeneous Equations
+description: Guess an exponential, get a quadratic, and read decay or oscillation off its roots.
+keywords: [second-order ODE, linear homogeneous, constant coefficients, characteristic equation, auxiliary equation, superposition, linear independence, Wronskian, repeated root, complex roots, Euler's formula, oscillation, amplitude-phase form]
+minutes: 45
+section: Second-order equations
+prerequisites: [differential-equations/what-is-a-differential-equation, foundations/quadratic-equations]
+warmup: ['differential-equations/what-is-a-differential-equation#exp-rates', 'foundations/quadratic-equations#factor-solve']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, P, M } from '#components';
+	import CharacteristicRoots from '#lib/demos/differential-equations/CharacteristicRoots.svelte';
+	import SpringDamperSketch from '#lib/demos/differential-equations/SpringDamperSketch.svelte';
+</script>
+
+Drive over a speed bump. A good suspension dips, rebounds once and settles. Worn shock absorbers bounce three or four times. All of it comes from one equation,
+
+```math
+m\,x'' + c\,x' + k\,x = 0,
+```
+
+with $`x`$ the body's displacement, $`m`$ its mass, $`c`$ the damping and $`k`$ the spring stiffness. The spring pushes with $`-kx`$, the damper with $`-cx'`$, and Newton adds them up.
+
+<SpringDamperSketch />
+
+One guess and the quadratic formula solve every equation like this, and tell you from the coefficients alone whether it bounces.
+
+## Second-order linear equations
+
+<Callout type="definition" title="Second-order linear ODE">
+
+A *second-order linear* ODE has the form
+
+```math
+a(t)\,y'' + b(t)\,y' + c(t)\,y = g(t).
+```
+
+It is *homogeneous* if $`g(t) = 0`$. This lesson treats the homogeneous case with *constant coefficients* $`a, b, c`$, and $`a \neq 0`$.
+
+</Callout>
+
+You need two initial conditions, usually position and velocity: $`y(t_0) = y_0`$, $`y'(t_0) = v_0`$. To predict a mass on a spring you need to know where it is and how fast it's going. With continuous coefficients and $`a(t) \neq 0`$, that IVP has exactly one solution on the whole interval.
+
+## Superposition
+
+Write $`L[y] = ay'' + by' + cy`$. Derivatives of sums are sums of derivatives, so
+
+```math
+L[c_1y_1 + c_2y_2] = c_1L[y_1] + c_2L[y_2].
+```
+
+<Callout type="theorem" title="Superposition principle">
+
+If $`y_1`$ and $`y_2`$ solve the homogeneous equation $`L[y] = 0`$, then so does every *linear combination* $`c_1y_1 + c_2y_2`$.
+
+If $`y_1`$ and $`y_2`$ are *linearly independent* (neither is a constant multiple of the other), then
+
+```math
+y = c_1y_1 + c_2y_2
+```
+
+is the *general solution*: every solution has this form for some $`c_1, c_2`$. Such a pair is a *fundamental set* of solutions.
+
+</Callout>
+
+Why every solution? Matching $`y(t_0) = y_0`$ and $`y'(t_0) = v_0`$ means solving
+
+```math
+\begin{aligned}
+c_1y_1(t_0) + c_2y_2(t_0) &= y_0, \\
+c_1y_1'(t_0) + c_2y_2'(t_0) &= v_0.
+\end{aligned}
+```
+
+That works exactly when the determinant, the *Wronskian*
+
+```math
+W(y_1, y_2) = y_1y_2' - y_1'y_2,
+```
+
+is non-zero. For solutions of a linear ODE it's either never zero (independent) or always zero. So two independent solutions match any start, and uniqueness does the rest.
+
+<Exercise id="wronskian" params={{ a: { min: 1, max: 4, value: 2 }, b: { min: 1, max: 3, value: 1 } }} where="a != b" answer="-(a + b)*e^((a - b)*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: '(a + b)*e^((a - b)*t)', why: 'Check the order: $W = y_1y_2\' - y_1\'y_2$, with $y_1$ the first function.' }]}>
+
+Compute the Wronskian <M t={String.raw`W(e^{{a}t}, e^{-{b}t})`} />.
+
+<Hint>
+
+$`W = y_1y_2' - y_1'y_2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`W = e^{{a}t}\cdot(-{b}e^{-{b}t}) - {a}e^{{a}t}\cdot e^{-{b}t} = -{a + b}e^{{a - b}t}.`} display />
+
+Never zero, so the two are independent.
+
+</Solution>
+
+</Exercise>
+
+## The characteristic equation
+
+Differentiating $`e^{rt}`$ only multiplies it by $`r`$. So try it in $`ay'' + by' + cy = 0`$:
+
+```math
+a r^2e^{rt} + b r e^{rt} + c e^{rt} = e^{rt}\left(ar^2 + br + c\right) = 0.
+```
+
+$`e^{rt}`$ is never zero, so it's a solution exactly when
+
+```math
+ar^2 + br + c = 0.
+```
+
+That's the *characteristic equation* (or auxiliary equation): swap $`y''`$ for $`r^2`$, $`y'`$ for $`r`$, $`y`$ for 1. The three cases of the quadratic formula give three kinds of motion.
+
+Try it before the details. Move $`b`$ and $`c`$ and watch the roots on the left and the solution on the right.
+
+<CharacteristicRoots />
+
+What to look for:
+
+- Real roots: no oscillation.
+- At $`b^2 = 4c`$ the roots collide, then split into a complex pair, and the wiggles appear.
+- Real part sets growth or decay; imaginary part sets the frequency.
+- Both roots left of the axis means every solution dies out. Engineers call that stable.
+
+<Exercise id="char-roots" params={{ p: { min: 2, max: 6, value: 5 }, q: { min: -5, max: -1, value: -2 } }} where="p + q != 0" answer={['p', 'q']} type="set" difficulty="easy"
+	mistakes={[{ answer: ['-p', '-q'], why: 'Check the signs: $(r - p)(r - q) = 0$ has roots $p$ and $q$.' }]}>
+
+Find the roots of the characteristic equation of <M t={String.raw`y'' - {p + q}y' + {p*q}y = 0`} />.
+
+<Hint>
+
+Write down <M t={String.raw`r^2 - {p + q}r + {p*q}`} /> and factor.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(r - {p})(r - {q}) = 0`} />, so <M t={String.raw`r = {p}, {q}`} /> and <M t={String.raw`y = c_1e^{{p}t} + c_2e^{{q}t}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Two real roots
+
+If $`b^2 - 4ac > 0`$, the roots $`r_1 \neq r_2`$ are real and
+
+```math
+y = c_1e^{r_1t} + c_2e^{r_2t}.
+```
+
+<Callout type="example" title="An IVP with real roots">
+
+Solve $`y'' + 5y' + 6y = 0`$, $`y(0) = 1`$, $`y'(0) = 0`$.
+
+- $`r^2 + 5r + 6 = (r + 2)(r + 3)`$, so $`r = -2, -3`$.
+- $`y = c_1e^{-2t} + c_2e^{-3t}`$, $`y' = -2c_1e^{-2t} - 3c_2e^{-3t}`$.
+- $`c_1 + c_2 = 1`$ and $`-2c_1 - 3c_2 = 0`$ give $`c_1 = 3`$, $`c_2 = -2`$.
+
+```math
+y = 3e^{-2t} - 2e^{-3t}.
+```
+
+It returns to zero without a wobble, and in the long run the slower $`e^{-2t}`$ wins.
+
+</Callout>
+
+<FadedExample title="Solve y'' − y' − 6y = 0, y(0) = 0, y'(0) = 5">
+<Line answer={[3, -2]} type="set" prompt="Roots of the characteristic equation:">$`r^2 - r - 6 = (r - 3)(r + 2)`$, so $`r = 3, -2`$.</Line>
+<Line>$`y = c_1e^{3t} + c_2e^{-2t}`$, so $`c_1 + c_2 = 0`$ and $`3c_1 - 2c_2 = 5`$.</Line>
+<Line answer={1} prompt="c1 =">$`5c_1 = 5`$, so $`c_1 = 1`$ and $`c_2 = -1`$.</Line>
+<Line>$`y = e^{3t} - e^{-2t}`$.</Line>
+</FadedExample>
+
+<Exercise id="ivp-real" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: -2, max: 3, value: 1 } }} where="b != 0" answer="a*e^(2t) + b*e^(-t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: '(a + b)*e^(2t)', why: 'One exponential can match only one condition. Use both roots, $e^{2t}$ and $e^{-t}$, with their own constants.' }]}>
+
+Solve $`y'' - y' - 2y = 0`$ with <M t={String.raw`y(0) = {a + b}`} />, <M t={String.raw`y'(0) = {2*a - b}`} />.
+
+<Hint>
+
+$`r^2 - r - 2 = (r - 2)(r + 1)`$.
+
+</Hint>
+
+<Hint>
+
+You need <M t={String.raw`c_1 + c_2 = {a + b}`} /> and <M t={String.raw`2c_1 - c_2 = {2*a - b}`} />.
+
+</Hint>
+
+<Solution>
+
+Adding gives <M t={String.raw`3c_1 = {3*a}`} />, so <M t={String.raw`c_1 = {a}`} /> and <M t={String.raw`c_2 = {b}`} />:
+
+<M t={String.raw`y = {a}e^{2t} + {b}e^{-t}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## A repeated root
+
+If $`b^2 - 4ac = 0`$ there's one root, $`r = -b/2a`$, and only one exponential. The missing partner is $`te^{rt}`$:
+
+```math
+y = (c_1 + c_2t)\,e^{rt}.
+```
+
+<Callout type="note" title="Why t·e^(rt)?">
+
+With $`y = te^{rt}`$, $`y' = (1 + rt)e^{rt}`$ and $`y'' = (2r + r^2t)e^{rt}`$, so
+
+```math
+ay'' + by' + cy = e^{rt}\left[t\,(ar^2 + br + c) + (2ar + b)\right].
+```
+
+The first bracket vanishes because $`r`$ is a root, the second because $`r = -b/2a`$. To find it from scratch, substitute $`y = v(t)e^{rt}`$ (*reduction of order*) and you get $`v'' = 0`$.
+
+</Callout>
+
+This is the border between bouncing and not. In a suspension it's *critical damping*, the fastest return without overshoot.
+
+<Exercise id="ivp-repeated" params={{ k: { list: [2, 3, 4], value: 2 }, A: { list: [0.5, 1, 1.5], value: 1 } }} answer="A*(1 + k*t)*e^(-k*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'A*e^(-k*t)', why: 'That starts moving at once: you let go of the door, so $y\'(0) = 0$ too, and the $te^{rt}$ term is needed.' }]}>
+
+A door closer is adjusted to critical damping, so the door's angle $`y`$ (in radians) obeys <M t={String.raw`y'' + {2*k}y' + {k^2}y = 0`} /> ($`t`$ in seconds). You open it to <P e="A" /> rad and let go. Find $`y(t)`$.
+
+<Hint>
+
+<M t={String.raw`r^2 + {2*k}r + {k^2} = (r + {k})^2`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`y' = c_2e^{-{k}t} - {k}(c_1 + c_2t)e^{-{k}t}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c_1 = {A}`} /> and <M t={String.raw`c_2 - {k}c_1 = 0`} />, so <M t={String.raw`c_2 = {k*A}`} />:
+
+<M t={String.raw`y = ({A} + {k*A}t)\,e^{-{k}t}.`} display />
+
+The door swings shut as fast as it can without slamming past the frame: $`y`$ never reaches zero, let alone goes negative.
+
+</Solution>
+
+</Exercise>
+
+## Complex roots
+
+If $`b^2 - 4ac < 0`$ the roots are $`r = \alpha \pm i\beta`$, with
+
+```math
+\alpha = -\frac{b}{2a}, \qquad \beta = \frac{\sqrt{4ac - b^2}}{2a}.
+```
+
+Euler's formula $`e^{i\theta} = \cos\theta + i\sin\theta`$ opens up the complex exponential:
+
+```math
+e^{(\alpha + i\beta)t} = e^{\alpha t}\left(\cos\beta t + i\sin\beta t\right).
+```
+
+Its real and imaginary parts are solutions too, by superposition, and they're real. So
+
+```math
+y = e^{\alpha t}\left(c_1\cos\beta t + c_2\sin\beta t\right).
+```
+
+An oscillation at angular frequency $`\beta`$ inside an *envelope* $`e^{\alpha t}`$ that shrinks, grows or holds steady as $`\alpha`$ is negative, positive or zero.
+
+<Callout type="example" title="A damped oscillation">
+
+Solve $`y'' + 2y' + 5y = 0`$, $`y(0) = 1`$, $`y'(0) = 1`$.
+
+- $`r = \dfrac{-2 \pm \sqrt{4 - 20}}{2} = -1 \pm 2i`$, so $`\alpha = -1`$, $`\beta = 2`$.
+- $`y = e^{-t}(c_1\cos 2t + c_2\sin 2t)`$ and $`y(0) = c_1 = 1`$.
+- $`y' = e^{-t}\big((-c_1 + 2c_2)\cos 2t + (-c_2 - 2c_1)\sin 2t\big)`$, so $`-c_1 + 2c_2 = 1`$ and $`c_2 = 1`$.
+
+```math
+y = e^{-t}\left(\cos 2t + \sin 2t\right).
+```
+
+</Callout>
+
+<Callout type="tip" title="Amplitude–phase form">
+
+Any $`c_1\cos\beta t + c_2\sin\beta t`$ is one shifted cosine:
+
+```math
+c_1\cos\beta t + c_2\sin\beta t = R\cos(\beta t - \varphi), \qquad R = \sqrt{c_1^2 + c_2^2}, \quad \tan\varphi = \frac{c_2}{c_1}.
+```
+
+So the example is $`\sqrt2\,e^{-t}\cos(2t - \pi/4)`$, which is what an oscilloscope would show.
+
+</Callout>
+
+<Exercise id="ivp-pure-osc" params={{ w: { min: 2, max: 5, value: 3 }, A: { min: 1, max: 4, value: 2 } }} answer="A*sin(w*t)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'w*A*sin(w*t)', why: 'Differentiating $c_2\\sin\\beta t$ brings out a factor $\\beta$: $y\'(0) = \\beta c_2$.' }]}>
+
+An air-track glider between two springs obeys <M t={String.raw`y'' + {w^2}y = 0`} /> ($`y`$ in cm, $`t`$ in s). It sits at equilibrium and is flicked at <P e="w*A" /> cm/s, so $`y(0) = 0`$, <M t={String.raw`y'(0) = {w*A}`} />. Find $`y(t)`$.
+
+<Hint>
+
+<M t={String.raw`r = \pm {w}i`} />, so $`\alpha = 0`$ and <M t={String.raw`\beta = {w}`} />.
+
+</Hint>
+
+<Solution>
+
+$`c_1 = 0`$ and <M t={String.raw`{w}c_2 = {w*A}`} />, so <M t={String.raw`y = {A}\sin {w}t`} />: <P e="A" /> cm each way, for ever, since the air track removes almost all friction.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ivp-complex" params={{ a: { min: 1, max: 2, value: 1 }, b: { min: 2, max: 4, value: 3 }, p: { min: 1, max: 2, value: 1 }, q: { min: 1, max: 2, value: 2 } }} answer="e^(-a*t)*(p*cos(b*t) + q*sin(b*t))" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(-a*t)*(p*cos(b*t) + (b*q - a*p)/b*sin(b*t))', why: 'The envelope contributes to the starting slope too: $y\'(0) = \\alpha c_1 + \\beta c_2$.' }]}>
+
+Solve <M t={String.raw`y'' + {2*a}y' + {a^2 + b^2}y = 0`} /> with <M t={String.raw`y(0) = {p}`} />, <M t={String.raw`y'(0) = {b*q - a*p}`} />.
+
+<Hint>
+
+Roots <M t={String.raw`-{a} \pm {b}i`} />, and $`y'(0) = \alpha c_1 + \beta c_2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c_1 = {p}`} /> and <M t={String.raw`-{a*p} + {b}c_2 = {b*q - a*p}`} />, so <M t={String.raw`c_2 = {q}`} /> and <M t={String.raw`y = e^{-{a}t}({p}\cos {b}t + {q}\sin {b}t)`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="period" params={{ a: { list: [0.5, 1, 1.5], value: 1 }, b: { min: 2, max: 4, value: 3 } }} answer="2*pi/b" difficulty="medium"
+	mistakes={[{ answer: '2*pi/sqrt(a^2 + b^2)', why: 'That is the undamped period. With damping, the frequency is the imaginary part $\\beta$ of the roots.' }, { answer: 'pi/b', why: 'A full period is $2\\pi/\\beta$: from one peak to the next, not to the next trough.' }]}>
+
+Near the bottom of a jump, a bungee jumper's height above the resting point roughly obeys <M t={String.raw`y'' + {2*a}y' + {a^2 + b^2}y = 0`} /> ($`t`$ in seconds). What is the time between successive peaks of the bobbing?
+
+<Hint>
+
+The period is $`2\pi/\beta`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`r = -{a} \pm {b}i`} />, so the period is <M t={String.raw`2\pi/{b} \approx {2*pi/b}`} digits={2} /> s. Damping slows the swing a little: without it the period would be <M t={String.raw`2\pi/\sqrt{{a^2 + b^2}} \approx {2*pi/sqrt(a^2 + b^2)}`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="amplitude" params={{ c: { min: 1, max: 6, value: 3 }, d: { min: 1, max: 6, value: 4 } }} answer="sqrt(c^2 + d^2)" difficulty="easy"
+	mistakes={[{ answer: 'c + d', why: 'The cosine and sine peak at different times, so their amplitudes don\'t simply add.' }]}>
+
+Write <M t={String.raw`{c}\cos 2t + {d}\sin 2t`} /> as $`R\cos(2t - \varphi)`$. What is $`R`$?
+
+<Hint>
+
+$`R = \sqrt{c_1^2 + c_2^2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R = \sqrt{{c^2} + {d^2}} \approx {sqrt(c^2 + d^2)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="car-bounce-period" params={{ m: { list: [250, 300, 400], value: 300 }, c: { list: [2000, 2500, 3000], value: 3000 }, k: { list: [20000, 25000, 30000, 40000], value: 30000 } }} answer="2*pi/sqrt(k/m - (c/(2*m))^2)" unit="s" difficulty="medium"
+	mistakes={[{ answer: '2*pi/sqrt(k/m)', why: 'That ignores the shock absorber. Damping lowers the frequency: use the imaginary part of the roots.' }]}>
+
+One corner of a car carries <P e="m" /> kg on a spring of stiffness <P e="k" /> N/m, with a shock absorber of <P e="c" /> N·s/m. After a speed bump, <M t={String.raw`{m}x'' + {c}x' + {k}x = 0`} />. Does the body bounce, and if so, what is the time between bounces in seconds?
+
+<Hint>
+
+Divide by <P e="m" /> first: <M t={String.raw`r^2 + {c/m}r + {k/m} = 0`} digits={4} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`r = -{c/(2*m)} \pm \sqrt{{(c/(2*m))^2} - {k/m}} = -{c/(2*m)} \pm {sqrt(k/m - (c/(2*m))^2)}\,i`} digits={3} />. Complex roots, so it bounces, with period
+
+<M t={String.raw`\frac{2\pi}{{sqrt(k/m - (c/(2*m))^2)}} \approx {2*pi/sqrt(k/m - (c/(2*m))^2)} \text{ s}.`} digits={2} display />
+
+Each bounce is about <P e="e^(-c/(2*m)*2*pi/sqrt(k/m - (c/(2*m))^2))" digits={2} /> times the last, so you feel one rebound at most.
+
+</Solution>
+
+</Exercise>
+
+## Reading the roots
+
+<Callout type="key" title="The three cases at a glance">
+
+| Roots of $`ar^2 + br + c = 0`$ | General solution | Behaviour (for $`a, b, c > 0`$) |
+| --- | --- | --- |
+| real, distinct $`r_1, r_2`$ | $`c_1e^{r_1t} + c_2e^{r_2t}`$ | decays without oscillating (overdamped) |
+| repeated $`r`$ | $`(c_1 + c_2t)e^{rt}`$ | fastest decay without oscillating (critically damped) |
+| complex $`\alpha \pm i\beta`$ | $`e^{\alpha t}(c_1\cos\beta t + c_2\sin\beta t)`$ | decaying oscillation (underdamped) |
+
+Every solution tends to zero exactly when both roots have negative real part. For $`a > 0`$, that's when $`b > 0`$ and $`c > 0`$.
+
+</Callout>
+
+<Exercise id="behaviour-choice" difficulty="medium">
+
+For which equation do all solutions tend to zero without oscillating?
+
+<Choice why="$b^2 - 4c = 1 - 16 < 0$: complex roots, so it decays while oscillating.">$`y'' + y' + 4y = 0`$</Choice>
+<Choice correct>$`y'' + 5y' + 4y = 0`$</Choice>
+<Choice why="Real roots, but positive ones (1 and 4): solutions grow.">$`y'' - 5y' + 4y = 0`$</Choice>
+<Choice why="No damping term: roots $\pm 2i$, so it oscillates for ever.">$`y'' + 4y = 0`$</Choice>
+
+<Hint>
+
+You need two real, negative roots.
+
+</Hint>
+
+<Solution>
+
+- $`r^2 + r + 4`$: complex roots, oscillates.
+- $`(r + 1)(r + 4)`$: roots $`-1, -4`$. ✓
+- $`(r - 1)(r - 4)`$: positive roots, grows.
+- $`r^2 + 4`$: $`\pm 2i`$, oscillates for ever.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="reverse-engineer" difficulty="hard">
+
+Which equation has $`y = e^{-t}\cos 3t`$ as a solution?
+
+<Choice why={'Roots $1 \\pm 3i$: that gives a growing envelope $e^{t}$, not $e^{-t}$.'}>$`y'' - 2y' + 10y = 0`$</Choice>
+<Choice why="The constant term is $\alpha^2 + \beta^2 = 1 + 9$, not $\beta^2$ alone.">$`y'' + 2y' + 9y = 0`$</Choice>
+<Choice correct>$`y'' + 2y' + 10y = 0`$</Choice>
+<Choice why="Looks like the roots' numbers were dropped straight into the coefficients. Build the quadratic from $-1 \pm 3i$.">$`y'' + y' + 3y = 0`$</Choice>
+
+<Hint>
+
+Which quadratic has roots $`-1 \pm 3i`$?
+
+</Hint>
+
+<Solution>
+
+$`(r + 1)^2 + 9 = r^2 + 2r + 10`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="higher-order" difficulty="hard">
+
+The method works for higher order too. What is the general solution of $`y''' - y' = 0`$?
+
+<Choice why="A third-order equation needs three constants. The root $r = 0$ is missing.">$`c_1e^{t} + c_2e^{-t}`$</Choice>
+<Choice correct>$`c_1 + c_2e^{t} + c_3e^{-t}`$</Choice>
+<Choice why={'That solves $y^{(3)} = 0$, with $r = 0$ three times. Here the roots are $0, 1, -1$.'}>$`c_1 + c_2t + c_3t^2`$</Choice>
+<Choice why="Sines and cosines come from $r^2 + 1$; here the factor is $r^2 - 1$, with real roots.">$`c_1\cos t + c_2\sin t + c_3`$</Choice>
+
+<Hint>
+
+Solve $`r^3 - r = 0`$; third order needs three solutions.
+
+</Hint>
+
+<Solution>
+
+$`r(r - 1)(r + 1) = 0`$ gives $`0, 1, -1`$, and $`e^{0t} = 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Poles">
+
+Control engineers call these roots the *poles* of the system and live in the left-hand picture of the demo. Left half-plane means stable, further left means faster settling, further from the real axis means more ringing. Designing a controller is largely deciding where to put the poles; see [transfer functions and stability](/learn/complex-transforms/transfer-functions-and-stability).
+
+</Callout>
+
+## What to remember
+
+Try $`e^{rt}`$ and solve $`ar^2 + br + c = 0`$. Two real roots give two exponentials, a repeated root gives $`(c_1 + c_2t)e^{rt}`$, and complex roots $`\alpha \pm i\beta`$ give an oscillation at $`\beta`$ inside $`e^{\alpha t}`$. Two initial conditions fix the constants.
+
+Next: add a forcing term, a bumpy road or an AC source, and find the response.

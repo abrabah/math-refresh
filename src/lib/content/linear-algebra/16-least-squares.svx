@@ -1,0 +1,460 @@
+---
+title: Least Squares
+description: The best answer to a system that has no answer, and how to fit curves to data with it.
+keywords: [least squares, normal equations, overdetermined system, residual, linear regression, best fit line, curve fitting, projection matrix, QR, data fitting]
+minutes: 45
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/orthogonality-and-gram-schmidt, linear-algebra/matrix-inverse]
+warmup: ['linear-algebra/orthogonality-and-gram-schmidt#og-proj-plane', 'linear-algebra/matrix-inverse#inv-solve']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import LeastSquaresFit from '#lib/demos/linear-algebra/LeastSquaresFit.svelte';
+	import ProjectionOntoPlane from '#lib/demos/linear-algebra/ProjectionOntoPlane.svelte';
+</script>
+
+On New Year's Day 1801, Giuseppe Piazzi spotted the dwarf planet Ceres. He tracked it for 41 days before it was lost in the Sun's glare, leaving a handful of slightly wrong measurements. The 24-year-old Gauss used them to predict where it would reappear, and at the end of 1801 it was found almost exactly there.
+
+His method was *least squares*. It's the trend line in your spreadsheet and the core of linear regression. The question it answers: with more equations than unknowns and noisy data, so nothing fits exactly, what's the best compromise?
+
+## Systems with no solution
+
+We measure four points and believe they lie on a line $`y = c_0 + c_1x`$:
+
+| $`x`$ | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| $`y`$ | 1 | 3 | 4 | 4 |
+
+Each point gives one equation in $`c_0`$ and $`c_1`$:
+
+```math
+\begin{aligned}
+c_0 + 0c_1 &= 1 \\
+c_0 + 1c_1 &= 3 \\
+c_0 + 2c_1 &= 4 \\
+c_0 + 3c_1 &= 4
+\end{aligned}
+\qquad\Longleftrightarrow\qquad
+\underbrace{\begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{bmatrix}}_{A}
+\underbrace{\begin{bmatrix} c_0 \\ c_1 \end{bmatrix}}_{\mathbf{x}}
+=
+\underbrace{\begin{bmatrix} 1 \\ 3 \\ 4 \\ 4 \end{bmatrix}}_{\mathbf{b}}.
+```
+
+Four equations, two unknowns: the system is *overdetermined*. The points aren't collinear, so $`\mathbf{b}`$ is not in $`\operatorname{Col} A`$ ([rank and null space](/learn/linear-algebra/rank-and-null-space)).
+
+So we settle for making $`A\mathbf{x}`$ as close to $`\mathbf{b}`$ as possible. The gap $`\mathbf{r} = \mathbf{b} - A\mathbf{x}`$ is the *residual*: the vertical distances from the points to the line.
+
+<Callout type="definition" title="Least-squares solution">
+
+A *least-squares solution* of $`A\mathbf{x} = \mathbf{b}`$ is a vector $`\hat{\mathbf{x}}`$ that minimises
+
+```math
+\lVert\mathbf{b} - A\mathbf{x}\rVert^2 = r_1^2 + r_2^2 + \cdots + r_m^2,
+```
+
+the *sum of squared errors* (SSE).
+
+</Callout>
+
+Why squares? They treat over and under alike, they're smooth, and they lead to a linear system. Try to beat the blue line's SSE below with "try my own line". You won't.
+
+<LeastSquaresFit />
+
+Each shaded square is one squared residual, so the best line has the least total shaded area. Switch on the outlier: squaring makes big errors expensive, so one bad point drags the line a long way.
+
+## The geometry: project $`\mathbf{b}`$ onto the column space
+
+As $`\mathbf{x}`$ varies, $`A\mathbf{x}`$ roams over $`\operatorname{Col} A`$, here a plane inside $`\mathbb{R}^4`$. The closest point to $`\mathbf{b}`$ is its orthogonal projection ([orthogonality](/learn/linear-algebra/orthogonality-and-gram-schmidt)), where the error is perpendicular to the subspace:
+
+```math
+\mathbf{b} - A\hat{\mathbf{x}} \;\perp\; \text{every column of } A.
+```
+
+<ProjectionOntoPlane variant="colA" />
+
+Zero dot product with every column is one matrix equation:
+
+```math
+A^{\mathsf T}(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0}.
+```
+
+Rearrange and you have the formula worth remembering from this lesson.
+
+<Callout type="theorem" title="The normal equations">
+
+The least-squares solutions of $`A\mathbf{x} = \mathbf{b}`$ are exactly the solutions of
+
+```math
+A^{\mathsf T}A\,\hat{\mathbf{x}} = A^{\mathsf T}\mathbf{b}.
+```
+
+If the columns of $`A`$ are linearly independent, $`A^{\mathsf T}A`$ is invertible and the solution is unique:
+
+```math
+\hat{\mathbf{x}} = (A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf{b}.
+```
+
+The fitted values $`A\hat{\mathbf{x}}`$ are the projection of $`\mathbf{b}`$ onto $`\operatorname{Col} A`$.
+
+</Callout>
+
+$`A^{\mathsf T}A`$ is $`n\times n`$, one row per unknown. A million measurements and two unknowns still give a $`2\times2`$ system.
+
+<Callout type="example" title="Fitting the line">
+
+For the data above:
+
+```math
+A^{\mathsf T}A = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 3 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{bmatrix} = \begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix},
+\qquad
+A^{\mathsf T}\mathbf{b} = \begin{bmatrix} 1 + 3 + 4 + 4 \\ 0 + 3 + 8 + 12 \end{bmatrix} = \begin{bmatrix} 12 \\ 23 \end{bmatrix}.
+```
+
+The determinant is $`56 - 36 = 20`$, so
+
+```math
+c_0 = \frac{14\cdot12 - 6\cdot23}{20} = \frac{30}{20} = 1.5, \qquad c_1 = \frac{4\cdot23 - 6\cdot12}{20} = \frac{20}{20} = 1.
+```
+
+Best fit $`y = 1.5 + x`$, the demo's starting line. Residuals $`\mathbf{r} = (-0.5, 0.5, 0.5, -0.5)`$, and $`\mathbf{r}\cdot(1,1,1,1) = 0`$, $`\mathbf{r}\cdot(0,1,2,3) = 0`$. ✓
+
+</Callout>
+
+<FadedExample title="Fit a line to (0, 2), (1, 2), (2, 4), (3, 5)">
+<Line>The $`x`$-values are the same as above, so $`A^{\mathsf T}A = \begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix}`$ with determinant 20.</Line>
+<Line answer={[13, 25]} prompt="Aᵀb =">$`A^{\mathsf T}\mathbf{b} = (2 + 2 + 4 + 5,\ 0 + 2 + 8 + 15) = (13, 25)`$.</Line>
+<Line answer={[1.6, 1.1]} prompt="c0, c1 =">$`c_0 = \frac{14\cdot13 - 6\cdot25}{20} = 1.6`$ and $`c_1 = \frac{4\cdot25 - 6\cdot13}{20} = 1.1`$.</Line>
+<Line>Best fit $`y = 1.6 + 1.1x`$.</Line>
+</FadedExample>
+
+The entries of $`A^{\mathsf T}A`$ and $`A^{\mathsf T}\mathbf{b}`$ are $`n`$, $`\sum x_i`$, $`\sum x_i^2`$, $`\sum y_i`$ and $`\sum x_iy_i`$. Solving in general gives the regression formulas:
+
+```math
+c_1 = \frac{n\sum x_iy_i - \sum x_i\sum y_i}{n\sum x_i^2 - \left(\sum x_i\right)^2}, \qquad c_0 = \bar{y} - c_1\bar{x}.
+```
+
+The second says the best line always passes through $`(\bar x, \bar y)`$. Statisticians call it [linear regression](/learn/probability-statistics/linear-regression).
+
+<Exercise id="ls-sse" answer={1} difficulty="easy"
+	mistakes={[{ answer: 0, why: 'The residuals cancel when added, but the SSE squares each one first.' }]}>
+
+The least-squares line through $`(0, 1)`$, $`(1, 3)`$, $`(2, 4)`$, $`(3, 4)`$ is $`y = 1.5 + x`$. What is its sum of squared errors?
+
+<Hint>
+
+Residual = data $`y`$ minus fitted $`y`$; square them and add.
+
+</Hint>
+
+<Solution>
+
+Fitted values $`1.5, 2.5, 3.5, 4.5`$ give residuals $`-0.5, 0.5, 0.5, -0.5`$, so the SSE is $`4 \times 0.25 = 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ls-ata" answer={[[3, 'a + b'], ['a + b', 'a*a + b*b']]} difficulty="easy"
+	params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 2, max: 5, value: 2 } }}
+	where="b > a"
+	mistakes={[{ answer: [[3, 'a + b'], ['a + b', '(a + b)^2']], why: 'The bottom-right entry is the sum of the squares, not the square of the sum.' }]}>
+
+A sourdough starter has risen 0, 1 and 3 cm after 0, <P e="a" /> and <P e="b" /> hours. We fit a line $`y = c_0 + c_1x`$ to the points $`(0, 0)`$, <M t={'({a}, 1)'} />, <M t={'({b}, 3)'} />. Compute $`A^{\mathsf T}A`$.
+
+<Hint>
+
+$`A^{\mathsf T}A = \begin{bmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{bmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+$`n = 3`$, <M t={String.raw`\sum x_i = {a + b}`} />, <M t={String.raw`\sum x_i^2 = {a*a + b*b}`} />, so <M t={String.raw`\begin{bmatrix} 3 & {a + b} \\ {a + b} & {a*a + b*b} \end{bmatrix}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ls-line" answer={['(y1 + y2)/3 - y2/2', 'y2/2']} tol={0.005} difficulty="medium"
+	params={{ y1: { min: 1, max: 2, value: 1 }, y2: { min: 3, max: 5, value: 3 } }}
+	mistakes={[{ answer: ['y2/2', '(y1 + y2)/3 - y2/2'], why: 'Right numbers, wrong order: enter the intercept $c_0$ first, then the slope $c_1$.' }]}>
+
+A sourdough starter has risen 0, <P e="y1" /> and <P e="y2" /> cm after 0, 1 and 2 hours. Find the least-squares line $`y = c_0 + c_1x`$ through $`(0, 0)`$, <M t={'(1, {y1})'} />, <M t={'(2, {y2})'} />. Enter $`c_0, c_1`$ (fractions like `-1/6` are fine).
+
+<Hint>
+
+Solve <M t={String.raw`\begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}\mathbf{c} = \begin{bmatrix} {y1 + y2} \\ {y1 + 2*y2} \end{bmatrix}`} />.
+
+</Hint>
+
+<Solution>
+
+Subtracting the equations gives <M t={'2c_1 = {y2}'} />, so <M t={'c_1 = {y2/2}'} />; then <M t={'3c_0 = {y1 + y2} - {3*y2/2}'} />, so <M t={'c_0 \approx {(y1 + y2)/3 - y2/2}'} digits={3} />. The line passes through <M t={String.raw`(\bar x, \bar y) = (1, {(y1 + y2)/3})`} digits={3} />. ✓ The dough rises about <P e="y2/2" /> cm an hour.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ls-origin" answer="(v1 + 2*v2 + 3*v3)/14" difficulty="medium"
+	params={{ v1: { min: 1, max: 4, value: 2 }, v2: { min: 3, max: 6, value: 3 }, v3: { min: 5, max: 9, value: 7 } }}
+	where="v1 < v2 and v2 < v3 and 4*v3 != 8*v1 + 2*v2"
+	mistakes={[{ answer: '(v1 + v2 + v3)/6', why: 'The ratio of the totals is not the least-squares slope; set up the normal equation $A^{\\mathsf T}A\\,c = A^{\\mathsf T}\\mathbf b$.' }]}>
+
+A student measures the voltage across a resistor at currents of 1, 2 and 3 A and reads <P e="v1" />, <P e="v2" /> and <P e="v3" /> V. Ohm's law $`V = RI`$ is a line through the origin, so fit $`y = cx`$ to the points <M t={'(1, {v1})'} />, <M t={'(2, {v2})'} />, <M t={'(3, {v3})'} />. What is the resistance $`c`$, in ohms?
+
+<Hint>
+
+$`A`$ is the single column $`(1, 2, 3)`$, so $`A^{\mathsf T}A`$ is a number.
+
+</Hint>
+
+<Solution>
+
+$`A^{\mathsf T}A = 14`$ and <M t={String.raw`A^{\mathsf T}\mathbf{b} = {v1} + {2*v2} + {3*v3} = {v1 + 2*v2 + 3*v3}`} />, so <M t={String.raw`c = \tfrac{{v1 + 2*v2 + 3*v3}}{14} \approx {(v1 + 2*v2 + 3*v3)/14}`} digits={2} /> Ω. In general $`c = \sum x_iy_i / \sum x_i^2`$. Forcing the line through the origin is right here: no current, no voltage.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ls-perp" difficulty="medium">
+
+The normal equations can be written $`A^{\mathsf T}\mathbf{r} = \mathbf{0}`$ with $`\mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}`$. When $`A`$ has a column of ones (a line or curve with a constant term), what does this guarantee?
+
+<Choice why="That would mean the data fit exactly; least squares is for when they don't.">All residuals are zero</Choice>
+<Choice correct why="The column of ones dotted with the residual vector is the sum of the residuals.">The residuals add up to zero</Choice>
+<Choice why="If they were all positive the line could move up and do better; over- and under-predictions balance.">The residuals are all positive</Choice>
+<Choice why="Nothing scales the residual; its length is whatever the data's scatter makes it.">The residual vector has length 1</Choice>
+
+<Hint>
+
+Dot the column of ones with $`\mathbf{r}`$.
+
+</Hint>
+
+<Solution>
+
+$`(1, \ldots, 1)\cdot\mathbf{r} = r_1 + \cdots + r_m = 0`$. Over-predictions and under-predictions cancel, as in $`-0.5 + 0.5 + 0.5 - 0.5 = 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ls-cyclist" answer="-6*d1 + 6*d2 + 18*d3" unit="km/h" difficulty="medium"
+	params={{ d1: { min: 0.3, max: 0.5, step: 0.1, value: 0.4 }, d2: { min: 0.7, max: 1, step: 0.1, value: 0.9 }, d3: { min: 1.2, max: 1.5, step: 0.1, value: 1.3 } }}
+	mistakes={[{ answer: '(-2*d1 + 2*d2 + 6*d3)/20', why: 'That slope is in km per minute; the question asks for km/h.' }]}>
+
+A cyclist's GPS logs her distance as 0, <P e="d1" />, <P e="d2" /> and <P e="d3" /> km at $`t = 0, 1, 2, 3`$ minutes. The readings wobble a little. Fit a least-squares line and give her speed in km/h.
+
+<Hint>
+
+The speed is the slope $`c_1`$, with $`n = 4`$, $`\sum t = 6`$, $`\sum t^2 = 14`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\sum d = {d1 + d2 + d3}`} /> and <M t={String.raw`\sum t\,d = {d1 + 2*d2 + 3*d3}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`c_1 = \frac{4\cdot{d1 + 2*d2 + 3*d3} - 6\cdot{d1 + d2 + d3}}{4\cdot14 - 6^2} = \frac{{4*(d1 + 2*d2 + 3*d3)} - {6*(d1 + d2 + d3)}}{20} = {(-2*d1 + 2*d2 + 6*d3)/20} \text{ km/min},`} display />
+
+which is <M t={String.raw`{(-2*d1 + 2*d2 + 6*d3)/20} \times 60 = {-6*d1 + 6*d2 + 18*d3}`} /> km/h.
+
+</Solution>
+
+</Exercise>
+
+## General overdetermined systems
+
+Nothing above needed a line. Any inconsistent system works the same way.
+
+<Exercise id="ls-system" answer={['(6*(b1 + b2 + b3) - 2*(b1 - b2 + 2*b3))/14', '(3*(b1 - b2 + 2*b3) - 2*(b1 + b2 + b3))/14']} tol={0.005} difficulty="medium"
+	params={{ b1: { min: 1, max: 4, value: 2 }, b2: { min: -2, max: 2, value: 0 }, b3: { min: 2, max: 6, value: 5 } }}
+	where="3*b1 - b2 != 2*b3"
+	mistakes={[{ answer: ['(b1 + b2)/2', '(b1 - b2)/2'], why: 'That solves the first two equations exactly and ignores the third; least squares balances all three.' }]}>
+
+Find the least-squares solution $`(x, y)`$ of
+
+<M t={String.raw`x + y = {b1}, \qquad x - y = {b2}, \qquad x + 2y = {b3}.`} display />
+
+<Hint>
+
+$`A = \begin{bmatrix} 1 & 1 \\ 1 & -1 \\ 1 & 2 \end{bmatrix}`$ and <M t={String.raw`\mathbf{b} = ({b1}, {b2}, {b3})`} />.
+
+</Hint>
+
+<Hint>
+
+You should reach <M t={String.raw`\begin{bmatrix} 3 & 2 \\ 2 & 6 \end{bmatrix}\hat{\mathbf{x}} = \begin{bmatrix} {b1 + b2 + b3} \\ {b1 - b2 + 2*b3} \end{bmatrix}`} />.
+
+</Hint>
+
+<Solution>
+
+$`\det = 14`$, so
+
+<M t={String.raw`\hat x = \frac{6\cdot{b1 + b2 + b3} - 2\cdot{b1 - b2 + 2*b3}}{14} = \frac{{6*(b1 + b2 + b3) - 2*(b1 - b2 + 2*b3)}}{14}, \qquad \hat y = \frac{3\cdot{b1 - b2 + 2*b3} - 2\cdot{b1 + b2 + b3}}{14} = \frac{{3*(b1 - b2 + 2*b3) - 2*(b1 + b2 + b3)}}{14}.`} display />
+
+The residual $`\mathbf{b} - A\hat{\mathbf{x}}`$ is perpendicular to both columns. ✓
+
+</Solution>
+
+</Exercise>
+
+## Fitting curves: still linear algebra
+
+"Linear" means linear in the unknown coefficients, not in $`x`$. For a parabola $`y = c_0 + c_1x + c_2x^2`$, add a column of $`x_i^2`$:
+
+```math
+A = \begin{bmatrix} 1 & x_1 & x_1^2 \\ 1 & x_2 & x_2^2 \\ \vdots & \vdots & \vdots \\ 1 & x_m & x_m^2 \end{bmatrix}.
+```
+
+Any model $`y = c_1f_1(x) + \cdots + c_nf_n(x)`$ with known $`f_i`$ works the same: one column per function.
+
+Some curved models can be straightened. Exponential growth $`y = Ce^{kt}`$ becomes $`\ln y = \ln C + kt`$, a line in the unknowns $`\ln C`$ and $`k`$.
+
+<Exercise id="ls-parabola" answer={[0.85, -0.95, 1.25]} difficulty="hard">
+
+Fit a parabola $`y = c_0 + c_1x + c_2x^2`$ to the points $`(-1, 3)`$, $`(0, 1)`$, $`(1, 1)`$, $`(2, 4)`$. Enter $`c_0, c_1, c_2`$.
+
+<Steps>
+<Step answer={[9, 6, 20]} mistakes={[{ answer: [9, 2, 6], why: 'Those are sums of $x$-powers; $A^{\\mathsf T}\\mathbf b$ needs $\\sum y$, $\\sum xy$ and $\\sum x^2y$.' }]}>What is $`A^{\mathsf T}\mathbf{b} = (\sum y, \sum xy, \sum x^2y)`$?</Step>
+<Step answer={1.25}>The normal equations have matrix $`\begin{bmatrix} 4 & 2 & 6 \\ 2 & 6 & 8 \\ 6 & 8 & 18 \end{bmatrix}`$. Eliminate to find $`c_2`$.</Step>
+</Steps>
+
+<Hint>
+
+You need $`n = 4`$, $`\sum x = 2`$, $`\sum x^2 = 6`$, $`\sum x^3 = 8`$, $`\sum x^4 = 18`$.
+
+</Hint>
+
+<Hint>
+
+Solve $`\begin{bmatrix} 4 & 2 & 6 \\ 2 & 6 & 8 \\ 6 & 8 & 18 \end{bmatrix}\mathbf{c} = \begin{bmatrix} 9 \\ 6 \\ 20 \end{bmatrix}`$ by elimination.
+
+</Hint>
+
+<Solution>
+
+$`A^{\mathsf T}\mathbf{b} = (\sum y, \sum xy, \sum x^2y) = (9,\ -3 + 0 + 1 + 8,\ 3 + 0 + 1 + 16) = (9, 6, 20)`$.
+
+$`R_2 - \tfrac12R_1`$ gives $`(0, 5, 5 \mid 1.5)`$ and $`R_3 - \tfrac32R_1`$ gives $`(0, 5, 9 \mid 6.5)`$. Subtracting, $`4c_2 = 5`$, so $`c_2 = 1.25`$. Then $`5c_1 = 1.5 - 6.25`$, so $`c_1 = -0.95`$, and $`4c_0 = 9 - 2(-0.95) - 6(1.25) = 3.4`$, so $`c_0 = 0.85`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ls-exp" answer={0.693} tol={0.005} difficulty="hard"
+	mistakes={[{ answer: 23.4, why: "That's the slope of a straight line through $N$ itself; the exponential becomes a line only after taking logs." }]}>
+
+Counting pre-orders, a new video game's total sales are $`N = 10, 21, 39, 82`$ thousand at $`t = 0, 1, 2, 3`$ weeks after launch. Fit $`N = Ce^{kt}`$ by least squares on $`\ln N`$. What is the growth rate $`k`$ (per week, 3 decimals)?
+
+<Steps>
+<Step answer={13.418} tol={0.001}>What is $`\sum \ln N`$ (3 decimals)?</Step>
+<Step answer={23.593} tol={0.001}>What is $`\sum t\ln N`$ (3 decimals)?</Step>
+</Steps>
+
+<Hint>
+
+Fit a line to $`(t, \ln N)`$, with $`\ln N \approx 2.303, 3.045, 3.664, 4.407`$.
+
+</Hint>
+
+<Hint>
+
+Use the slope formula with $`n = 4`$, $`\sum t = 6`$, $`\sum t^2 = 14`$.
+
+</Hint>
+
+<Solution>
+
+$`\sum\ln N \approx 13.418`$ and $`\sum t\ln N \approx 0 + 3.045 + 7.328 + 13.220 = 23.593`$, so
+
+```math
+k = \frac{4\cdot23.593 - 6\cdot13.418}{4\cdot14 - 36} = \frac{94.37 - 80.51}{20} \approx 0.693.
+```
+
+That's $`\ln 2`$: sales double about every week, for now.
+
+</Solution>
+
+</Exercise>
+
+## When is the solution unique?
+
+<Exercise id="ls-unique" difficulty="hard">
+
+Prove that $`A^{\mathsf T}A`$ is invertible when the columns of $`A`$ are linearly independent.
+
+<Hint>
+
+Dot $`A^{\mathsf T}A\mathbf{x} = \mathbf{0}`$ with $`\mathbf{x}`$.
+
+</Hint>
+
+<Solution>
+
+If $`A^{\mathsf T}A\mathbf{x} = \mathbf{0}`$, then
+
+```math
+0 = \mathbf{x}^{\mathsf T}A^{\mathsf T}A\mathbf{x} = (A\mathbf{x})^{\mathsf T}(A\mathbf{x}) = \lVert A\mathbf{x}\rVert^2,
+```
+
+so $`A\mathbf{x} = \mathbf{0}`$, and independent columns force $`\mathbf{x} = \mathbf{0}`$. With dependent columns (a line fit where every $`x_i`$ is the same, say) there are infinitely many least-squares solutions, all with the same projection $`A\hat{\mathbf{x}}`$.
+
+</Solution>
+
+</Exercise>
+
+### In practice: QR instead of the normal equations
+
+Forming $`A^{\mathsf T}A`$ roughly squares the problem's sensitivity to rounding, its *condition number*. Software uses [QR](/learn/linear-algebra/orthogonality-and-gram-schmidt) instead. With $`A = QR`$ and $`Q^{\mathsf T}Q = I`$:
+
+```math
+R^{\mathsf T}Q^{\mathsf T}QR\hat{\mathbf{x}} = R^{\mathsf T}Q^{\mathsf T}\mathbf{b} \quad\Longrightarrow\quad R\hat{\mathbf{x}} = Q^{\mathsf T}\mathbf{b},
+```
+
+a triangular system solved by back substitution. That's what `numpy.linalg.lstsq`, MATLAB's backslash and R's `lm` do, or they use the SVD from [the next lesson](/learn/linear-algebra/svd-and-pca).
+
+<Exercise id="ls-qr-why" difficulty="medium">
+
+Why do numerical libraries prefer QR over solving $`A^{\mathsf T}A\hat{\mathbf{x}} = A^{\mathsf T}\mathbf{b}`$ directly?
+
+<Choice why="Both minimise the same sum of squares; in exact arithmetic they give the same answer.">QR gives a different, more accurate definition of "best fit"</Choice>
+<Choice correct why={'The condition number of $A^{\\mathsf T}A$ is the square of that of $A$.'}>Forming $`A^{\mathsf T}A`$ amplifies rounding errors; QR avoids it</Choice>
+<Choice why="The normal equations fit any model that is linear in its coefficients, parabolas included.">The normal equations only work for straight lines</Choice>
+<Choice why="If $\mathbf b$ is in the column space, the normal equations simply return the exact solution.">QR works even when $`\mathbf{b}`$ is in the column space, and the normal equations don't</Choice>
+
+<Hint>
+
+Both give the same exact answer; think about finite precision.
+
+</Hint>
+
+<Solution>
+
+The condition number of $`A^{\mathsf T}A`$ is the square of that of $`A`$, so nearly dependent columns (common in polynomial fits) can wipe out most significant digits. Orthogonal matrices don't amplify errors.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="GPS">
+
+A GPS receiver hears 6 to 12 satellites but has only 4 unknowns: three coordinates and its own clock error. It linearises the distance equations and solves a least-squares problem, several times a second.
+
+</Callout>
+
+## What to remember
+
+- No exact solution? Minimise $`\lVert\mathbf{b} - A\mathbf{x}\rVert^2`$.
+- $`A\hat{\mathbf{x}}`$ is the projection of $`\mathbf{b}`$ onto $`\operatorname{Col} A`$, which gives $`A^{\mathsf T}A\hat{\mathbf{x}} = A^{\mathsf T}\mathbf{b}`$.
+- Any combination of known functions fits the same way, one column each; take logs for exponentials.
+- Computers solve $`R\hat{\mathbf{x}} = Q^{\mathsf T}\mathbf{b}`$ instead.
+
+Last, the factorisation that works for every matrix: [the SVD and PCA](/learn/linear-algebra/svd-and-pca).

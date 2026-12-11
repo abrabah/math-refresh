@@ -1,0 +1,480 @@
+---
+title: Karnaugh Maps
+description: Simplify Boolean expressions by drawing loops around 1s.
+keywords: [Karnaugh map, K-map, Gray code, adjacency, grouping, implicant, prime implicant, essential prime implicant, don't care, minimal sum of products, minimal product of sums, Quine-McCluskey]
+minutes: 40
+section: Boolean algebra
+prerequisites: [boolean-algebra/canonical-forms, boolean-algebra/boolean-algebra-laws]
+warmup: ['boolean-algebra/canonical-forms#minterm-index', 'boolean-algebra/canonical-forms#expand-minterms', 'boolean-algebra/boolean-algebra-laws#simp-combine']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import KarnaughMap from '#lib/demos/boolean-algebra/KarnaughMap.svelte';
+	import KMapLoops from '#lib/demos/boolean-algebra/KMapLoops.svelte';
+</script>
+
+Simplifying with algebra works, but it's a puzzle: which law next, and did you miss one? In 1953 Maurice Karnaugh, an engineer at Bell Labs, rearranged the truth table so that terms you can combine sit next to each other. Simplifying becomes drawing loops. Engineers still sketch these *Karnaugh maps* on whiteboards.
+
+## Combining neighbours
+
+It all rests on the combining law:
+
+```math
+AB\overline{C} + ABC = AB(\overline{C} + C) = AB.
+```
+
+Two minterms that differ in exactly one variable merge, and that variable disappears. Four that agree on all but two variables lose two.
+
+In a truth table, row 3 (011) and row 7 (111) differ only in $`A`$ but sit four rows apart. A Karnaugh map lays out the rows so that cells side by side, or one above the other, always differ in exactly one variable.
+
+## Building the map
+
+Label rows and columns in **Gray code** order: 00, 01, 11, 10. Neighbouring labels differ in one bit, and so do the last and first, 10 and 00. So the map wraps round: left edge touches right edge, top touches bottom, like a doughnut.
+
+Here are the layouts with the minterm number in each cell ($`A`$ is the most significant bit):
+
+**Three variables** (rows: $`A`$; columns: $`BC`$)
+
+| $`A \backslash BC`$ | 00 | 01 | 11 | 10 |
+| :-: | :-: | :-: | :-: | :-: |
+| **0** | 0 | 1 | 3 | 2 |
+| **1** | 4 | 5 | 7 | 6 |
+
+**Four variables** (rows: $`AB`$; columns: $`CD`$)
+
+| $`AB \backslash CD`$ | 00 | 01 | 11 | 10 |
+| :-: | :-: | :-: | :-: | :-: |
+| **00** | 0 | 1 | 3 | 2 |
+| **01** | 4 | 5 | 7 | 6 |
+| **11** | 12 | 13 | 15 | 14 |
+| **10** | 8 | 9 | 11 | 10 |
+
+Yes, 3 comes before 2 and 12 before 8. That's the Gray code. With $`n`$ variables each cell has $`n`$ neighbours: cell 0 touches 1 and 4 directly, and 2 and 8 across the edges.
+
+<Exercise id="neighbours" type="set" params={{ c: { min: 0, max: 15, value: 5 } }} answer={['bitXor(c, 8)', 'bitXor(c, 4)', 'bitXor(c, 2)', 'bitXor(c, 1)']} placeholder="cell numbers, e.g. 0, 2" difficulty="easy">
+
+In the 4-variable map, list all cells adjacent to cell <P e="c" />, wrapping round the edges where needed.
+
+<Hint>
+
+<M t={'{c} = {floor(c/8)}{mod(floor(c/4), 2)}{mod(floor(c/2), 2)}{mod(c, 2)}_2'} />; a neighbour differs in one bit.
+
+</Hint>
+
+<Hint>
+
+Flip each bit in turn.
+
+</Hint>
+
+<Solution>
+
+Flip each bit of <M t={+BITS+r} /> in turn: <P e="bitXor(c, 8)" />, <P e="bitXor(c, 4)" />, <P e="bitXor(c, 2)" /> and <P e="bitXor(c, 1)" />. On the map these are the cells above, below, left and right, counting across the edges.
+
+</Solution>
+
+</Exercise>
+
+## Grouping rules
+
+Write the 1s into the map, then cover them with loops.
+
+<Callout type="key" title="How to loop a Karnaugh map">
+
+1. A group is a **rectangle** of 1, 2, 4, 8 or 16 cells, always a power of 2. No L-shapes, diagonals or threes.
+2. Groups may **wrap around** the edges. The four corners of a 4-variable map form one group.
+3. Groups may **overlap**.
+4. Make each group **as large as possible**: bigger groups, shorter terms.
+5. Use **as few groups as possible**: fewer groups, fewer terms.
+6. Every 1 is in some group. No 0 is in any.
+
+</Callout>
+
+Each group becomes one product: keep the variables that stay constant across it (plain if 1, barred if 0) and drop the rest. A group of $`2^k`$ cells drops $`k`$ variables.
+
+<Callout type="example" title="A three-variable function">
+
+$`F = \sum m(1, 2, 3, 5)`$, from last lesson.
+
+<KMapLoops vars={3} ones={[1, 2, 3, 5]} loops={[{ cells: [1, 5], term: '~BC' }, { cells: [3, 2], term: '~AB' }]} alt="Three-variable Karnaugh map, rows A = 0 and 1, columns BC = 00, 01, 11, 10. The top row reads 0, 1, 1, 1 and the bottom row 0, 1, 0, 0. A blue loop joins the two 1s in column 01; a red loop joins the 1s in columns 11 and 10 of the top row." caption="Two loops of two, each dropping one variable." />
+
+- Cells 1 and 5 (column 01): $`A`$ changes, $`B = 0`$ and $`C = 1`$ don't. Term: $`\overline{B}C`$.
+- Cells 3 and 2 (top row, right half): $`A = 0`$, $`B = 1`$, $`C`$ changes. Term: $`\overline{A}B`$.
+
+$`F = \overline{A}B + \overline{B}C`$. Four literals instead of twelve.
+
+</Callout>
+
+<FadedExample title="Simplify F = Σm(0, 4, 5, 7)">
+<Line>The 1s sit at cells 0 and 4 (column 00) and cells 5 and 7 (bottom row, columns 01 and 11).</Line>
+<Line answer="B'C'" type="bool" vars={['A','B','C']} prompt="Cells 0 and 4: A changes, B = 0 and C = 0 stay. Term:">Cells 0 and 4: $`\overline{B}\,\overline{C}`$.</Line>
+<Line answer="AC" type="bool" vars={['A','B','C']} prompt="Cells 5 and 7: A = 1 and C = 1 stay, B changes. Term:">Cells 5 and 7: $`AC`$.</Line>
+<Line>$`F = \overline{B}\,\overline{C} + AC`$.</Line>
+</FadedExample>
+
+Click cells to make your own functions, and try to predict the loops before the demo draws them.
+
+<KarnaughMap />
+
+The starting function is $`\sum m(0, 2, 5, 7, 8, 10, 13, 15)`$. The middle square is $`BD`$, and the four corners, all neighbours across the edges, are $`\overline{B}\,\overline{D}`$. So $`F = BD + \overline{B}\,\overline{D}`$: "$`B`$ equals $`D`$", or XNOR.
+
+<Exercise id="read-group" type="bool" answer="B" vars={['A','B','C']} placeholder="e.g. A'C" difficulty="easy">
+
+In a 3-variable map, a group covers cells 2, 3, 6 and 7. Which product term does it represent?
+
+<Hint>
+
+010, 011, 110, 111: which bit never changes?
+
+</Hint>
+
+<Solution>
+
+Only $`B`$ stays at 1. The term is $`B`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kmap-even" type="bool" answer="C'" vars={['A','B','C']} placeholder="e.g. A'B" difficulty="easy">
+
+Simplify $`F(A, B, C) = \sum m(0, 2, 4, 6)`$ with a K-map.
+
+<Hint>
+
+The left and right columns are neighbours.
+
+</Hint>
+
+<Solution>
+
+The two outer columns wrap into one group of four where only $`C = 0`$ is constant: $`F = \overline{C}`$. Of course: 0, 2, 4, 6 are the even numbers, whose last bit is 0.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kmap-three" type="bool" answer="C + AB" vars={['A','B','C']} placeholder="e.g. A + B'C" difficulty="medium"
+	mistakes={[{ answer: 'C', why: 'Cell 6 is a 1 too, and every 1 needs a group.' }]}>
+
+A warehouse door's spec sheet lists the input rows where it opens: $`F(A, B, C) = \sum m(1, 3, 5, 6, 7)`$, where $`A`$ = "forklift detected", $`B`$ = "night lock off" and $`C`$ = "badge scanned". Simplify $`F`$.
+
+<Hint>
+
+Cells 1, 3, 5, 7 make a 2×2 block.
+
+</Hint>
+
+<Hint>
+
+Give cell 6 the biggest group you can, overlapping if needed.
+
+</Hint>
+
+<Solution>
+
+| $`A \backslash BC`$ | 00 | 01 | 11 | 10 |
+| :-: | :-: | :-: | :-: | :-: |
+| **0** | 0 | 1 | 1 | 0 |
+| **1** | 0 | 1 | 1 | 1 |
+
+The block gives $`C`$; cell 6 pairs with 7 to give $`AB`$. $`F = C + AB`$: a badge always opens it, and so does a forklift when the night lock is off. Alone, cell 6 would cost $`AB\overline{C}`$, a literal more.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kmap-four-block" type="bool" answer="B'" vars={['A','B','C','D']} placeholder="e.g. B'D" difficulty="medium">
+
+Simplify $`F(A, B, C, D) = \sum m(0, 1, 2, 3, 8, 9, 10, 11)`$.
+
+<Hint>
+
+These are the top and bottom rows. Are they neighbours?
+
+</Hint>
+
+<Solution>
+
+Top and bottom wrap into a group of eight where only $`B = 0`$ is constant: $`F = \overline{B}`$.
+
+</Solution>
+
+</Exercise>
+
+## Prime implicants
+
+Loops by eye usually work. On tricky maps it helps to have names.
+
+<Callout type="definition" title="Implicants">
+
+- An **implicant** of $`F`$ is a product term that is 1 only where $`F`$ is 1: any valid group.
+- A **prime implicant** is a group that can't be made any bigger.
+- An **essential prime implicant** covers some 1 that no other prime implicant covers.
+
+</Callout>
+
+<Callout type="key" title="Procedure">
+
+1. Find all prime implicants.
+2. Take every essential one; every minimal answer contains them.
+3. Cover what's left with as few other prime implicants as possible.
+
+</Callout>
+
+<Callout type="example" title="A four-variable function">
+
+$`F = \sum m(0, 1, 2, 5, 6, 7, 8, 9, 10, 14)`$.
+
+<KMapLoops ones={[0, 1, 2, 5, 6, 7, 8, 9, 10, 14]} loops={[{ cells: [0, 1, 8, 9], term: '~B~C' }, { cells: [2, 6, 14, 10], term: 'C~D' }, { cells: [5, 7], term: '~ABD' }, { cells: [0, 2, 8, 10], term: '~B~D', dashed: true }]} alt="Four-variable Karnaugh map with 1s in cells 0, 1, 2, 5, 6, 7, 8, 9, 10 and 14. Loops: the first two columns of the top and bottom rows, wrapping vertically (B-bar C-bar); the whole right-hand column (C D-bar); cells 5 and 7 (A-bar B D); and, dashed, the four corners (B-bar D-bar), which is not needed." caption="The three loops of the answer. The dashed corners are a prime implicant too, but every cell in them is already covered." />
+
+Prime implicants: $`\overline{B}\,\overline{C}`$ (0, 1, 8, 9, wrapping vertically), $`\overline{B}\,\overline{D}`$ (the corners), $`C\overline{D}`$ (the right column), $`\overline{A}\,\overline{C}D`$ (1, 5), $`\overline{A}BD`$ (5, 7) and $`\overline{A}BC`$ (7, 6).
+
+- Only $`\overline{B}\,\overline{C}`$ covers cell 9, and only $`C\overline{D}`$ covers 14. Both essential.
+- They leave 5 and 7, and $`\overline{A}BD`$ takes both.
+
+```math
+F = \overline{B}\,\overline{C} + C\overline{D} + \overline{A}BD.
+```
+
+The corners $`\overline{B}\,\overline{D}`$ make a fine big group, but every cell in it is already covered. Adding it would cost a fourth term.
+
+</Callout>
+
+<Exercise id="kmap-corners" type="bool" answer="B'D'" vars={['A','B','C','D']} placeholder="e.g. A'D" difficulty="medium">
+
+Simplify $`F(A, B, C, D) = \sum m(0, 2, 8, 10)`$.
+
+<Hint>
+
+Where are these cells on the map?
+
+</Hint>
+
+<Solution>
+
+The four corners, one group. $`B`$ and $`D`$ are 0 in all of them: $`\overline{B}\,\overline{D}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kmap-classic" type="bool" answer="C' + A'D' + BD'" vars={['A','B','C','D']} placeholder="e.g. C' + ..." difficulty="hard"
+	mistakes={[{ answer: "C' + A'D'", why: 'Cell 14 is still uncovered.' }]}>
+
+Simplify $`F(A, B, C, D) = \sum m(0, 1, 2, 4, 5, 6, 8, 9, 12, 13, 14)`$.
+
+<Hint>
+
+The first two columns are all 1s: a group of eight.
+
+</Hint>
+
+<Hint>
+
+Cells 2, 6, 14 remain. Pair them with column 00 across the edge to make groups of four.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="C'" vars={['A','B','C','D']} placeholder="e.g. A'B">The first two columns form a group of eight. Which term is it?</Step>
+<Step type="bool" answer="A'D'" vars={['A','B','C','D']} placeholder="e.g. A'B">Cells 2 and 6 join cells 0 and 4 across the edge. Which term covers 0, 2, 4, 6?</Step>
+<Step type="bool" answer="BD'" vars={['A','B','C','D']} placeholder="e.g. A'B">Cell 14 joins 4, 6 and 12. Which term covers 4, 6, 12, 14?</Step>
+</Steps>
+
+<Solution>
+
+<KMapLoops ones={[0, 1, 2, 4, 5, 6, 8, 9, 12, 13, 14]} loops={[{ cells: [0, 1, 4, 5, 12, 13, 8, 9], term: '~C' }, { cells: [0, 2, 4, 6], term: '~A~D' }, { cells: [4, 6, 12, 14], term: 'B~D' }]} alt="Four-variable Karnaugh map with 1s everywhere except column CD = 11 and cell 10. Loops: the first two columns (C-bar); cells 0, 2, 4, 6 in the top two rows, wrapping across the left and right edges (A-bar D-bar); cells 4, 6, 12, 14 in the middle two rows, wrapping across the edges (B D-bar)." caption="One loop of eight and two loops of four that wrap from the right edge to the left." />
+
+- Columns 00 and 01: $`\overline{C}`$.
+- Cells 0, 2, 4, 6: $`\overline{A}\,\overline{D}`$.
+- Cells 4, 6, 12, 14: $`B\overline{D}`$.
+
+$`F = \overline{C} + \overline{A}\,\overline{D} + B\overline{D}`$.
+
+</Solution>
+
+</Exercise>
+
+## Don't-cares
+
+Mark impossible inputs X. Put an X in a group when it makes the group bigger, and ignore it otherwise. A group of only X's covers nothing, so never draw one.
+
+Here's segment $`a`$ (the top bar) of the 7-segment decoder. It lights for 0, 2, 3, 5, 6, 7, 8 and 9, and 10–15 are don't-cares:
+
+<KarnaughMap ones={[0, 2, 3, 5, 6, 7, 8, 9]} dc={[10, 11, 12, 13, 14, 15]} caption="Segment a of a BCD to 7-segment decoder. The X cells (inputs 10–15) let the loops grow. Try changing them to 0 and watch the formula get longer." />
+
+With the X's, $`a = A + C + BD + \overline{B}\,\overline{D}`$, 6 literals. Without them the best is $`A\overline{B}\,\overline{C} + \overline{A}BD + \overline{A}\,\overline{B}\,\overline{D} + \overline{A}C`$, 11 literals. Don't-cares are free simplification.
+
+<Exercise id="kmap-dontcare" type="bool" answer="CD + A'D" vars={['A','B','C','D']} placeholder="e.g. CD + A'D" difficulty="hard"
+	mistakes={[{ answer: "CD + A'B'D", why: 'That covers every 1, but the X at 5 would let the second group double in size.' }]}>
+
+Find the minimal sum of products of $`F(A, B, C, D) = \sum m(1, 3, 7, 11, 15) + d(0, 5)`$, using don't-cares wherever they help.
+
+<Hint>
+
+Cells 3, 7, 15, 11 fill the column $`CD = 11`$.
+
+</Hint>
+
+<Hint>
+
+Can the X at 5 help cell 1 into a group of four?
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="CD" vars={['A','B','C','D']} placeholder="e.g. A'B">Cells 3, 7, 15, 11 fill one column. Which term is it?</Step>
+<Step type="bool" answer="A'D" vars={['A','B','C','D']} placeholder="e.g. A'B">Using the X at 5, cell 1 joins 3, 5 and 7. Which term covers 1, 3, 5, 7?</Step>
+</Steps>
+
+<Solution>
+
+<KMapLoops ones={[1, 3, 7, 11, 15]} dc={[0, 5]} loops={[{ cells: [3, 7, 15, 11], term: 'CD' }, { cells: [1, 3, 5, 7], term: '~AD' }]} alt="Four-variable Karnaugh map with 1s in cells 1, 3, 7, 11 and 15, and X in cells 0 and 5. A blue loop covers the column CD = 11; a red loop covers cells 1, 3, 5 and 7 in the top two rows, using the X at 5." caption="The X at 5 completes a square; the X at 0 is left out." />
+
+- Column 11: $`CD`$.
+- Cells 1, 3, 5, 7, using the X at 5: $`\overline{A}D`$.
+
+$`F = CD + \overline{A}D`$. The X at 0 goes unused: it would only buy $`\overline{A}\,\overline{B}\,\overline{C}`$, a longer term.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="segment-c" type="bool" answer="B + C' + D" vars={['A','B','C','D']} placeholder="e.g. A + B'" difficulty="hard"
+	mistakes={[{ answer: "A + B + C' + D", why: "Every cell with $A = 1$ is already covered by the other groups or is a don't-care, so that term is wasted." }]}>
+
+Segment $`c`$ (lower right) of the 7-segment display lights for every digit except 2. With inputs 10–15 as don't-cares, find its minimal SOP.
+
+<Hint>
+
+There's only one 0, at cell 2.
+
+</Hint>
+
+<Hint>
+
+Cell 2 is $`A = 0, B = 0, C = 1, D = 0`$. Make groups of eight that each fix one variable to the value cell 2 doesn't have.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="B" vars={['A','B','C','D']} placeholder="e.g. A">Cell 2 has $`B = 0`$. Which one-letter term is a group of eight that avoids it?</Step>
+<Step type="bool" answer="C'" vars={['A','B','C','D']} placeholder="e.g. A">Cell 2 has $`C = 1`$. Which one-letter term is a group of eight that avoids it?</Step>
+</Steps>
+
+<Solution>
+
+Three groups of eight avoid cell 2: $`B`$, $`\overline{C}`$ and $`D`$.
+
+```math
+c = B + \overline{C} + D.
+```
+
+It's 0 only at inputs 2 and 10, and 10 is a don't-care.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="kmap-round-up" type="bool" answer="A + BD + BC" vars={['A','B','C','D']} placeholder="e.g. A + BD" difficulty="hard"
+	mistakes={[{ answer: "AB'C' + A'BD + A'BC", why: "Right for 0 to 9, but you left the don't-cares out. They let every group grow." }]}>
+
+A kitchen scale rounds to the nearest gram by looking at the tenths digit, stored as a 4-bit BCD number $`ABCD`$ (0 to 9). It rounds up when that digit is 5 or more. With inputs 10–15 as don't-cares, find the minimal SOP for "round up".
+
+<Hint>
+
+The 1s are at 5, 6, 7, 8, 9. Put 8 and 9 in a group of eight with the X's.
+
+</Hint>
+
+<Hint>
+
+Cells 5 and 7 can join 13 and 15; cells 6 and 7 can join 14 and 15.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="A" vars={['A','B','C','D']} placeholder="e.g. B">Cells 8 and 9 group with the X's 10 to 15. Which term is that group of eight?</Step>
+<Step type="bool" answer="BD" vars={['A','B','C','D']} placeholder="e.g. AB">Which term covers 5, 7, 13, 15?</Step>
+</Steps>
+
+<Solution>
+
+- 8, 9 and the X's 10–15: the bottom two rows, $`A`$.
+- 5, 7, 13, 15: $`BD`$.
+- 6, 7, 14, 15: $`BC`$.
+
+Round up $`= A + BD + BC`$. Without the don't-cares you'd need $`A\overline{B}\,\overline{C} + \overline{A}BD + \overline{A}BC`$, 9 literals instead of 5.
+
+</Solution>
+
+</Exercise>
+
+## Minimal product of sums
+
+Loop the **0s** instead. Each group gives a sum term: for each constant variable, write it **barred if it's constant 1** and plain if constant 0. AND the sums together. The demo's "group 0s (POS)" mode does this.
+
+Looping 0s finds a minimal SOP for $`\overline{F}`$, and De Morgan turns that into a product of sums for $`F`$.
+
+<Exercise id="kmap-pos" type="bool" answer="(A' + B)(A' + C')" vars={['A','B','C']} placeholder="e.g. (A + B)(A' + C)" difficulty="medium"
+	mistakes={[{ answer: "(A + B')(A + C)", why: 'In a sum term the barring is reversed: a variable that is constant 1 gets the bar.' }]}>
+
+$`F(A, B, C) = \prod M(4, 5, 7)`$: it is 0 only in rows 4, 5 and 7. Find its minimal product of sums.
+
+<Hint>
+
+4 and 5 are neighbours, and so are 5 and 7.
+
+</Hint>
+
+<Hint>
+
+Over 100 and 101, $`A = 1`$ and $`B = 0`$: sum term $`\overline{A} + B`$.
+
+</Hint>
+
+<Solution>
+
+- 0s at 4, 5: $`\overline{A} + B`$.
+- 0s at 5, 7: $`\overline{A} + \overline{C}`$.
+
+$`F = (\overline{A} + B)(\overline{A} + \overline{C})`$, which expands to the minimal SOP $`\overline{A} + B\overline{C}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-gray" difficulty="medium">
+
+Why must the rows and columns be labelled 00, 01, 11, 10 rather than 00, 01, 10, 11? What would go wrong with counting order?
+
+<Hint>
+
+Count the bits that change between each pair of neighbours in 00, 01, 10, 11.
+
+</Hint>
+
+<Solution>
+
+Loops only work if neighbours differ in one variable, so $`XY + X\overline{Y} = X`$ applies. In counting order, 01 and 10 sit side by side but differ in two bits, while mergeable pairs like 00 and 10 aren't adjacent. Gray code makes "neighbours on the map" mean exactly "combinable".
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Beyond four variables">
+
+K-maps are great up to 4 variables, bearable at 5 or 6, and useless after that. Software does the same job: the **Quine–McCluskey** method finds prime implicants by merging minterms that differ in one bit, exactly what your eye does here, and the demos on this page use it. For big designs, heuristics like **Espresso** find near-minimal answers for dozens of inputs.
+
+</Callout>
+
+## What to remember
+
+- Gray-code layout makes neighbours (edges included) differ in one variable.
+- Loop 1s in power-of-2 rectangles, as big and as few as possible. Keep what's constant.
+- Essential prime implicants always go in. Don't-cares join a loop only if they help.
+- Loop the 0s for a product of sums.
+
+Next: building these expressions from real hardware, with logic gates.

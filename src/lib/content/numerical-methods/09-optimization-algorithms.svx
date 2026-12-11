@@ -1,0 +1,557 @@
+---
+title: Optimisation Algorithms
+description: Walking downhill with gradients, jumping with Newton, and why long narrow valleys are hard.
+keywords: [optimization, optimisation, gradient descent, learning rate, momentum, Newton's method, Hessian, line search, backtracking, Armijo, condition number, Rosenbrock, machine learning]
+minutes: 45
+section: Optimisation & more
+prerequisites: [multivariable/gradient-and-directional-derivatives, multivariable/multivariable-optimization, numerical-methods/root-finding]
+warmup: ['multivariable/gradient-and-directional-derivatives#gradient-at-point', 'multivariable/multivariable-optimization#find-critical', 'numerical-methods/root-finding#newton-step']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import GradientDescentContour from '#lib/demos/numerical-methods/GradientDescentContour.svelte';
+	import StepSizeRegimes from '#lib/demos/numerical-methods/StepSizeRegimes.svelte';
+	import ArmijoBacktracking from '#lib/demos/numerical-methods/ArmijoBacktracking.svelte';
+</script>
+
+A large language model has billions of *parameters*. Training means choosing all of them to make one number, the *loss*, as small as possible. There's no formula for the answer. The computer starts from random values and repeats one modest step billions of times: find the direction in which the loss falls fastest, and move a little that way.
+
+That's *gradient descent*. In [multivariable calculus](/learn/multivariable/multivariable-optimization) you minimised by solving $`\nabla f = \mathbf{0}`$ by hand. Here are the algorithms for when you can't, and the reasons they sometimes crawl, zig-zag or blow up.
+
+## The setting
+
+We minimise an *objective* $`f : \mathbb{R}^n \to \mathbb{R}`$. (To maximise $`g`$, minimise $`-g`$.)
+
+<Callout type="definition" title="Minimiser, gradient, Hessian">
+
+- $`\mathbf{x}^*`$ is a *local minimiser* if $`f(\mathbf{x}^*) \le f(\mathbf{x})`$ for all $`\mathbf{x}`$ near $`\mathbf{x}^*`$.
+- The *gradient* $`\nabla f(\mathbf{x}) = \left(\frac{\partial f}{\partial x_1}, \ldots, \frac{\partial f}{\partial x_n}\right)`$ points in the direction of steepest *increase*; its length is the rate of increase in that direction.
+- The *Hessian* $`H(\mathbf{x})`$ is the $`n \times n`$ matrix of second partial derivatives, $`H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}`$. It describes the curvature.
+
+At a smooth local minimiser, $`\nabla f(\mathbf{x}^*) = \mathbf{0}`$ and $`H(\mathbf{x}^*)`$ is positive semidefinite.
+
+</Callout>
+
+Every method here steps
+
+```math
+\mathbf{x}_{k+1} = \mathbf{x}_k + t_k \mathbf{d}_k,
+```
+
+with a *search direction* $`\mathbf{d}_k`$ and a *step length* $`t_k > 0`$. They differ in how they pick the two.
+
+## Gradient descent
+
+$`\nabla f`$ points uphill, so step the other way with a fixed step $`\eta`$, which machine-learning people call the *learning rate*.
+
+<Callout type="definition" title="Gradient descent">
+
+```math
+\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \nabla f(\mathbf{x}_k).
+```
+
+</Callout>
+
+The linear approximation shows why it works:
+
+```math
+f(\mathbf{x}_{k+1}) \approx f(\mathbf{x}_k) - \eta\, \lVert \nabla f(\mathbf{x}_k) \rVert^2,
+```
+
+a decrease, provided $`\eta`$ is small enough for the linear approximation to hold. That proviso is the rest of this section.
+
+```python
+import numpy as np
+
+def gradient_descent(grad, x0, eta, steps):
+    x = np.array(x0, dtype=float)
+    for _ in range(steps):
+        x = x - eta * grad(x)
+    return x
+
+# f(x, y) = (x^2 + 10 y^2) / 2,  grad = (x, 10 y)
+grad = lambda v: np.array([v[0], 10 * v[1]])
+print(gradient_descent(grad, [10, 1], eta=0.15, steps=55))   # close to (0, 0)
+```
+
+<FadedExample title="One step on f(x, y) = (x² + 10y²)/2 from (10, 1), η = 0.15">
+<Line>$`\nabla f = (x, 10y)`$.</Line>
+<Line answer={[10, 10]} type="vector" prompt="gradient at (10, 1) =">$`\nabla f(10, 1) = (10, 10)`$.</Line>
+<Line answer={[8.5, -0.5]} type="vector" prompt="(x1, y1) =">$`(10, 1) - 0.15\,(10, 10) = (8.5, -0.5)`$: $`x`$ creeps, $`y`$ overshoots to the other side.</Line>
+</FadedExample>
+
+<Exercise id="gd-1d-step" params={{ a: { min: 2, max: 6, value: 3 }, eta: { list: [0.1, 0.05, 0.2, 0.25], value: 0.1 } }} answer="2*eta*a" difficulty="easy"
+	mistakes={[{ answer: '-2*eta*a', why: 'Sign slip: descent subtracts $\\eta f\'(x_0)$, and $f\'(0)$ is negative here.' }]}>
+
+Take one gradient descent step on <M t={String.raw`f(x) = (x - {a})^2`} /> from $`x_0 = 0`$ with <M t={String.raw`\eta = {eta}`} />. What is $`x_1`$?
+
+<Hint>
+
+<M t={String.raw`f'(0) = 2(0 - {a}) = {-2*a}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_1 = 0 - {eta} \times ({-2*a}) = {2*eta*a}`} />, towards the minimum at <P e="a" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gd-2d-step" params={{ c: { min: 2, max: 4, value: 3 }, eta: { list: [0.1, 0.05], value: 0.1 } }} answer={['1 - 2*eta', '1 - 2*c*eta']} difficulty="easy"
+	mistakes={[{ answer: ['1 + 2*eta', '1 + 2*c*eta'], why: 'You added the gradient. Descent steps against it.' }]}>
+
+Take one gradient descent step on <M t={String.raw`f(x, y) = x^2 + {c}y^2`} /> from $`(1, 1)`$ with <M t={String.raw`\eta = {eta}`} />. Give $`(x_1, y_1)`$, e.g. `0.5, 0.5`.
+
+<Hint>
+
+<M t={String.raw`\nabla f = (2x, {2*c}y) = (2, {2*c})`} /> at the start.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(1, 1) - {eta}\,(2, {2*c}) = ({1 - 2*eta}, {1 - 2*c*eta})`} />. The steeper $`y`$ direction moves <P e="c" /> times as far.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ambulance-station" params={{ a: { min: 3, max: 9, value: 6 }, b: { min: 2, max: 6, value: 3 } }} answer={['0.2*a', '0.2*b']} difficulty="medium"
+	mistakes={[{ answer: ['a/3', 'b/3'], why: 'That is the minimiser, the centroid. One step with $\\eta = 0.1$ doesn\'t get there.' }]}>
+
+An ambulance station should serve three villages at $`(0, 0)`$, <M t={String.raw`({a}, 0)`} /> and <M t={String.raw`(0, {b})`} /> (in km). The planners minimise the sum of squared distances, $`f(x, y) = \sum_i \bigl((x - x_i)^2 + (y - y_i)^2\bigr)`$. Take one gradient descent step from $`(0, 0)`$ with $`\eta = 0.1`$.
+
+<Hint>
+
+<M t={String.raw`\nabla f = \bigl(2\sum_i (x - x_i),\ 2\sum_i (y - y_i)\bigr) = (6x - {2*a},\ 6y - {2*b})`} />.
+
+</Hint>
+
+<Solution>
+
+At the origin <M t={String.raw`\nabla f = ({-2*a}, {-2*b})`} />, so the step lands on <M t={String.raw`(0, 0) - 0.1({-2*a}, {-2*b}) = ({0.2*a}, {0.2*b})`} />. The minimiser is the centroid <M t={String.raw`({a/3}, {b/3})`} digits={3} />; this quadratic has curvature 6 in every direction, so $`\eta = 1/6`$ would land there in one step.
+
+</Solution>
+
+</Exercise>
+
+## How big a step?
+
+The simplest case tells the whole story. Take $`f(x) = \tfrac{L}{2}x^2`$, with curvature $`L`$. Then
+
+```math
+x_{k+1} = x_k - \eta L x_k = (1 - \eta L)\, x_k, \qquad\text{so}\qquad x_k = (1 - \eta L)^k x_0.
+```
+
+A geometric sequence, which shrinks exactly when $`0 < \eta < 2/L`$.
+
+| learning rate | factor $`1 - \eta L`$ | behaviour |
+| --- | --- | --- |
+| $`\eta < 1/L`$ | between 0 and 1 | creeps monotonically towards the minimum |
+| $`\eta = 1/L`$ | 0 | lands on the minimum in one step |
+| $`1/L < \eta < 2/L`$ | between $`-1`$ and 0 | overshoots, oscillates, but converges |
+| $`\eta = 2/L`$ | $`-1`$ | bounces between $`\pm x_0`$ forever |
+| $`\eta > 2/L`$ | below $`-1`$ | oscillates with **growing** amplitude: divergence |
+
+<StepSizeRegimes />
+
+<Callout type="theorem" title="Learning-rate limit">
+
+For a smooth function whose curvature is at most $`L`$ (formally, $`\nabla f`$ is $`L`$-Lipschitz, which for a quadratic means the largest Hessian eigenvalue is $`L`$), gradient descent with fixed step $`\eta`$ is stable only if $`\eta < 2/L`$. The choice $`\eta = 1/L`$ is the classical safe default.
+
+</Callout>
+
+In several dimensions each direction has its own curvature, and the sharpest one sets the limit.
+
+<Exercise id="eta-limit" params={{ c: { list: [5, 2, 4, 10, 8], value: 5 } }} answer="1/c" difficulty="easy"
+	mistakes={[{ answer: '2/c', why: 'Here $L = f\'\'(x) = 2c$, not $c$. The limit is $2/L$.' }]}>
+
+For <M t={String.raw`f(x) = {c}x^2`} />, what is the largest learning rate for which gradient descent converges? (Give the boundary value.)
+
+<Hint>
+
+Write <M t={String.raw`{c}x^2 = \tfrac{L}{2}x^2`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`L = {2*c}`} />, so <M t={String.raw`\eta < 2/{2*c} = {1/c}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eta-too-big" difficulty="medium">
+
+You run gradient descent on $`f(x) = 5x^2`$ from $`x_0 = 1`$ with $`\eta = 0.25`$. What happens?
+
+<Choice why="That needs 0 < 1 − ηL < 1, i.e. η < 0.1. Here 1 − ηL = −1.5.">It converges slowly and monotonically</Choice>
+<Choice why="Oscillating convergence needs −1 < 1 − ηL < 0. Here the factor is −1.5, bigger than 1 in size.">It converges, with oscillations</Choice>
+<Choice why="That is the boundary case η = 0.2, factor exactly −1. At 0.25 it is worse.">It bounces between 1 and −1 forever</Choice>
+<Choice correct>It oscillates with growing amplitude</Choice>
+
+<Hint>
+
+Compute $`1 - \eta L`$ with $`L = 10`$.
+
+</Hint>
+
+<Solution>
+
+The factor is $`-1.5`$: $`1, -1.5, 2.25, -3.375, \ldots`$. In machine learning this is "the loss went to NaN".
+
+</Solution>
+
+</Exercise>
+
+## Narrow valleys and the zig-zag
+
+Now an elongated bowl:
+
+```math
+f(x, y) = \tfrac{1}{2}\left(x^2 + 10\,y^2\right), \qquad \nabla f = (x,\ 10y).
+```
+
+Each coordinate evolves on its own: $`x_{k+1} = (1 - \eta)x_k`$ and $`y_{k+1} = (1 - 10\eta)y_k`$. The steep $`y`$ direction demands $`\eta < 0.2`$, and at that rate the flat $`x`$ direction crawls. From $`(10, 1)`$:
+
+| $`k`$ | $`\eta = 0.05`$: $`x_k`$ | $`y_k`$ | $`f`$ | $`\eta = 0.15`$: $`x_k`$ | $`y_k`$ | $`f`$ | $`\eta = 0.21`$: $`x_k`$ | $`y_k`$ | $`f`$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 10.000 | 1.000 | 55.00 | 10.000 | 1.000 | 55.00 | 10.000 | 1.000 | 55.00 |
+| 1 | 9.500 | 0.500 | 46.38 | 8.500 | −0.500 | 37.38 | 7.900 | −1.100 | 37.26 |
+| 2 | 9.025 | 0.250 | 41.04 | 7.225 | 0.250 | 26.41 | 6.241 | 1.210 | 26.80 |
+| 3 | 8.574 | 0.125 | 36.83 | 6.141 | −0.125 | 18.94 | 4.930 | −1.331 | 21.01 |
+| 4 | 8.145 | 0.063 | 33.19 | 5.220 | 0.063 | 13.64 | 3.895 | 1.464 | 18.30 |
+| 5 | 7.738 | 0.031 | 29.94 | 4.437 | −0.031 | 9.85 | 3.077 | −1.611 | 17.70 |
+| 6 | 7.351 | 0.016 | 27.02 | 3.771 | 0.016 | 7.11 | 2.431 | 1.772 | 18.65 |
+
+At 0.05, $`y`$ vanishes but $`x`$ loses only 5% a step. At 0.15, $`y`$ zig-zags across the valley while $`x`$ moves faster. At 0.21, the zig-zag grows and the whole thing diverges, though $`x`$ is still doing fine. Steps to reach $`f < 10^{-6}`$:
+
+| $`\eta`$ | 0.01 | 0.05 | 0.10 | 0.15 | 0.18 | 0.19 | 0.20 | 0.21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| steps | 882 | 173 | 85 | 55 | **45** | 74 | never ($`y`$ bounces) | diverges |
+
+Raise $`\kappa`$ in the demo: the ellipses thin, the safe range of $`\eta`$ shrinks, the zig-zag worsens.
+
+<GradientDescentContour />
+
+<Callout type="definition" title="Condition number of an optimisation problem">
+
+Near a minimiser, $`f`$ looks like a quadratic with Hessian $`H`$. If $`H`$ has smallest and largest eigenvalues $`m`$ and $`L`$, its *condition number* is $`\kappa = L/m`$. With the best fixed learning rate $`\eta = 2/(m + L)`$, gradient descent reduces the error by a factor of
+
+```math
+\frac{\kappa - 1}{\kappa + 1}
+```
+
+per step, in the worst case. For $`\kappa = 10`$ that is $`9/11 \approx 0.82`$; for $`\kappa = 1000`$ it is $`0.998`$, which means thousands of iterations per digit of accuracy.
+
+</Callout>
+
+Same idea as the condition number in [lesson 1](/learn/numerical-methods/floating-point-and-errors): how lopsided is the problem? Round bowls are easy, narrow valleys are hard. That's why people normalise their input features before training: it rounds out the bowl.
+
+<Exercise id="kappa-hessian" params={{ a: { min: 1, max: 4, value: 1 }, b: { min: 5, max: 30, value: 25 } }} answer="b/a" difficulty="easy"
+	mistakes={[{ answer: 'a/b', why: 'The condition number is largest over smallest eigenvalue, so it is at least 1.' }]}>
+
+What is the condition number of <M t={String.raw`f(x, y) = {a}x^2 + {b}y^2`} />?
+
+<Hint>
+
+The Hessian is diagonal; read off its eigenvalues.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`H = \operatorname{diag}({2*a}, {2*b})`} />, so <M t={String.raw`\kappa = {2*b}/{2*a} = {b/a}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="best-rate" params={{ m: { min: 1, max: 3, value: 1 }, L: { list: [10, 20, 5, 50, 100], value: 10 } }} where="L > 2*m" answer="(L - m)/(L + m)" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '1 - m/L', why: 'That is the factor with $\\eta = 1/L$. The optimal rate balances the flattest and steepest directions.' }]}>
+
+A quadratic has Hessian eigenvalues <M t={String.raw`m = {m}`} /> and <M t={String.raw`L = {L}`} />. With the optimal fixed rate $`\eta = 2/(m + L)`$, by what factor does the error shrink per step?
+
+<Hint>
+
+Each eigen-direction is multiplied by $`1 - \eta\lambda`$; take the larger in absolute value.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\eta = 2/{m + L}`} /> gives factors <M t={String.raw`\pm {L - m}/{L + m} \approx \pm {(L - m)/(L + m)}`} digits={3} />, equal to $`(\kappa - 1)/(\kappa + 1)`$. The best rate balances the flattest direction against the steepest.
+
+</Solution>
+
+</Exercise>
+
+### Momentum
+
+Look at the zig-zag again. The $`y`$ part of the gradient flips sign every step; the $`x`$ part keeps pointing the same way. *Momentum* gives the iterate a velocity, like a heavy ball:
+
+```math
+\mathbf{v}_{k+1} = \beta\, \mathbf{v}_k - \eta\, \nabla f(\mathbf{x}_k), \qquad \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1},
+```
+
+with $`0 \le \beta < 1`$, often 0.9. The flip-flopping parts cancel and the steady parts build up. On our bowl, $`\eta = 0.1, \beta = 0.5`$ gets there in 19 steps instead of 45. Well tuned, the per-step factor improves to about $`(\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)`$. Tick "momentum" in the demo and watch the path straighten. *Adam*, the default in deep learning, adds a separately adapted learning rate for each parameter.
+
+<Callout type="engineering" title="Stochastic gradient descent">
+
+A network's loss averages over millions of examples, $`f(\mathbf{w}) = \frac{1}{N}\sum_i \ell_i(\mathbf{w})`$. *Stochastic gradient descent* estimates the gradient from a random mini-batch of, say, 256 examples. Each step is noisy but thousands of times cheaper. Learning-rate schedules that start large and decay are practical answers to the stability trade-off you just saw.
+
+</Callout>
+
+## Newton's method in several variables
+
+Gradient descent knows the slope. Newton also uses the curvature. From [root finding](/learn/numerical-methods/root-finding), Newton solves $`g(x) = 0`$; a minimiser has $`f'(x) = 0`$, so apply it to $`g = f'`$:
+
+```math
+x_{k+1} = x_k - \frac{f'(x_k)}{f''(x_k)}.
+```
+
+That's jumping to the vertex of the parabola that matches $`f`$ to second order. In $`n`$ dimensions, the gradient and Hessian take over.
+
+<Callout type="definition" title="Newton's method for minimisation">
+
+```math
+\mathbf{x}_{k+1} = \mathbf{x}_k - H(\mathbf{x}_k)^{-1}\, \nabla f(\mathbf{x}_k).
+```
+
+In practice you never form the inverse: solve the linear system $`H(\mathbf{x}_k)\,\mathbf{p}_k = -\nabla f(\mathbf{x}_k)`$ for the *Newton step* $`\mathbf{p}_k`$ (for example by [LU or Cholesky](/learn/numerical-methods/solving-linear-systems-numerically)), then set $`\mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{p}_k`$.
+
+</Callout>
+
+On a quadratic, the model is the function, so Newton lands on the minimiser in one step, whatever $`\kappa`$ is. (Tick "show Newton step" in the demo.) Near a minimiser it converges quadratically. The price: $`n^2`$ second derivatives and a linear solve every step, which is out of the question for a billion parameters. And far from a minimiser the Hessian may not be positive definite, so the step can point uphill or be enormous.
+
+<Callout type="example" title="Newton on the Rosenbrock function">
+
+The *Rosenbrock function* $`f(x, y) = (1 - x)^2 + 100(y - x^2)^2`$ hides its minimum at $`(1, 1)`$ in a long, curved, nearly flat valley.
+
+```math
+\nabla f = \begin{pmatrix} -2(1 - x) - 400x(y - x^2) \\ 200(y - x^2) \end{pmatrix}, \qquad
+H = \begin{pmatrix} 2 - 400(y - x^2) + 800x^2 & -400x \\ -400x & 200 \end{pmatrix}.
+```
+
+Pure Newton from $`(-1.2, 1)`$:
+
+| $`k`$ | $`x_k`$ | $`y_k`$ | $`f(x_k, y_k)`$ |
+| --- | --- | --- | --- |
+| 0 | −1.200000 | 1.000000 | $`2.42 \times 10^{1}`$ |
+| 1 | −1.175281 | 1.380674 | $`4.73`$ |
+| 2 | 0.763115 | −3.175034 | $`1.41 \times 10^{3}`$ |
+| 3 | 0.763430 | 0.582825 | $`5.60 \times 10^{-2}`$ |
+| 4 | 0.999995 | 0.944027 | $`3.13 \times 10^{-1}`$ |
+| 5 | 0.999996 | 0.999991 | $`1.85 \times 10^{-11}`$ |
+| 6 | 1.000000 | 1.000000 | $`3.43 \times 10^{-20}`$ |
+
+Six steps to machine precision. But at step 2, $`f`$ leapt from 4.7 to 1412: pure Newton isn't a descent method, and it got lucky. Gradient descent with a line search needs over 10 000 iterations here.
+
+</Callout>
+
+<Exercise id="newton-1d-min" params={{ x0: { list: [0.5, 0.25, 0.4, 0.8, 1.6], value: 0.5 } }} answer="2*x0 - x0^2" difficulty="medium"
+	mistakes={[{ answer: 'x0 - (1 - 1/x0)', why: 'That is a gradient step with $\\eta = 1$. Newton divides by $f\'\'(x_0)$.' }]}>
+
+Take one Newton step for minimising $`f(x) = x - \ln x`$ from <M t={String.raw`x_0 = {x0}`} />.
+
+<Hint>
+
+$`f'(x) = 1 - 1/x`$ and $`f''(x) = 1/x^2`$.
+
+</Hint>
+
+<Hint>
+
+At <P e="x0" />, <M t={String.raw`f' = {1 - 1/x0}`} /> and <M t={String.raw`f'' = {1/x0^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_1 = {x0} - \frac{{1 - 1/x0}}{{1/x0^2}} = {2*x0 - x0^2}.`} display />
+
+Repeating converges quadratically to 1.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drinks-can" answer={3.745} tol={0.001} unit="cm" difficulty="hard">
+
+Minimise $`A(r) = 2\pi r^2 + \dfrac{660}{r}`$ for $`r > 0`$ (in cm). Use Newton's method on $`A'(r) = 0`$ from $`r_0 = 4`$, to 3 decimal places.
+
+<Steps>
+<Step answer="16*pi - 660/16" tol={0.002}>What is $`A'(4)`$?</Step>
+<Step answer="4 - (16*pi - 660/16)/(4*pi + 1320/64)" tol={0.0005}>What is the first Newton iterate $`r_1`$?</Step>
+</Steps>
+
+<Hint>
+
+$`A'(r) = 4\pi r - 660/r^2`$ and $`A''(r) = 4\pi + 1320/r^3`$.
+
+</Hint>
+
+<Hint>
+
+$`A'(4) \approx 9.015`$ and $`A''(4) \approx 33.19`$.
+
+</Hint>
+
+<Solution>
+
+$`r_1 = 4 - 9.015/33.19 \approx 3.7284`$, $`r_2 \approx 3.74487`$, $`r_3 \approx 3.744939`$. So $`r \approx 3.745`$ cm, which is $`\sqrt[3]{330/(2\pi)}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="newton-quadratic-2d" params={{ a: { min: -3, max: 6, value: 3 }, b: { min: -3, max: 6, value: 0 } }} where="a != 0 or b != 0" answer={['(2*a - b)/3', '(2*b - a)/3']} difficulty="medium"
+	mistakes={[{ answer: ['-(2*a - b)/3', '-(2*b - a)/3'], why: 'Sign slip: the Newton step solves $H\\mathbf{p} = -\\nabla f$.' }]}>
+
+Take one Newton step for <M t={String.raw`f(x, y) = x^2 + xy + y^2 - {a}x - {b}y`} /> from $`(0, 0)`$. Where do you land?
+
+<Hint>
+
+<M t={String.raw`\nabla f = (2x + y - {a},\ x + 2y - {b})`} /> and $`H = \begin{pmatrix} 2 & 1 \\ 1 & 2\end{pmatrix}`$.
+
+</Hint>
+
+<Hint>
+
+Solve <M t={String.raw`H\mathbf{p} = ({a}, {b})`} />.
+
+</Hint>
+
+<Solution>
+
+From <M t={String.raw`2p_1 + p_2 = {a}`} /> and <M t={String.raw`p_1 + 2p_2 = {b}`} />: <M t={String.raw`p_1 = {(2*a - b)/3}`} digits={4} />, <M t={String.raw`p_2 = {(2*b - a)/3}`} digits={4} />. There $`\nabla f = (0, 0)`$: one step, because $`f`$ is quadratic.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rosenbrock-grad" params={{ x0: { list: [0, -1, 0.5], value: 0 }, y0: { list: [0, 1, 0.5], value: 0 } }} answer={['-2*(1 - x0) - 400*x0*(y0 - x0^2)', '200*(y0 - x0^2)']} difficulty="easy"
+	mistakes={[{ answer: ['2*(1 - x0) - 400*x0*(y0 - x0^2)', '200*(y0 - x0^2)'], why: 'Chain rule: the derivative of $(1 - x)^2$ is $-2(1 - x)$.' }]}>
+
+What is the gradient of the Rosenbrock function $`f(x, y) = (1 - x)^2 + 100(y - x^2)^2`$ at <M t={String.raw`({x0}, {y0})`} />?
+
+<Hint>
+
+$`\nabla f = \bigl(-2(1 - x) - 400x(y - x^2),\ 200(y - x^2)\bigr)`$; here <M t={String.raw`y - x^2 = {y0 - x0^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\nabla f = \bigl(-2({1 - x0}) - 400({x0})({y0 - x0^2}),\ 200({y0 - x0^2})\bigr) = ({-2*(1 - x0) - 400*x0*(y0 - x0^2)}, {200*(y0 - x0^2)})`} />.
+
+</Solution>
+
+</Exercise>
+
+## Line search: choosing the step automatically
+
+The right fixed $`\eta`$ changes as you move. A *line search* picks $`t_k`$ afresh each step along $`\mathbf{x}_k + t\,\mathbf{d}_k`$. You don't need the best $`t`$, just one that decreases $`f`$ enough.
+
+<Callout type="definition" title="Backtracking line search (Armijo rule)">
+
+Given a descent direction $`\mathbf{d}`$ (one with $`\nabla f \cdot \mathbf{d} < 0`$), constants $`0 < c < 1`$ (typically $`10^{-4}`$) and $`0 < \beta < 1`$ (typically $`0.5`$):
+
+1. Start with $`t = 1`$.
+2. While $`f(\mathbf{x} + t\mathbf{d}) > f(\mathbf{x}) + c\, t\, \nabla f(\mathbf{x}) \cdot \mathbf{d}`$, set $`t \leftarrow \beta t`$.
+3. Accept $`\mathbf{x} + t\mathbf{d}`$.
+
+</Callout>
+
+<ArmijoBacktracking />
+
+The right-hand side is the tangent-line prediction, scaled down by $`c`$. Since $`\mathbf{d}`$ points downhill, a small enough $`t`$ always passes.
+
+```python
+def backtracking(f, grad_x, x, d, c=1e-4, beta=0.5):
+    t, fx, slope = 1.0, f(x), grad_x @ d     # slope < 0
+    while f(x + t * d) > fx + c * t * slope:
+        t *= beta
+    return t
+
+def newton_with_line_search(f, grad, hess, x, tol=1e-10):
+    while np.linalg.norm(grad(x)) > tol:
+        g = grad(x)
+        p = np.linalg.solve(hess(x), -g)
+        if g @ p >= 0:                       # Hessian not positive definite:
+            p = -g                           # fall back to steepest descent
+        x = x + backtracking(f, g, x, p) * p
+    return x
+```
+
+Near the solution, Newton's full step $`t = 1`$ passes and you keep quadratic convergence; far away, backtracking stops the wild jumps. That's *damped Newton*. *BFGS* goes further, building a Hessian estimate from successive gradients, and is the default in `scipy.optimize.minimize`.
+
+<Exercise id="backtracking-step" params={{ c: { list: [0.1, 0.3, 0.6, 0.45], value: 0.1 }, beta: { list: [0.5, 0.8], value: 0.5 } }} answer="beta^ceil(log(1 - c)/log(beta))" difficulty="medium"
+	mistakes={[{ answer: '1', why: 'Check the test at $t = 1$: $f(-1) = 1$, which is no decrease at all.' }]}>
+
+Minimise $`f(x) = x^2`$ from $`x = 1`$ along $`d = -f'(1)`$, with <M t={String.raw`c = {c}`} />, <M t={String.raw`\beta = {beta}`} /> and starting from $`t = 1`$. Which $`t`$ is accepted?
+
+<Hint>
+
+$`d = -2`$, and the test is <M t={String.raw`f(1 + t d) \le 1 - {4*c}t`} />.
+
+</Hint>
+
+<Solution>
+
+The test <M t={String.raw`(1 - 2t)^2 \le 1 - {4*c}t`} /> simplifies to <M t={String.raw`t \le {1 - c}`} />. Shrinking by <P e="beta" /> from 1, the first such $`t`$ is <P e="beta^ceil(log(1 - c)/log(beta))" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-not-newton-nn" difficulty="medium">
+
+Why isn't plain Newton used to train neural networks with $`n \approx 10^{9}`$ parameters?
+
+<Choice why="This lesson does Newton in n dimensions: solve Hp = −∇f.">Newton's method only works in one dimension</Choice>
+<Choice correct>The Hessian has about $`10^{18}`$ entries, far too many to store or solve with</Choice>
+<Choice why="Most are twice differentiable almost everywhere; the problem is the size of the Hessian, not its existence.">Neural network losses have no second derivatives</Choice>
+<Choice why="The reverse: near a minimum Newton converges quadratically, much faster per step.">Newton's method converges more slowly than gradient descent near a minimum</Choice>
+
+<Hint>
+
+How big is an $`n \times n`$ matrix when $`n = 10^9`$?
+
+</Hint>
+
+<Solution>
+
+$`10^{18}`$ numbers, and about $`n^3`$ work to solve with them. Newton is faster per step; it's just unaffordable at this size.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="newton-rosenbrock-code" difficulty="hard">
+
+Run gradient descent with backtracking and damped Newton on the Rosenbrock function from $`(-1.2, 1)`$ until $`\lVert \nabla f \rVert < 10^{-8}`$, and count iterations. Then try fixed-step gradient descent: what is the largest $`\eta`$ that doesn't blow up, and how many iterations does it need?
+
+<Hint>
+
+At $`(1, 1)`$ the Hessian is $`\begin{pmatrix} 802 & -400 \\ -400 & 200 \end{pmatrix}`$, with eigenvalues about 1001.6 and 0.4.
+
+</Hint>
+
+<Solution>
+
+With $`c = 10^{-4}`$, $`\beta = 0.5`$, damped Newton takes 21 iterations; gradient descent with backtracking about 19 000, zig-zagging along the valley floor. At the minimiser $`\kappa \approx 2500`$, so a fixed step needs $`\eta < 2/1002 \approx 0.002`$, a bit less in practice. With $`\eta = 0.0019`$ it takes about 23 000 iterations, since the flat direction shrinks by only about $`0.9992`$ per step. At $`\eta = 0.002`$ it stalls in an oscillation.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Gradient descent needs only gradients and is stable for $`\eta < 2/L`$. On narrow valleys ($`\kappa = L/m`$ large) it zig-zags, gaining only $`(\kappa - 1)/(\kappa + 1)`$ per step; momentum and rescaling help. Newton solves $`H\mathbf{p} = -\nabla f`$: one step on quadratics, quadratic convergence near a minimum, expensive and erratic far away. A backtracking line search makes both robust.
+
+The Hessian's eigenvalues ran this whole lesson. Next, how computers [find eigenvalues](/learn/numerical-methods/eigenvalue-algorithms).

@@ -1,0 +1,561 @@
+---
+title: Numbers and Arithmetic
+description: Kinds of numbers, negatives, the order of operations and absolute value.
+keywords: [natural numbers, integers, rational numbers, real numbers, irrational, number line, negative numbers, order of operations, BODMAS, PEMDAS, absolute value, distance]
+minutes: 30
+section: Numbers & algebra
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, P, M } from '#components';
+	import NumberLineExplorer from '#lib/demos/foundations/NumberLineExplorer.svelte';
+	import NumberSetsNested from '#lib/demos/foundations/NumberSetsNested.svelte';
+	import IntervalLines from '#lib/demos/foundations/IntervalLines.svelte';
+</script>
+
+Type `2 + 3 * 4` into a cheap calculator and you may get 20. A spreadsheet says 14. Only one of them is following the rules, and by the end of this page you'll know which.
+
+The rules in question are old school stuff: kinds of numbers, negatives, the order of operations, absolute value. Everything later in the course leans on them, so it's worth getting them clean.
+
+## Kinds of numbers
+
+Each family of numbers exists to fix something the previous one couldn't do.
+
+The *natural numbers* are for counting:
+
+```math
+\mathbb{N} = \{1, 2, 3, 4, \ldots\}
+```
+
+Add or multiply two of them and you stay inside. Subtract and you might not: $`3 - 5`$ has no answer here. (Some books put 0 in $`\mathbb{N}`$. Nothing here depends on it.)
+
+The *integers* add zero and the negatives, so subtraction always works:
+
+```math
+\mathbb{Z} = \{\ldots, -3, -2, -1, 0, 1, 2, 3, \ldots\}
+```
+
+$`\mathbb{Z}`$ is for the German *Zahlen*, "numbers". Division still fails: $`7 \div 2`$ isn't an integer.
+
+The *rational numbers* are all fractions of integers:
+
+```math
+\mathbb{Q} = \left\{ \frac{p}{q} \;:\; p, q \in \mathbb{Z},\ q \neq 0 \right\}
+```
+
+Read it as "every $`p/q`$ with $`p`$ and $`q`$ integers and $`q`$ not zero". $`\mathbb{Q}`$ is for *quotient*. So $`\tfrac{1}{2}`$, $`-\tfrac{7}{3}`$, $`5 = \tfrac{5}{1}`$ and $`0.333\ldots = \tfrac{1}{3}`$ all qualify. As decimals they either stop ($`0.25`$) or repeat forever ($`0.142857142857\ldots`$).
+
+The *real numbers* $`\mathbb{R}`$ fill the whole number line, including numbers that are not fractions. Those are *irrational*, and their decimals never stop and never repeat:
+
+```math
+\sqrt{2} = 1.41421356\ldots, \qquad \pi = 3.14159265\ldots, \qquad e = 2.71828182\ldots
+```
+
+Each family sits inside the next:
+
+```math
+\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}
+```
+
+<NumberSetsNested />
+
+| Number | $`\mathbb{N}`$ | $`\mathbb{Z}`$ | $`\mathbb{Q}`$ | $`\mathbb{R}`$ |
+| --- | --- | --- | --- | --- |
+| $`7`$ | yes | yes | yes | yes |
+| $`-4`$ | no | yes | yes | yes |
+| $`0.75 = \tfrac34`$ | no | no | yes | yes |
+| $`\sqrt{2}`$ | no | no | no | yes |
+
+<Callout type="history" title="The number that broke a brotherhood">
+
+The Pythagoreans believed every length was a ratio of whole numbers. Then someone proved that the diagonal of a unit square, $`\sqrt 2`$, isn't. Legend says the culprit, Hippasus, was drowned for it.
+
+</Callout>
+
+<Exercise id="smallest-set" difficulty="easy">
+
+Which is the smallest of $`\mathbb{N}, \mathbb{Z}, \mathbb{Q}, \mathbb{R}`$ that contains $`-7`$?
+
+<Choice why="The natural numbers are for counting, and you can't count to a negative number.">$`\mathbb{N}`$</Choice>
+<Choice correct>$`\mathbb{Z}`$</Choice>
+<Choice why="It does contain −7, but there's a smaller set that already does.">$`\mathbb{Q}`$</Choice>
+<Choice why="Every number on the line is real, so this is true but not the smallest.">$`\mathbb{R}`$</Choice>
+
+<Hint>
+
+Is $`-7`$ a counting number?
+
+</Hint>
+
+<Solution>
+
+Not a counting number, but a whole number with a sign: $`-7 \in \mathbb{Z}`$. It's also in $`\mathbb{Q}`$ and $`\mathbb{R}`$, but $`\mathbb{Z}`$ is the smallest.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="which-irrational" difficulty="easy">
+
+Which of these is irrational?
+
+<Choice why="9 is a perfect square, so its root is a whole number.">$`\sqrt{9}`$</Choice>
+<Choice why="A decimal that repeats forever is a fraction in disguise.">$`0.\overline{36} = 0.363636\ldots`$</Choice>
+<Choice correct why="5 isn't a perfect square, so its root is irrational.">$`\sqrt{5}`$</Choice>
+<Choice why="Close to π, but it is a ratio of two integers, so it's rational.">$`\tfrac{22}{7}`$</Choice>
+
+<Hint>
+
+Repeating decimals are fractions in disguise, and $`\sqrt 9`$ simplifies.
+
+</Hint>
+
+<Solution>
+
+- $`\sqrt 9 = 3`$: rational.
+- $`0.363636\ldots = \tfrac{36}{99} = \tfrac{4}{11}`$: rational.
+- $`\tfrac{22}{7}`$: a fraction, and only an approximation of $`\pi`$.
+- $`\sqrt 5`$: 5 isn't a perfect square, so its root is irrational.
+
+</Solution>
+
+</Exercise>
+
+## The number line
+
+Pick a point for 0 and a unit length, then mark $`1, 2, 3, \ldots`$ to the right and $`-1, -2, -3, \ldots`$ to the left. Every real number gets exactly one spot, and the irrationals fill the gaps between the fractions so the line has no holes.
+
+*Order* is position: $`a \lt b`$ means $`a`$ is to the left of $`b`$. So $`-11 \lt -4`$, even though 11 is bigger than 4. Further left is colder, deeper, more in debt.
+
+| Symbol | Meaning | Example |
+| --- | --- | --- |
+| $`a \lt b`$ | $`a`$ is less than $`b`$ | $`-3 \lt 2`$ |
+| $`a \gt b`$ | $`a`$ is greater than $`b`$ | $`0 \gt -1`$ |
+| $`a \le b`$ | less than or equal to | $`4 \le 4`$ |
+| $`a \ge b`$ | greater than or equal to | $`5 \ge -5`$ |
+
+Move $`a`$ and $`b`$ below. Watch the opposite $`-a`$ mirror across 0, and the distance between the two points.
+
+<NumberLineExplorer />
+
+## Arithmetic with negative numbers
+
+### Adding and subtracting
+
+Adding a positive number walks right; adding a negative walks left. Subtracting means adding the opposite:
+
+```math
+a - b = a + (-b)
+```
+
+So $`5 - (-3) = 5 + 3 = 8`$. If the bank cancels a 3 € debt, you are 3 € better off.
+
+<Callout type="example" title="Walking on the line">
+
+```math
+\begin{aligned}
+-8 + 5 &= -3 &&\text{start at } -8, \text{ walk 5 right} \\
+-2 - 6 &= -2 + (-6) = -8 &&\text{walk 6 left} \\
+4 - (-7) &= 4 + 7 = 11 &&\text{minus a minus is plus} \\
+-35 + 50 &= 15 &&\text{overdrawn by 35, then paid 50}
+\end{aligned}
+```
+
+</Callout>
+
+<Exercise id="add-negatives" params={{ d: { min: 10, max: 30, value: 12 }, r: { min: 3, max: 9, value: 9 } }} answer="-d + r" difficulty="easy"
+	mistakes={[
+		{ answer: 'd - r', why: 'She is still below the surface, so her position is negative.' },
+		{ answer: '-d - r', why: 'Rising moves her up, towards 0, not deeper.' }
+	]}>
+
+A scuba diver is <P e="d" /> m below the surface, at <M t={'-{d}'} /> m, and rises <P e="r" /> m to a safety stop. Compute <M t={'-{d} + {r}'} /> to find her new depth in metres.
+
+<Hint>
+
+Start at <M t={'-{d}'} /> and walk <P e="r" /> steps up (right on the number line).
+
+</Hint>
+
+<Solution>
+
+She stops <P e="d - r" /> short of the surface: <M t={'-{d} + {r} = {-d + r}'} />, so she's <P e="d - r" /> m down.
+
+</Solution>
+
+</Exercise>
+
+### Multiplying and dividing
+
+Multiplying is repeated adding: $`3 \times (-4) = (-4) + (-4) + (-4) = -12`$. The sign rules:
+
+| | positive | negative |
+| --- | --- | --- |
+| **positive** | $`+`$ | $`-`$ |
+| **negative** | $`-`$ | $`+`$ |
+
+Division follows the same rules: $`(-20) \div 4 = -5`$, $`(-20) \div (-4) = 5`$. Shortcut: count the minus signs. Even means positive, odd means negative.
+
+Why should a negative times a negative be positive? Watch the pattern:
+
+```math
+\begin{aligned}
+3 \times (-2) &= -6 \\
+2 \times (-2) &= -4 \\
+1 \times (-2) &= -2 \\
+0 \times (-2) &= 0 \\
+(-1) \times (-2) &= \;?
+\end{aligned}
+```
+
+The answer climbs by 2 each line, so the next one has to be 2. Any other choice breaks the distributive law $`a(b + c) = ab + ac`$.
+
+<Callout type="warning" title="Division by zero">
+
+$`5 \div 0`$ asks "what times 0 gives 5?" Nothing does. $`0 \div 0`$ is worse: every number works, so there's no single answer. Division by zero is *undefined*. Zero divided by something is fine: $`0 \div 5 = 0`$.
+
+</Callout>
+
+<Exercise id="sign-product" params={{ a: { min: 2, max: 9, value: 3 }, b: { min: 2, max: 9, value: 4 }, c: { min: 2, max: 9, value: 2 } }} answer="-a*b*c" difficulty="easy"
+	mistakes={[{ answer: 'a*b*c', why: 'Count the minus signs again: is the count even or odd?' }]}>
+
+Compute <M t={String.raw`(-{a}) \times (-{b}) \times (-{c})`} />.
+
+<Hint>
+
+Count the minus signs.
+
+</Hint>
+
+<Solution>
+
+Three minus signs, odd, so negative. <M t={String.raw`{a} \times {b} \times {c} = {a*b*c}`} />, so the answer is <M t={'{-a*b*c}'} />.
+
+</Solution>
+
+</Exercise>
+
+## The order of operations
+
+Without an agreed order, $`2 + 3 \times 4`$ is ambiguous. Maths, science and almost every programming language use this one:
+
+<Callout type="key" title="Order of operations">
+
+1. Brackets first, innermost first.
+2. Exponents (powers and roots).
+3. Multiplication and division, left to right.
+4. Addition and subtraction, left to right.
+
+The mnemonics are BODMAS and PEMDAS.
+
+</Callout>
+
+So $`2 + 3 \times 4 = 14`$. The calculator that said 20 just did each key as you pressed it.
+
+Two traps catch nearly everyone:
+
+- Multiplication and division are equal partners, and so are addition and subtraction. Go left to right: $`12 \div 3 \times 2 = 8`$, not 2, and $`10 - 4 + 3 = 9`$, not 3.
+- A fraction bar acts as brackets: $`\dfrac{6 + 4}{2} = 5`$.
+
+<Callout type="example" title="A step at a time">
+
+Evaluate $`20 - 2 \times (3 + 1)^2 \div 4`$.
+
+```math
+\begin{aligned}
+20 - 2 \times (3 + 1)^2 \div 4 &= 20 - 2 \times 4^2 \div 4 &&\text{brackets} \\
+&= 20 - 2 \times 16 \div 4 &&\text{exponent} \\
+&= 20 - 32 \div 4 &&\text{multiply (leftmost first)} \\
+&= 20 - 8 &&\text{divide} \\
+&= 12 &&\text{subtract}
+\end{aligned}
+```
+
+</Callout>
+
+<FadedExample title="Evaluate 30 − 3 × (1 + 2)² ÷ 9">
+<Line>Brackets: $`30 - 3 \times 3^2 \div 9`$.</Line>
+<Line answer="9" prompt="Exponent: 3² =">Exponent: $`30 - 3 \times 9 \div 9`$.</Line>
+<Line answer="3" prompt="Multiply and divide, left to right: 3 × 9 ÷ 9 =">$`3 \times 9 \div 9 = 27 \div 9 = 3`$, leaving $`30 - 3`$.</Line>
+<Line>Subtract: $`27`$.</Line>
+</FadedExample>
+
+<Callout type="warning" title="Minus signs and powers">
+
+$`-3^2 = -(3^2) = -9`$: the power goes first, and the minus is just "times $`-1`$". For the square of $`-3`$, write $`(-3)^2 = 9`$. Excel disagrees and gives `=-3^2` as 9, so use brackets whenever you're unsure.
+
+</Callout>
+
+<Exercise id="order-basic" params={{ a: { min: 2, max: 9, value: 2 }, b: { min: 2, max: 9, value: 3 }, c: { min: 2, max: 6, value: 4 } }} answer="a + b*c^2" difficulty="easy"
+	mistakes={[
+		{ answer: '(a + b)*c^2', why: 'You added before multiplying. Addition comes last.' },
+		{ answer: 'a + (b*c)^2', why: 'The power belongs to the last number only, not to the product.' }
+	]}>
+
+Evaluate <M t={String.raw`{a} + {b} \times {c}^2`} />.
+
+<Hint>
+
+Exponent, then multiplication, then addition.
+
+</Hint>
+
+<Solution>
+
+<M t={'{c}^2 = {c^2}'} />, <M t={String.raw`{b} \times {c^2} = {b*c^2}`} />, <M t={'{a} + {b*c^2} = {a + b*c^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="order-cafe-calculator" params={{ s: { min: 3, max: 8, value: 4 }, n: { min: 2, max: 5, value: 3 }, p: { list: [2.5, 2, 3, 3.5], value: 2.5 } }} answer="(s + n)*p" unit="€" difficulty="medium"
+	mistakes={[{ answer: 's + n*p', why: "That's the correct bill, but this calculator applies each key as you press it." }]}>
+
+A café bill is one <P e="s" money /> € sandwich plus <P e="n" /> coffees at <P e="p" money /> € each. You type <M t={String.raw`{s} + {n} \times {p} =`} /> into a cheap calculator that works out each key as you press it. What does it show?
+
+<Hint>
+
+That calculator does <M t={'{s} + {n}'} /> first, then multiplies the result by <P e="p" />.
+
+</Hint>
+
+<Solution>
+
+It computes <M t={String.raw`({s} + {n}) \times {p} = {(s + n)*p}`} />. The real bill is <M t={String.raw`{s} + {n} \times {p} = {s} + {n*p} = {s + n*p}`} /> €, so following the order of operations saves you <P e="(s + n)*p - s - n*p" money /> €.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="order-minus-power" answer={0} difficulty="medium"
+	mistakes={[
+		{ answer: 18, why: 'Without brackets the power applies before the minus sign, so the first term is negative.' },
+		{ answer: -18, why: 'In the second term the minus is inside the bracket, so it gets squared too.' }
+	]}>
+
+Evaluate $`-3^2 + (-3)^2`$.
+
+<Hint>
+
+In the first term the power applies only to 3.
+
+</Hint>
+
+<Solution>
+
+$`-3^2 = -9`$ and $`(-3)^2 = 9`$, so the sum is 0.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="order-full" params={{ b: { min: 2, max: 5, value: 3 }, c: { min: 2, max: 6, value: 4 }, d: { list: [2, 3], value: 2 }, k: { min: 2, max: 6, value: 3 }, f: { min: 2, max: 9, value: 5 } }} where="k != f" answer="k - f" difficulty="medium"
+	mistakes={[{ answer: '(b*c + d*k - b)*c/d - f', why: 'Inside the bracket, multiply before you subtract.' }]}>
+
+Evaluate <M t={String.raw`({b*c + d*k} - {b} \times {c}) \div {d} + {f} \times (-1)`} />.
+
+<Hint>
+
+Inside the bracket, multiply before subtracting.
+
+</Hint>
+
+<Hint>
+
+The bracket is <P e="d*k" />; now divide and multiply before adding.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{aligned} ({b*c + d*k} - {b}\times {c}) \div {d} + {f} \times (-1) &= ({b*c + d*k} - {b*c}) \div {d} + {f} \times (-1) \\ &= {d*k} \div {d} + (-{f}) \\ &= {k} - {f} = {k - f}. \end{aligned}`} display />
+
+</Solution>
+
+</Exercise>
+
+## Absolute value
+
+The *absolute value* of a number is its distance from 0. Distances aren't negative, so it drops the sign.
+
+<Callout type="definition" title="Absolute value">
+
+```math
+|x| = \begin{cases} x & \text{if } x \ge 0, \\ -x & \text{if } x \lt 0. \end{cases}
+```
+
+For example $`|5| = 5`$, $`|-5| = 5`$, $`|0| = 0`$.
+
+</Callout>
+
+The second line puzzles people: how is $`-x`$ positive? Because $`x`$ is negative there. For $`x = -5`$, $`-x = 5`$.
+
+Where it earns its keep is the distance between two numbers:
+
+```math
+\text{distance between } a \text{ and } b = |a - b| = |b - a|.
+```
+
+From $`-4`$ to $`-11`$ is $`|-4 - (-11)| = 7`$. On the explorer, set $`a = 3`$ and $`b = -4`$: also 7 apart, since $`|3 - (-4)| = 7`$.
+
+Properties worth knowing, for all real $`a`$ and $`b`$:
+
+- $`|a| \ge 0`$, and $`|a| = 0`$ only when $`a = 0`$.
+- $`|ab| = |a|\,|b|`$ and $`\left|\tfrac{a}{b}\right| = \tfrac{|a|}{|b|}`$ (for $`b \ne 0`$).
+- $`|a + b| \le |a| + |b|`$, the *triangle inequality*: a detour is never shorter than the direct route.
+- $`|-a| = |a|`$.
+
+<Callout type="warning">
+
+It doesn't split over sums: $`|3 + (-5)| = 2`$, but $`|3| + |-5| = 8`$.
+
+</Callout>
+
+<Exercise id="abs-evaluate" params={{ a: { min: 1, max: 6, value: 4 }, b: { min: 7, max: 15, value: 9 }, c: { min: 1, max: 9, value: 2 } }} where="b - a != c" answer="b - a - c" difficulty="easy"
+	mistakes={[
+		{ answer: 'a - b - c', why: 'An absolute value is a distance, so it is never negative.' },
+		{ answer: 'b - a + c', why: 'The absolute value of the second term is positive, and then it is subtracted.' }
+	]}>
+
+Evaluate <M t={'|{a} - {b}| - |-{c}|'} />.
+
+<Hint>
+
+Simplify inside each absolute value first.
+
+</Hint>
+
+<Solution>
+
+<M t={'|{a} - {b}| = {b - a}'} /> and <M t={'|-{c}| = {c}'} />, so <M t={'{b - a} - {c} = {b - a - c}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abs-distance-set" type="set" params={{ m: { min: -6, max: 9, value: 2 }, d: { min: 2, max: 9, value: 5 } }} answer={['m - d', 'm + d']} difficulty="medium">
+
+Which numbers are exactly <P e="d" /> away from <P e="m" /> on the number line? Enter all of them, separated by commas.
+
+<Hint>
+
+Walk <P e="d" /> steps from <P e="m" /> in each direction.
+
+</Hint>
+
+<Hint>
+
+In symbols: <M t={'|x - {m}| = {d}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{m} + {d} = {m + d}'} /> and <M t={'{m} - {d} = {m - d}'} />. Both give <M t={'|x - {m}| = {d}'} />.
+
+</Solution>
+
+</Exercise>
+
+## Out in the world
+
+<Callout type="engineering">
+
+A floor tile must come off the line 25.00 cm wide, give or take 0.05 cm. In symbols, $`|w - 25.00| \le 0.05`$. Every tolerance on a spec sheet is an absolute value in disguise.
+
+<IntervalLines
+	min={24.9}
+	max={25.1}
+	ticks={[24.9, 24.95, 25, 25.05, 25.1]}
+	tickLabel={(t) => t.toFixed(2)}
+	rows={[{ lo: 24.95, hi: 25.05, loIn: true, hiIn: true, center: 25, radius: '0.05', label: '|w − 25.00| ≤ 0.05', interval: '[24.95, 25.05]' }]}
+	alt="A number line from 24.90 to 25.10 cm. The widths w that pass are shaded from 24.95 to 25.05, with filled dots at both ends, and two arrows of 0.05 cm reach out from 25.00 to each end."
+	caption="Every width within 0.05 cm of 25.00 passes."
+/>
+
+</Callout>
+
+<Exercise id="temperature-change" params={{ a: { min: 1, max: 8, value: 4 }, b: { min: 9, max: 18, value: 11 } }} answer="a - b" unit="°C" difficulty="easy"
+	mistakes={[
+		{ answer: 'b - a', why: 'It got colder, so final minus initial should come out negative.' },
+		{ answer: '-a - b', why: 'Subtracting a negative number means adding its opposite.' }
+	]}>
+
+Overnight the temperature goes from <M t={String.raw`-{a}\,°\text{C}`} /> to <M t={String.raw`-{b}\,°\text{C}`} />. What is the change in °C (final minus initial)?
+
+<Hint>
+
+Compute <M t={'-{b} - (-{a})'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'-{b} - (-{a}) = -{b} + {a} = {a - b}'} />. The minus sign says it got colder.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="elevator-word" params={{ s: { min: 1, max: 5, value: 3 }, u: { min: 6, max: 14, value: 12 }, w: { min: 2, max: 5, value: 5 }, v: { min: 3, max: 10, value: 10 } }} answer="u - w + v" unit="floors" difficulty="medium"
+	mistakes={[{ answer: '-s + u - w + v', why: "That's the floor where it finishes; the question asks how far that is from the start." }]}>
+
+A lift starts on floor <M t={'-{s}'} /> in an underground car park. It goes up <P e="u" />, down <P e="w" />, then up <P e="v" />. How many floors apart are the start and the finish?
+
+<Hint>
+
+Find the final floor first: <M t={'-{s} + {u} - {w} + {v}'} />.
+
+</Hint>
+
+<Hint>
+
+The distance between floors $`a`$ and $`b`$ is $`|a - b|`$.
+
+</Hint>
+
+<Solution>
+
+Final floor: <M t={'-{s} + {u} - {w} + {v} = {-s + u - w + v}'} />. Distance: <M t={'|{-s + u - w + v} - (-{s})| = {u - w + v}'} /> floors.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-neg-times-neg" difficulty="hard">
+
+A friend says "negative times negative is positive" is just a rule teachers made up. Using $`a(b + c) = ab + ac`$ and $`(-1) + 1 = 0`$, explain why $`(-1) \times (-1)`$ has to be $`1`$.
+
+<Hint>
+
+Work out $`(-1) \times \big((-1) + 1\big)`$ two ways.
+
+</Hint>
+
+<Hint>
+
+One way uses the fact that the bracket is 0; the other expands it.
+
+</Hint>
+
+<Solution>
+
+First, $`(-1) \times \big((-1) + 1\big) = (-1) \times 0 = 0`$. Expanding instead:
+
+```math
+(-1) \times \big((-1) + 1\big) = (-1)(-1) + (-1)(1) = (-1)(-1) - 1.
+```
+
+So $`(-1)(-1) - 1 = 0`$, and $`(-1)(-1) = 1`$. It's the only value that keeps the distributive law alive.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}`$, and irrationals like $`\sqrt 2`$ live only in the last. Subtracting is adding the opposite, and an even number of minus signs makes a product positive.
+
+Brackets, exponents, then multiply and divide, then add and subtract, left to right. $`-3^2 = -9`$. $`|a - b|`$ is a distance. Never divide by zero.
+
+Next: [fractions, decimals and percentages](/learn/foundations/fractions-decimals-percentages).

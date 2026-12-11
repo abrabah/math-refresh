@@ -1,0 +1,546 @@
+---
+title: Exponential Functions
+description: Growth by a constant factor, where the number e comes from, and why your intuition lets you down.
+keywords: [exponential, growth, decay, growth factor, half-life, doubling time, compound interest, continuous compounding, e, Euler's number, natural exponential, Newton's law of cooling]
+minutes: 40
+section: Functions & trigonometry
+prerequisites: [foundations/exponents-and-roots, foundations/fractions-decimals-percentages, foundations/linear-functions]
+warmup: ['foundations/exponents-and-roots#product-law', 'foundations/exponents-and-roots#fractional-exp', 'foundations/fractions-decimals-percentages#percent-change']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import CompoundInterestDemo from '#lib/demos/foundations/CompoundInterestDemo.svelte';
+</script>
+
+Option A: one million, today. Option B: one cent today, two tomorrow, four the day after, doubling every day for 30 days.
+
+B looks silly for a long time. After a week you have 1.28. After two weeks, about 164. After 30 doublings:
+
+```math
+0.01 \cdot 2^{30} = 10\,737\,418.24.
+```
+
+Over ten million. Exponential growth is slow, slow, slow, then enormous, and almost nobody's gut sees it coming.
+
+## Adding versus multiplying
+
+| step $`x`$ | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| linear: add 3 each step | 1 | 4 | 7 | 10 | 13 | 16 |
+| exponential: multiply by 3 each step | 1 | 3 | 9 | 27 | 81 | 243 |
+
+A [linear function](/learn/foundations/linear-functions) adds the same amount each step. An exponential multiplies by the same factor, so five steps means $`3^5`$ and the step number lands in the exponent.
+
+<Callout type="definition" title="Exponential function">
+
+An *exponential function* has the form
+
+```math
+f(x) = a \cdot b^x, \qquad a \neq 0,\; b > 0,\; b \neq 1.
+```
+
+- $`a = f(0)`$ is the *initial value*.
+- $`b`$ is the *growth factor*: each time $`x`$ increases by 1, the output is multiplied by $`b`$.
+- If $`b > 1`$ it is *exponential growth*; if $`0 < b < 1`$ it is *exponential decay*.
+
+</Callout>
+
+$`b = 1`$ is just a constant. A negative base breaks down at once: $`(-2)^{1/2}`$ isn't a real number.
+
+Every curve below passes through $`(0, a)`$ and hugs the $`x`$-axis on one side without touching it.
+
+<FunctionPlot
+	fns={[{ fn: 'a*b^x', label: 'f(x) = a·bˣ' }]}
+	params={{ a: { min: 0.2, max: 3, value: 1, step: 0.1 }, b: { min: 0.2, max: 3, value: 2, step: 0.05 } }}
+	points={[{ x: 0, y: 'a', label: '(0, a)' }]}
+	bbox={[-5, 8, 5, -1]}
+	caption="b > 1 grows, b < 1 decays. The x-axis is an asymptote."
+/>
+
+<Callout type="key" title="Features of y = a·bˣ with a > 0">
+
+- Domain: all real numbers. Range: $`y > 0`$.
+- $`y`$-intercept $`(0, a)`$.
+- Horizontal asymptote $`y = 0`$: on the left for growth, on the right for decay.
+- $`b^{-x} = \left(\frac1b\right)^x`$, so $`\left(\frac12\right)^x`$ is $`2^x`$ reflected in the $`y`$-axis.
+
+</Callout>
+
+<Exercise id="bacteria-double" params={{ n0: { list: [500, 200, 300, 1000], value: 500 }, h: { min: 3, max: 10, value: 6 } }} answer="n0*2^h" unit="bacteria" difficulty="easy"
+	mistakes={[{ answer: 'n0*2*h', why: 'Doubling ${h}$ times multiplies by $2$ again and again, which is a power of 2, not $2 \cdot {h}$.' }]}>
+
+A culture starts with <P e="n0" /> bacteria and doubles every hour. How many are there after <P e="h" /> hours?
+
+<Hint>
+
+<M t={String.raw`N(t) = {n0} \cdot 2^t`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{n0} \cdot 2^{h} = {n0} \cdot {2^h} = {n0*2^h}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="which-decay" difficulty="easy">
+
+Which function describes exponential decay?
+
+<Choice why="A factor above 1 means growth: each step multiplies by 1.2.">$`f(x) = 3 \cdot 1.2^x`$</Choice>
+<Choice correct>$`f(x) = 5 \cdot 0.8^x`$</Choice>
+<Choice why="The variable is in the base, not the exponent, so this is a quadratic, not an exponential.">$`f(x) = 0.5\,x^2`$</Choice>
+<Choice why="The negative exponent flips the base: (1/2)^(−x) = 2^x, which grows.">$`f(x) = 4 \cdot \left(\tfrac12\right)^{-x}`$</Choice>
+
+<Hint>
+
+Look for a factor between 0 and 1, and mind the negative exponent.
+
+</Hint>
+
+<Solution>
+
+$`0.8^x`$ loses 20% per step. $`1.2^x`$ grows, $`0.5x^2`$ has the variable in the base, and $`4\left(\frac12\right)^{-x} = 4 \cdot 2^x`$ grows.
+
+</Solution>
+
+</Exercise>
+
+## Percentages
+
+Grow by 5% and you keep your 100% and add 5%: multiply by 1.05. Shrink by 5% and you keep 95%: multiply by 0.95.
+
+<Callout type="key">
+
+A quantity that changes by a rate $`r`$ (as a decimal) per period follows
+
+```math
+A(t) = A_0 (1 + r)^t.
+```
+
+Growth: $`r > 0`$, e.g. 3% gives $`b = 1.03`$. Decay: $`r < 0`$, e.g. a 15% loss gives $`b = 0.85`$.
+
+</Callout>
+
+<Callout type="example" title="Depreciation">
+
+A 25 000 car loses 15% a year, so it keeps 85%:
+
+```math
+V(t) = 25\,000 \cdot 0.85^t.
+```
+
+After 3 years it's worth about 15 353. It loses 3750 in year one but only 3187.50 in year two, because 15% of a smaller amount is smaller.
+
+</Callout>
+
+<Exercise id="town-growth" params={{ p0: { list: [12000, 8000, 15000, 25000], value: 12000 }, r: { list: [3.5, 1.5, 2, 2.5, 4], value: 3.5 } }} answer="p0*(1 + r/100)^t" difficulty="easy"
+	mistakes={[{ answer: 'p0*(1 + r)^t', why: 'Write the rate as a decimal first: ${r}\\%$ is ${r/100}$.' }, { answer: 'p0*(1 + r*t/100)', why: 'That adds the same number of people every year. The growth is a percentage of the current, bigger population.' }]}>
+
+A town of <P e="p0" /> people grows by <P e="r" />% per year. Write a formula for the population $`P(t)`$ after $`t`$ years.
+
+<Hint>
+
+The factor is <M t={'1 + {r/100}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`P(t) = {p0} \cdot {1 + r/100}^t`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="car-value" params={{ price: { list: [25000, 18000, 30000, 40000], value: 25000 }, k: { list: [0.85, 0.8, 0.88, 0.9], value: 0.85 }, n: { min: 3, max: 8, value: 5 } }} answer="price*k^n" tol={0.001} difficulty="easy"
+	mistakes={[{ answer: 'price*(1 - n*(1 - k))', why: 'That takes the same amount off every year. Each year the car keeps a fixed fraction of its current value.' }]}>
+
+A car bought for <P e="price" /> is worth <M t={String.raw`{price} \cdot {k}^t`} /> after $`t`$ years. What is it worth after <P e="n" /> years? Round to the nearest cent.
+
+<Hint>
+
+Compute <M t={'{k}^{n}'} /> first.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{price} \cdot {k^n}`} digits={6} /> <M t={String.raw`\approx {price*k^n}`} digits={2} />, about <P e="100*k^n" digits={0} />% of its price.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="percent-trap" difficulty="medium">
+
+Your landlord says: "Rent goes up 5% per year, so in 20 years it rises by $`20 \times 5\% = 100\%`$. It will have doubled." What's wrong, and what's the actual rise?
+
+<Hint>
+
+Compute $`1.05^{20}`$.
+
+</Hint>
+
+<Solution>
+
+Adding percentages pretends each year's 5% is of the original amount. It's of the current, bigger amount, so it compounds:
+
+```math
+1.05^{20} \approx 2.653,
+```
+
+about 165% growth. It doubles after roughly 14.2 years.
+
+</Solution>
+
+</Exercise>
+
+## Fitting a model to two points
+
+Two data points pin down $`a \cdot b^x`$. Divide one equation by the other and $`a`$ cancels.
+
+<Callout type="example" title="Fitting a·bˣ through two points">
+
+With $`f(1) = 6`$ and $`f(3) = 54`$:
+
+```math
+\frac{f(3)}{f(1)} = \frac{a b^3}{a b^1} = b^2 = \frac{54}{6} = 9 \quad\Longrightarrow\quad b = 3 \quad (b > 0).
+```
+
+Then $`3a = 6`$, so $`f(x) = 2 \cdot 3^x`$.
+
+</Callout>
+
+<FadedExample title="Fit a·bˣ with f(1) = 8 and f(3) = 32">
+<Line answer="4" prompt="b² =">Divide: $`\dfrac{a b^3}{a b} = b^2 = \dfrac{32}{8} = 4`$.</Line>
+<Line>So $`b = 2`$ (the base must be positive).</Line>
+<Line answer="4" prompt="a =">Then $`f(1) = 2a = 8`$, so $`a = 4`$ and $`f(x) = 4 \cdot 2^x`$.</Line>
+</FadedExample>
+
+<Exercise id="two-points" params={{ a: { min: 2, max: 7, value: 5 }, b: { list: [2, 3], value: 2 }, x1: { min: 1, max: 2, value: 2 }, g: { list: [3, 2], value: 3 } }} answer="a*b^x" difficulty="medium">
+
+Find the exponential function $`f(x) = a \cdot b^x`$ with <M t={'f({x1}) = {a*b^x1}'} /> and <M t={'f({x1 + g}) = {a*b^(x1 + g)}'} />.
+
+<Hint>
+
+<M t={String.raw`\dfrac{f({x1 + g})}{f({x1})} = b^{g}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'b^{g} = {b^g}'} />, so <M t={'b = {b}'} />, and <M t={'{b^x1}a = {a*b^x1}'} /> gives <M t={String.raw`f(x) = {a} \cdot {b}^x`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="culture-model" params={{ n0: { list: [2000, 500, 1000, 3000], value: 2000 }, q: { list: [3, 2, 4], value: 3 } }} answer="n0*q^3" difficulty="hard"
+	mistakes={[{ answer: 'n0*q^2 + (n0*q^2 - n0)/2', why: 'That adds the same number of signatures every hour. Exponential growth multiplies by the same factor every hour.' }]}>
+
+An online petition has <P e="n0" /> signatures at noon and <P e="n0*q^2" /> at 4 pm. If the signatures keep growing exponentially, how many will it have at 6 pm?
+
+<Steps>
+<Step answer="q^2">With $`N(t) = N_0 b^t`$ and $`t`$ in hours after noon, what is $`b^4`$?</Step>
+<Step answer="q">By what factor does the count grow every 2 hours? That is, what is $`b^2`$?</Step>
+</Steps>
+
+<Hint>
+
+<M t={'b^4 = {q^2}'} />.
+
+</Hint>
+
+<Hint>
+
+You don't need $`b`$: $`b^6 = (b^2)^3`$.
+
+</Hint>
+
+<Solution>
+
+With $`t`$ in hours after noon, <M t={'b^2 = {q}'} />, so
+
+<M t={String.raw`N(6) = {n0} \cdot b^6 = {n0} \cdot (b^2)^3 = {n0} \cdot {q^3} = {n0*q^3}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Doubling time and half-life
+
+<Callout type="definition" title="Doubling time and half-life">
+
+If a quantity doubles every $`T`$ time units, then after time $`t`$ it has doubled $`t/T`$ times:
+
+```math
+N(t) = N_0 \cdot 2^{t/T}.
+```
+
+If it halves every $`h`$ time units (its *half-life*), then
+
+```math
+N(t) = N_0 \cdot \left(\tfrac12\right)^{t/h}.
+```
+
+</Callout>
+
+<Callout type="example" title="A tracer that doesn't hang about">
+
+Technetium-99m, the most widely used tracer in hospital scans, has a half-life of about 6 hours. After 12 hours, two half-lives, a quarter is left; after three, an eighth. That's why hospitals make it fresh each day. Going backwards, from the fraction to the time, needs [logarithms](/learn/foundations/logarithms).
+
+</Callout>
+
+<Exercise id="drug-half-life" params={{ m0: { list: [200, 160, 320, 400], value: 200 }, h: { list: [6, 4, 5, 8], value: 6 }, k: { min: 3, max: 6, value: 4 } }} answer="m0/2^k" unit="mg" difficulty="medium"
+	mistakes={[{ answer: 'm0/(2*k)', why: 'Halving ${k}$ times divides by $2$ again and again, which is not the same as dividing by $2 \cdot {k}$.' }]}>
+
+A lab sample holds <P e="m0" /> mg of a radioactive isotope with a half-life of <P e="h" /> hours. How much of the isotope remains after <P e="k*h" /> hours?
+
+<Hint>
+
+How many half-lives is <P e="k*h" /> hours?
+
+</Hint>
+
+<Solution>
+
+<P e="k" /> half-lives:
+
+<M t={String.raw`{m0} \cdot \left(\tfrac12\right)^{k} = \frac{{m0}}{{2^k}} = {m0/2^k} \text{ mg}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Compound interest
+
+Banks pay interest on your interest. A *principal* $`P`$ at annual rate $`r`$ grows to $`P(1 + r)^t`$ if interest is added once a year. Add it $`n`$ times a year and each period pays $`r/n`$, over $`nt`$ periods.
+
+<Callout type="theorem" title="Compound interest formula">
+
+```math
+A = P\left(1 + \frac{r}{n}\right)^{nt}
+```
+
+$`P`$ = principal, $`r`$ = annual rate as a decimal, $`n`$ = compounding periods per year, $`t`$ = years, $`A`$ = final amount.
+
+</Callout>
+
+<Callout type="example" title="Monthly compounding">
+
+1000 at 8% a year, compounded monthly, for 20 years:
+
+```math
+A = 1000\left(1 + \frac{0.08}{12}\right)^{12 \cdot 20} = 1000 \cdot 1.0066667^{240} \approx 4926.80.
+```
+
+Yearly compounding gives only 4660.96.
+
+</Callout>
+
+So more often pays more. How much more? Switch from yearly to monthly to daily below.
+
+<CompoundInterestDemo />
+
+Yearly to monthly adds about 266. Monthly to daily adds only about 25 more. The amounts level off at a limit, and that limit hides a famous number.
+
+<Exercise id="savings-monthly" params={{ p0: { list: [5000, 2000, 8000, 10000], value: 5000 }, pct: { list: [4, 3, 5, 6], value: 4 }, yrs: { list: [10, 5, 15, 20], value: 10 } }} answer="p0*(1 + pct/1200)^(12*yrs)" tol={0.0005} difficulty="medium"
+	mistakes={[{ answer: 'p0*(1 + pct/1200)^yrs', why: 'Interest is added 12 times a year, so the exponent counts months, $12 \\cdot {yrs}$, not years.' }, { answer: 'p0*(1 + pct/100)^yrs', why: 'That is yearly compounding. Monthly means a rate of $r/12$ over $12t$ periods.' }]}>
+
+You deposit <P e="p0" /> at <P e="pct" />% per year, compounded monthly. How much is there after <P e="yrs" /> years? Round to the nearest cent.
+
+<Hint>
+
+<M t={'P = {p0}'} />, <M t={'r = {pct/100}'} />, $`n = 12`$, <M t={'t = {yrs}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A = {p0}\left(1 + \frac{{pct/100}}{12}\right)^{{12*yrs}} \approx {p0} \cdot {(1 + pct/1200)^(12*yrs)}`} digits={6} display />
+
+That is about <P e="p0*(1 + pct/1200)^(12*yrs)" digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+## The number e
+
+Put 1 in at 100% interest for a year, compounded $`n`$ times. You end with $`\left(1 + \frac1n\right)^n`$:
+
+| compounding | $`n`$ | $`\left(1 + \frac1n\right)^n`$ |
+| --- | --- | --- |
+| yearly | 1 | 2 |
+| half-yearly | 2 | 2.25 |
+| quarterly | 4 | 2.4414… |
+| monthly | 12 | 2.6130… |
+| daily | 365 | 2.7145… |
+| hourly | 8760 | 2.71812… |
+| every minute | 525 600 | 2.718279… |
+
+It keeps rising but never escapes. It closes in on $`e`$:
+
+```math
+e = \lim_{n \to \infty}\left(1 + \frac1n\right)^n = 2.718281828459\ldots
+```
+
+<FunctionPlot
+	fns={[{ fn: '(1 + 1/x)^x', label: 'y = (1 + 1/n)ⁿ', domain: [0.2, 60] }, { fn: 'e', label: 'y = e', dash: true }]}
+	bbox={[-3, 3.2, 60, -0.3]}
+	caption="Rising towards e, never reaching it."
+/>
+
+Like $`\pi`$, $`e`$ is irrational. Jacob Bernoulli ran into it in 1683 working on exactly this interest problem; it's named after Euler, who found it everywhere else.
+
+<Callout type="theorem" title="Continuous compounding">
+
+Compounding at an annual rate $`r`$ infinitely often (*continuously*) gives
+
+```math
+A = P e^{rt}.
+```
+
+</Callout>
+
+Why: put $`m = n/r`$. Then $`\left(1 + \frac{r}{n}\right)^{nt} = \left[\left(1 + \frac1m\right)^m\right]^{rt}`$, and the inside heads for $`e`$.
+
+### The natural exponential function
+
+$`e^x`$ is *the* exponential function, `exp(x)` on calculators. Every $`b^x`$ can be rewritten as $`e^{kx}`$ (logarithms show how), so scientists write growth as $`N_0 e^{kt}`$ with $`k`$ the *continuous growth rate*: positive grows, negative decays.
+
+<FunctionPlot
+	fns={[{ fn: 'exp(k*x)', label: 'y = e^(kx)' }, { fn: 'exp(x)', label: 'y = eˣ', dash: true }]}
+	params={{ k: { min: -2, max: 2, value: 0.5, step: 0.05 } }}
+	bbox={[-4, 7, 4, -1]}
+	caption="The sign of k decides growth or decay; its size decides how fast."
+/>
+
+Why $`e`$ and not 2 or 10? Of all the curves $`b^x`$, $`e^x`$ is the one whose slope everywhere equals its height. In calculus that makes it its own derivative, and the natural fit for anything that grows in proportion to its size.
+
+<Exercise id="savings-continuous" params={{ p0: { list: [5000, 2000, 8000, 10000], value: 5000 }, pct: { list: [4, 3, 5, 6], value: 4 }, yrs: { list: [10, 5, 15, 20], value: 10 } }} answer="p0*e^(pct*yrs/100)" tol={0.0005} difficulty="medium"
+	mistakes={[{ answer: 'p0*e^(pct*yrs)', why: 'Write the rate as a decimal: ${pct}\\%$ is ${pct/100}$.' }]}>
+
+<P e="p0" /> at <P e="pct" />% a year for <P e="yrs" /> years, compounded continuously. How much is in the account? Round to the nearest cent.
+
+<Hint>
+
+<M t={'rt = {pct*yrs/100}'} />; type `e` for Euler's number, as in `e^2`.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{p0}\,e^{{pct*yrs/100}} \approx {p0*e^(pct*yrs/100)}`} digits={2} />. Just <P e="p0*(e^(pct*yrs/100) - (1 + pct/1200)^(12*yrs))" digits={2} /> more than with monthly compounding.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="The RC time constant">
+
+A capacitor discharging through a resistor follows $`V(t) = V_0 e^{-t/RC}`$. After one time constant $`RC`$, about 37% ($`e^{-1}`$) of the voltage is left; after five, under 1%. That's why engineers treat a circuit as settled after "5 RC".
+
+</Callout>
+
+<Exercise id="coffee-cooling" params={{ room: { min: 16, max: 24, value: 20 }, t0: { list: [90, 80, 100], value: 90 }, k: { list: [0.05, 0.04, 0.06, 0.08], value: 0.05 }, m: { list: [10, 5, 15, 20], value: 10 } }} answer="room + (t0 - room)*e^(-k*m)" tol={0.001} unit="°C" difficulty="medium"
+	mistakes={[{ answer: '(t0 - room)*e^(-k*m)', why: 'That is only the excess over room temperature. Add the room temperature back on.' }]}>
+
+A cast-iron pan comes off the hob at <P e="t0" /> °C into a <P e="room" /> °C kitchen. After $`t`$ minutes it's at <M t={'T(t) = {room} + {t0 - room}e^{-{k}t}'} /> (Newton's law of cooling). What is its temperature after <P e="m" /> minutes?
+
+<Hint>
+
+<M t={String.raw`e^{-{k*m}} \approx {e^(-k*m)}`} digits={4} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T({m}) = {room} + {t0 - room}e^{-{k*m}} \approx {room} + {t0 - room} \cdot {e^(-k*m)}`} digits={5} display />
+
+That is about <P e="room + (t0 - room)*e^(-k*m)" digits={2} /> °C.
+
+</Solution>
+
+</Exercise>
+
+## Exponentials beat polynomials
+
+$`2^x`$ or $`x^{10}`$? At $`x = 10`$ it's 1024 against ten billion. But $`x^{10}`$ multiplies by less each step (from 50 to 51, only about 1.22), while $`2^x`$ always doubles. From $`x = 59`$ on, $`2^x`$ is ahead for good.
+
+<Callout type="key">
+
+Any $`b^x`$ with $`b > 1`$ eventually outgrows every polynomial, whatever its degree. Any exponential decay eventually shrinks faster than any $`1/x^n`$.
+
+</Callout>
+
+<Exercise id="paper-fold" answer={42} unit="folds" difficulty="medium">
+
+In [Exponents and roots](/learn/foundations/exponents-and-roots) you worked out how thick a folded sheet of paper gets. Now run it backwards. The sheet is 0.1 mm thick and each fold doubles the thickness. Ignoring the fact that you can't really fold it more than about seven times, after how many folds would the stack first be thicker than the 384 400 km from the Earth to the Moon?
+
+<Hint>
+
+Convert to millimetres: you need $`0.1 \cdot 2^n > 3.844 \times 10^{11}`$. Use $`2^{10} \approx 1000`$.
+
+</Hint>
+
+<Solution>
+
+You need $`2^n > 3.844 \times 10^{12}`$. Since $`2^{40} \approx 1.1 \times 10^{12}`$, try a few more doublings:
+
+```math
+0.1 \cdot 2^{41} \text{ mm} \approx 219\,900 \text{ km}, \qquad 0.1 \cdot 2^{42} \text{ mm} \approx 439\,800 \text{ km}.
+```
+
+So 42 folds. A tenth of a millimetre reaches the Moon in fewer steps than there are weeks in a year.
+
+</Solution>
+
+</Exercise>
+
+## Solving by matching bases
+
+If both sides are powers of the same base, set the exponents equal. That works because $`b^x`$ is one-to-one (see [inverse functions](/learn/foundations/composition-and-inverse-functions)).
+
+<Callout type="example" title="Matching bases">
+
+$`2^{x + 1} = 32 = 2^5`$, so $`x = 4`$.
+
+$`8^x = 4`$: $`2^{3x} = 2^2`$, so $`x = \frac23`$.
+
+</Callout>
+
+For $`2^x = 10`$ there's no common base, and you need logarithms.
+
+<Exercise id="match-bases" params={{ p: { list: [3, 2], value: 3 }, m: { min: 2, max: 3, value: 2 }, n: { min: 3, max: 5, value: 3 } }} where="mod(n, m) != 0" answer="n/m" difficulty="medium"
+	mistakes={[{ answer: 'm/n', why: 'Upside down: from ${m}x = {n}$, divide by ${m}$.' }]}>
+
+Solve <M t={'{p^m}^x = {p^n}'} />.
+
+<Hint>
+
+Both are powers of <P e="p" />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{p}^{{m}x} = {p}^{n}'} />, so <M t={String.raw`x = \frac{{n}}{{m}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`a \cdot b^x`$ multiplies by $`b`$ every step. A rate of $`r`$ per period means $`b = 1 + r`$, and percentages compound, they don't add.
+
+Halving every $`h`$: $`N_0 \left(\frac12\right)^{t/h}`$. Interest: $`P\left(1 + \frac{r}{n}\right)^{nt}`$, which becomes $`Pe^{rt}`$ as $`n`$ grows.
+
+$`e \approx 2.71828`$, and $`e^x`$ is the curve whose slope equals its height.
+
+To solve for the exponent, "how long until it doubles?", you need [logarithms](/learn/foundations/logarithms).

@@ -1,0 +1,503 @@
+---
+title: Powers and Roots of Complex Numbers
+description: De Moivre, n-th roots, roots of unity, and logarithms of negative numbers.
+keywords: [De Moivre, powers, nth roots, roots of unity, complex exponential, complex logarithm, principal value, i^i, three-phase, twiddle factor]
+minutes: 40
+section: Complex numbers
+prerequisites: [complex-transforms/polar-form-and-eulers-formula, complex-transforms/complex-numbers]
+warmup: ['complex-transforms/polar-form-and-eulers-formula#exp-to-rect', 'complex-transforms/polar-form-and-eulers-formula#polar-product', 'complex-transforms/polar-form-and-eulers-formula#arg-q3']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import PowerSpiral from '#lib/demos/complex-transforms/PowerSpiral.svelte';
+	import RootsOfUnity from '#lib/demos/complex-transforms/RootsOfUnity.svelte';
+	import ThreePhasePhasors from '#lib/demos/complex-transforms/ThreePhasePhasors.svelte';
+</script>
+
+High-voltage lines usually run in sets of three wires. That's *three-phase power*: three sinusoidal voltages, each $`120^\circ`$ behind the last. At every instant they add up to exactly zero, so a balanced load needs no return current.
+
+Why zero? Because the three phases are the three cube roots of 1, and roots of unity always sum to zero. This lesson uses exponential form to get powers, roots and logarithms with almost no effort.
+
+## Powers: De Moivre's theorem
+
+In exponential form, $`\left(re^{i\theta}\right)^n = r^n e^{in\theta}`$: raise the length to the $`n`$th power, multiply the angle by $`n`$. Written with cosines and sines it has a name:
+
+<Callout type="theorem" title="De Moivre's theorem">
+
+For every integer $`n`$,
+
+```math
+\big(r(\cos\theta + i\sin\theta)\big)^n = r^n\big(\cos n\theta + i\sin n\theta\big).
+```
+
+</Callout>
+
+Each extra factor of $`z`$ rotates and scales once more, so $`1, z, z^2, \ldots`$ lie on a spiral. Set $`\lvert z\rvert`$ just under 1, then just over, then exactly 1.
+
+<PowerSpiral />
+
+<Callout type="engineering" title="Why this matters for digital filters">
+
+A digital filter's response to a click is often a sequence $`z^0, z^1, z^2, \ldots`$ for some complex $`z`$, a *pole* of the filter. If $`\lvert z\rvert < 1`$ it dies away and the filter is stable. If $`\lvert z\rvert > 1`$ it grows and the speaker squeals. You'll meet this spiral again in [the z-transform lesson](/learn/complex-transforms/z-transform-and-discrete-systems).
+
+</Callout>
+
+<Exercise id="reverb-pole-decay" params={{ m: { list: [0.8, 0.85, 0.9, 0.92, 0.95, 0.97], value: 0.9 } }} answer="m^12" difficulty="medium"
+	mistakes={[{ answer: '-m^12', why: 'Twelve steps of $\\pi/6$ make $2\\pi$, a full turn, not a half turn.' }]}>
+
+A digital reverb contains a filter with a pole at <M t={String.raw`p = {m}\,e^{i\pi/6}`} />. Its response to a click, $`n`$ samples later, involves $`p^n`$. Compute $`p^{12}`$ (it's real).
+
+<Hint>
+
+Raise the modulus to the 12th power and multiply the angle by 12.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`p^{12} = {m}^{12}\, e^{i\,12\pi/6} = {m}^{12}\, e^{2\pi i} = {m}^{12} \approx {m^12}`} digits={3} />.
+
+After 12 samples the echo has gone once round the circle and shrunk to <P e="100*m^12" digits={0} /> % of its size: $`\lvert p\rvert < 1`$, so the reverb fades instead of howling.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="example" title="A large power, computed in one line">
+
+Compute $`(1 + i)^{10}`$.
+
+Don't expand ten brackets. Write $`1 + i = \sqrt 2\, e^{i\pi/4}`$:
+
+```math
+(1 + i)^{10} = (\sqrt2)^{10} e^{i\,10\pi/4} = 32\, e^{i\,5\pi/2} = 32\, e^{i\pi/2} = 32i,
+```
+
+since $`e^{i\,5\pi/2} = e^{i(2\pi + \pi/2)}`$ and a full turn changes nothing.
+
+</Callout>
+
+<Exercise id="power-1" params={{ k: { list: [4, 8, 12, 16], value: 8 } }} answer="2^(k/2)*cos(k*pi/4)" difficulty="easy"
+	mistakes={[{ answer: '2^k*cos(k*pi/4)', why: 'The modulus of $1 + i$ is $\\sqrt2$, not 2.' }]}>
+
+Compute <M t={String.raw`(1 + i)^{{k}}`} />.
+
+<Hint>
+
+$`1 + i = \sqrt2\,e^{i\pi/4}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(1 + i)^{{k}} = (\sqrt2)^{{k}} e^{i\,{k}\pi/4} = {2^(k/2)}\,e^{{k/4}\pi i} = {2^(k/2)*cos(k*pi/4)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="power-3" params={{ k: { list: [3, 6, 9, 12], value: 6 } }} answer="2^k*cos(k*pi/3)" difficulty="medium"
+	mistakes={[{ answer: '4^k*cos(k*pi/3)', why: 'The modulus is $\\sqrt{1 + 3}$: take the square root.' }]}>
+
+Compute <M t={String.raw`(1 - \sqrt3\, i)^{{k}}`} />.
+
+<Hint>
+
+Find its modulus and argument first; it's in the fourth quadrant.
+
+</Hint>
+
+<Solution>
+
+$`\lvert 1 - \sqrt3 i\rvert = 2`$ and $`\arg = -\frac{\pi}{3}`$, so
+
+<M t={String.raw`(1 - \sqrt3 i)^{{k}} = 2^{{k}} e^{-{k}i\pi/3} = {2^k}\, e^{-{k/3}\pi i} = {2^k*cos(k*pi/3)}.`} display />
+
+</Solution>
+
+</Exercise>
+
+### Trig identities for free
+
+With $`n = 2`$, $`(\cos\theta + i\sin\theta)^2 = \cos^2\theta - \sin^2\theta + 2i\sin\theta\cos\theta`$. Match it with $`\cos 2\theta + i\sin 2\theta`$:
+
+```math
+\cos 2\theta = \cos^2\theta - \sin^2\theta, \qquad \sin 2\theta = 2\sin\theta\cos\theta.
+```
+
+<Exercise id="triple-angle" answer="4c^3 - 3c" vars={['c']} difficulty="hard"
+	mistakes={[{ answer: '-2c^3 + 3c', why: 'Check $s^2$: from $c^2 + s^2 = 1$ it is $1 - c^2$, and the bracket needs expanding carefully.' }]}>
+
+Use De Moivre with $`n = 3`$ to express $`\cos 3\theta`$ as a polynomial in $`c = \cos\theta`$.
+
+<Steps>
+<Step answer="c^3 - 3*c*s^2" vars={['c', 's']}>With $`s = \sin\theta`$, what is the real part of $`(c + is)^3`$, in terms of $`c`$ and $`s`$?</Step>
+<Step answer="1 - c^2" vars={['c']} domain={[-0.9, 0.9]}>Write $`s^2`$ in terms of $`c`$.</Step>
+</Steps>
+
+<Hint>
+
+Expand $`(c + is)^3`$ with $`s = \sin\theta`$ and take the real part.
+
+</Hint>
+
+<Hint>
+
+The real part is $`c^3 - 3cs^2`$; replace $`s^2`$ by $`1 - c^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+(c + is)^3 = c^3 + 3c^2(is) + 3c(is)^2 + (is)^3 = (c^3 - 3cs^2) + i(3c^2 s - s^3).
+```
+
+So
+
+```math
+\cos 3\theta = c^3 - 3c(1 - c^2) = 4c^3 - 3c.
+```
+
+</Solution>
+
+</Exercise>
+
+## Roots
+
+Now go backwards: find every $`z`$ with $`z^n = w`$. Write $`w = Re^{i\varphi}`$ and try $`z = re^{i\theta}`$:
+
+```math
+r^n e^{in\theta} = R e^{i\varphi}.
+```
+
+The lengths force $`r = R^{1/n}`$. The angles only have to agree up to whole turns, $`n\theta = \varphi + 2\pi k`$, and that slack is what produces $`n`$ answers.
+
+<Callout type="theorem" title="The n-th roots of a complex number">
+
+A non-zero complex number $`w = Re^{i\varphi}`$ has exactly $`n`$ distinct $`n`$th roots:
+
+```math
+z_k = R^{1/n}\, e^{\,i(\varphi + 2\pi k)/n}, \qquad k = 0, 1, \ldots, n - 1.
+```
+
+They lie on the circle of radius $`R^{1/n}`$, $`\frac{2\pi}{n}`$ apart: the corners of a regular $`n`$-gon.
+
+</Callout>
+
+At $`k = n`$ you're back at $`k = 0`$, so that's all of them. Change $`\arg w`$ below and notice the polygon turns by only $`\frac{1}{n}`$ as much.
+
+<RootsOfUnity />
+
+<Callout type="example" title="The cube roots of −8">
+
+Solve $`z^3 = -8`$. Here $`-8 = 8e^{i\pi}`$, so $`R^{1/3} = 2`$ and
+
+```math
+z_k = 2e^{\,i(\pi + 2\pi k)/3}: \qquad z_0 = 2e^{i\pi/3} = 1 + \sqrt3\, i, \quad z_1 = 2e^{i\pi} = -2, \quad z_2 = 2e^{i5\pi/3} = 1 - \sqrt 3\, i.
+```
+
+Your calculator finds $`-2`$. The other two are a conjugate pair, as they must be for a real polynomial.
+
+</Callout>
+
+<FadedExample title="The first cube root of 8i">
+<Line>Write $`8i = 8e^{i\pi/2}`$.</Line>
+<Line answer={2} prompt="modulus of each cube root =">Each root has modulus $`8^{1/3} = 2`$.</Line>
+<Line answer="pi/6" prompt="argument of z₀ (radians) =">The first root has angle $`\frac{\pi/2}{3} = \frac{\pi}{6}`$.</Line>
+<Line>So $`z_0 = 2e^{i\pi/6} = \sqrt3 + i`$, and the other two are $`120^\circ`$ and $`240^\circ`$ further round.</Line>
+</FadedExample>
+
+<Exercise id="cube-root-minus-8" params={{ a: { list: [3, 4, 5, 6, 10], value: 3 } }} answer={['a/2', 'a*sqrt(3)/2']} difficulty="medium"
+	mistakes={[{ answer: ['-a', '0'], why: 'That is the real cube root, on the negative real axis. The question wants the one in the first quadrant.' }]}>
+
+Which cube root of <M t={'-{a^3}'} /> lies in the first quadrant? Type `re, im` (exact forms like `sqrt(3)` are fine).
+
+<Hint>
+
+The roots have modulus <P e="a" /> and arguments $`\frac{\pi + 2\pi k}{3}`$; only $`k = 0`$ is in the first quadrant.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`z_0 = {a}\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right) = {a/2} + {a/2}\sqrt 3\, i`} />. Check: cubing multiplies the angle by 3, giving <M t={String.raw`{a^3}e^{i\pi} = -{a^3}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fourth-roots" params={{ a: { list: [2, 3, 4, 5], value: 2 } }} answer={['a*sqrt(2)/2', 'a*sqrt(2)/2']} difficulty="medium"
+	mistakes={[{ answer: ['a', '0'], why: 'That root solves $z^4 = +{a^4}$. A negative number has argument $\\pi$, not 0.' }]}>
+
+Solve <M t={'z^4 = -{a^4}'} />. Give the root in the first quadrant (type `re, im`; exact forms like `sqrt(2)` are fine).
+
+<Hint>
+
+<M t={String.raw`-{a^4} = {a^4}e^{i\pi}`} />, so each root has modulus <P e="a" />, and the first has angle $`\pi/4`$.
+
+</Hint>
+
+<Solution>
+
+The roots are <M t={String.raw`{a}e^{i(\pi + 2\pi k)/4}`} />, at $`45^\circ, 135^\circ, 225^\circ, 315^\circ`$. The first-quadrant one is
+
+<M t={String.raw`{a}e^{i\pi/4} = {a}\left(\tfrac{\sqrt2}{2} + \tfrac{\sqrt2}{2}i\right) \approx {a*sqrt(2)/2} + {a*sqrt(2)/2}\, i.`} digits={3} display />
+
+All four form a square. The two on the left are the poles of a second-order Butterworth low-pass filter with cutoff <P e="a" /> rad/s, a standard design in audio crossovers.
+
+</Solution>
+
+</Exercise>
+
+## Roots of unity
+
+<Callout type="definition" title="Roots of unity">
+
+The $`n`$th **roots of unity** are the $`n`$ solutions of $`z^n = 1`$:
+
+```math
+1,\ \omega,\ \omega^2,\ \ldots,\ \omega^{n-1}, \qquad \text{where } \omega = e^{2\pi i/n}.
+```
+
+They are the corners of a regular $`n`$-gon in the unit circle, with one corner at 1.
+
+</Callout>
+
+Two facts make them worth knowing. They're all powers of one number $`\omega`$, so each step is a rotation by $`\frac{2\pi}{n}`$. And for $`n \ge 2`$ they sum to zero:
+
+```math
+1 + \omega + \omega^2 + \cdots + \omega^{n-1} = \frac{\omega^n - 1}{\omega - 1} = \frac{1 - 1}{\omega - 1} = 0,
+```
+
+by the geometric series, fine because $`\omega \ne 1`$. Think of $`n`$ equal ropes pulling symmetrically: nothing moves.
+
+<Callout type="engineering" title="Three-phase power and the FFT">
+
+The three phase voltages $`V\cos(\omega t)`$, $`V\cos(\omega t - 120^\circ)`$, $`V\cos(\omega t - 240^\circ)`$ are the real parts of $`Ve^{i\omega t}`$ times $`1,\ e^{-2\pi i/3},\ e^{-4\pi i/3}`$. (Here $`\omega`$ is the angular frequency, not a root of unity.) Those three factors are the cube roots of unity, so they sum to zero, and so do the voltages, at every instant.
+
+<ThreePhasePhasors />
+
+The same numbers drive the FFT. The DFT of $`N`$ samples multiplies them by powers of $`e^{-2\pi i/N}`$, and the FFT uses their symmetry to cut the work from about $`N^2`$ to $`N\log_2 N`$ ([the DFT and FFT](/learn/complex-transforms/discrete-fourier-transform-and-fft)).
+
+</Callout>
+
+<Exercise id="eighth-root-angle" params={{ N: { list: [4, 5, 6, 8, 10, 12, 16], value: 8 } }} answer="360/N" unit="°" difficulty="easy">
+
+An <P e="N" />-point FFT multiplies samples by the <P e="N" />th roots of unity. What is the angle between two neighbouring <P e="N" />th roots of unity?
+
+<Hint>
+
+Share a full turn among <P e="N" /> points.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{360^\circ}{{N}} = {360/N}^\circ`} />. So every multiplication in that FFT is a rotation by a multiple of <P e="360/N" />°.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="product-fourth-roots" answer={-1} difficulty="medium"
+	mistakes={[{ answer: 0, why: 'Zero is their sum. The question asks for the product.' }, { answer: 1, why: 'Check the signs: $i \\cdot (-i)$ is $+1$, and one factor $-1$ is left.' }]}>
+
+Compute the product of all four 4th roots of unity.
+
+<Hint>
+
+They are $`1, i, -1, -i`$.
+
+</Hint>
+
+<Solution>
+
+$`1 \cdot i \cdot (-1) \cdot (-i) = i^2 = -1`$.
+
+In general the product is $`(-1)^{n+1}`$, from the constant term of $`z^n - 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="three-phase-blown-fuse" params={{ I: { list: [5, 8, 10, 12, 16, 20, 25, 32], value: 10 } }} answer="I" unit="A" difficulty="medium"
+	mistakes={[{ answer: '0', why: 'Without the first phase, the other two no longer cancel.' }, { answer: '2*I', why: 'The two remaining currents are $120^\\circ$ apart, so they partly cancel. Add them as arrows.' }]}>
+
+In a balanced three-phase supply the phase currents are <M t={String.raw`{I}\angle 0^\circ`} />, <M t={String.raw`{I}\angle{-120^\circ}`} /> and <M t={String.raw`{I}\angle{-240^\circ}`} /> amps, and the neutral wire carries their sum, which is zero. A fuse blows on the first phase, so its current drops to 0. What is the size of the current in the neutral wire now, in amps?
+
+<Hint>
+
+The three currents sum to zero, so the remaining two sum to minus the missing one.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{I}\angle{-120^\circ} + {I}\angle{-240^\circ} = -{I}\angle 0^\circ = -{I}`} />, so the neutral now carries <P e="I" /> A.
+
+Check in rectangular form: <M t={String.raw`(-{I/2} - {I*sqrt(3)/2}i) + (-{I/2} + {I*sqrt(3)/2}i) = -{I}`} digits={2} />. A neutral sized for "zero" current suddenly carries a full phase current.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="roots-sum-zero" difficulty="hard">
+
+Let $`\omega = e^{2\pi i/n}`$ with $`n \ge 2`$, and let $`S = 1 + \omega + \cdots + \omega^{n-1}`$. Without the geometric series formula, give a **geometric** argument that $`S = 0`$.
+
+<Hint>
+
+What does multiplying every root by $`\omega`$ do to the set, and so to $`S`$?
+
+</Hint>
+
+<Solution>
+
+Multiplying by $`\omega`$ rotates the $`n`$-gon by $`\frac{2\pi}{n}`$ onto itself ($`\omega \cdot \omega^{n-1} = 1`$), so the roots are only reshuffled and $`\omega S = S`$.
+
+Then $`(\omega - 1)S = 0`$, and $`\omega \ne 1`$, so $`S = 0`$. The only vector unchanged by a non-trivial rotation is zero.
+
+</Solution>
+
+</Exercise>
+
+## The complex exponential
+
+For a general exponent $`z = x + iy`$, the law of exponents decides what $`e^z`$ has to be:
+
+<Callout type="definition" title="Complex exponential">
+
+```math
+e^{x + iy} = e^x e^{iy} = e^x(\cos y + i\sin y).
+```
+
+So $`\lvert e^z\rvert = e^{\operatorname{Re} z}`$ and $`\arg e^z = \operatorname{Im} z`$.
+
+</Callout>
+
+Two differences from the real exponential. It's periodic, $`e^{z + 2\pi i} = e^z`$, because climbing the imaginary axis just goes round the circle. And it's never zero but happily negative: $`e^{i\pi} = -1`$.
+
+Real part of the exponent: size. Imaginary part: angle. The Laplace variable $`s = \sigma + i\omega`$ works exactly this way in $`e^{st}`$.
+
+<Exercise id="complex-exp" params={{ a: { list: [2, 3, 4, -1, -2], value: 2 } }} answer={['0', 'e^a']} difficulty="easy"
+	mistakes={[{ answer: ['0', '1'], why: 'You dropped the size factor: the real part of the exponent scales the result.' }, { answer: ['e^a', '0'], why: 'An angle of $\\pi/2$ points along the imaginary axis, not the real one.' }]}>
+
+Compute <M t={String.raw`e^{{a} + i\pi/2}`} />. Type `re, im` (you can type `e^2`).
+
+<Hint>
+
+Split it as <M t={String.raw`e^{{a}} \cdot e^{i\pi/2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`e^{{a}}\left(\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}\right) = e^{{a}} \cdot i`} />: real part $`0`$, imaginary part <M t={String.raw`e^{{a}} \approx {e^a}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## The complex logarithm
+
+$`\log w = z`$ should mean $`e^z = w`$. With $`w = Re^{i\varphi}`$ and $`z = x + iy`$, that forces $`e^x = R`$ and $`y = \varphi + 2\pi k`$.
+
+<Callout type="definition" title="Complex logarithm">
+
+For $`w \ne 0`$,
+
+```math
+\log w = \ln|w| + i\arg w,
+```
+
+with infinitely many values, one per choice of argument, differing by multiples of $`2\pi i`$. The **principal value** uses the principal argument:
+
+```math
+\operatorname{Log} w = \ln|w| + i\operatorname{Arg} w, \qquad \operatorname{Arg} w \in (-\pi, \pi].
+```
+
+</Callout>
+
+So negative numbers have logarithms after all: $`\operatorname{Log}(-1) = i\pi`$, Euler's identity read backwards.
+
+Complex powers follow: $`z^w = e^{w\log z}`$, with the principal value from $`\operatorname{Log}`$. Strangely, $`i^i`$ comes out real.
+
+<Callout type="warning" title="Familiar rules can break">
+
+$`\sqrt{a}\sqrt{b} = \sqrt{ab}`$ and $`\log(ab) = \log a + \log b`$ can fail for principal values. $`\sqrt{-1}\cdot\sqrt{-1} = -1`$, but $`\sqrt{(-1)(-1)} = 1`$. When in doubt, go back to exponential form and track the angles.
+
+</Callout>
+
+<Exercise id="log-1-plus-i" answer={[0.34657359027997264, 0.7853981633974483]} difficulty="medium"
+	mistakes={[{ answer: ['ln(2)', 'pi/4'], why: 'The real part is the log of the modulus, and $|1 + i|$ is not 2.' }, { answer: ['sqrt(2)', 'pi/4'], why: 'The real part is the natural log of the modulus, not the modulus itself.' }]}>
+
+Find the principal logarithm $`\operatorname{Log}(1 + i)`$. Type `re, im` (exact forms such as `ln(sqrt(2)), pi/4` are fine).
+
+<Hint>
+
+You need $`\ln\lvert 1 + i\rvert`$ and $`\operatorname{Arg}(1 + i)`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\operatorname{Log}(1 + i) = \ln\sqrt2 + i\frac{\pi}{4} = \tfrac12\ln 2 + i\tfrac{\pi}{4} \approx 0.3466 + 0.7854i.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solve-exp" params={{ a: { list: [2, 3, 5, 7, 10], value: 2 } }} answer={['ln(a)', 'pi']} difficulty="medium"
+	mistakes={[{ answer: ['ln(a)', '0'], why: 'That solves $e^z = +{a}$. Which way does a negative number point?' }, { answer: ['-ln(a)', 'pi'], why: 'The minus sign goes into the angle, not the real part: $e^x$ is the modulus.' }]}>
+
+Solve <M t={'e^z = -{a}'} />. There are infinitely many solutions; give the one with imaginary part in $`(-\pi, \pi]`$. Type `re, im`.
+
+<Hint>
+
+Write <M t={String.raw`-{a} = {a}e^{i\pi}`} /> and compare with $`e^{x}e^{iy}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'e^x = {a}'} /> and $`y = \pi + 2\pi k`$, so the principal solution is <M t={String.raw`z = \ln {a} + i\pi \approx {log(a)} + 3.142i`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="i-to-the-i" answer="e^(-pi/2)" difficulty="hard"
+	mistakes={[{ answer: 'e^(pi/2)', why: 'Check the sign: $i \\cdot i = -1$.' }]}>
+
+Compute the principal value of $`i^i`$. (It's real.)
+
+<Hint>
+
+$`i^i = e^{i\operatorname{Log} i}`$, and $`\operatorname{Log} i = i\frac{\pi}{2}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+i^i = e^{i \operatorname{Log} i} = e^{i \cdot i\pi/2} = e^{-\pi/2} \approx 0.2079.
+```
+
+Other branches give $`e^{-\pi/2 - 2\pi k}`$, all real too.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`(re^{i\theta})^n = r^n e^{in\theta}`$. Powers spiral in if $`\lvert z\rvert < 1`$, out if $`\lvert z\rvert > 1`$.
+- $`z^n = w`$ has $`n`$ roots on a regular $`n`$-gon. Roots of unity sum to zero.
+- $`e^{x + iy} = e^x(\cos y + i\sin y)`$: real part for size, imaginary part for angle.
+- $`\log w = \ln\lvert w\rvert + i\arg w`$ has many values; $`\operatorname{Log}`$ picks one.
+
+Next, [phasors and AC circuits](/learn/complex-transforms/phasors-and-ac-circuits): a sinusoid becomes one complex number, and circuit equations become algebra.

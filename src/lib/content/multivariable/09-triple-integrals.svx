@@ -1,0 +1,439 @@
+---
+title: Triple Integrals
+description: Adding things up through solids, in the coordinates that fit the shape.
+keywords: [triple integral, volume, mass, density, centre of mass, moment of inertia, cylindrical coordinates, spherical coordinates, dV, Jacobian, rho phi theta, ice cream cone]
+minutes: 45
+section: Multiple integrals
+prerequisites: [multivariable/double-integrals, multivariable/polar-coordinates-in-integrals]
+warmup: ['multivariable/double-integrals#separable', 'multivariable/double-integrals#iterated-basic', 'multivariable/polar-coordinates-in-integrals#disc-r2']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import CoordinateSurfaces from '#lib/demos/multivariable/CoordinateSurfaces.svelte';
+	import Tetrahedron from '#lib/demos/multivariable/Tetrahedron.svelte';
+	import SphericalCoordinates from '#lib/demos/multivariable/SphericalCoordinates.svelte';
+	import IceCreamCone from '#lib/demos/multivariable/IceCreamCone.svelte';
+</script>
+
+The Earth isn't uniform: its iron core is far denser than the rock of the crust. To get its mass from a density model, you add density times volume over every tiny chunk of planet. That's a *triple integral*.
+
+Everything from [double integrals](/learn/multivariable/double-integrals) carries over. What's new is describing solids with limits, and picking coordinates that fit: boxes, cylinders, or balls.
+
+## Triple integrals over boxes
+
+Chop a box $`B = [a, b]\times[c, d]\times[r, s]`$ into little boxes of volume $`\Delta V = \Delta x\,\Delta y\,\Delta z`$, multiply each by $`f`$ at a sample point, add, and shrink. The limit is $`\iiint_B f(x, y, z)\,dV`$.
+
+There's no "volume under a graph" picture any more (that needs four dimensions). Think "total amount": with $`f`$ a density you get mass, with $`f = 1`$ volume.
+
+<Callout type="theorem" title="Fubini's theorem for boxes">
+
+If $`f`$ is continuous on $`B = [a, b]\times[c, d]\times[r, s]`$, then
+
+```math
+\iiint_B f\,dV = \int_r^s\!\!\int_c^d\!\!\int_a^b f(x, y, z)\,dx\,dy\,dz,
+```
+
+and the integrals may be done in any of the six possible orders.
+
+</Callout>
+
+<Callout type="example" title="A box">
+
+$`\iiint_B xyz^2\,dV`$ over $`[0, 1]\times[-1, 2]\times[0, 3]`$. A product, so it splits:
+
+```math
+\int_0^1 x\,dx\cdot\int_{-1}^2 y\,dy\cdot\int_0^3 z^2\,dz = \frac12\cdot\frac32\cdot 9 = \frac{27}{4}.
+```
+
+</Callout>
+
+<FadedExample title="∭ xyz dV over [0, 2] × [0, 1] × [0, 3]">
+<Line answer="2" prompt="∫₀² x dx =">$`\int_0^2 x\,dx = 2`$.</Line>
+<Line>$`\int_0^1 y\,dy = \tfrac12`$.</Line>
+<Line answer="9/2" prompt="∫₀³ z dz =">$`\int_0^3 z\,dz = \tfrac92`$.</Line>
+<Line>Product: $`2\cdot\tfrac12\cdot\tfrac92 = \tfrac92`$.</Line>
+</FadedExample>
+
+<Exercise id="box-sum" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 1 }, c: { min: 1, max: 3, value: 1 } }} answer="a*b*c*(a + b + c)/2" difficulty="easy"
+	mistakes={[{ answer: 'a*b*c*(a + b + c)', why: 'Integrating $x$ gives $\\tfrac12 x^2$. Check the halves.' }]}>
+
+Evaluate $`\iiint_B (x + y + z)\,dV`$ over the box <M t={String.raw`B = [0, {a}]\times[0, {b}]\times[0, {c}]`} />.
+
+<Hint>
+
+Split it into three integrals.
+
+</Hint>
+
+<Solution>
+
+The $`x`$ piece is <M t={String.raw`\tfrac{{a^2}}{2}\cdot{b*c}`} />, and likewise for $`y`$ and $`z`$. Total <M t={'{a*b*c*(a + b + c)/2}'} />: volume <P e="a*b*c" /> times average value <P e="(a + b + c)/2" />.
+
+</Solution>
+
+</Exercise>
+
+## General solid regions
+
+Most solids sit between two surfaces over a region of the plane:
+
+```math
+E = \{(x, y, z) : (x, y) \in D,\ u_1(x, y) \le z \le u_2(x, y)\},
+\qquad
+\iiint_E f\,dV = \iint_D\left[\int_{u_1(x,y)}^{u_2(x,y)} f(x, y, z)\,dz\right]dA.
+```
+
+Push a vertical line through the solid. It enters through the bottom surface $`u_1`$ and leaves through the top $`u_2`$. $`D`$ is the solid's shadow on the floor, handled like any double integral.
+
+<Callout type="example" title="A tetrahedron">
+
+$`E`$ is the first-octant solid under $`x + y + z = 1`$. A vertical line runs from $`z = 0`$ to $`z = 1 - x - y`$, over the triangle $`x + y \le 1`$:
+
+<Tetrahedron a={1} b={1} c={1} plane="x + y + z = 1" stab top="z = 1 − x − y" />
+
+```math
+V = \int_0^1\!\!\int_0^{1-x}\!\!\int_0^{1-x-y} dz\,dy\,dx = \int_0^1\!\!\int_0^{1-x}(1 - x - y)\,dy\,dx = \int_0^1\tfrac12(1 - x)^2\,dx = \frac16.
+```
+
+With integrand $`z`$, the inner integral is $`\tfrac12(1 - x - y)^2`$, and
+
+```math
+\int_0^1\!\!\int_0^{1-x}\tfrac12(1 - x - y)^2\,dy\,dx = \int_0^1\tfrac16(1 - x)^3\,dx = \frac1{24}.
+```
+
+So the centroid has $`\bar z = \frac{1/24}{1/6} = \frac14`$, a quarter of the way up, as for any tetrahedron or cone.
+
+</Callout>
+
+<Exercise id="tetra-x" answer="1/24" difficulty="medium"
+	mistakes={[{ answer: '1/6', why: 'That is the volume, $\\iiint 1\\,dV$. The integrand here is $x$.' }]}>
+
+Same tetrahedron. Evaluate $`\iiint_E x\,dV`$.
+
+<Hint>
+
+Swapping $`x`$ and $`z`$ doesn't change the tetrahedron.
+
+</Hint>
+
+<Solution>
+
+By symmetry it equals $`\iiint z\,dV = \frac1{24}`$. Directly: $`\int_0^1\tfrac12x(1 - x)^2\,dx = \tfrac12\left(\tfrac12 - \tfrac23 + \tfrac14\right) = \tfrac1{24}`$.
+
+</Solution>
+
+</Exercise>
+
+## Cylindrical coordinates
+
+*Cylindrical coordinates* are polar coordinates with $`z`$ tacked on:
+
+```math
+x = r\cos\theta, \qquad y = r\sin\theta, \qquad z = z.
+```
+
+A small cylindrical box is a polar rectangle of area $`r\,dr\,d\theta`$ with height $`dz`$:
+
+```math
+dV = r\,dz\,dr\,d\theta.
+```
+
+Use them for anything with an axis: pipes, tanks, cones, paraboloids. In the demo, the surfaces through a point are a cylinder ($`r`$ fixed), a half-plane ($`\theta`$ fixed) and a horizontal plane ($`z`$ fixed).
+
+<CoordinateSurfaces />
+
+<Callout type="example" title="Mass of a cylinder with varying density">
+
+A solid cylinder of radius 1 and height 2 has density $`\rho = 3 - r`$ (kg/m³, lengths in metres):
+
+```math
+M = \int_0^{2\pi}\!\!\int_0^1\!\!\int_0^2 (3 - r)\,r\,dz\,dr\,d\theta = 2\pi\cdot2\cdot\int_0^1(3r - r^2)\,dr = 4\pi\left(\tfrac32 - \tfrac13\right) = \frac{14\pi}{3} \approx 14.7 \text{ kg}.
+```
+
+</Callout>
+
+<Exercise id="cyl-paraboloid" params={{ H: { list: [1, 4, 9], value: 4 } }} answer="pi*H^2/2" unit="L" difficulty="easy"
+	mistakes={[{ answer: '4*pi*H^(3/2)/3', why: 'You left out the $r$ in $dV = r\\,dz\\,dr\\,d\\theta$.' }]}>
+
+A fountain basin has the shape of the paraboloid $`z = x^2 + y^2`$, in decimetres, and is filled to the brim at <M t={'z = {H}'} />. How many litres of water does it hold? (One dm³ is one litre.)
+
+<Hint>
+
+<M t={String.raw`r^2 \le z \le {H}`} /> over the disc <M t={String.raw`r \le {sqrt(H)}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`V = \int_0^{2\pi}\!\!\int_0^{sqrt(H)}\!\!\int_{r^2}^{H} r\,dz\,dr\,d\theta = 2\pi\int_0^{sqrt(H)}({H} - r^2)\,r\,dr = 2\pi\Big[{H/2}r^2 - \tfrac14r^4\Big]_0^{sqrt(H)} = {H^2/2}\pi \approx {pi*H^2/2} \text{ L}.`} digits={1} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cyl-limits" difficulty="medium">
+
+$`E`$ lies inside the cylinder $`x^2 + y^2 = 4`$, above $`z = 0`$ and below the cone $`z = 4 - \sqrt{x^2 + y^2}`$. Which integral is $`\iiint_E f\,dV`$ in cylindrical coordinates?
+
+<Choice why="The limits are right, but $dV$ in cylindrical coordinates has an extra factor $r$.">$`\int_0^{2\pi}\int_0^2\int_0^{4 - r} f\,dz\,dr\,d\theta`$</Choice>
+<Choice correct>$`\int_0^{2\pi}\int_0^2\int_0^{4 - r} f\,r\,dz\,dr\,d\theta`$</Choice>
+<Choice why="The cylinder $x^2 + y^2 = 4$ has radius 2, not 4.">$`\int_0^{2\pi}\int_0^4\int_0^{4 - r} f\,r\,dz\,dr\,d\theta`$</Choice>
+<Choice why="That is the region above the cone. The solid lies below it, from $z = 0$ up.">$`\int_0^{2\pi}\int_0^2\int_{4 - r}^4 f\,r\,dz\,dr\,d\theta`$</Choice>
+
+<Hint>
+
+The cone is $`z = 4 - r`$, the cylinder $`r = 2`$, and don't forget $`dV`$.
+
+</Hint>
+
+<Solution>
+
+$`z`$ from 0 up to the cone, $`r`$ up to the cylinder, $`\theta`$ all the way round, and the $`r`$ in $`dV`$. The first option drops that $`r`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cyl-inertia" answer="pi*R^4*h/2" vars={['R', 'h']} difficulty="medium"
+	mistakes={[{ answer: '2*pi*R^3*h/3', why: 'You left out the $r$ in $dV = r\\,dz\\,dr\\,d\\theta$.' }]}>
+
+The moment of inertia about the $`z`$-axis (density 1) is $`I_z = \iiint_E (x^2 + y^2)\,dV`$. Compute it for the solid cylinder $`r \le R`$, $`0 \le z \le h`$.
+
+<Hint>
+
+The integrand times $`dV`$ is $`r^3\,dz\,dr\,d\theta`$.
+
+</Hint>
+
+<Solution>
+
+```math
+I_z = \int_0^{2\pi}\!\!\int_0^R\!\!\int_0^h r^3\,dz\,dr\,d\theta = 2\pi\cdot h\cdot\frac{R^4}{4} = \frac{\pi R^4 h}{2}.
+```
+
+With $`M = \pi R^2 h`$, that's the flywheel formula $`\tfrac12 MR^2`$.
+
+</Solution>
+
+</Exercise>
+
+## Spherical coordinates
+
+*Spherical coordinates* use a distance and two angles:
+
+- $`\rho \ge 0`$: the distance from the origin;
+- $`\varphi \in [0, \pi]`$: the angle down from the positive $`z`$-axis (0 at the north pole, $`\pi/2`$ at the equator, $`\pi`$ at the south pole);
+- $`\theta`$: the same angle as in cylindrical coordinates, measured around the $`z`$-axis.
+
+```math
+x = \rho\sin\varphi\cos\theta, \qquad y = \rho\sin\varphi\sin\theta, \qquad z = \rho\cos\varphi, \qquad \rho^2 = x^2 + y^2 + z^2.
+```
+
+<SphericalCoordinates />
+
+If you know latitude and longitude, you already know these: $`\theta`$ is longitude and $`\varphi`$ is 90° minus latitude. In the demo, the coordinate surfaces are spheres, cones and half-planes.
+
+### The volume element
+
+A small spherical box has sides $`d\rho`$ outward, $`\rho\,d\varphi`$ along a meridian, and $`\rho\sin\varphi\,d\theta`$ along a circle of latitude of radius $`\rho\sin\varphi`$. Multiply:
+
+<Callout type="key" title="Volume elements">
+
+| Coordinates | $`dV`$ |
+| --- | --- |
+| rectangular | $`dx\,dy\,dz`$ |
+| cylindrical | $`r\,dz\,dr\,d\theta`$ |
+| spherical | $`\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta`$ |
+
+</Callout>
+
+The $`\sin\varphi`$ is the globe's lines of longitude crowding together at the poles.
+
+<Callout type="example" title="Volume of a ball">
+
+A ball of radius $`R`$ is a box in spherical coordinates:
+
+```math
+V = \int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^R \rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta = 2\pi\cdot\Big[-\cos\varphi\Big]_0^\pi\cdot\frac{R^3}{3} = 2\pi\cdot2\cdot\frac{R^3}{3} = \frac43\pi R^3.
+```
+
+</Callout>
+
+<Callout type="example" title="An integral that only spherical coordinates can do">
+
+$`\iiint_B e^{(x^2 + y^2 + z^2)^{3/2}}\,dV`$ over the unit ball. The integrand is $`e^{\rho^3}`$, and the $`\rho^2`$ in $`dV`$ is exactly what $`u = \rho^3`$ needs:
+
+```math
+\int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^1 e^{\rho^3}\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta = 2\pi\cdot2\cdot\frac{e - 1}{3} = \frac{4\pi(e - 1)}{3} \approx 7.20.
+```
+
+</Callout>
+
+<Exercise id="sph-to-cart" params={{ p: { min: 1, max: 6, value: 2 } }} answer={['0', 'p*sqrt(3)/2', 'p/2']} type="vector" difficulty="easy"
+	mistakes={[{ answer: ['0', 'p/2', 'p*sqrt(3)/2'], why: '$\\varphi$ is measured down from the $z$-axis, so $z = \\rho\\cos\\varphi$.' }]}>
+
+Convert <M t={String.raw`(\rho, \varphi, \theta) = ({p}, \pi/3, \pi/2)`} /> to rectangular coordinates $`(x, y, z)`$.
+
+<Hint>
+
+$`\sin(\pi/3) = \frac{\sqrt3}{2}`$, $`\cos(\pi/3) = \frac12`$.
+
+</Hint>
+
+<Solution>
+
+$`x = 0`$, <M t={String.raw`y = {p}\cdot\frac{\sqrt3}{2}\cdot1 = {p/2}\sqrt3`} />, <M t={String.raw`z = {p}\cdot\frac12 = {p/2}`} />. Check: <M t={String.raw`0 + {3*p^2/4} + {p^2/4} = {p^2} = \rho^2`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ball-r2" params={{ a: { list: [1, 2, 3], value: 1 } }} answer="4*pi*a^5/5" difficulty="medium"
+	mistakes={[{ answer: '2*pi^2*a^5/5', why: 'The volume element is $\\rho^2\\sin\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$: the $\\sin\\varphi$ is missing.' }]}>
+
+Evaluate $`\iiint_B (x^2 + y^2 + z^2)\,dV`$ over the ball $`B`$ of radius <P e="a" /> about the origin.
+
+<Hint>
+
+With $`dV`$ you integrate $`\rho^4\sin\varphi`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^{a}\rho^4\sin\varphi\,d\rho\,d\varphi\,d\theta = 2\pi\cdot2\cdot\frac{{a^5}}{5} = \frac{{4*a^5}\pi}{5} \approx {4*pi*a^5/5}.`} digits={2} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ice-cream" answer="pi*(2 - sqrt(2))/3" difficulty="hard"
+	mistakes={[{ answer: 'pi*sqrt(2)/3', why: 'Check $\\int_0^{\\pi/4}\\sin\\varphi\\,d\\varphi = \\big[-\\cos\\varphi\\big]_0^{\\pi/4}$: both ends count.' }]}>
+
+An ice-cream cone solid lies above the cone $`z = \sqrt{x^2 + y^2}`$ and inside the sphere $`x^2 + y^2 + z^2 = 1`$. Find its volume.
+
+<Steps>
+<Step answer="pi/4">In spherical coordinates the cone is $`\varphi = \text{const}`$. Which constant?</Step>
+<Step answer="1 - sqrt(2)/2">What is $`\int_0^{\pi/4}\sin\varphi\,d\varphi`$?</Step>
+</Steps>
+
+<IceCreamCone />
+
+<Hint>
+
+The cone $`z = r`$ is $`\varphi = \pi/4`$.
+
+</Hint>
+
+<Hint>
+
+$`\int_0^{\pi/4}\sin\varphi\,d\varphi = 1 - \frac{\sqrt2}{2}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+V = \int_0^{2\pi}\!\!\int_0^{\pi/4}\!\!\int_0^1\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta = 2\pi\left(1 - \frac{\sqrt2}{2}\right)\frac13 = \frac{\pi(2 - \sqrt2)}{3} \approx 0.613.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="choose-coords" difficulty="easy">
+
+Which coordinate system makes $`\iiint_E \sqrt{x^2 + y^2 + z^2}\,dV`$ easiest, where $`E`$ is the region between the spheres of radius 1 and 2?
+
+<Choice why="Spheres in $x, y, z$ give square-root limits on every integral.">Rectangular</Choice>
+<Choice why="Cylinders suit an axis. A spherical shell still has square-root limits for $z$.">Cylindrical</Choice>
+<Choice correct>Spherical</Choice>
+<Choice why={'Only one system turns both the shell and $\\sqrt{x^2 + y^2 + z^2}$ into something simple.'}>They are all equally easy</Choice>
+
+<Hint>
+
+In which system are both the integrand and the region simple?
+
+</Hint>
+
+<Solution>
+
+Integrand $`\rho`$, region $`1 \le \rho \le 2`$. The integral is $`4\pi\cdot\frac{15}{4} = 15\pi`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="planet-density" answer={0.4} difficulty="medium"
+	mistakes={[{ answer: '2/3', why: 'That averages over the radius. Averaging over volume weights each shell by its area, $4\\pi\\rho^2$.' }]}>
+
+A model planet of radius $`R`$ has density $`\rho_c\left(1 - \rho^2/R^2\right)`$ at distance $`\rho`$ from its centre: $`\rho_c`$ at the centre, zero at the surface. Its average density is its mass divided by $`\tfrac43\pi R^3`$. What fraction of $`\rho_c`$ is that?
+
+<Hint>
+
+The mass is $`4\pi\rho_c\int_0^R\left(\rho^2 - \rho^4/R^2\right)d\rho`$.
+
+</Hint>
+
+<Solution>
+
+```math
+M = 4\pi\rho_c\left(\frac{R^3}{3} - \frac{R^3}{5}\right) = \frac{8\pi\rho_c R^3}{15}, \qquad \frac{M}{\tfrac43\pi R^3} = \frac{2}{5}\rho_c.
+```
+
+0.4. The real Earth comes close: about 5,500 kg/m³ on average against roughly 13,000 kg/m³ at the centre.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Weighing the core">
+
+A uniform ball has moment of inertia $`0.4MR^2`$. The Earth's, measured from its wobble, is about $`0.33MR^2`$: its mass is concentrated towards the centre. That was early evidence for a dense core.
+
+</Callout>
+
+<Exercise id="ball-inertia" difficulty="hard">
+
+A uniform solid ball of radius $`R`$ and mass $`M`$ spins about the $`z`$-axis, with $`I = \frac{M}{V}\iiint_B (x^2 + y^2)\,dV`$. What is $`I`$?
+
+<Choice why="That would put all the mass at distance $R$ from the axis, like a thin hoop.">$`MR^2`$</Choice>
+<Choice why="That is a solid cylinder. A ball has less mass far from the axis.">$`\tfrac12MR^2`$</Choice>
+<Choice correct>$`\tfrac25MR^2`$</Choice>
+<Choice why="That is a thin spherical shell, with all its mass on the surface.">$`\tfrac23MR^2`$</Choice>
+
+<Steps>
+<Step answer="4/3">What is $`\int_0^\pi\sin^3\varphi\,d\varphi`$?</Step>
+<Step answer="8pi/15">For $`R = 1`$, what is $`\iiint_B (x^2 + y^2)\,dV`$?</Step>
+</Steps>
+
+<Hint>
+
+$`x^2 + y^2 = \rho^2\sin^2\varphi`$, so you integrate $`\rho^4\sin^3\varphi`$.
+
+</Hint>
+
+<Hint>
+
+$`\int_0^\pi\sin^3\varphi\,d\varphi = \frac43`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\iiint_B (x^2 + y^2)\,dV = \int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^R\rho^4\sin^3\varphi\,d\rho\,d\varphi\,d\theta = 2\pi\cdot\frac43\cdot\frac{R^5}{5} = \frac{8\pi R^5}{15}.
+```
+
+Times $`\frac{M}{\frac43\pi R^3}`$ gives $`\frac25MR^2`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\iiint_E f\,dV`$ is the total of something with density $`f`$ per unit volume. Integrate $`z`$ from bottom surface to top, then do a double integral over the shadow. Match coordinates to the shape, and carry the right $`dV`$: $`r\,dz\,dr\,d\theta`$ for cylinders, $`\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta`$ for balls and cones.
+
+Next, quantities with direction: [vector fields and line integrals](/learn/multivariable/vector-fields-and-line-integrals).

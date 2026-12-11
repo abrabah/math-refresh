@@ -1,0 +1,481 @@
+---
+title: The Laws of Boolean Algebra
+description: School algebra with only 0 and 1, and the laws that shrink a circuit.
+keywords: [boolean algebra, axioms, laws, identity, complement, idempotent, absorption, distributive, De Morgan, consensus, duality, simplification]
+minutes: 40
+section: Boolean algebra
+prerequisites: [boolean-algebra/truth-tables-and-equivalence, foundations/algebraic-expressions]
+warmup: ['boolean-algebra/propositional-logic#precedence', 'boolean-algebra/truth-tables-and-equivalence#demorgan-2', 'foundations/algebraic-expressions#expand-double']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import TruthTableGenerator from '#lib/demos/boolean-algebra/TruthTableGenerator.svelte';
+	import CircuitDiagram from '#lib/demos/boolean-algebra/CircuitDiagram.svelte';
+	import { alarmBeforeAfter } from '#lib/demos/boolean-algebra/circuitFigures.js';
+</script>
+
+A safety spec says a factory alarm sounds "when sensors $`A`$ and $`B`$ both fire, or when $`A`$ fires and $`B`$ doesn't, or when $`B`$ fires and $`A`$ doesn't". Word for word:
+
+```math
+AB + A\overline{B} + \overline{A}B,
+```
+
+three AND gates, two NOTs and a three-input OR. Read it again, though. The alarm sounds when at least one sensor fires: $`A + B`$, one gate.
+
+<CircuitDiagram circuit={alarmBeforeAfter} alt="Top: inputs A and B, two NOT gates making not A and not B, three AND gates computing AB, A not-B and not-A B, and a three-input OR combining them into F. Bottom: the same alarm as a single OR gate of A and B." caption="The same alarm twice: six gates as specified, one gate after simplifying." />
+
+**Boolean algebra** gets you from the first to the second by calculation instead of inspiration. It's school algebra with two numbers and a couple of twists.
+
+## The notation
+
+From here on we use the engineering notation, the one in circuit diagrams and data sheets. Variables are 0 or 1.
+
+| Operation | Written | Value |
+| --- | --- | --- |
+| NOT (complement) | $`\overline{A}`$ or $`A'`$ | $`\overline{0} = 1`$, $`\overline{1} = 0`$ |
+| AND (product) | $`A \cdot B`$ or $`AB`$ | 1 only if both are 1 |
+| OR (sum) | $`A + B`$ | 0 only if both are 0 |
+
+AND is multiplication of 0s and 1s. OR is nearly addition, except $`1 + 1 = 1`$. Complement comes first, then AND, then OR, so $`A + BC`$ is $`A + (B \cdot C)`$. And watch the bars: $`\overline{AB}`$ is not $`\overline{A}\,\overline{B}`$.
+
+<Callout type="tip" title="Typing Boolean answers">
+
+- NOT: `A'` or `not A` or `!A` (for a whole group, `(A + B)'`)
+- AND: `AB` or `A B` or `A*B` or `A and B`
+- OR: `A + B` or `A or B`
+- XOR: `A ^ B` or `A xor B`
+- constants `0` and `1`
+
+Answers are checked by truth table, so any equivalent form passes. In simplification exercises, aim to match the solution's length too.
+
+</Callout>
+
+<Exercise id="evaluate" params={{ a: { list: [0, 1], value: 0 }, b: { list: [0, 1], value: 0 }, c: { list: [0, 1], value: 1 } }} answer="max(a, (1 - b)*c)" difficulty="easy">
+
+A greenhouse roof vent opens when $`A + \overline{B}C`$ is 1, where $`A`$ = "too hot", $`B`$ = "raining" and $`C`$ = "too humid". Today <M t={'A = {a}'} />, <M t={'B = {b}'} />, <M t={'C = {c}'} />. What is $`A + \overline{B}C`$ (0 or 1)?
+
+<Hint>
+
+Complement, then product, then sum.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a} + \overline{{b}} \cdot {c} = {a} + {1 - b} \cdot {c} = {max(a, (1 - b)*c)}`} />. 1 means the vent opens.
+
+</Solution>
+
+</Exercise>
+
+## The axioms
+
+Everything follows from a short list of **axioms**, in pairs (this list is Edward Huntington's, from 1904):
+
+| Axiom | OR form | AND form |
+| --- | --- | --- |
+| Identity | $`A + 0 = A`$ | $`A \cdot 1 = A`$ |
+| Commutative | $`A + B = B + A`$ | $`AB = BA`$ |
+| Distributive | $`A(B + C) = AB + AC`$ | $`A + BC = (A + B)(A + C)`$ |
+| Complement | $`A + \overline{A} = 1`$ | $`A \overline{A} = 0`$ |
+
+Most of this is familiar. The odd one is $`A + BC = (A + B)(A + C)`$: OR distributes over AND. In arithmetic $`2 + 3 \cdot 4 \ne (2 + 3)(2 + 4)`$, but here it always holds. Check it:
+
+<TruthTableGenerator expr="A + BC" compare="(A + B)(A + C)" caption="Law checker: two expressions are equal in Boolean algebra exactly when their truth tables agree. Try your own laws and simplifications." />
+
+## Duality
+
+In the axiom table, each AND form is the OR form with $`+`$ and $`\cdot`$ swapped, and 0 and 1 swapped. Not a coincidence.
+
+<Callout type="theorem" title="Principle of duality">
+
+The **dual** of an expression swaps $`+ \leftrightarrow \cdot`$ and $`0 \leftrightarrow 1`$, leaving variables and complements alone. If an identity is true, so is its dual.
+
+</Callout>
+
+Since every axiom's dual is an axiom, any proof can be dualised line by line. Prove one law, get its partner free.
+
+<Exercise id="dual" difficulty="easy">
+
+What is the dual of the identity $`A + \overline{A}B = A + B`$?
+
+<Choice why={'You swapped the operators but lost the grouping: $\\overline{A}B$ was one product, so it becomes one sum in brackets.'}>$`A \cdot \overline{A}B = A B`$</Choice>
+<Choice correct>$`A(\overline{A} + B) = AB`$</Choice>
+<Choice why={'That swaps $A$ and $\\overline{A}$. The dual leaves variables and complements alone.'}>$`\overline{A} + AB = \overline{A} + B`$</Choice>
+<Choice why="That complements one side, which is De Morgan territory, not duality.">$`A + \overline{A}B = \overline{A + B}`$</Choice>
+
+<Hint>
+
+Keep the grouping: the product $`\overline{A}B`$ becomes a sum in parentheses.
+
+</Hint>
+
+<Solution>
+
+$`A + (\overline{A} \cdot B)`$ becomes $`A \cdot (\overline{A} + B)`$, and $`A + B`$ becomes $`AB`$. It's true: $`A\overline{A} + AB = AB`$.
+
+</Solution>
+
+</Exercise>
+
+## The laws
+
+These follow from the axioms, and you'll use them constantly.
+
+<Callout type="theorem" title="Laws of Boolean algebra">
+
+| Law | OR form | AND form |
+| --- | --- | --- |
+| Null (domination) | $`A + 1 = 1`$ | $`A \cdot 0 = 0`$ |
+| Idempotent | $`A + A = A`$ | $`A \cdot A = A`$ |
+| Involution | $`\overline{\overline{A}} = A`$ | |
+| Associative | $`(A + B) + C = A + (B + C)`$ | $`(AB)C = A(BC)`$ |
+| Absorption | $`A + AB = A`$ | $`A(A + B) = A`$ |
+| Redundant complement | $`A + \overline{A}B = A + B`$ | $`A(\overline{A} + B) = AB`$ |
+| Combining | $`AB + A\overline{B} = A`$ | $`(A + B)(A + \overline{B}) = A`$ |
+| De Morgan | $`\overline{A + B} = \overline{A}\,\overline{B}`$ | $`\overline{AB} = \overline{A} + \overline{B}`$ |
+| Consensus | $`AB + \overline{A}C + BC = AB + \overline{A}C`$ | $`(A + B)(\overline{A} + C)(B + C) = (A + B)(\overline{A} + C)`$ |
+
+</Callout>
+
+Read $`+`$ as OR and most of them are common sense:
+
+- **Absorption:** "sunny, or sunny and warm" is just "sunny".
+- **Redundant complement:** in "$`A`$, or ($`\overline{A}`$ and $`B`$)", you only reach the second part when $`A`$ has failed, so saying $`\overline{A}`$ is wasted breath.
+- **Combining:** whatever $`B`$ is, $`A`$ is enough. Karnaugh maps (lesson 8) run on this one.
+- **Consensus:** if $`B`$ and $`C`$ both hold, then $`AB`$ or $`\overline{A}C`$ is already 1, depending on $`A`$. So $`BC`$ adds nothing.
+
+<Callout type="example" title="Deriving laws from the axioms">
+
+**Idempotent** $`A + A = A`$:
+
+```math
+\begin{aligned}
+A + A &= (A + A) \cdot 1 && \text{identity} \\
+&= (A + A)(A + \overline{A}) && \text{complement} \\
+&= A + A\overline{A} && \text{distributive (OR over AND)} \\
+&= A + 0 && \text{complement} \\
+&= A && \text{identity}
+\end{aligned}
+```
+
+**Absorption**, using $`1 + B = 1`$:
+
+```math
+A + AB = A \cdot 1 + A B = A(1 + B) = A \cdot 1 = A.
+```
+
+**Redundant complement:**
+
+```math
+A + \overline{A}B = (A + \overline{A})(A + B) = 1 \cdot (A + B) = A + B.
+```
+
+</Callout>
+
+<Exercise id="not-a-law" difficulty="easy">
+
+Which of these is **not** an identity of Boolean algebra?
+
+<Choice why="That is the null law: anything AND false is false.">$`A \cdot 0 = 0`$</Choice>
+<Choice correct why="Anything OR true is true, so $A + 1 = 1$.">$`A + 1 = A`$</Choice>
+<Choice why="That is idempotence, and it holds for both $A = 0$ and $A = 1$.">$`A + A = A`$</Choice>
+<Choice why="That is a complement axiom: $A$ and not-$A$ are never both 1.">$`A \overline{A} = 0`$</Choice>
+
+<Hint>
+
+Try $`A = 0`$.
+
+</Hint>
+
+<Solution>
+
+Anything OR true is true, so $`A + 1 = 1`$, and $`A + 1 = A`$ fails at $`A = 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="prove-absorption-dual" difficulty="medium">
+
+Prove the dual absorption law $`A(A + B) = A`$, giving a reason for each step.
+
+<Hint>
+
+Distribute, then use idempotence on $`AA`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+A(A + B) &= AA + AB && \text{distributive} \\
+&= A + AB && \text{idempotent} \\
+&= A && \text{absorption}
+\end{aligned}
+```
+
+Or just: it's the dual of $`A + AB = A`$.
+
+</Solution>
+
+</Exercise>
+
+## Simplifying expressions
+
+To **simplify** is to find an equivalent expression with fewer literals (variable appearances) or terms, so fewer gates. No single recipe, but these moves cover most cases:
+
+1. Push complements inward with **De Morgan** until they sit on single variables.
+2. **Expand** with the distributive law, or **factor** out common terms.
+3. Look for $`X\overline{X}`$ (gives 0), $`X + \overline{X}`$ (gives 1) and repeated terms.
+4. Remove terms and literals with **absorption**, **redundant complement**, **combining** and **consensus**.
+
+<Callout type="example" title="The alarm, simplified">
+
+```math
+\begin{aligned}
+AB + A\overline{B} + \overline{A}B
+&= A(B + \overline{B}) + \overline{A}B && \text{factor out } A \\
+&= A \cdot 1 + \overline{A}B && \text{complement} \\
+&= A + \overline{A}B && \text{identity} \\
+&= A + B && \text{redundant complement}
+\end{aligned}
+```
+
+</Callout>
+
+<FadedExample title="Simplify A'B + AB + A'B'">
+<Line>Factor $`B`$ out of the first two terms: $`B(\overline{A} + A) + \overline{A}\,\overline{B}`$.</Line>
+<Line answer="B + A'B'" type="bool" vars={['A','B']} prompt="After the complement and identity laws, the expression is">$`= B + \overline{A}\,\overline{B}`$, since $`\overline{A} + A = 1`$.</Line>
+<Line answer="B + A'" type="bool" vars={['A','B']} prompt="Redundant complement simplifies it to">$`= B + \overline{A}`$: redundant complement, with $`B`$ in the role of $`A`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Expanding a product">
+
+```math
+\begin{aligned}
+(A + B)(\overline{A} + C) &= A\overline{A} + AC + \overline{A}B + BC && \text{distribute} \\
+&= AC + \overline{A}B + BC && A\overline{A} = 0 \\
+&= AC + \overline{A}B && \text{consensus: } BC \text{ is redundant}
+\end{aligned}
+```
+
+</Callout>
+
+<Callout type="example" title="Using De Morgan">
+
+```math
+\overline{\overline{A}B} + B = (\overline{\overline{A}} + \overline{B}) + B = A + \overline{B} + B = A + 1 = 1.
+```
+
+Always 1: a tautology in disguise.
+
+</Callout>
+
+Test your answers in the law checker before submitting, and try to match the solution's length.
+
+<Exercise id="simp-combine" type="bool" answer="A" vars={['A','B']} placeholder="e.g. A + B, or AB'" difficulty="easy">
+
+A fridge's spec says the inside light is on "when the door is open ($`A`$) and the compressor is running ($`B`$), or when the door is open and the compressor is off": $`AB + A\overline{B}`$. Simplify it.
+
+<Hint>
+
+Factor out $`A`$.
+
+</Hint>
+
+<Solution>
+
+$`A(B + \overline{B}) = A`$. The combining law: the compressor never mattered.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-absorb" type="bool" answer="A + C" vars={['A','B','C']} placeholder="e.g. A + C" difficulty="easy">
+
+A phone unlocks if your face is recognised ($`A`$), or if your face is recognised and the PIN is right ($`AB`$), or if your fingerprint matches ($`C`$). Simplify $`A + AB + C`$.
+
+<Hint>
+
+$`A + AB = A`$.
+
+</Hint>
+
+<Solution>
+
+$`A + C`$: $`AB`$ is absorbed. Once the face alone unlocks, asking for face plus PIN adds nothing.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-redundant" type="bool" answer="B + C" vars={['B','C']} placeholder="e.g. B + C" difficulty="easy">
+
+Simplify $`B + \overline{B}C`$.
+
+<Hint>
+
+Redundant complement, with different letters.
+
+</Hint>
+
+<Solution>
+
+$`(B + \overline{B})(B + C) = B + C`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-product" type="bool" answer="A" vars={['A','B']} placeholder="e.g. A" difficulty="medium">
+
+Simplify $`(A + B)(A + \overline{B})`$.
+
+<Hint>
+
+$`(A + X)(A + Y) = A + XY`$.
+
+</Hint>
+
+<Solution>
+
+$`A + B\overline{B} = A + 0 = A`$, the dual of combining.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-demorgan" type="bool" answer="(A + B) C'" vars={['A','B','C']} placeholder="e.g. (A + B)C'" difficulty="medium"
+	mistakes={[{ answer: "A + B + C'", why: 'De Morgan turns the outer OR into an AND, not another OR.' }, { answer: "A'B'C'", why: 'The two bars over $A + B$ cancel each other.' }]}>
+
+Simplify $`\overline{\overline{A + B} + C}`$ so that complements appear only on single variables.
+
+<Hint>
+
+De Morgan turns $`\overline{X + C}`$ into $`\overline{X}\,\overline{C}`$.
+
+</Hint>
+
+<Hint>
+
+Here $`X = \overline{A + B}`$, so $`\overline{X}`$ is a double complement.
+
+</Hint>
+
+<Solution>
+
+```math
+\overline{\overline{A + B} + C} = \overline{\overline{A + B}} \cdot \overline{C} = (A + B)\,\overline{C}.
+```
+
+$`A\overline{C} + B\overline{C}`$ is also fine.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-consensus" type="bool" answer="AB + A'C" vars={['A','B','C']} placeholder="e.g. AB + A'C" difficulty="medium">
+
+A heater follows the wall switch $`B`$ in manual mode ($`A = 1`$) and the thermostat $`C`$ in auto mode ($`A = 0`$). A cautious engineer also added "on whenever switch and thermostat both say on": $`AB + \overline{A}C + BC`$. Simplify it to two terms.
+
+<Hint>
+
+One term is the consensus of the other two.
+
+</Hint>
+
+<Hint>
+
+To prove it, write $`BC = ABC + \overline{A}BC`$ and absorb each piece.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+AB + \overline{A}C + BC &= AB + \overline{A}C + ABC + \overline{A}BC \\
+&= AB(1 + C) + \overline{A}C(1 + B) = AB + \overline{A}C.
+\end{aligned}
+```
+
+The extra rule never changes the output, though it can suppress a glitch at the moment the mode switches.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-five-terms" type="bool" answer="C + AB" vars={['A','B','C']} placeholder="e.g. C + AB" difficulty="hard"
+	mistakes={[{ answer: 'C', why: 'The last term is 1 at $A = B = 1, C = 0$, where $C$ alone is 0. It needs to stay in some form.' }]}>
+
+Simplify $`\overline{A}\,\overline{B}C + \overline{A}BC + A\overline{B}C + ABC + AB\overline{C}`$ to two terms.
+
+<Hint>
+
+Factor $`C`$ out of the first four terms.
+
+</Hint>
+
+<Hint>
+
+That leaves $`C + AB\overline{C}`$. Which law drops the $`\overline{C}`$?
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="1" vars={['A','B']} placeholder="e.g. A + B">Factor $`C`$ out of the first four terms. What does the bracket $`\overline{A}\,\overline{B} + \overline{A}B + A\overline{B} + AB`$ simplify to?</Step>
+<Step type="bool" answer="C + A B C'" vars={['A','B','C']} placeholder="e.g. C + ...">So the whole expression is $`C`$ times that, plus the fifth term. Write it out.</Step>
+</Steps>
+
+<Solution>
+
+```math
+\begin{aligned}
+&\overline{A}\,\overline{B}C + \overline{A}BC + A\overline{B}C + ABC + AB\overline{C} \\
+&= C(\overline{A}\,\overline{B} + \overline{A}B + A\overline{B} + AB) + AB\overline{C} && \text{factor } C \\
+&= C\big(\overline{A}(\overline{B} + B) + A(\overline{B} + B)\big) + AB\overline{C} \\
+&= C(\overline{A} + A) + AB\overline{C} = C + AB\overline{C} && \text{complement, identity} \\
+&= C + AB && \text{redundant complement}
+\end{aligned}
+```
+
+Lesson 8 shows how to see this at a glance.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simp-dual-distributive" type="bool" answer="A + B C" vars={['A','B','C']} placeholder="e.g. A + BC" difficulty="medium">
+
+Simplify $`(A + B)(A + C)`$ to an expression with three literals.
+
+<Hint>
+
+It's an axiom, read backwards.
+
+</Hint>
+
+<Solution>
+
+$`A + BC`$, by the second distributive law.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Where simplification stops">
+
+Chip-design tools apply these laws millions of times per design, because fewer literals means fewer transistors and less delay. But sometimes engineers *add* a redundant consensus term on purpose, to stop a brief glitch, called a **hazard**, when an input changes. Algebra gives the options; engineering picks.
+
+</Callout>
+
+## What to remember
+
+- Mostly school algebra, plus $`1 + 1 = 1`$, $`A + A = A`$ and $`A + BC = (A + B)(A + C)`$.
+- Duality: swap $`+`$ with $`\cdot`$ and 0 with 1, and a true law stays true.
+- The workhorses are absorption, redundant complement, combining, De Morgan and consensus. A truth table settles any doubt.
+
+Hand simplification can feel like a puzzle with no guaranteed ending. Next lesson gives a mechanical starting point: canonical forms.

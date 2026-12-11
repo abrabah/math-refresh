@@ -1,0 +1,420 @@
+---
+title: "Partial Differential Equations: A First Look"
+description: Heat in a rod and a vibrating string, solved by breaking them into modes.
+keywords: [partial differential equation, PDE, heat equation, diffusion, thermal diffusivity, wave equation, boundary conditions, initial conditions, separation of variables, eigenvalue problem, Fourier sine series, normal modes, harmonics, Laplace equation, steady state]
+minutes: 45
+section: Systems & beyond
+prerequisites: [multivariable/partial-derivatives, differential-equations/second-order-linear-homogeneous, differential-equations/separable-equations]
+warmup: ['multivariable/partial-derivatives#fy-trig', 'differential-equations/second-order-linear-homogeneous#ivp-pure-osc']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import HeatWaveModes from '#lib/demos/differential-equations/HeatWaveModes.svelte';
+	import HeatedRodSlice from '#lib/demos/differential-equations/HeatedRodSlice.svelte';
+</script>
+
+Leave a metal spoon in hot tea and the handle warms up. Pluck a guitar string and it sings at one pitch with its own mix of overtones. In both, the unknown isn't one number changing in time. It's a whole profile, temperature or displacement at every point, so it depends on position $`x`$ and time $`t`$.
+
+Equations for those are *partial differential equations* (PDEs). Here are the two most famous, and one trick that turns them back into ODEs you already know.
+
+## Partial derivatives and PDEs
+
+For $`u(x, t)`$:
+
+- $`u_t = \dfrac{\partial u}{\partial t}`$ is the rate of change in time at a fixed point;
+- $`u_x = \dfrac{\partial u}{\partial x}`$ is the slope of the profile at a fixed time;
+- $`u_{xx} = \dfrac{\partial^2 u}{\partial x^2}`$ is its curvature.
+
+(Refresher: [partial derivatives](/learn/multivariable/partial-derivatives).)
+
+<Callout type="definition" title="Three classic PDEs">
+
+| Equation | Name | Describes |
+| --- | --- | --- |
+| $`u_t = \alpha\,u_{xx}`$ | **heat** (diffusion) equation | temperature in a rod, diffusion of a chemical |
+| $`u_{tt} = c^2\,u_{xx}`$ | **wave** equation | vibrating strings, sound, light |
+| $`u_{xx} + u_{yy} = 0`$ | **Laplace** equation | steady temperature, electrostatics, ideal flow |
+
+All three are linear and second order.
+
+</Callout>
+
+<Exercise id="which-heat" difficulty="easy">
+
+Which equation is the heat equation?
+
+<Choice why="Second order in time makes it the wave equation: curvature drives acceleration.">$`u_{tt} = 4u_{xx}`$</Choice>
+<Choice correct>$`u_t = 4u_{xx}`$</Choice>
+<Choice why="Only a first derivative in space: that slides a profile along without spreading it.">$`u_t = 4u_x`$</Choice>
+<Choice why="No time at all: that is Laplace's equation, the steady state.">$`u_{xx} + u_{yy} = 0`$</Choice>
+
+<Hint>
+
+Heat is first order in time, second order in space.
+
+</Hint>
+
+<Solution>
+
+$`u_t = 4u_{xx}`$. The third option just slides a profile along at speed 4 without changing it.
+
+</Solution>
+
+</Exercise>
+
+## The heat equation
+
+Take a thin rod with temperature $`u(x, t)`$. Heat flows from hot to cold, with flux $`q = -k\,u_x`$ (Fourier's law). A small piece warms up if more heat comes in than goes out, so $`\rho c_p\,u_t = -q_x = k\,u_{xx}`$. Together:
+
+```math
+u_t = \alpha\,u_{xx}, \qquad \alpha = \frac{k}{\rho c_p}\ \text{(thermal diffusivity)}.
+```
+
+Read it as: a cold dip curves upwards, $`u_{xx} > 0`$, so it warms; a hot bump curves down, so it cools. Heat flattens bumps and fills dips.
+
+### Initial and boundary conditions
+
+You need the starting profile, $`u(x, 0) = f(x)`$, the *initial condition*. You also need *boundary conditions* at $`x = 0`$ and $`x = L`$. An end held at a fixed temperature, like $`u(0, t) = 0`$, is a *Dirichlet* condition. An insulated end, $`u_x(0, t) = 0`$, is a *Neumann* condition.
+
+<HeatedRodSlice />
+
+<Exercise id="heat-verify" params={{ a: { min: 1, max: 5, value: 2 }, m: { min: 2, max: 5, value: 3 } }} answer="a*m^2" difficulty="easy"
+	mistakes={[
+		{ answer: 'a*m', why: 'Differentiating the sine twice brings its inner factor out twice.' },
+		{ answer: '-a*m^2', why: 'Watch the sign: with $e^{-kt}$, $u_t = -k\\,u$.' }
+	]}>
+
+For which $`k`$ does <M t={String.raw`u(x, t) = e^{-kt}\sin {m}x`} /> solve <M t={String.raw`u_t = {a}u_{xx}`} />?
+
+<Hint>
+
+<M t={String.raw`u_{xx} = -{m^2}e^{-kt}\sin {m}x`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`-k = {a}\cdot(-{m^2})`} />, so <M t={String.raw`k = {a*m^2}`} />. The sine keeps its shape and just fades.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="steady-rod" params={{ A: { list: [0, 10, 20], value: 0 }, B: { list: [60, 80, 100, 150, 200], value: 100 }, d: { list: [0.2, 0.25, 0.4, 0.5, 0.6, 0.75], value: 0.5 } }} answer="A + (B - A)*d" unit="°C" difficulty="easy">
+
+A 1 m rod has one end at <P e="A" /> °C and the other at <P e="B" /> °C. After a long time the temperature stops changing. What is it <P e="d" /> m from the <P e="A" /> °C end?
+
+<Hint>
+
+At steady state $`u_{xx} = 0`$.
+
+</Hint>
+
+<Solution>
+
+$`u`$ is linear, <M t={String.raw`u = {A} + {B - A}x`} />, so <M t={String.raw`u({d}) = {A + (B - A)*d}`} /> °C.
+
+</Solution>
+
+</Exercise>
+
+## Separation of variables
+
+Fourier's idea, from 1807. Solve the heat equation on $`0 \le x \le L`$ with both ends at 0:
+
+```math
+u_t = \alpha u_{xx}, \qquad u(0, t) = u(L, t) = 0, \qquad u(x, 0) = f(x).
+```
+
+**1. Try a product.** Guess $`u = X(x)\,T(t)`$, a fixed shape times a changing amplitude. Then $`X\,T' = \alpha X''\,T`$, and dividing by $`\alpha XT`$:
+
+```math
+\frac{T'(t)}{\alpha\,T(t)} = \frac{X''(x)}{X(x)}.
+```
+
+One side depends only on $`t`$, the other only on $`x`$, so both equal a constant, $`-\lambda`$. One PDE has become two ODEs:
+
+```math
+X'' + \lambda X = 0, \qquad T' = -\alpha\lambda\,T.
+```
+
+**2. The ends pick $`\lambda`$.** You need $`X(0) = X(L) = 0`$. For $`\lambda \le 0`$ only $`X = 0`$ manages it. For $`\lambda > 0`$, $`X = A\cos\sqrt\lambda x + B\sin\sqrt\lambda x`$; $`X(0) = 0`$ kills $`A`$, and $`B\sin(\sqrt\lambda L) = 0`$ needs $`\sqrt\lambda L = n\pi`$:
+
+```math
+\lambda_n = \left(\frac{n\pi}{L}\right)^2, \qquad X_n(x) = \sin\frac{n\pi x}{L}, \qquad n = 1, 2, 3, \dots
+```
+
+These are *eigenvalues* and *eigenfunctions*, the infinite-dimensional cousins of a matrix's eigenvalues and eigenvectors.
+
+**3. Solve in time.** $`T_n = e^{-\alpha\lambda_n t}`$, so each *mode* $`e^{-\alpha(n\pi/L)^2t}\sin(n\pi x/L)`$ solves the PDE and the boundary conditions.
+
+<FadedExample title="Modes of u_t = 3u_xx on 0 ≤ x ≤ 2, both ends at 0">
+<Line>Separate: $`X'' + \lambda X = 0`$ with $`X(0) = X(2) = 0`$, and $`T' = -3\lambda T`$.</Line>
+<Line answer="(n*pi/2)^2" vars={['n']} prompt="λ_n =">The ends allow $`\lambda_n = (n\pi/2)^2`$, with $`X_n = \sin(n\pi x/2)`$.</Line>
+<Line answer="3*(n*pi/2)^2" vars={['n']} prompt="decay rate of mode n =">$`T_n = e^{-3(n\pi/2)^2 t}`$, a rate of $`3n^2\pi^2/4`$.</Line>
+<Line>So $`u = \sum b_n e^{-3n^2\pi^2 t/4}\sin(n\pi x/2)`$.</Line>
+</FadedExample>
+
+**4. Add them up.** The equation is linear, so
+
+```math
+u(x, t) = \sum_{n=1}^{\infty} b_n\,e^{-\alpha(n\pi/L)^2 t}\sin\frac{n\pi x}{L}.
+```
+
+**5. Match the start.** At $`t = 0`$ you need $`f(x) = \sum b_n\sin(n\pi x/L)`$, a *Fourier sine series*, with
+
+```math
+b_n = \frac{2}{L}\int_0^L f(x)\sin\frac{n\pi x}{L}\,dx.
+```
+
+There's much more in the [Fourier series lesson](/learn/complex-transforms/fourier-series).
+
+<Callout type="key" title="What the solution tells us">
+
+- Mode $`n`$ decays like $`e^{-\alpha n^2\pi^2 t/L^2}`$. Fine wiggles die much faster, at a rate growing like $`n^2`$.
+- So corners and jumps vanish the instant $`t > 0`$.
+- Soon only mode 1 is left: a half sine shrinking at rate $`\alpha\pi^2/L^2`$.
+
+</Callout>
+
+Pick "Hot middle" at $`t = 0`$ and raise $`N`$: the sines build the step, with a small overshoot at the jumps (the Gibbs phenomenon). Press play. The edges are gone almost at once, and soon you have a fading half sine. Tick "show the first modes" to watch each one shrink at its own rate.
+
+<HeatWaveModes mode="heat" />
+
+<Exercise id="heat-single-mode" params={{ b: { min: 1, max: 6, value: 4 }, n: { min: 2, max: 4, value: 2 } }} answer="b*e^(-n^2*t)*sin(n*x)" vars={['x', 't']} difficulty="medium"
+	mistakes={[{ answer: 'b*e^(-n*t)*sin(n*x)', why: 'Mode $n$ decays at rate $n^2$, not $n$: the sine is differentiated twice.' }]}>
+
+Solve $`u_t = u_{xx}`$ on $`0 \le x \le \pi`$ with $`u(0, t) = u(\pi, t) = 0`$ and <M t={String.raw`u(x, 0) = {b}\sin {n}x`} />.
+
+<Hint>
+
+With $`L = \pi`$ the modes are $`e^{-n^2t}\sin nx`$, and the start is already one of them.
+
+</Hint>
+
+<Solution>
+
+Only <M t={String.raw`b_{n} = {b}`} />:
+
+<M t={String.raw`u(x, t) = {b}e^{-{n^2}t}\sin {n}x.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mode-decay-ratio" params={{ n: { min: 2, max: 6, value: 3 } }} answer="n^2" difficulty="easy"
+	mistakes={[{ answer: 'n', why: 'The rate has $n$ inside a square, $(n\\pi/L)^2$.' }]}>
+
+How many times faster, in exponential rate, does mode <M t={String.raw`n = {n}`} /> decay than mode $`n = 1`$?
+
+<Hint>
+
+The rate of mode $`n`$ is $`\alpha(n\pi/L)^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{n}^2 = {n^2}`} />. When mode 1 has halved, mode <P e="n" /> is down to <M t={String.raw`(1/2)^{{n^2}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sine-coefficient" params={{ n: { list: [1, 3, 5], value: 1 } }} answer="4/(n*pi)" difficulty="medium"
+	mistakes={[{ answer: '2/n', why: 'You dropped the factor $2/L$ in front of the integral.' }]}>
+
+A rod of length $`\pi`$ starts at $`u(x, 0) = 1`$ and its ends are plunged into ice ($`u = 0`$). Compute <M t={String.raw`b_{n}`} />, the coefficient of <M t={String.raw`\sin {n}x`} />.
+
+<Hint>
+
+<M t={String.raw`b_{n} = \dfrac{2}{\pi}\displaystyle\int_0^\pi \sin {n}x\,dx`} />.
+
+</Hint>
+
+<Solution>
+
+The integral is <M t={String.raw`2/{n}`} />, so <M t={String.raw`b_{n} = 4/({n}\pi) \approx {4/(n*pi)}`} digits={3} />. After a short while only mode 1 is left: $`u \approx \dfrac4\pi e^{-t}\sin x`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="copper-time" params={{ L: { list: [0.5, 1, 1.5, 2], value: 1 } }} answer="L^2*log(2)/(1.1e-4*pi^2)" tol={0.005} unit="s" difficulty="hard">
+
+A <P e="L" /> m copper bar ($`\alpha = 1.1\times 10^{-4}`$ m²/s) has both ends at 0 °C. Once the higher modes have died, how long does the temperature at the middle take to halve?
+
+<Steps>
+<Step answer="1.1e-4*pi^2/L^2" tol={0.005} unit="1/s">What is the decay rate of mode 1, per second?</Step>
+<Step answer="L^2*log(2)/(1.1e-4*pi^2)" tol={0.005} unit="s">How long does $`e^{-rt}`$ take to halve at that rate $`r`$?</Step>
+</Steps>
+
+<Hint>
+
+Only mode 1 remains, decaying like $`e^{-\alpha\pi^2t/L^2}`$.
+
+</Hint>
+
+<Solution>
+
+The rate is <M t={String.raw`1.1\times10^{-4}\times \pi^2/{L^2} \approx {1.1e-4*pi^2/L^2*1000}\times 10^{-3}`} digits={3} /> per second, so halving takes <M t={String.raw`\ln 2/\text{rate} \approx {L^2*log(2)/(1.1e-4*pi^2)}`} digits={0} /> s. Double the bar and it takes four times as long: that $`L^2`$ is the signature of diffusion.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="steak-thickness" params={{ t0: { min: 6, max: 14, value: 10 }, w: { list: [2, 4, 4.5, 5, 6], value: 4.5 } }} answer="t0*(w/3)^2" unit="min" difficulty="medium"
+	mistakes={[{ answer: 't0*w/3', why: 'Diffusion times don\'t scale in proportion to the thickness.' }]}>
+
+Seared on both sides, the centre of a 3 cm steak takes <P e="t0" /> minutes to reach 55 °C. Treating the steak as a slab obeying the heat equation, with the same starting temperature and pan, how long does a <P e="w" /> cm steak take?
+
+<Hint>
+
+Every mode's rate has $`L^2`$ in the denominator, so times scale like $`L^2`$.
+
+</Hint>
+
+<Solution>
+
+The thickness changes by a factor <M t={String.raw`{w}/3 \approx {w/3}`} digits={3} />, so the time changes by its square: <M t={String.raw`{t0} \times ({w}/3)^2 \approx {t0*(w/3)^2}`} digits={1} /> minutes.
+
+</Solution>
+
+</Exercise>
+
+## The wave equation
+
+A string of length $`L`$, fixed at both ends, with tension $`T`$ and mass per length $`\rho`$. Newton's law on a small piece, with the net force coming from the string's curvature, gives
+
+```math
+u_{tt} = c^2\,u_{xx}, \qquad c = \sqrt{T/\rho}.
+```
+
+Same right-hand side as heat, but curvature now drives acceleration, not velocity. Bumps don't just flatten; they overshoot and swing back.
+
+Separation goes exactly as before. The shapes are the same sines, but in time you get $`T'' + c^2\lambda_n T = 0`$, a harmonic oscillator:
+
+```math
+u(x, t) = \sum_{n=1}^\infty \sin\frac{n\pi x}{L}\left(a_n\cos\frac{n\pi c\,t}{L} + b_n\sin\frac{n\pi c\,t}{L}\right),
+```
+
+with $`a_n`$ from the initial shape and $`b_n`$ from the initial velocity.
+
+<Callout type="key" title="Why a string has a pitch">
+
+Mode $`n`$ vibrates at
+
+```math
+f_n = \frac{n\,c}{2L} = n\,f_1, \qquad f_1 = \frac{1}{2L}\sqrt{\frac{T}{\rho}}.
+```
+
+Whole-number multiples of the *fundamental* $`f_1`$: the *harmonics*. Where you pluck sets the mix of harmonics, which you hear as *timbre*. Frets shorten $`L`$; tuning pegs change $`T`$.
+
+</Callout>
+
+Nothing decays here (no friction), so the shape comes back every $`2L/c`$. In the demo the triangular pluck splits into two corners that run apart and flip upside down at the ends. That's d'Alembert's result: every solution is $`u = F(x - ct) + G(x + ct)`$, two waves moving at speed $`c`$. Heat rounds corners off; waves carry them.
+
+<HeatWaveModes mode="wave" />
+
+<Exercise id="guitar-fundamental" params={{ L: { list: [0.55, 0.6, 0.63, 0.65], value: 0.65 }, c: { min: 240, max: 320, step: 2, value: 286 } }} answer="c/(2*L)" unit="Hz" difficulty="easy"
+	mistakes={[{ answer: 'c/L', why: 'The fundamental fits half a wavelength on the string, so its wavelength is twice the length.' }]}>
+
+A guitar string vibrates over <P e="L" /> m, with wave speed <M t={String.raw`c = {c}`} /> m/s. What is its fundamental frequency?
+
+<Hint>
+
+$`f_1 = c/(2L)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{c}/{2*L} \approx {c/(2*L)}`} digits={1} /> Hz.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="violin-tension" params={{ f: { list: [420, 425, 430, 435], value: 430 } }} answer="(440/f)^2" difficulty="medium"
+	mistakes={[{ answer: '440/f', why: 'Frequency goes like the square root of tension, so the tension factor is bigger than the frequency factor.' }]}>
+
+A violin's A string should sound at 440 Hz but has gone flat to <P e="f" /> Hz. By what factor must the tuning peg increase the string's tension? Give 4 significant figures.
+
+<Hint>
+
+$`f_1 \propto \sqrt{T}`$ when $`L`$ and $`\rho`$ stay fixed.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{T_\text{new}}{T_\text{old}} = \left(\frac{440}{{f}}\right)^2 \approx {(440/f)^2}`} digits={4} display />
+
+A <P e="100*(1 - f/440)" digits={1} />% drop in pitch needs a <P e="100*((440/f)^2 - 1)" digits={1} />% rise in tension.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="wave-solution" params={{ c: { list: [2, 3], value: 2 }, n: { min: 2, max: 5, value: 3 } }} answer="sin(n*x)*cos(c*n*t)" vars={['x', 't']} difficulty="medium"
+	mistakes={[{ answer: 'sin(n*x)*cos(c^2*n*t)', why: 'The equation has $c^2$; the wave speed, and so the frequency factor, is $c$.' }]}>
+
+Solve <M t={String.raw`u_{tt} = {c^2}u_{xx}`} /> on $`0 \le x \le \pi`$ with $`u(0, t) = u(\pi, t) = 0`$, <M t={String.raw`u(x, 0) = \sin {n}x`} /> and $`u_t(x, 0) = 0`$.
+
+<Hint>
+
+<M t={String.raw`c = {c}`} />, $`L = \pi`$, so mode $`n`$ swings at angular frequency <M t={String.raw`{c}n`} />.
+
+</Hint>
+
+<Hint>
+
+Zero initial velocity means cosines only.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`u(x, t) = \sin {n}x\,\cos {c*n}t.`} display />
+
+A *standing wave*: the *nodes* at <M t={String.raw`x = \pi/{n}, 2\pi/{n}, \dots`} /> never move.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="heat-vs-wave" difficulty="hard">
+
+Using the modes, explain why the heat equation smooths a corner in the initial profile at once, while the wave equation carries it along for ever.
+
+<Hint>
+
+A sharp corner lives in the high modes. What happens to mode $`n`$ in each equation?
+
+</Hint>
+
+<Solution>
+
+A corner means Fourier coefficients that shrink slowly with $`n`$, so the high modes carry the sharpness.
+
+- **Heat:** mode $`n`$ is multiplied by $`e^{-\alpha n^2\pi^2t/L^2}`$, which wipes out high modes for any $`t > 0`$. The sum is smooth.
+- **Wave:** mode $`n`$ is multiplied by $`\cos(n\pi ct/L)`$, which never shrinks. The high modes survive, so the corner does too.
+
+Diffusion is irreversible, like milk stirred into coffee. An ideal wave isn't.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Real geometries">
+
+Nobody separates variables on a turbine blade. Finite-element software chops the blade into a mesh and turns the heat equation into one ODE per node, often millions of them, then runs the stiff solvers from the [Euler's method lesson](/learn/differential-equations/eulers-method). The sine modes come back as eigenvectors of that huge system.
+
+</Callout>
+
+## What to remember
+
+Heat is $`u_t = \alpha u_{xx}`$ and waves are $`u_{tt} = c^2u_{xx}`$; both need initial and boundary conditions. Separation of variables splits them into modes $`\sin(n\pi x/L)`$, and a Fourier series matches the start. Heat modes die off like $`e^{-\alpha n^2\pi^2t/L^2}`$, so profiles smooth out. Wave modes ring for ever at $`nc/2L`$, so shapes travel.
+
+That's the module. To go further, the [Laplace transform](/learn/complex-transforms/solving-odes-with-laplace) gives an algebraic route to these linear ODEs, and the [ODE solvers lesson](/learn/numerical-methods/ode-solvers) shows how real software integrates them.

@@ -1,0 +1,522 @@
+---
+title: Partial Fractions
+description: Split a ratio of polynomials into pieces you can integrate one at a time.
+keywords: [partial fractions, rational functions, cover-up method, repeated factors, irreducible quadratic, polynomial long division, logistic equation, Laplace]
+minutes: 35
+section: Integration techniques
+prerequisites: [calculus/substitution, foundations/polynomials-and-rational-functions]
+warmup: ['foundations/polynomials-and-rational-functions#divide-cubic', 'calculus/substitution#sub-log']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import PartialFractionTerms from '#lib/demos/calculus/PartialFractionTerms.svelte';
+</script>
+
+Ivy spreading over a house wall follows the *logistic equation* $`\frac{dP}{dt} = rP(1 - P)`$, with $`P`$ the fraction of the wall covered. How long from 10 % covered to 90 %? Separating variables (done properly in [differential equations](/learn/differential-equations/separable-equations)) gives
+
+```math
+\int\frac{dP}{P(1 - P)} = \int r\,dt.
+```
+
+The left side is a *rational function*, a ratio of polynomials, and substitution won't crack it. But look at this identity (put the right side over a common denominator to check it):
+
+```math
+\frac{1}{P(1 - P)} = \frac{1}{P} + \frac{1}{1 - P}.
+```
+
+Two logarithms. Splitting a rational function like this is *partial fraction decomposition*, and it works for every rational function there is.
+
+## Adding fractions, backwards
+
+You know how to add fractions:
+
+```math
+\frac{2}{x - 1} + \frac{3}{x + 1} = \frac{2(x + 1) + 3(x - 1)}{(x - 1)(x + 1)} = \frac{5x - 1}{x^2 - 1}.
+```
+
+Partial fractions run that backwards. The pieces are what you want, because they integrate on sight:
+
+```math
+\int\frac{5x - 1}{x^2 - 1}\,dx = \int\frac{2}{x - 1}\,dx + \int\frac{3}{x + 1}\,dx = 2\ln\lvert x - 1\rvert + 3\ln\lvert x + 1\rvert + C.
+```
+
+In the demo the thick grey curve is the original and the dashed ones are its pieces. Move the probe: the coloured values always add up to the grey one, and each asymptote belongs to exactly one piece.
+
+<PartialFractionTerms />
+
+## Step 0: make it proper
+
+$`\frac{P(x)}{Q(x)}`$ is *proper* if $`P`$ has lower degree than $`Q`$. Partial fractions need that. If it isn't, use [polynomial long division](/learn/foundations/polynomials-and-rational-functions) first:
+
+```math
+\frac{P(x)}{Q(x)} = (\text{polynomial}) + \frac{R(x)}{Q(x)}, \qquad \deg R < \deg Q.
+```
+
+<Callout type="example" title="Divide first">
+
+$`\frac{x^2 + 1}{x - 1}`$ is degree 2 over degree 1. Since $`x^2 + 1 = (x - 1)(x + 1) + 2`$,
+
+```math
+\frac{x^2 + 1}{x - 1} = x + 1 + \frac{2}{x - 1}, \qquad \int\frac{x^2 + 1}{x - 1}\,dx = \frac{x^2}{2} + x + 2\ln\lvert x - 1\rvert + C.
+```
+
+</Callout>
+
+## Case 1: distinct linear factors
+
+<Callout type="theorem" title="Distinct linear factors">
+
+If $`Q(x) = (x - r_1)(x - r_2)\cdots(x - r_n)`$ with all $`r_i`$ different, and $`\frac{P}{Q}`$ is proper, there are constants $`A_1, \ldots, A_n`$ with
+
+```math
+\frac{P(x)}{Q(x)} = \frac{A_1}{x - r_1} + \frac{A_2}{x - r_2} + \cdots + \frac{A_n}{x - r_n}.
+```
+
+Each term integrates to $`A_i\ln\lvert x - r_i\rvert`$.
+
+</Callout>
+
+To find the constants, multiply through by $`Q(x)`$. Then either compare coefficients of each power of $`x`$, or, much faster, set $`x`$ to each root in turn so that all terms but one vanish.
+
+<Callout type="example" title="∫ (x + 5) / (x² + x − 2) dx">
+
+Factor: $`x^2 + x - 2 = (x - 1)(x + 2)`$. Then
+
+```math
+\frac{x + 5}{(x - 1)(x + 2)} = \frac{A}{x - 1} + \frac{B}{x + 2}, \qquad x + 5 = A(x + 2) + B(x - 1).
+```
+
+At $`x = 1`$: $`6 = 3A`$, so $`A = 2`$. At $`x = -2`$: $`3 = -3B`$, so $`B = -1`$.
+
+```math
+\int\frac{x + 5}{x^2 + x - 2}\,dx = 2\ln\lvert x - 1\rvert - \ln\lvert x + 2\rvert + C.
+```
+
+</Callout>
+
+<FadedExample title="∫ (x + 7) / ((x − 1)(x + 3)) dx">
+<Line>Write $`\frac{x + 7}{(x - 1)(x + 3)} = \frac{A}{x - 1} + \frac{B}{x + 3}`$, so $`x + 7 = A(x + 3) + B(x - 1)`$.</Line>
+<Line answer="2" prompt="A =">At $`x = 1`$: $`8 = 4A`$, so $`A = 2`$.</Line>
+<Line answer="-1" prompt="B =">At $`x = -3`$: $`4 = -4B`$, so $`B = -1`$.</Line>
+<Line>So the integral is $`2\ln\lvert x - 1\rvert - \ln\lvert x + 3\rvert + C`$.</Line>
+</FadedExample>
+
+<Callout type="tip" title="The cover-up shortcut">
+
+For the coefficient of $`\frac{1}{x - r}`$, cover the factor $`(x - r)`$ in the original and evaluate what's left at $`x = r`$. For $`A`$ above: $`\frac{x + 5}{x + 2}`$ at $`x = 1`$ is $`\frac{6}{3} = 2`$. You can do it in your head.
+
+</Callout>
+
+<Exercise id="pf-coverup" params={{ a: { min: 2, max: 7, value: 5 }, b: { min: -5, max: 5, value: -1 } }} where="b != 0 and b != a and b != -a and mod(a - b, 2) == 0"
+	answer="(a - b)/2" difficulty="easy"
+	mistakes={[
+		{ answer: '(a + b)/2', why: 'That is $A$: you covered up $(x - 1)$. For $B$, cover up $(x + 1)$.' },
+		{ answer: '(b - a)/2', why: 'Check the sign of the covered-up factor: $x - 1$ at $x = -1$ is $-2$.' }
+	]}>
+
+Write <M t={String.raw`\dfrac{{a}x + {b}}{(x - 1)(x + 1)} = \dfrac{A}{x - 1} + \dfrac{B}{x + 1}`} />. Find $`B`$.
+
+<Hint>
+
+Cover up $`(x + 1)`$ and evaluate the rest at $`x = -1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{a}x + {b}}{x - 1}`} /> at $`x = -1`$ is <M t={String.raw`\frac{{b - a}}{-2} = {(a - b)/2}`} />. So <M t={String.raw`B = {(a - b)/2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-x2minus4" params={{ k: { min: 1, max: 4, value: 2 } }} type="antiderivative" answer="log(abs((x - k)/(x + k)))/(2*k)" domain={[4.3, 8]} difficulty="medium">
+
+Find <M t={String.raw`\displaystyle\int\frac{dx}{x^2 - {k^2}}`} />.
+
+<Hint>
+
+Factor as <M t={String.raw`(x - {k})(x + {k})`} /> and cover up each factor.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`A = \frac{1}{{2*k}}`} /> and <M t={String.raw`B = -\frac{1}{{2*k}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{1}{(x - {k})(x + {k})} = \frac{1/{2*k}}{x - {k}} - \frac{1/{2*k}}{x + {k}}`} />, so
+
+<M t={String.raw`\int\frac{dx}{x^2 - {k^2}} = \frac{1}{{2*k}}\ln\lvert x - {k}\rvert - \frac{1}{{2*k}}\ln\lvert x + {k}\rvert + C = \frac{1}{{2*k}}\ln\left\lvert\frac{x - {k}}{x + {k}}\right\rvert + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-definite" params={{ m: { min: 3, max: 8, value: 3 } }} answer="log(2*(m - 1)/m)" difficulty="medium"
+	mistakes={[{ answer: '-log(2*(m - 1)/m)', why: 'Sign slip in the split: check it by putting $\\frac{1}{x - 1} - \\frac1x$ back over a common denominator.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_2^{{m}}\frac{dx}{x(x - 1)}`} />. Give an exact answer or three significant figures.
+
+<Hint>
+
+$`\frac{1}{x(x - 1)} = \frac{1}{x - 1} - \frac{1}{x}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_2^{{m}}\left(\frac{1}{x - 1} - \frac1x\right)dx = \Big[\ln(x - 1) - \ln x\Big]_2^{{m}} = (\ln {m-1} - \ln {m}) - (0 - \ln 2) = \ln\frac{{2*(m-1)}}{{m}} \approx {log(2*(m-1)/m)}.`} digits={4} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-three-factors" type="antiderivative" answer="log(abs(x)) + log(abs(x - 1)) - log(abs(x + 1))" domain={[1.2, 3]} difficulty="hard">
+
+Find $`\displaystyle\int\frac{x^2 + 2x - 1}{x^3 - x}\,dx`$.
+
+<Hint>
+
+$`x^3 - x = x(x - 1)(x + 1)`$, so three cover-ups.
+
+</Hint>
+
+<Hint>
+
+The coefficients are 1, 1 and $`-1`$.
+
+</Hint>
+
+<Steps>
+<Step answer="x*(x - 1)*(x + 1)" vars={['x']}>Factor the denominator $`x^3 - x`$ completely.</Step>
+<Step answer={1}>Cover up $`x`$ and put $`x = 0`$: what is the coefficient of $`\frac1x`$?</Step>
+<Step answer={-1}>Cover up $`(x + 1)`$ and put $`x = -1`$: what is the coefficient of $`\frac{1}{x + 1}`$?</Step>
+</Steps>
+
+<Solution>
+
+- $`x = 0`$: $`\frac{-1}{(-1)(1)} = 1`$.
+- $`x = 1`$: $`\frac{1 + 2 - 1}{(1)(2)} = 1`$.
+- $`x = -1`$: $`\frac{1 - 2 - 1}{(-1)(-2)} = -1`$.
+
+```math
+\int\left(\frac1x + \frac{1}{x - 1} - \frac{1}{x + 1}\right)dx = \ln\lvert x\rvert + \ln\lvert x - 1\rvert - \ln\lvert x + 1\rvert + C.
+```
+
+</Solution>
+
+</Exercise>
+
+## Case 2: repeated linear factors
+
+A factor $`(x - r)^k`$ needs one term for every power up to $`k`$:
+
+```math
+\frac{A_1}{x - r} + \frac{A_2}{(x - r)^2} + \cdots + \frac{A_k}{(x - r)^k}.
+```
+
+A lone $`\frac{A}{(x - r)^2}`$ isn't flexible enough to match every numerator. The extra terms integrate by the power rule: $`\int\frac{dx}{(x - r)^2} = -\frac{1}{x - r}`$.
+
+<Callout type="example" title="∫ (3x + 5) / (x + 1)² dx">
+
+$`\frac{3x + 5}{(x + 1)^2} = \frac{A}{x + 1} + \frac{B}{(x + 1)^2}`$, so $`3x + 5 = A(x + 1) + B`$. Put $`x = -1`$: $`B = 2`$. Match the $`x`$ terms: $`A = 3`$.
+
+```math
+\int\left(\frac{3}{x + 1} + \frac{2}{(x + 1)^2}\right)dx = 3\ln\lvert x + 1\rvert - \frac{2}{x + 1} + C.
+```
+
+Cover-up only hands you the top power's coefficient. Get the rest by comparing coefficients or plugging in another value.
+
+</Callout>
+
+<Exercise id="pf-form" difficulty="easy">
+
+What is the right form for the partial fractions of $`\dfrac{x^2 + 1}{(x - 2)(x + 1)^2}`$?
+
+<Choice why="A repeated factor needs a term for every power, not just the highest. Two unknowns can't fit every numerator of a cubic.">$`\dfrac{A}{x - 2} + \dfrac{B}{(x + 1)^2}`$</Choice>
+<Choice correct>$`\dfrac{A}{x - 2} + \dfrac{B}{x + 1} + \dfrac{C}{(x + 1)^2}`$</Choice>
+<Choice why="This drops a factor of $(x + 1)$ from the denominator, so it isn't the same function.">$`\dfrac{Ax + B}{(x - 2)(x + 1)}`$</Choice>
+<Choice why="This treats $(x + 1)^2$ as if it were $(x + 1)$. The squared factor needs its own term.">$`\dfrac{A}{x - 2} + \dfrac{B}{x + 1}`$</Choice>
+
+<Hint>
+
+$`(x + 1)`$ is squared, so how many terms does it get?
+
+</Hint>
+
+<Solution>
+
+$`(x + 1)^2`$ gets a term for each power, plus one for $`(x - 2)`$: three unknowns for a cubic denominator. The others have too few unknowns to fit every numerator.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-repeated" params={{ c: { min: 1, max: 5, value: 1 } }} type="antiderivative" answer="log(abs(x + c)) + c/(x + c)" difficulty="medium"
+	mistakes={[{ answer: 'log(abs(x + c)) - c/(x + c)', why: 'Watch the sign: $\\int (x + c)^{-2}\\,dx = -(x + c)^{-1}$, and $B$ is negative too.' }]}>
+
+Find <M t={String.raw`\displaystyle\int\frac{x}{(x + {c})^2}\,dx`} />.
+
+<Hint>
+
+Solve <M t={String.raw`x = A(x + {c}) + B`} />.
+
+</Hint>
+
+<Hint>
+
+$`A = 1`$, <M t={String.raw`B = -{c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x = -{c}`} /> gives <M t={String.raw`B = -{c}`} />; the $`x`$ terms give $`A = 1`$.
+
+<M t={String.raw`\int\left(\frac{1}{x + {c}} - \frac{{c}}{(x + {c})^2}\right)dx = \ln\lvert x + {c}\rvert + \frac{{c}}{x + {c}} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-improper" params={{ b: { min: 1, max: 6, value: 1 } }} type="antiderivative" answer="x^2/2 + x + (b + 1)*log(abs(x - 1))" domain={[1.2, 3]} difficulty="medium"
+	mistakes={[{ answer: 'x^2/2 + x + log(abs(x - 1))', why: 'Check the remainder of the division: it is what $x^2 + b$ is at $x = 1$.' }]}>
+
+Find <M t={String.raw`\displaystyle\int\frac{x^2 + {b}}{x - 1}\,dx`} />.
+
+<Hint>
+
+It's improper, so divide first.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x^2 + {b} = (x - 1)(x + 1) + {b + 1}`} />, so
+
+<M t={String.raw`\int\frac{x^2 + {b}}{x - 1}\,dx = \frac{x^2}{2} + x + {b + 1}\ln\lvert x - 1\rvert + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Case 3: irreducible quadratic factors
+
+Some quadratics, like $`x^2 + 1`$ or $`x^2 + 2x + 5`$, won't factor over the reals: $`b^2 - 4ac < 0`$. Such an *irreducible quadratic* gets a linear numerator:
+
+```math
+\frac{Ax + B}{x^2 + bx + c}.
+```
+
+Split the numerator into a multiple of the denominator's derivative, which gives a log, plus a constant, which gives an arctangent:
+
+```math
+\int\frac{2x}{x^2 + a^2}\,dx = \ln(x^2 + a^2) + C, \qquad \int\frac{dx}{x^2 + a^2} = \frac1a\arctan\frac{x}{a} + C.
+```
+
+If there's an $`x`$ term, complete the square first.
+
+<Callout type="example" title="∫ dx / (x² + 2x + 5)">
+
+$`x^2 + 2x + 5 = (x + 1)^2 + 4`$. With $`u = x + 1`$:
+
+```math
+\int\frac{dx}{(x + 1)^2 + 4} = \int\frac{du}{u^2 + 2^2} = \frac12\arctan\frac{x + 1}{2} + C.
+```
+
+</Callout>
+
+<Callout type="example" title="∫ dx / (x(x² + 1))">
+
+$`\frac{1}{x(x^2 + 1)} = \frac{A}{x} + \frac{Bx + C}{x^2 + 1}`$, so $`1 = A(x^2 + 1) + (Bx + C)x`$. Then $`x = 0`$ gives $`A = 1`$; the $`x^2`$ terms give $`B = -1`$; the $`x`$ terms give $`C = 0`$.
+
+```math
+\int\left(\frac1x - \frac{x}{x^2 + 1}\right)dx = \ln\lvert x\rvert - \frac12\ln(x^2 + 1) + C.
+```
+
+</Callout>
+
+<Exercise id="pf-quadratic" params={{ p: { min: 1, max: 7, value: 3 } }} type="antiderivative" answer="log(x^2 + 1) + p*atan(x)" difficulty="medium"
+	mistakes={[{ answer: '(p + 1)*log(x^2 + 1)', why: 'Only the $2x$ part is the derivative of the bottom. The constant part gives an arctangent.' }]}>
+
+Find <M t={String.raw`\displaystyle\int\frac{2x + {p}}{x^2 + 1}\,dx`} />.
+
+<Hint>
+
+Split it as <M t={String.raw`\int\frac{2x}{x^2 + 1}\,dx + {p}\int\frac{dx}{x^2 + 1}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int\frac{2x}{x^2 + 1}\,dx + {p}\int\frac{dx}{x^2 + 1} = \ln(x^2 + 1) + {p}\arctan x + C.`} display />
+
+No absolute value needed, since $`x^2 + 1 > 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-complete-square" params={{ h: { min: 1, max: 5, value: 3 }, k: { min: 2, max: 4, value: 2 } }} type="antiderivative" answer="atan((x - h)/k)/k" difficulty="hard"
+	mistakes={[{ answer: 'atan((x - h)/k)', why: 'The arctan formula has a factor $\\frac1a$ in front as well as $\\frac{x}{a}$ inside.' }]}>
+
+Find <M t={String.raw`\displaystyle\int\frac{dx}{x^2 - {2*h}x + {h^2 + k^2}}`} />.
+
+<Hint>
+
+Complete the square: <M t={String.raw`(x - {h})^2 + \,?`} />
+
+</Hint>
+
+<Hint>
+
+It's <M t={String.raw`(x - {h})^2 + {k^2}`} />, so use the arctan formula with <M t={String.raw`a = {k}`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="k^2">Completing the square gives <M t={String.raw`(x - {h})^2 + c`} />. What is $`c`$?</Step>
+<Step answer="u^2 + k^2" vars={['u']}>With <M t={String.raw`u = x - {h}`} />, what is the denominator in terms of $`u`$?</Step>
+</Steps>
+
+<Solution>
+
+With <M t={String.raw`u = x - {h}`} />:
+
+<M t={String.raw`\int\frac{du}{u^2 + {k^2}} = \frac{1}{{k}}\arctan\frac{x - {h}}{{k}} + C.`} display />
+
+</Solution>
+
+</Exercise>
+
+## The whole procedure
+
+<Callout type="key" title="Integrating any rational function P/Q">
+
+1. Divide if $`\deg P \ge \deg Q`$.
+2. Factor $`Q`$ into linear factors and irreducible quadratics. (Every real polynomial factors this way, by the Fundamental Theorem of Algebra.)
+3. Write one term per linear factor, one per power for repeated factors, and $`\frac{Ax + B}{x^2 + bx + c}`$ per irreducible quadratic (again one per power if it is repeated).
+4. Find the constants.
+5. Integrate: logs, powers and arctangents.
+
+</Callout>
+
+So every rational function integrates to rational functions, logs and arctangents. Nothing else. In practice the hard part is step 2.
+
+<Callout type="engineering" title="Poles in circuits">
+
+The Laplace transform turns a circuit's differential equation into a rational function of $`s`$, the *transfer function*. To get back to a signal in time, engineers split it into partial fractions, because each piece is a known behaviour:
+
+- $`\frac{A}{s + a}`$ ↔ decay $`A\,e^{-at}`$,
+- $`\frac{A}{(s + a)^2}`$ ↔ $`A\,t\,e^{-at}`$ (critically damped),
+- irreducible quadratic ↔ damped oscillation $`e^{-at}\cos(\omega t)`$.
+
+So the denominator's roots, the *poles*, tell you at a glance whether a system settles, crawls or rings.
+
+</Callout>
+
+<Exercise id="pf-mixed" type="antiderivative" answer="log(abs(x)) - log(x^2 + 1)/2" difficulty="hard">
+
+Find $`\displaystyle\int\frac{dx}{x^3 + x}`$.
+
+<Hint>
+
+$`x^3 + x = x(x^2 + 1)`$, which you've met above.
+
+</Hint>
+
+<Steps>
+<Step answer={1}>Write $`\frac{1}{x(x^2 + 1)} = \frac{A}{x} + \frac{Bx + C}{x^2 + 1}`$. What is $`A`$?</Step>
+<Step answer={-1}>Compare the $`x^2`$ terms of $`1 = A(x^2 + 1) + (Bx + C)x`$. What is $`B`$?</Step>
+</Steps>
+
+<Solution>
+
+From the example, $`\frac{1}{x(x^2 + 1)} = \frac1x - \frac{x}{x^2 + 1}`$, so
+
+```math
+\int\frac{dx}{x^3 + x} = \ln\lvert x\rvert - \frac12\ln(x^2 + 1) + C.
+```
+
+</Solution>
+
+</Exercise>
+
+## Back to the ivy
+
+<Exercise id="pf-logistic" params={{ r: { list: [0.5, 0.25, 0.4, 0.6, 0.8], value: 0.5 } }} answer="2*log(9)/r" unit="years" difficulty="hard"
+	mistakes={[{ answer: '2*r*log(9)', why: 'The integral equals the rate times $T$, so divide by the rate rather than multiply.' }]}>
+
+Ivy on a house wall obeys <M t={String.raw`\frac{dP}{dt} = {r}\,P(1 - P)`} /> ($`t`$ in years, $`P`$ the fraction of the wall covered). Separating variables gives
+
+<M t={String.raw`\int_{0.1}^{0.9}\frac{dP}{P(1 - P)} = \int_0^T {r}\,dt = {r}\,T.`} display />
+
+How long does it take to go from 10 % to 90 % cover?
+
+<Hint>
+
+An antiderivative of $`\frac1P + \frac{1}{1 - P}`$ is $`\ln\frac{P}{1 - P}`$.
+
+</Hint>
+
+<Hint>
+
+$`\ln\frac{0.9}{0.1} - \ln\frac{0.1}{0.9} = 2\ln 9`$.
+
+</Hint>
+
+<Steps>
+<Step answer="log(P/(1 - P))" type="antiderivative" vars={['P']} domain={[0.2, 0.8]}>Split $`\frac{1}{P(1 - P)}`$ and integrate: find an antiderivative.</Step>
+<Step answer="2*log(9)">What is $`\displaystyle\int_{0.1}^{0.9}\frac{dP}{P(1 - P)}`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\int_{0.1}^{0.9}\left(\frac1P + \frac{1}{1 - P}\right)dP = \Big[\ln\frac{P}{1 - P}\Big]_{0.1}^{0.9} = \ln 9 - \ln\frac19 = 2\ln 9.
+```
+
+So <M t={String.raw`{r}\,T = 2\ln 9`} /> and <M t={String.raw`T = \frac{2\ln 9}{{r}} \approx {2*log(9)/r}`} digits={2} /> years.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pf-reaction" answer="10*log(1.5)" unit="min" difficulty="hard"
+	mistakes={[{ answer: 'log(1.5)', why: 'That is the integral alone. $T$ is 10 times it.' }]}>
+
+In a reaction A + B → C, a chemist starts with 2 mol/L of A and 1 mol/L of B. The concentration $`x`$ of C obeys $`\frac{dx}{dt} = 0.1\,(2 - x)(1 - x)`$, with $`t`$ in minutes. Separating variables, the time for half of B to be used up is $`T = 10\displaystyle\int_0^{0.5}\frac{dx}{(2 - x)(1 - x)}`$. Find $`T`$. Give an exact form or three significant figures.
+
+<Hint>
+
+Cover-up gives $`\frac{1}{(2 - x)(1 - x)} = \frac{1}{1 - x} - \frac{1}{2 - x}`$.
+
+</Hint>
+
+<Steps>
+<Step answer="log(2 - x) - log(1 - x)" type="antiderivative" vars={['x']} domain={[0, 0.9]}>Find an antiderivative of $`\frac{1}{1 - x} - \frac{1}{2 - x}`$ for $`x < 1`$.</Step>
+<Step answer="log(1.5)">Evaluate it from 0 to 0.5.</Step>
+</Steps>
+
+<Solution>
+
+```math
+\int_0^{0.5}\left(\frac{1}{1 - x} - \frac{1}{2 - x}\right)dx = \Big[\ln(2 - x) - \ln(1 - x)\Big]_0^{0.5} = \ln\frac{1.5}{0.5} - \ln 2 = \ln 1.5.
+```
+
+So $`T = 10\ln 1.5 \approx 4.05`$ minutes.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Divide if improper, factor the bottom, one term per factor (one per power if repeated, a linear numerator over an irreducible quadratic). Cover-up finds most constants in your head. Everything integrates to logs, powers and arctangents.
+
+So far every interval and every integrand has been finite. In [improper integrals](/learn/calculus/improper-integrals) one of them isn't, and the area can still come out finite.

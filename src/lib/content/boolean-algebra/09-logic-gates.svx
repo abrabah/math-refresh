@@ -1,0 +1,427 @@
+---
+title: Logic Gates
+description: Boolean algebra in hardware, and why NAND alone can build a computer.
+keywords: [logic gate, AND gate, OR gate, NOT gate, inverter, NAND, NOR, XOR, XNOR, universal gate, circuit diagram, propagation delay, transistor, CMOS]
+minutes: 35
+section: Digital circuits
+prerequisites: [boolean-algebra/boolean-algebra-laws, boolean-algebra/truth-tables-and-equivalence]
+warmup: ['boolean-algebra/boolean-algebra-laws#evaluate', 'boolean-algebra/truth-tables-and-equivalence#demorgan-1', 'boolean-algebra/boolean-algebra-laws#simp-demorgan']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import GateExplorer from '#lib/demos/boolean-algebra/GateExplorer.svelte';
+	import SeriesParallelSwitches from '#lib/demos/boolean-algebra/SeriesParallelSwitches.svelte';
+	import CircuitSim from '#lib/demos/boolean-algebra/CircuitSim.svelte';
+	import { nandNot, nandAnd, nandOr, nandXor, mystery } from '#lib/demos/boolean-algebra/circuits.js';
+	import CircuitDiagram from '#lib/demos/boolean-algebra/CircuitDiagram.svelte';
+	import { orIntoNand, threeNors, andChainTree } from '#lib/demos/boolean-algebra/circuitFigures.js';
+</script>
+
+A phone's processor holds billions of transistors, nearly all wired in small repeating patterns called *logic gates*. A gate takes a few wires, each high (1) or low (0), and outputs a fixed Boolean function of them. Everything from adding numbers to playing video is that, billions of times a second.
+
+## From switches to gates
+
+Put a battery, a lamp and two switches $`A`$ and $`B`$ in a loop (1 = closed). In **series**, the lamp lights only if $`A`$ and $`B`$ are closed: $`A \cdot B`$. In **parallel**, it lights if either is: $`A + B`$. Claude Shannon spotted this in 1937.
+
+<SeriesParallelSwitches />
+
+A transistor is a switch flipped by the voltage on a third wire instead of a finger. So one gate's output can drive the next, and gates chain into circuits.
+
+## The seven basic gates
+
+The shape of a symbol says the operation. A small circle, a **bubble**, on the output means "then NOT". Try each gate, with a third input where allowed.
+
+<GateExplorer />
+
+| Gate | Expression | Output is 1 when… | Truth column ($`AB`$ = 00, 01, 10, 11) |
+| --- | --- | --- | :-: |
+| NOT | $`\overline{A}`$ | the input is 0 | `10` (for $`A`$ = 0, 1) |
+| AND | $`AB`$ | all inputs are 1 | `0001` |
+| OR | $`A + B`$ | at least one input is 1 | `0111` |
+| NAND | $`\overline{AB}`$ | not all inputs are 1 | `1110` |
+| NOR | $`\overline{A + B}`$ | all inputs are 0 | `1000` |
+| XOR | $`A \oplus B`$ | an odd number of inputs are 1 | `0110` |
+| XNOR | $`\overline{A \oplus B}`$ | an even number of inputs are 1 | `1001` |
+
+<Callout type="warning" title="Multi-input gates">
+
+A 3-input AND is two 2-input ANDs chained, $`ABC = (AB)C`$, because AND is associative. A 3-input NAND is **not** two NANDs chained: $`\overline{ABC}`$ differs from $`\overline{\overline{AB}\,C}`$. A multi-input XOR is 1 when an odd number of inputs are 1, hence its other name, **parity** gate.
+
+</Callout>
+
+<Exercise id="which-gate" difficulty="easy">
+
+Which gate outputs 0 only when **all** of its inputs are 1?
+
+<Choice why="AND outputs 1 when all inputs are 1, not 0.">AND</Choice>
+<Choice why="NOR outputs 0 whenever at least one input is 1.">NOR</Choice>
+<Choice correct>NAND</Choice>
+<Choice why="XNOR outputs 1 when its inputs agree, including when all are 1.">XNOR</Choice>
+
+<Hint>
+
+Which gate is the exact opposite of AND?
+
+</Hint>
+
+<Solution>
+
+NAND, which is 0 only where AND is 1.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="nor-column" type="text" answer={['1000']} placeholder="four bits, e.g. 0110" difficulty="easy"
+	mistakes={[{ answer: ['0111'], why: 'That is plain OR. The N in NOR means the output is inverted.' }, { answer: ['1110'], why: 'That is NAND, the inverted AND.' }]}>
+
+Write the output column of a 2-input **NOR** gate as a 4-bit string, for $`AB`$ = 00, 01, 10, 11.
+
+<Hint>
+
+Take OR and flip every bit.
+
+</Hint>
+
+<Solution>
+
+OR is `0111`, so NOR is `1000`.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="or4-count" params={{ n: { min: 3, max: 8, value: 4 } }} answer="2^n - 1" difficulty="easy"
+	mistakes={[{ answer: 'n', why: 'You counted single presses only. Two or more buttons pressed also stop the line.' }]}>
+
+A production line has <P e="n" /> emergency-stop buttons, and a <P e="n" />-input OR gate stops the line if any of them is pressed. The buttons have <P e="2^n" /> possible combinations. For how many of them does the line stop?
+
+<Hint>
+
+Only one combination makes OR output 0.
+
+</Hint>
+
+<Solution>
+
+No button pressed is the only 0, so <M t={'{2^n} - 1 = {2^n - 1}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="parity" difficulty="medium">
+
+A sender protects 5 data bits, 1, 0, 1, 1, 0, by also sending their XOR, computed by a 5-input XOR gate. What bit does that gate output?
+
+<Choice correct>1</Choice>
+<Choice why="XOR of many bits is 1 when the number of 1s is odd. Count them again.">0</Choice>
+
+<Hint>
+
+Count the 1s.
+
+</Hint>
+
+<Solution>
+
+Three 1s, an odd number: output 1. With it, the 6 bits sent always contain an even number of 1s, and the receiver can spot any single flipped bit.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Parity bits">
+
+Send the XOR of your data bits along with the data. The receiver XORs everything again, and a mismatch means a bit flipped on the way. Old serial links and memory chips did exactly this.
+
+</Callout>
+
+## Reading a circuit diagram
+
+Signals flow left to right. A dot where wires meet joins them; wires that cross without a dot don't touch.
+
+<Callout type="key" title="From diagram to expression">
+
+Label every gate's output, starting at the inputs and working forward. The last label is the circuit's function.
+
+</Callout>
+
+<CircuitSim circuit={mystery} caption="A three-input circuit. What function does it compute?" />
+
+<Exercise id="read-circuit" type="bool" answer="AB + B'C" vars={['A','B','C']} placeholder="e.g. AB + A'C" difficulty="easy">
+
+A circuit has inputs $`A, B, C`$. One AND gate takes $`A`$ and $`B`$. A NOT gate inverts $`B`$, and a second AND gate takes that and $`C`$. An OR gate combines the two AND outputs into $`F`$. Write $`F`$ as a Boolean expression.
+
+<Hint>
+
+What does the lower AND gate receive?
+
+</Hint>
+
+<Hint>
+
+The OR combines the two AND outputs.
+
+</Hint>
+
+<Solution>
+
+Top AND: $`AB`$. NOT: $`\overline{B}`$. Lower AND: $`\overline{B}C`$. OR: $`F = AB + \overline{B}C`$.
+
+If $`B`$ is 1 it copies $`A`$, otherwise $`C`$. Next lesson calls this a **multiplexer**.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="describe-circuit" type="bool" answer="((A + B) C)'" vars={['A','B','C']} placeholder="e.g. ((A + B)C)'" difficulty="medium"
+	mistakes={[{ answer: '(A + B) C', why: 'That is the AND part only. A NAND inverts its result.' }, { answer: "(A + B)' C", why: 'The NAND inverts the whole product, not only the OR output.' }]}>
+
+A circuit has an OR gate with inputs $`A`$ and $`B`$. Its output goes into a 2-input NAND gate together with $`C`$. Write the output of the NAND gate.
+
+<CircuitDiagram circuit={orIntoNand} alt="An OR gate with inputs A and B. Its output and input C go into a NAND gate, whose output is marked with a question mark." width={300} />
+
+<Hint>
+
+NAND is AND, then NOT.
+
+</Hint>
+
+<Solution>
+
+$`\overline{(A + B)\,C}`$, or by De Morgan $`\overline{A}\,\overline{B} + \overline{C}`$.
+
+</Solution>
+
+</Exercise>
+
+## From expression to circuit
+
+Each operator becomes a gate, with NOTs for barred variables.
+
+<Callout type="example" title="Drawing a circuit">
+
+$`F = A\overline{B} + \overline{A}B`$ needs two NOTs, two ANDs and an OR: 5 gates. But it's $`A \oplus B`$, one gate. Simplify first and you save hardware.
+
+</Callout>
+
+Two numbers measure the cost:
+
+- **Gate count**: silicon area and power.
+- **Depth**: the most gates any signal passes through. Each gate adds a small **propagation delay**, so depth limits speed.
+
+A sum of products, ANDs feeding one OR, has depth 2 (plus input NOTs). That's why hardware loves SOP.
+
+<Exercise id="gate-count" answer={4} difficulty="easy"
+	mistakes={[{ answer: '3', why: 'The complement of $A$ needs a gate of its own.' }]}>
+
+How many gates (counting NOT gates, and using only 2-input AND/OR) does the direct implementation of $`F = AB + \overline{A}C`$ need?
+
+<Hint>
+
+One complement, two products, one sum.
+
+</Hint>
+
+<Solution>
+
+One NOT, two ANDs, one OR: 4.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="depth" difficulty="medium">
+
+You need a 4-input AND, $`ABCD`$, from 2-input AND gates, each with a delay of 10 ps. Which arrangement is fastest?
+
+<Choice why="In a chain each gate waits for the one before: three delays in a row.">$`((AB)C)D`$: a chain of three gates</Choice>
+<Choice correct>$`(AB)(CD)`$: two gates side by side, feeding a third</Choice>
+<Choice why="Speed depends on the longest path through the circuit, not on the number of gates.">Both are equally fast, since both use three gates</Choice>
+
+<Hint>
+
+Count gates along the longest path.
+
+</Hint>
+
+<Solution>
+
+<CircuitDiagram circuit={andChainTree} alt="Top: A and B into an AND gate, its output and C into a second AND, that output and D into a third: three gates in a row. Bottom: A and B into one AND, C and D into another, side by side, both feeding a third AND." caption="Same three gates. Along the longest path the chain passes three, the tree two." width={400} />
+
+The chain has depth 3 (30 ps); the tree computes $`AB`$ and $`CD`$ at once, depth 2 (20 ps). For $`n`$ inputs a tree has depth about $`\log_2 n`$ rather than $`n - 1`$.
+
+</Solution>
+
+</Exercise>
+
+## Universal gates
+
+**NAND alone can build any circuit.** Every function is an SOP of NOT, AND and OR (lesson 7), so it's enough to make those three from NAND.
+
+<Callout type="theorem" title="NAND is universal">
+
+```math
+\begin{aligned}
+\overline{A} &= \overline{A \cdot A} && \text{(NOT: a NAND with both inputs tied together)} \\
+A B &= \overline{\overline{AB}} && \text{(AND: a NAND followed by a NAND-as-NOT)} \\
+A + B &= \overline{\overline{A} \cdot \overline{B}} && \text{(OR: by De Morgan, NAND the inverted inputs)}
+\end{aligned}
+```
+
+</Callout>
+
+Check each one:
+
+<CircuitSim circuit={nandNot} exprs={['Y = \\overline{A \\cdot A} = \\overline{A}']} caption="NOT from one NAND." />
+
+<CircuitSim circuit={nandAnd} exprs={['Y = \\overline{\\overline{AB}} = AB']} caption="AND from two NANDs." />
+
+<CircuitSim circuit={nandOr} exprs={['Y = \\overline{\\overline{A}\\,\\overline{B}} = A + B']} caption="OR from three NANDs." />
+
+NOR works too, by the mirror argument: $`\overline{A} = \overline{A + A}`$, $`A + B = \overline{\overline{A + B}}`$, $`AB = \overline{\overline{A} + \overline{B}}`$.
+
+Building XOR from those pieces would take many gates. A cleverer circuit needs four:
+
+<CircuitSim circuit={nandXor} exprs={['Y = A \\oplus B']} caption="XOR from four NAND gates." />
+
+<Callout type="history" title="The Apollo Guidance Computer">
+
+The computer that flew to the Moon was built from one kind of chip, about 2,800 of them, each holding two 3-input **NOR** gates. A single gate type made manufacturing and testing much simpler.
+
+</Callout>
+
+<Exercise id="nand-or-count" answer={3} difficulty="easy">
+
+What is the smallest number of 2-input NAND gates needed to build a 2-input OR gate?
+
+<Hint>
+
+Invert both inputs, then combine.
+
+</Hint>
+
+<Solution>
+
+Two NANDs as inverters, one to combine: 3.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="nor-mystery" type="bool" answer="AB" vars={['A','B']} placeholder="e.g. A + B" difficulty="medium"
+	mistakes={[{ answer: 'A + B', why: 'The first two NORs invert $A$ and $B$ before the third one sees them. Apply De Morgan.' }]}>
+
+A circuit feeds $`A`$ into both inputs of one NOR gate, $`B`$ into both inputs of a second NOR gate, and the two outputs into a third NOR gate. What does it compute?
+
+<CircuitDiagram circuit={threeNors} alt="Input A is wired to both inputs of a NOR gate, input B to both inputs of a second NOR gate, and the two NOR outputs go into a third NOR gate, whose output is marked with a question mark." width={330} />
+
+<Hint>
+
+$`\overline{A + A} = \overline{A}`$.
+
+</Hint>
+
+<Hint>
+
+Apply De Morgan to $`\overline{\overline{A} + \overline{B}}`$.
+
+</Hint>
+
+<Solution>
+
+$`\overline{\overline{A} + \overline{B}} = \overline{\overline{A}}\cdot\overline{\overline{B}} = AB`$. AND from NORs.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="nand-gate2" type="bool" answer="A' + B" vars={['A','B']} placeholder="e.g. A' + B" difficulty="hard">
+
+In the four-NAND XOR circuit, gate 1 is a NAND of $`A`$ and $`B`$, so it computes $`\overline{AB}`$. Gate 2 is a NAND that receives $`A`$ and the output of gate 1. Write gate 2's output as simply as possible.
+
+<Hint>
+
+Apply De Morgan to $`\overline{A \cdot \overline{AB}}`$.
+
+</Hint>
+
+<Hint>
+
+$`\overline{A} + AB = \overline{A} + B`$.
+
+</Hint>
+
+<Steps>
+<Step answer={1} placeholder="0 or 1">Take $`A = 1, B = 0`$. What does gate 1 output?</Step>
+<Step answer={0} placeholder="0 or 1">Then what does gate 2 output, a NAND of $`A = 1`$ and gate 1?</Step>
+<Step type="text" answer={['10']} placeholder="two bits, AB">Gate 2 is 0 in only one row. Which row, as $`AB`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\overline{A \cdot \overline{AB}} = \overline{A} + \overline{\overline{AB}} = \overline{A} + AB = \overline{A} + B.
+```
+
+Gate 3 gives $`A + \overline{B}`$, and gate 4 gives $`\overline{(\overline{A} + B)(A + \overline{B})} = \overline{\overline{A}\,\overline{B} + AB} = A \oplus B`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="nor-or" difficulty="medium">
+
+Sketch a circuit that computes $`A + B`$ using only 2-input NOR gates. How many gates do you need?
+
+<Hint>
+
+A NOR already gives $`\overline{A + B}`$.
+
+</Hint>
+
+<Solution>
+
+Two. NOR $`A`$ and $`B`$, then feed that into both inputs of a second NOR to invert it: $`\overline{\overline{A + B}} = A + B`$.
+
+</Solution>
+
+</Exercise>
+
+## Inside a gate: CMOS
+
+Nearly every chip today is **CMOS**, which pairs two transistor types: one conducts when its input is 1, the other when it's 0. A "pull-up" network connects the output to 1, a mirror "pull-down" network connects it to 0, and for every combination of inputs exactly one of them conducts.
+
+- **NOT**: 2 transistors.
+- 2-input **NAND** or **NOR**: 4. A NAND's pull-down is two transistors in series, its pull-up two in parallel.
+- 2-input **AND**: a NAND then a NOT, so 6.
+
+In CMOS the inverting gates are the cheap ones. That's why real chips are full of NANDs and NORs, and why NAND-only designs are practical, not a party trick.
+
+<Exercise id="cmos-count" answer={6} difficulty="medium">
+
+In CMOS, a NOT gate uses 2 transistors and a 2-input NAND uses 4. How many transistors does a 2-input AND gate built as "NAND then NOT" use?
+
+<Hint>
+
+Add the parts.
+
+</Hint>
+
+<Solution>
+
+$`4 + 2 = 6`$. The "simpler" AND costs more than NAND.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Seven gates: NOT, AND, OR, NAND, NOR, XOR, XNOR. A bubble means NOT.
+- Read a circuit by labelling outputs from inputs forward. Cost is gate count and depth.
+- NAND alone, or NOR alone, can build anything, and in CMOS they're the cheapest gates.
+
+Next: gates that do real work, adding, selecting and comparing.

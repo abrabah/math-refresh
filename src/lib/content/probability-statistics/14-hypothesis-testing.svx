@@ -1,0 +1,460 @@
+---
+title: Hypothesis Testing
+description: Is the pattern real or just chance? p-values, and the two ways a test goes wrong.
+keywords: [hypothesis test, null hypothesis, alternative hypothesis, p-value, significance level, alpha, z-test, one-sided, two-sided, type I error, type II error, power, statistical significance]
+minutes: 45
+section: Inference
+prerequisites: [probability-statistics/confidence-intervals, probability-statistics/normal-distribution, probability-statistics/sampling-and-estimation]
+warmup: ['probability-statistics/normal-distribution#z-score', 'probability-statistics/normal-distribution#phi-1-5', 'probability-statistics/confidence-intervals#ci-me']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import PValueArea from '#lib/demos/probability-statistics/PValueArea.svelte';
+	import PowerExplorer from '#lib/demos/probability-statistics/PowerExplorer.svelte';
+	import IntervalsOnLine from '#lib/demos/probability-statistics/IntervalsOnLine.svelte';
+	import PowerOfMachineCheck from '#lib/demos/probability-statistics/PowerOfMachineCheck.svelte';
+</script>
+
+A machine should fill bottles with 500 ml on average. Every hour a technician weighs 36 of them. This hour the average is 497.8 ml.
+
+Has the machine drifted, or is that the normal wobble of 36 random bottles? Stopping the line costs money. Not stopping it when you should costs more. *Hypothesis testing* is the standard way to decide, and also the most misread.
+
+## The logic: innocent until proven guilty
+
+A test works like a trial. The default is innocence: the *null hypothesis* $`H_0`$, "nothing unusual is going on". The prosecution's claim is the *alternative hypothesis* $`H_1`$ (or $`H_a`$).
+
+The jury asks how surprising the evidence would be if the defendant were innocent, and convicts only if it would be very surprising. An acquittal doesn't prove innocence. It means the evidence fell short.
+
+<Callout type="definition" title="Null and alternative hypotheses">
+
+Both are statements about a parameter (such as $`\mu`$ or $`p`$), never about the sample.
+
+- $`H_0`$ states a specific "no effect" value: $`H_0: \mu = 500`$.
+- $`H_1`$ states what we suspect instead. It can be
+  - *two-sided*: $`H_1: \mu \neq 500`$ (any departure matters), or
+  - *one-sided*: $`H_1: \mu < 500`$ or $`H_1: \mu > 500`$, decided before looking at the data.
+
+</Callout>
+
+<Exercise id="hyp-setup" difficulty="easy">
+
+A paint maker claims one litre of its paint covers 20 m² on average. A consumer group suspects it covers less and will test a sample of tins. Which hypotheses should they use?
+
+<Choice why="Hypotheses are about the population mean. The sample mean is already known once you measure it.">$`H_0: \bar x = 20`$, $`H_1: \bar x < 20`$</Choice>
+<Choice correct>$`H_0: \mu = 20`$, $`H_1: \mu < 20`$</Choice>
+<Choice why="That's backwards. The null is the specific claim being challenged, $\mu = 20$.">$`H_0: \mu < 20`$, $`H_1: \mu = 20`$</Choice>
+<Choice why="Wrong direction: the group suspects the paint covers less, not more.">$`H_0: \mu = 20`$, $`H_1: \mu > 20`$</Choice>
+
+<Hint>
+
+Hypotheses are about $`\mu`$, and the claim being challenged is the null.
+
+</Hint>
+
+<Solution>
+
+The null is the maker's claim, $`\mu = 20`$; the suspicion is $`\mu < 20`$. There's nothing to test about $`\bar x`$: you already know it.
+
+</Solution>
+
+</Exercise>
+
+## Step by step: the z-test for a mean
+
+Back to the machine. Long experience says $`\sigma = 6`$ ml. Under- and overfilling both matter, so test $`H_0: \mu = 500`$ against $`H_1: \mu \neq 500`$.
+
+**1. A test statistic.** How many standard errors is $`\bar x`$ from 500?
+
+```math
+z = \frac{\bar x - \mu_0}{\sigma / \sqrt n} = \frac{497.8 - 500}{6/\sqrt{36}} = \frac{-2.2}{1} = -2.2.
+```
+
+**2. The null distribution.** If $`H_0`$ is true, the CLT says $`z`$ is roughly $`N(0, 1)`$.
+
+**3. The p-value.** How likely is something at least this extreme, in either direction?
+
+```math
+p = P(|Z| \ge 2.2) = 2\,\Phi(-2.2) = 2 \times 0.0139 = 0.028.
+```
+
+**4. Decision.** Only 2.8% of samples from a healthy machine look this far off. If the plant acts when $`p \le 0.05`$, stop the line.
+
+<FadedExample title="Is the cereal filler off target?">
+<Line>Boxes should hold 250 g, with $`\sigma = 8`$ g. 16 boxes average $`\bar x = 254`$ g. Test $`H_0: \mu = 250`$ against $`H_1: \mu \neq 250`$.</Line>
+<Line answer="2" prompt="Standard error σ/√n =">Standard error: $`8/\sqrt{16} = 2`$ g.</Line>
+<Line answer="2" prompt="z =">Test statistic: $`z = (254 - 250)/2 = 2`$.</Line>
+<Line>p-value: $`2\,\Phi(-2) = 2 \times 0.0228 = 0.046`$. Just under 0.05, so at the 5% level, reject $`H_0`$.</Line>
+</FadedExample>
+
+<Callout type="definition" title="p-value">
+
+The *p-value* is the probability, assuming $`H_0`$ is true, of a test statistic at least as extreme as the one observed, in the direction(s) given by $`H_1`$.
+
+Small p means the data would be surprising under $`H_0`$.
+
+</Callout>
+
+The curve is the null distribution of $`z`$; the blue area is the p-value. Move $`z`$ and switch between one- and two-sided.
+
+<PValueArea />
+
+The two-sided p-value is twice the one-sided one, since both tails count. And it falls fast: $`z = 2`$ gives about 0.05, $`z = 3`$ about 0.003.
+
+<Exercise id="z-stat" params={{ xb: { min: 735, max: 748.5, step: 0.5, value: 742.5 }, s: { list: [8, 10, 12, 15], value: 12 }, r: { list: [3, 4, 5, 6], value: 4 } }} where="(750 - xb)*r/s >= 1 and (750 - xb)*r/s <= 4" answer="(xb - 750)/(s/r)" difficulty="easy"
+	mistakes={[
+		{ answer: '(xb - 750)/s', why: 'You divided by $\\sigma$. The z-statistic divides by the standard error, $\\sigma/\\sqrt n$.' },
+		{ answer: '(750 - xb)/(s/r)', why: 'Check the sign: the screens averaged below 750 N.' }
+	]}>
+
+A phone maker says its screens crack, on average, under a 750 N press, with <M t={'\\sigma = {s}'} /> N. A lab crushes <P e="r^2" /> screens and they average <P e="xb" /> N. Compute $`z`$ for $`H_0: \mu = 750`$.
+
+<Hint>
+
+The standard error is <M t={String.raw`{s}/\sqrt{{r^2}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{SE} = {s}/{r} = {s/r}`} digits={3} /> N, so <M t={String.raw`z = ({xb} - 750)/{s/r} = {(xb - 750)*r/s}`} digits={3} />. The screens are <P e="(750 - xb)*r/s" digits={3} /> standard errors weaker than claimed.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="p-one-sided" params={{ z: { min: 1.5, max: 2.8, step: 0.1, value: 2.2 } }} answer="1 - round(0.5*(1 + erf(z/sqrt(2))), 4)" tol={0.01} difficulty="medium"
+	mistakes={[
+		{ answer: '2*(1 - round(0.5*(1 + erf(z/sqrt(2))), 4))', why: 'That is the two-sided p-value. Here only one direction, underfilling, counts.' },
+		{ answer: 'round(0.5*(1 + erf(z/sqrt(2))), 4)', why: 'That is the area to the left of $+{z}$. The p-value is the small tail beyond the observed $z$.' }
+	]}>
+
+A bottling machine should fill 500 ml on average, and only underfilling matters: $`H_0: \mu = 500`$ against $`H_1: \mu < 500`$. The z-test gives <M t={'z = -{z}'} />. What is the p-value? (Use <M t={String.raw`\Phi({z}) = {round(0.5*(1 + erf(z/sqrt(2))), 4)}`} />.)
+
+<Hint>
+
+It's the area to the left of the observed $`z`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`p = P(Z \le -{z}) = 1 - \Phi({z}) = 1 - {round(0.5*(1 + erf(z/sqrt(2))), 4)} = {1 - round(0.5*(1 + erf(z/sqrt(2))), 4)}`} digits={4} />. Half the two-sided value, which is why you pick the direction before seeing data. Picking it afterwards quietly doubles your false-alarm rate.
+
+</Solution>
+
+</Exercise>
+
+## Significance level and decisions
+
+Before collecting data, choose a *significance level* $`\alpha`$. If $`p \le \alpha`$, reject $`H_0`$: the result is *statistically significant*. If $`p > \alpha`$, fail to reject. Never "accept".
+
+$`\alpha = 0.05`$ is a convention Ronald Fisher popularised in the 1920s, not a law of nature. Particle physicists want about $`3 \times 10^{-7}`$, the "five sigma" rule. Equivalently, reject when the statistic passes the *critical value*, $`|z| \ge 1.96`$ for two-sided 5%: the pink region in the demo.
+
+<Exercise id="p-two-sided" difficulty="medium">
+
+A city retimes its traffic lights and tests whether the mean rush-hour journey time across town has changed. The two-sided z-test gives $`z = 1.8`$. Using $`\Phi(1.8) = 0.9641`$, find the p-value and decide at $`\alpha = 0.05`$.
+
+<Choice why="0.036 is one tail only. A two-sided test counts both tails.">$`p = 0.036`$: reject $`H_0`$</Choice>
+<Choice correct>$`p = 0.072`$: do not reject $`H_0`$</Choice>
+<Choice why="0.964 is the area below $z$, not the tail beyond it.">$`p = 0.964`$: do not reject $`H_0`$</Choice>
+<Choice why="The number is right, but a large p never shows there is no effect. You only fail to reject.">$`p = 0.072`$: accept $`H_0`$, so there is no effect</Choice>
+
+<Hint>
+
+Two-sided: $`p = 2 \times P(Z \ge 1.8)`$.
+
+</Hint>
+
+<Solution>
+
+$`p = 2(1 - 0.9641) = 2 \times 0.0359 = 0.0718 > 0.05`$, so don't reject. That doesn't show the new timings do nothing, only that this data can't tell.
+
+</Solution>
+
+</Exercise>
+
+### Testing a proportion
+
+Same recipe. Under $`H_0: p = p_0`$ the standard error uses the null value, since we're computing as if $`H_0`$ were true:
+
+```math
+z = \frac{\hat p - p_0}{\sqrt{p_0(1 - p_0)/n}}.
+```
+
+<Exercise id="prop-test" params={{ k: { min: 330, max: 354, value: 344 } }} answer="(k/400 - 0.9)/0.015" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '(k/400 - 0.9)/sqrt(k/400*(1 - k/400)/400)', why: 'You used $\\hat p$ in the standard error. A test computes it as if $H_0$ were true, so use $p_0 = 0.9$.' }]}>
+
+A courier advertises 90% on-time delivery. A watchdog tracks 400 random parcels and finds <P e="k" /> on time. Compute $`z`$ for $`H_0: p = 0.9`$ against $`H_1: p < 0.9`$.
+
+<Hint>
+
+<M t={String.raw`\hat p = {k}/400`} />; the standard error uses $`p_0 = 0.9`$.
+
+</Hint>
+
+<Hint>
+
+$`\operatorname{SE} = \sqrt{0.9 \times 0.1/400} = 0.015`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\hat p = {k/400}`} /> and $`\operatorname{SE} = \sqrt{0.09/400} = 0.015`$, so
+
+<M t={String.raw`z = \frac{{k/400} - 0.90}{0.015} = {(k/400 - 0.9)/0.015}`} digits={3} display />
+
+<M t={String.raw`P(Z \le {(k/400 - 0.9)/0.015}) \approx {0.5*(1 + erf((k/400 - 0.9)/0.015/sqrt(2)))}`} digits={4} />: the smaller it is, the stronger the evidence that the rate is below 90%.
+
+</Solution>
+
+</Exercise>
+
+## What a p-value is NOT
+
+This is the most misunderstood number in science. In 2016 the American Statistical Association published an official statement about it, which tells you how bad things had got.
+
+<Callout type="warning" title="Six things a p-value is not">
+
+1. **Not the probability that $`H_0`$ is true.** It's $`P(\text{data this extreme} \mid H_0)`$, not $`P(H_0 \mid \text{data})`$, the same mix-up as in [Bayes' theorem](/learn/probability-statistics/conditional-probability-and-bayes).
+2. **Not the probability the result is due to chance.** The calculation assumes it is.
+3. **Not the size of the effect.** With a million users, a 0.01% improvement can have $`p < 0.001`$.
+4. **Not a cliff edge.** $`p = 0.049`$ and $`p = 0.051`$ are the same evidence.
+5. **A large p doesn't prove $`H_0`$.** No evidence of an effect isn't evidence of no effect.
+6. **Not reliable if you went fishing.** Test 20 things and one will usually hit $`p < 0.05`$ by luck. See [statistical thinking](/learn/probability-statistics/statistical-thinking).
+
+</Callout>
+
+<Exercise id="p-meaning" difficulty="medium">
+
+A trial reports that a new drug lowered cholesterol more than a placebo, with $`p = 0.03`$. Which statement is correct?
+
+<Choice why="That swaps P(data given no effect) for P(no effect given data). Turning one into the other needs Bayes and a prior.">There is a 3% chance that the drug has no effect</Choice>
+<Choice why="Same mix-up: the p-value assumes no effect, so it can't be the probability that the drug works.">There is a 97% chance that the drug works</Choice>
+<Choice correct>If the drug truly had no effect, a difference at least this large would occur in about 3% of such trials</Choice>
+<Choice why="A p-value says nothing about size. A tiny effect in a big trial can have a small p.">The drug lowers cholesterol by a clinically important amount</Choice>
+
+<Hint>
+
+The p-value is computed assuming "no effect".
+
+</Hint>
+
+<Solution>
+
+It's a probability about the data in a world where the drug does nothing. The probability that the null is true would need Bayes and a prior, and $`p`$ says nothing about clinical importance.
+
+</Solution>
+
+</Exercise>
+
+## Tests and confidence intervals are two sides of one coin
+
+A two-sided test at level $`\alpha`$ rejects $`H_0: \mu = \mu_0`$ exactly when $`\mu_0`$ is outside the $`(1 - \alpha)`$ confidence interval. So report the interval: it gives the verdict and the size.
+
+For the machine, the 95% interval is $`497.8 \pm 1.96 \times 1 = [495.84, 499.76]`$. It excludes 500, and says the underfill is roughly 0.2 to 4.2 ml.
+
+<IntervalsOnLine
+	min={495} max={501} ticks={[495, 496, 497, 498, 499, 500, 501]} unit="ml"
+	intervals={[{ lo: 495.84, hi: 499.76, mid: 497.8, label: '95% interval for μ', ends: true }]}
+	reference={{ value: 500, label: 'H₀: μ = 500' }}
+	alt="A number line from 495 to 501 ml. The 95% interval runs from 495.84 to 499.76 ml with a dot at the sample mean 497.8. A dashed line at the null value 500 lies just outside the interval, to its right."
+	caption="500 falls outside the interval, so the two-sided test at 5% rejects it."
+/>
+
+<Exercise id="ci-test-duality" difficulty="medium">
+
+A training programme raised mean test scores by 3.0 points, 95% CI 1.2 to 4.8. What does this imply for the two-sided test of $`H_0`$: "no effect" (mean change = 0) at $`\alpha = 0.05`$?
+
+<Choice correct>Reject $`H_0`$, because 0 is outside the interval</Choice>
+<Choice why="Width doesn't decide the test. What matters is whether 0 lies inside.">Do not reject $`H_0`$, because the interval is wide</Choice>
+<Choice why="A two-sided test at 5% rejects exactly the values outside the 95% interval.">Nothing: confidence intervals and tests are unrelated</Choice>
+<Choice why="3.0 is only the estimate. The true effect is plausibly anywhere in the interval.">Reject $`H_0`$, and the effect is exactly 3.0 points</Choice>
+
+<Hint>
+
+Is 0 in the interval?
+
+</Hint>
+
+<Solution>
+
+0 is outside, so reject at 5%. The effect is plausibly anywhere from 1.2 to 4.8.
+
+</Solution>
+
+</Exercise>
+
+## Two ways to be wrong
+
+| | $`H_0`$ is actually true | $`H_0`$ is actually false |
+| --- | --- | --- |
+| **Reject $`H_0`$** | **Type I error** (false alarm), probability $`\alpha`$ | Correct: effect detected, probability $`1 - \beta`$ = **power** |
+| **Don't reject $`H_0`$** | Correct | **Type II error** (missed effect), probability $`\beta`$ |
+
+A *Type I error* is a false positive: stopping a healthy machine, convicting the innocent. Its probability is $`\alpha`$ by design. A *Type II error* is a miss, with probability $`\beta`$. *Power*, $`1 - \beta`$, is the chance of catching an effect that's really there.
+
+The two pull against each other. Demand stronger evidence and you miss more, unless you collect more data.
+
+<Exercise id="error-types" difficulty="easy">
+
+An airport scanner tests $`H_0`$: "this bag contains no weapon". A bag with a weapon passes without an alarm. What happened?
+
+<Choice why="A Type I error is a false alarm: rejecting a true $H_0$. Here no alarm went off.">A Type I error</Choice>
+<Choice correct>A Type II error</Choice>
+<Choice why="$H_0$ was false, since the bag had a weapon, yet it wasn't rejected.">A correct decision</Choice>
+<Choice why="One decision can make only one kind of error: it either rejected or it didn't.">Both types of error</Choice>
+
+<Hint>
+
+Was $`H_0`$ true, and was it rejected?
+
+</Hint>
+
+<Solution>
+
+$`H_0`$ was false but not rejected: a Type II error. Airport security accepts lots of false alarms to keep these rare.
+
+</Solution>
+
+</Exercise>
+
+## Power: will the test find the effect?
+
+Power rises with the *effect size* $`d = (\mu_1 - \mu_0)/\sigma`$ (the true shift in standard deviations), with sample size, with $`\alpha`$, and as noise falls.
+
+Below, the solid curve is the test statistic under $`H_0`$, the dashed one if the effect is real. This is an upper one-sided test, and under $`H_1`$ the statistic shifts by $`d\sqrt n`$. Find settings that give 80% power, the usual target.
+
+<PowerExplorer />
+
+Try $`d = 0.2`$, a small effect, and see how big $`n`$ must get. At $`d = 0`$ the curves coincide and power equals $`\alpha`$: every rejection is a false alarm.
+
+<Callout type="example" title="Power of the machine check">
+
+Test $`H_0: \mu = 500`$ against $`H_1: \mu < 500`$ with $`\sigma = 6`$, $`n = 36`$ ($`\operatorname{SE} = 1`$), $`\alpha = 0.05`$. Reject when $`z \le -1.645`$, that is, when $`\bar x \le 500 - 1.645 \times 1 = 498.355`$ ml.
+
+If the machine has really drifted to $`\mu = 497.5`$:
+
+<PowerOfMachineCheck />
+
+```math
+P(\bar X \le 498.355 \mid \mu = 497.5) = P\!\left(Z \le \frac{498.355 - 497.5}{1}\right) = \Phi(0.855) \approx 0.80.
+```
+
+A 2.5 ml drift is caught 80% of the time. A 1 ml drift, only about 26%.
+
+</Callout>
+
+<Exercise id="power-calc" answer={0.5} tol={0.01} difficulty="hard"
+	mistakes={[{ answer: 0.05, why: 'That is $\\alpha$, the rejection rate when $\\mu = 500$. Here the true mean sits right on the cut-off.' }]}>
+
+Same check (reject when $`\bar x \le 498.355`$, SE = 1 ml). What is the power if the true mean is exactly 498.355 ml?
+
+<Hint>
+
+Standardise the cut-off using the true mean.
+
+</Hint>
+
+<Solution>
+
+$`P(\bar X \le 498.355 \mid \mu = 498.355) = \Phi(0) = 0.5`$. A coin flip.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sample-size-power" params={{ s: { list: [4, 5, 6, 8], value: 6 }, d: { list: [1.5, 2, 2.5, 3], value: 2 } }} where="(2.927*s/d)^2 < 400 and (2.927*s/d)^2 > 15" answer="ceil((2.927*s/d)^2)" difficulty="hard"
+	mistakes={[
+		{ answer: 'floor((2.927*s/d)^2)', why: 'You rounded down, which leaves the power just short of 90%. Round sample sizes up.' },
+		{ answer: 'ceil(2.927*s/d)', why: 'You forgot to square the bracket.' }
+	]}>
+
+A lab checks tablets labelled 500 mg of active ingredient, where the content has <M t={'\\sigma = {s}'} /> mg. It wants a one-sided test at $`\alpha = 0.05`$ to detect a <P e="d" /> mg shortfall with 90% power. The required sample size is
+
+```math
+n = \left(\frac{(z_\alpha + z_\beta)\,\sigma}{\delta}\right)^2,
+```
+
+with $`z_\alpha = 1.645`$, $`z_\beta = 1.282`$ and <M t={'\\delta = {d}'} />. Find the smallest whole $`n`$.
+
+<Steps>
+<Step answer="2.927*s/d" tol={0.003}>What is $`(z_\alpha + z_\beta)\,\sigma/\delta`$?</Step>
+<Step answer="(2.927*s/d)^2" tol={0.003}>Square it. (Then round to a whole number of tablets.)</Step>
+</Steps>
+
+<Hint>
+
+$`z_\alpha + z_\beta = 2.927`$ and <M t={String.raw`\sigma/\delta = {s/d}`} digits={3} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`n = (2.927 \times {s/d})^2 = {2.927*s/d}^2 \approx {(2.927*s/d)^2}`} digits={2} />, so <M t={'n = {ceil((2.927*s/d)^2)}'} />. The <P e="d" /> mg gap must span $`z_\alpha + z_\beta`$ standard errors.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Five sigma">
+
+The Higgs boson discovery in 2012 was announced only once the data reached five sigma, $`p \approx 3 \times 10^{-7}`$.
+
+</Callout>
+
+<Exercise id="many-tests" answer={1} difficulty="easy"
+	mistakes={[{ answer: 0, why: 'Each test still has a 5% false-alarm chance when nothing is going on, and there are 20 of them.' }]}>
+
+In xkcd comic 882, scientists test 20 colours of jelly bean for a link to acne, each at $`\alpha = 0.05`$. Suppose no colour has any effect. How many "significant" results should they expect?
+
+<Hint>
+
+Each test has a 5% false-alarm chance.
+
+</Hint>
+
+<Solution>
+
+$`20 \times 0.05 = 1`$. One guilty-looking colour, on average, which is exactly the comic's punchline. [Statistical thinking](/learn/probability-statistics/statistical-thinking) covers how to guard against this.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="not-significant" difficulty="hard">
+
+A pilot study of 12 patients finds a physiotherapy routine cuts pain scores by 1.5 points on average (10-point scale), $`p = 0.21`$. The report says: *"The routine does not reduce pain."* Explain what's wrong and give a better conclusion. Mention power and confidence intervals.
+
+<Hint>
+
+Does a large p show the effect is zero, or only that zero can't be ruled out?
+
+</Hint>
+
+<Hint>
+
+With 12 patients, how wide would the confidence interval be?
+
+</Hint>
+
+<Solution>
+
+$`p = 0.21`$ means the data can't rule out "no effect". It doesn't show the effect is zero. With 12 patients power is low, so a real 1.5-point effect could easily give this p. The 95% interval is probably wide, something like $`-1`$ to $`+4`$, covering both nothing and a lot.
+
+Better: *"Average reduction 1.5 points, but the study was too small to tell (95% CI roughly −1 to 4; p = 0.21). A larger trial with 80–90% power for a clinically relevant reduction is needed."*
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Assume nothing is going on, measure how far the data sit from that in standard errors, and ask how surprising that is: the p-value. Reject when $`p \le \alpha`$.
+
+A p-value isn't the probability that $`H_0`$ is true, isn't an effect size, and a big one proves nothing. Report the confidence interval too.
+
+False alarms happen at rate $`\alpha`$; misses at rate $`\beta`$. Power grows with effect size, $`n`$ and $`\alpha`$.
+
+Next: drop the known $`\sigma`$ and meet the t-tests people actually use.

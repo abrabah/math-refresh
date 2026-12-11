@@ -1,0 +1,451 @@
+---
+title: The Cross Product
+description: Two vectors in space give a third, at right angles to both, as long as their parallelogram is big.
+keywords: [cross product, vector product, right-hand rule, torque, area, parallelogram, normal vector, triple product, volume, parallelepiped]
+minutes: 35
+section: Vectors & systems
+prerequisites: [linear-algebra/dot-product, linear-algebra/vectors]
+warmup: ['linear-algebra/dot-product#dot-compute', 'linear-algebra/dot-product#dot-unit']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import CrossProduct3D from '#lib/demos/linear-algebra/CrossProduct3D.svelte';
+	import ParallelogramBaseHeight from '#lib/demos/linear-algebra/ParallelogramBaseHeight.svelte';
+	import WrenchTorque from '#lib/demos/linear-algebra/WrenchTorque.svelte';
+	import TripleProductBox from '#lib/demos/linear-algebra/TripleProductBox.svelte';
+</script>
+
+Undo a stuck wheel nut. Push at the end of the wrench and it gives. Push near the nut and you strain. Push along the handle and nothing happens at all.
+
+The turning effect, *torque*, depends on the arm, the force and the angle between them. It also has a direction: the axis the nut spins about, at right angles to both handle and push. The *cross product* is built to compute exactly that.
+
+It only exists in $`\mathbb R^3`$. In the plane there's no spare direction to point in.
+
+## The definition
+
+<Callout type="definition" title="Cross product">
+
+For $`\mathbf u = (u_1, u_2, u_3)`$ and $`\mathbf v = (v_1, v_2, v_3)`$, the **cross product** is the vector
+
+```math
+\mathbf u\times\mathbf v = \begin{bmatrix} u_2v_3 - u_3v_2 \\ u_3v_1 - u_1v_3 \\ u_1v_2 - u_2v_1 \end{bmatrix}.
+```
+
+</Callout>
+
+Don't memorise it letter by letter. Each component uses the *other two* coordinates in cyclic order, $`1 \to 2 \to 3 \to 1`$: the first is built from 2 and 3, the second from 3 and 1, the third from 1 and 2.
+
+Many people prefer a layout borrowed from [Determinants](/learn/linear-algebra/determinants). Put $`\mathbf i, \mathbf j, \mathbf k`$ on top, cover each one's column, and cross-multiply what's left. Mind the minus sign in the middle:
+
+```math
+\mathbf u\times\mathbf v =
+\begin{vmatrix} \mathbf i & \mathbf j & \mathbf k \\ u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \end{vmatrix}
+= \mathbf i\,(u_2v_3 - u_3v_2) - \mathbf j\,(u_1v_3 - u_3v_1) + \mathbf k\,(u_1v_2 - u_2v_1).
+```
+
+<Callout type="example" title="One worked through">
+
+Let $`\mathbf u = (2, 1, -1)`$ and $`\mathbf v = (1, 3, 2)`$.
+
+```math
+\begin{aligned}
+\text{first: } & (1)(2) - (-1)(3) = 2 + 3 = 5\\
+\text{second: } & (-1)(1) - (2)(2) = -1 - 4 = -5\\
+\text{third: } & (2)(3) - (1)(1) = 6 - 1 = 5
+\end{aligned}
+\qquad\Longrightarrow\qquad \mathbf u\times\mathbf v = (5, -5, 5).
+```
+
+Always check with dot products: $`(5, -5, 5)\cdot(2, 1, -1) = 0`$ and $`(5, -5, 5)\cdot(1, 3, 2) = 0`$. It takes ten seconds and catches most sign slips.
+
+</Callout>
+
+<FadedExample title="(1, 0, 2) × (3, 1, −1)">
+<Line>First: $`(0)(-1) - (2)(1) = -2`$.</Line>
+<Line answer="7" prompt="second component =">Second: $`u_3v_1 - u_1v_3 = (2)(3) - (1)(-1) = 7`$.</Line>
+<Line>Third: $`(1)(1) - (0)(3) = 1`$, so the cross product is $`(-2, 7, 1)`$.</Line>
+<Line answer="0" prompt="(−2, 7, 1) · (1, 0, 2) =">Check: $`-2 + 0 + 2 = 0`$, perpendicular as it should be.</Line>
+</FadedExample>
+
+<Exercise id="cross-compute" answer={['u2*v3 - u3*v2', 'u3*v1 - u1*v3', 'u1*v2 - u2*v1']} difficulty="easy"
+	params={{ u1: { min: -2, max: 4, value: 1 }, u2: { min: -2, max: 4, value: 2 }, u3: { min: 1, max: 5, value: 3 }, v1: { min: 1, max: 6, value: 4 }, v2: { min: -3, max: 5, value: 5 }, v3: { min: -2, max: 6, value: 6 } }}
+	where="u3*v1 - u1*v3 != 0 and u2*v3 - u3*v2 != 0"
+	mistakes={[{ answer: ['u2*v3 - u3*v2', 'u1*v3 - u3*v1', 'u1*v2 - u2*v1'], why: 'Check the sign of the middle component: it is $u_3v_1 - u_1v_3$, the cyclic order $3 \\to 1$.' }]}>
+
+Compute <M t={String.raw`({u1}, {u2}, {u3})\times({v1}, {v2}, {v3})`} />. Type three numbers separated by commas.
+
+<Hint>
+
+First component: <M t={'({u2})({v3}) - ({u3})({v2})'} />.
+
+</Hint>
+
+<Hint>
+
+Second is $`u_3v_1 - u_1v_3`$, third is $`u_1v_2 - u_2v_1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\big(({u2})({v3}) - ({u3})({v2}),\ ({u3})({v1}) - ({u1})({v3}),\ ({u1})({v2}) - ({u2})({v1})\big) = ({u2*v3 - u3*v2}, {u3*v1 - u1*v3}, {u1*v2 - u2*v1}).`} display />
+
+Check: its dot product with each factor is 0.
+
+</Solution>
+
+</Exercise>
+
+## Direction: the right-hand rule
+
+Two directions are perpendicular to both vectors, up and down from their plane. The formula always picks the one given by the *right-hand rule*: fingers along $`\mathbf u`$, curl them towards $`\mathbf v`$, and your thumb is $`\mathbf u\times\mathbf v`$.
+
+The basis vectors go round in a cycle:
+
+```math
+\mathbf i\times\mathbf j = \mathbf k, \qquad \mathbf j\times\mathbf k = \mathbf i, \qquad \mathbf k\times\mathbf i = \mathbf j.
+```
+
+Go the other way round and the sign flips. In general, swapping the order reverses the answer:
+
+```math
+\mathbf v\times\mathbf u = -\,(\mathbf u\times\mathbf v).
+```
+
+So order matters, like a screw turned one way or the other. Standard axes are drawn right-handed for exactly this reason: $`x`$ curled to $`y`$ gives $`z`$.
+
+<Exercise id="cross-basis" answer={[-1, 0, 0]} difficulty="easy"
+	mistakes={[{ answer: [1, 0, 0], why: 'That is $\\mathbf j\\times\\mathbf k$; the order here is reversed, and the cross product is anti-commutative.' }]}>
+
+Compute $`\mathbf k\times\mathbf j`$, where $`\mathbf j = (0, 1, 0)`$ and $`\mathbf k = (0, 0, 1)`$. Type three numbers.
+
+<Hint>
+
+You know $`\mathbf j\times\mathbf k = \mathbf i`$; now swap the order.
+
+</Hint>
+
+<Solution>
+
+$`\mathbf k\times\mathbf j = -(\mathbf j\times\mathbf k) = -\mathbf i = (-1, 0, 0)`$. The formula agrees: $`\big((0)(0) - (1)(1),\ (1)(0) - (0)(0),\ (0)(1) - (0)(0)\big) = (-1, 0, 0)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cross-righthand" difficulty="easy">
+
+On flat ground, $`\mathbf u`$ points east and $`\mathbf v`$ points north. Where does $`\mathbf u\times\mathbf v`$ point?
+
+<Choice correct why="East, north, up is a right-handed $x, y, z$, so $\mathbf i\times\mathbf j = \mathbf k$.">Straight up</Choice>
+<Choice why="That's $\mathbf v\times\mathbf u$, or a left hand: curl from east towards north with your right hand.">Straight down</Choice>
+<Choice why="The cross product is perpendicular to both vectors, so it can't lie in the ground plane.">West</Choice>
+<Choice why="That's the direction of the sum $\mathbf u + \mathbf v$; the cross product is perpendicular to both.">North-east</Choice>
+
+<Hint>
+
+East, north, up is a right-handed $`x, y, z`$.
+
+</Hint>
+
+<Solution>
+
+$`\mathbf i\times\mathbf j = \mathbf k`$: fingers east, curl north, thumb to the sky.
+
+</Solution>
+
+</Exercise>
+
+## Length: the area of a parallelogram
+
+<Callout type="theorem" title="Length of the cross product">
+
+If $`\theta`$ is the angle between $`\mathbf u`$ and $`\mathbf v`$, then
+
+```math
+\lVert\mathbf u\times\mathbf v\rVert = \lVert\mathbf u\rVert\,\lVert\mathbf v\rVert\,\sin\theta,
+```
+
+which is the **area of the parallelogram** with sides $`\mathbf u`$ and $`\mathbf v`$.
+
+</Callout>
+
+<ParallelogramBaseHeight />
+
+The area part is base times height: $`\lVert\mathbf u\rVert`$ times $`\lVert\mathbf v\rVert\sin\theta`$. The length formula comes from an identity that's tedious but mechanical to check by expanding:
+
+```math
+\lVert\mathbf u\times\mathbf v\rVert^2 = \lVert\mathbf u\rVert^2\lVert\mathbf v\rVert^2 - (\mathbf u\cdot\mathbf v)^2 = \lVert\mathbf u\rVert^2\lVert\mathbf v\rVert^2(1 - \cos^2\theta).
+```
+
+The dot product measures how aligned two vectors are, the cross product how spread apart. Parallel vectors give $`\mathbf 0`$, and $`\mathbf v\times\mathbf v = \mathbf 0`$.
+
+Rotate the scene and change the components. The green arrow stays square to the parallelogram, shrinks to nothing as the vectors line up, and points the opposite way if you swap the two vectors (set u to the old v and v to the old u).
+
+<CrossProduct3D />
+
+<Callout type="example" title="Area, two ways">
+
+For $`\mathbf u = (2, 1, -1)`$ and $`\mathbf v = (1, 3, 2)`$ we got $`(5, -5, 5)`$, so the area is $`\sqrt{75} = 5\sqrt3 \approx 8.66`$.
+
+Via the identity: $`\lVert\mathbf u\rVert^2 = 6`$, $`\lVert\mathbf v\rVert^2 = 14`$, $`\mathbf u\cdot\mathbf v = 3`$, and $`84 - 9 = 75`$. Same.
+
+</Callout>
+
+A triangle is half a parallelogram, so its area is $`\tfrac12\lVert\mathbf u\times\mathbf v\rVert`$. That's the standard way to get a triangle's area in 3D from its corners.
+
+<Exercise id="cross-area" answer="sqrt(b*b + a*a*b*b + a*a)" difficulty="medium"
+	params={{ a: { min: 1, max: 4, value: 1 }, b: { min: 1, max: 4, value: 1 } }}
+	mistakes={[{ answer: 'b*b + a*a*b*b + a*a', why: 'That is the squared length of the cross product; take the square root.' }]}>
+
+Find the area of the parallelogram spanned by <M t={'({a}, 1, 0)'} /> and <M t={'(0, 1, {b})'} />. (Exact forms like `sqrt(3)` or a decimal are fine.)
+
+<Hint>
+
+Cross product first, then its length.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a}, 1, 0)\times(0, 1, {b}) = ({b}, {-a*b}, {a})`} />, with length <M t={String.raw`\sqrt{{b*b + a*a*b*b + a*a}} \approx {sqrt(b*b + a*a*b*b + a*a)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cross-triangle" answer="sqrt(q*q*r*r + p*p*r*r + p*p*q*q)/2" difficulty="medium"
+	params={{ p: { min: 1, max: 4, value: 1 }, q: { min: 1, max: 4, value: 2 }, r: { min: 2, max: 4, value: 3 } }}
+	mistakes={[{ answer: 'sqrt(q*q*r*r + p*p*r*r + p*p*q*q)', why: 'That is the area of the whole parallelogram on those two sides; the triangle is half of it.' }]}>
+
+A triangular shade sail is tied into the corner of a courtyard at <M t={'A = ({p}, 0, 0)'} />, <M t={'B = (0, {q}, 0)'} /> and <M t={'C = (0, 0, {r})'} />, in metres: two points along the foot of the walls and one <P e="r" /> m up the corner. How many square metres of fabric does it need?
+
+<Hint>
+
+Use two sides from the same corner, $`\overrightarrow{AB}`$ and $`\overrightarrow{AC}`$.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`\overrightarrow{AB} = ({-p}, {q}, 0)`} /> and <M t={String.raw`\overrightarrow{AC} = ({-p}, 0, {r})`} />; don't forget the half.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\overrightarrow{AB}\times\overrightarrow{AC} = \big(({q})({r}) - 0,\ 0 - ({-p})({r}),\ 0 - ({q})({-p})\big) = ({q*r}, {p*r}, {p*q}).`} display />
+
+Length <M t={String.raw`\sqrt{{q*q*r*r + p*p*r*r + p*p*q*q}} \approx {sqrt(q*q*r*r + p*p*r*r + p*p*q*q)}`} digits={3} />, so the sail is about <P e="sqrt(q*q*r*r + p*p*r*r + p*p*q*q)/2" digits={2} /> m², plus whatever the sailmaker adds for hems.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cross-unit-normal" answer={['-3/sqrt(46)', '1/sqrt(46)', '6/sqrt(46)']} difficulty="medium"
+	mistakes={[{ answer: [-3, 1, 6], why: 'Right direction, but its length is not 1: divide by the length.' }, { answer: ['3/sqrt(46)', '-1/sqrt(46)', '-6/sqrt(46)'], why: 'That normal points into the ground; the question wants the one facing the sky.' }]}>
+
+A rooftop solar panel has edges along $`(2, 0, 1)`$ and $`(1, 3, 0)`$ (in metres, $`z`$ up). Find the unit vector perpendicular to the panel that points skywards, the direction it faces. Exact forms like `-3/sqrt(46)` or decimals are fine.
+
+<Hint>
+
+Cross product, then divide by its length.
+
+</Hint>
+
+<Hint>
+
+The cross product is $`(-3, 1, 6)`$; check the sign of $`z`$.
+
+</Hint>
+
+<Solution>
+
+$`(2, 0, 1)\times(1, 3, 0) = (-3, 1, 6)`$, length $`\sqrt{46}`$, and $`z`$ is already positive, so it points up:
+
+```math
+\frac{1}{\sqrt{46}}(-3, 1, 6) \approx (-0.442,\ 0.147,\ 0.885).
+```
+
+Dot this with the unit vector towards the sun and you get the fraction of full sunlight the panel catches.
+
+</Solution>
+
+</Exercise>
+
+## Algebraic rules
+
+<Callout type="key" title="Properties of the cross product">
+
+For $`\mathbf u, \mathbf v, \mathbf w`$ in $`\mathbb R^3`$ and a scalar $`c`$:
+
+- Anti-commutative: $`\mathbf v\times\mathbf u = -\,\mathbf u\times\mathbf v`$.
+- $`\mathbf u\times\mathbf v = \mathbf 0`$ exactly when one is a multiple of the other. In particular $`\mathbf u\times\mathbf u = \mathbf 0`$.
+- Distributive: $`\mathbf u\times(\mathbf v + \mathbf w) = \mathbf u\times\mathbf v + \mathbf u\times\mathbf w`$.
+- Scalars pull out: $`(c\mathbf u)\times\mathbf v = c\,(\mathbf u\times\mathbf v) = \mathbf u\times(c\mathbf v)`$.
+- Not associative: in general $`(\mathbf u\times\mathbf v)\times\mathbf w \ne \mathbf u\times(\mathbf v\times\mathbf w)`$. Brackets matter.
+
+</Callout>
+
+<Exercise id="cross-not-assoc" answer={[0, -1, 0]} difficulty="medium"
+	mistakes={[{ answer: [0, 1, 0], why: 'Sign slip: $\\mathbf k\\times\\mathbf i = \\mathbf j$, so the reverse order gives its negative.' }, { answer: [0, 0, 0], why: 'That is $(\\mathbf i\\times\\mathbf i)\\times\\mathbf j$; here the bracket is on the right.' }]}>
+
+Compute $`\mathbf i\times(\mathbf i\times\mathbf j)`$. Then compare with $`(\mathbf i\times\mathbf i)\times\mathbf j`$.
+
+<Hint>
+
+Inside first: $`\mathbf i\times\mathbf j = \mathbf k`$, so what is $`\mathbf i\times\mathbf k`$?
+
+</Hint>
+
+<Solution>
+
+$`\mathbf i\times\mathbf k = -(\mathbf k\times\mathbf i) = -\mathbf j = (0, -1, 0)`$. But $`(\mathbf i\times\mathbf i)\times\mathbf j = \mathbf 0\times\mathbf j = \mathbf 0`$. Not associative.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cross-perp-proof" difficulty="hard">
+
+Prove from the component formula that $`\mathbf u\cdot(\mathbf u\times\mathbf v) = 0`$ for all $`\mathbf u, \mathbf v`$ in $`\mathbb R^3`$.
+
+<Hint>
+
+Write out $`u_1(u_2v_3 - u_3v_2) + u_2(u_3v_1 - u_1v_3) + u_3(u_1v_2 - u_2v_1)`$ and expand.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+\mathbf u\cdot(\mathbf u\times\mathbf v) &= u_1(u_2v_3 - u_3v_2) + u_2(u_3v_1 - u_1v_3) + u_3(u_1v_2 - u_2v_1)\\
+&= u_1u_2v_3 - u_1u_3v_2 + u_2u_3v_1 - u_1u_2v_3 + u_1u_3v_2 - u_2u_3v_1 = 0.
+\end{aligned}
+```
+
+The six terms cancel in pairs, and the same works for $`\mathbf v`$.
+
+</Solution>
+
+</Exercise>
+
+## Torque
+
+A force $`\mathbf F`$ applied at position $`\mathbf r`$ from a pivot has *torque*
+
+```math
+\boldsymbol\tau = \mathbf r\times\mathbf F, \qquad \lVert\boldsymbol\tau\rVert = \lVert\mathbf r\rVert\,\lVert\mathbf F\rVert\sin\theta.
+```
+
+Its direction is the spin axis and its size is how hard you twist. That's the wrench explained: a longer handle or a square push helps, and pushing along the handle gives $`\sin\theta = 0`$.
+
+<Callout type="example" title="Torque on a wrench">
+
+The handle runs from the bolt to $`\mathbf r = (0.3, 0, 0)`$ m and you push with $`\mathbf F = (0, 80, 0)`$ N.
+
+```math
+\boldsymbol\tau = (0.3, 0, 0)\times(0, 80, 0) = \big(0\cdot0 - 0\cdot80,\ 0\cdot0 - 0.3\cdot0,\ 0.3\cdot80 - 0\cdot0\big) = (0, 0, 24) \text{ N·m}.
+```
+
+<WrenchTorque angle={90} force="80 N" />
+
+24 N·m pointing up: seen from above, the wrench turns anticlockwise.
+
+</Callout>
+
+<Exercise id="cross-torque-mag" answer="15*sin(pi/3)" unit="N·m" difficulty="medium"
+	mistakes={[{ answer: 7.5, why: 'You used $\\cos 60°$; torque uses the sine of the angle between arm and force.' }, { answer: 15, why: 'That is the torque of a square push; the 60° angle reduces it.' }]}>
+
+You push with 50 N on the end of a 0.3 m wrench, at 60° to the handle instead of 90°. How big is the torque? (`15*sin(pi/3)` or a decimal is fine.)
+
+<WrenchTorque angle={60} force="50 N" />
+
+<Hint>
+
+$`\lVert\boldsymbol\tau\rVert = \lVert\mathbf r\rVert\,\lVert\mathbf F\rVert\sin\theta`$.
+
+</Hint>
+
+<Solution>
+
+$`0.3 \cdot 50 \cdot \sin 60° \approx 12.99`$ N·m, about 87% of a square push.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cross-torque-vec" answer={['-y*f', 'x*f', 0]} unit="N·m" difficulty="medium"
+	params={{ f: { min: 10, max: 60, step: 10, value: 30 }, x: { min: 0.1, max: 0.5, step: 0.1, value: 0.2 }, y: { min: 0.1, max: 0.4, step: 0.1, value: 0.1 } }}
+	mistakes={[{ answer: ['y*f', '-x*f', 0], why: 'That is $\\mathbf F\\times\\mathbf r$; the order matters, and torque is $\\mathbf r\\times\\mathbf F$.' }]}>
+
+A force <M t={String.raw`\mathbf F = (0, 0, {-f})`} /> N (straight down) acts at <M t={String.raw`\mathbf r = ({x}, {y}, 0)`} /> m from a pivot. Find $`\boldsymbol\tau = \mathbf r\times\mathbf F`$.
+
+<Hint>
+
+Two components of $`\mathbf F`$ are zero, so most terms vanish.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\mathbf r\times\mathbf F = \big(({y})({-f}) - 0,\ 0 - ({x})({-f}),\ 0 - 0\big) = ({-y*f}, {x*f}, 0) \text{ N·m}.`} display />
+
+Horizontal, as you'd expect for a weight hung off a bracket.
+
+</Solution>
+
+</Exercise>
+
+## Volume: the scalar triple product
+
+Mix the two products and $`\mathbf u\cdot(\mathbf v\times\mathbf w)`$ is a number, the *scalar triple product*. Its absolute value is the volume of the slanted box (*parallelepiped*) with edges $`\mathbf u, \mathbf v, \mathbf w`$.
+
+$`\mathbf v\times\mathbf w`$ is perpendicular to the base and as long as the base's area. Dotting it with $`\mathbf u`$ multiplies that area by the height of $`\mathbf u`$ above the base (with a sign), and base times height is the volume. A zero means a flat box: all three vectors lie in one plane. You'll meet this number again as a 3×3 determinant in [Determinants](/learn/linear-algebra/determinants).
+
+<TripleProductBox />
+
+<Exercise id="cross-volume" answer={6} difficulty="hard">
+
+In a crystal, the repeating unit cell is a slanted box (parallelepiped). One cell has edges $`\mathbf u = (1, 0, 0)`$, $`\mathbf v = (1, 2, 0)`$ and $`\mathbf w = (1, 1, 3)`$, in ångströms. Find its volume in cubic ångströms.
+
+<Steps>
+<Step answer={[6, -3, -1]}>First compute $`\mathbf v\times\mathbf w`$.</Step>
+<Step answer={6}>Now dot it with $`\mathbf u`$. What do you get?</Step>
+</Steps>
+
+<Hint>
+
+Compute $`\mathbf v\times\mathbf w`$, dot with $`\mathbf u`$, take the absolute value.
+
+</Hint>
+
+<Hint>
+
+$`\mathbf v\times\mathbf w = (6, -3, -1)`$.
+
+</Hint>
+
+<Solution>
+
+$`\mathbf v\times\mathbf w = (6, -3, -1)`$ and $`\mathbf u\cdot(6, -3, -1) = 6`$, so the volume is 6 Å³.
+
+Sanity check: the base of $`\mathbf u`$ and $`\mathbf v`$ has area 2 and $`\mathbf w`$ rises 3, so $`2 \times 3 = 6`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Which way does a triangle face?">
+
+A 3D mesh is made of triangles, and each has a normal $`(\mathbf B - \mathbf A)\times(\mathbf C - \mathbf A)`$. Renderers use it for lighting and to skip triangles facing away from the camera, which is about half of any closed object. List the corners in the wrong order and the normal flips, and your model renders inside out.
+
+</Callout>
+
+## What to remember
+
+$`\mathbf u\times\mathbf v`$ lives only in $`\mathbb R^3`$. It's perpendicular to both factors, points by the right-hand rule, and its length is the parallelogram's area. Swap the order and it flips sign.
+
+Torque is $`\mathbf r\times\mathbf F`$, and $`\lvert\mathbf u\cdot(\mathbf v\times\mathbf w)\rvert`$ is a volume. Next, both products go to work describing lines and planes.

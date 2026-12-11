@@ -1,0 +1,445 @@
+---
+title: Describing Data
+description: Mean, median, mode and the histogram, and when each one tells the truth.
+keywords: [statistics, data, mean, median, mode, average, histogram, frequency table, categorical, numerical, skew, outlier, weighted mean]
+minutes: 35
+section: Describing data & probability
+prerequisites: [foundations/sequences-and-summation, foundations/fractions-decimals-percentages]
+warmup: ['foundations/sequences-and-summation#sigma-evaluate', 'foundations/fractions-decimals-percentages#fuel-word']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import DraggableDataPlot from '#lib/demos/probability-statistics/DraggableDataPlot.svelte';
+	import HistogramBinWidth from '#lib/demos/probability-statistics/HistogramBinWidth.svelte';
+	import MeanBalanceSalaries from '#lib/demos/probability-statistics/MeanBalanceSalaries.svelte';
+	import SkewShapes from '#lib/demos/probability-statistics/SkewShapes.svelte';
+</script>
+
+A small software company advertises an "average salary of \$136,000". Nine developers earn \$40,000 each. The founder pays herself \$1,000,000. The arithmetic is right, and nobody there earns anything like \$136,000.
+
+True and misleading at once. Statistics starts with summarising a pile of numbers honestly.
+
+## Data, variables and observations
+
+A **data set** is a collection of **observations**, such as customers or bolts. A **variable** is something you record for each one, like age or weight. Its type decides which summaries make sense.
+
+<Callout type="definition" title="Types of variables">
+
+- A **categorical** (qualitative) variable puts each observation into a group.
+  - **Nominal:** the groups have no natural order (blood type, country, payment method).
+  - **Ordinal:** the groups have a natural order, but the gaps between them aren't measured (survey answers from "strongly disagree" to "strongly agree", T-shirt sizes S/M/L/XL).
+- A **numerical** (quantitative) variable is a measured or counted number, and arithmetic on it makes sense.
+  - **Discrete:** values you can list, usually counts (number of children, defects per batch, goals in a match).
+  - **Continuous:** any value in an interval, limited only by measuring precision (height, time, temperature, weight).
+
+</Callout>
+
+Quick test: does averaging make sense? The mean of 3 and 5 children is 4. The mean of two postcodes is nonsense, so postcodes are categorical despite the digits.
+
+The **population** is everything you care about, say every bolt a factory makes this year. The **sample** is the part you measured. For now we just describe the sample.
+
+<Exercise id="data-type" difficulty="easy">
+
+A hospital records the number of days each patient stayed. What kind of variable is this?
+
+<Choice why="Days are numbers you can average, not names for groups.">Categorical, nominal</Choice>
+<Choice why="Ordinal groups have unmeasured gaps, but the gap between 3 and 4 days is exactly one day.">Categorical, ordinal</Choice>
+<Choice correct>Numerical, discrete</Choice>
+<Choice why="Counted in whole days, it can't take the values in between, so it's discrete.">Numerical, continuous</Choice>
+
+<Hint>
+
+Can it take any value in an interval, or only whole numbers?
+
+</Hint>
+
+<Solution>
+
+It's a count (0, 1, 2, …) and averaging it makes sense, so it's numerical and discrete. Exact stay in hours and minutes would be continuous.
+
+</Solution>
+
+</Exercise>
+
+## The mean: the balance point
+
+In *sigma notation*, $`\sum_{i=1}^{n} x_i`$ is shorthand for $`x_1 + x_2 + \cdots + x_n`$.
+
+<Callout type="definition" title="Mean">
+
+The **mean** of $`n`$ values $`x_1, \ldots, x_n`$ is
+
+```math
+\bar{x} = \frac{x_1 + x_2 + \cdots + x_n}{n} = \frac{1}{n}\sum_{i=1}^{n} x_i .
+```
+
+$`\bar{x}`$ is read "x-bar". When the data is a whole population, its mean is usually written $`\mu`$ (Greek "mu").
+
+</Callout>
+
+Put a 1 kg weight on a ruler at each data value. It balances at the mean, because the deviations cancel:
+
+```math
+\sum_{i=1}^{n}(x_i - \bar{x}) = \sum_{i=1}^n x_i - n\bar{x} = n\bar{x} - n\bar{x} = 0.
+```
+
+The weakness is in the same picture: one far-off value has a long lever arm and drags the balance point after it.
+
+<Callout type="example" title="The salary example">
+
+Nine salaries of \$40,000 and one of \$1,000,000:
+
+```math
+\bar{x} = \frac{9 \times 40\,000 + 1\,000\,000}{10} = \frac{1\,360\,000}{10} = 136\,000.
+```
+
+Drop the founder and the mean is \$40,000. One person moved it by \$96,000.
+
+</Callout>
+
+<MeanBalanceSalaries />
+
+<Exercise id="mean-basic" params={{ a: { min: 3, max: 9, value: 4 }, b: { min: 5, max: 10, value: 8 }, c: { min: 4, max: 9, value: 6 }, d: { min: 3, max: 9, value: 5 }, g: { min: 5, max: 10, value: 7 } }} answer="(a + b + c + d + g)/5" difficulty="easy">
+
+Five friends slept <P e="a" />, <P e="b" />, <P e="c" />, <P e="d" /> and <P e="g" /> hours last night. What is the mean?
+
+<Hint>
+
+Add the five values and divide by 5.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\bar{x} = \frac{{a} + {b} + {c} + {d} + {g}}{5} = \frac{{a + b + c + d + g}}{5} = {(a + b + c + d + g)/5} \text{ hours.}`} display />
+
+</Solution>
+
+</Exercise>
+
+## The median: the middle value
+
+<Callout type="definition" title="Median">
+
+Sort the $`n`$ values from smallest to largest. The **median** is the middle value:
+
+- if $`n`$ is odd, it is the value in position $`\frac{n+1}{2}`$;
+- if $`n`$ is even, it is the mean of the two values in positions $`\frac{n}{2}`$ and $`\frac{n}{2} + 1`$.
+
+At least half of the data is at or below the median, and at least half is at or above it.
+
+</Callout>
+
+The company's sorted salaries have 40,000 in positions 5 and 6, so the median is \$40,000. Honest.
+
+If the founder paid herself \$10 million, the median wouldn't budge. It is **resistant** (or **robust**) to **outliers**, values unusually far from the rest.
+
+<Exercise id="median-even" params={{ a: { min: 4, max: 6, value: 4 }, b: { min: 6, max: 8, value: 7 } }} where="a <= b" answer="(a + b)/2" difficulty="easy"
+	mistakes={[{ answer: '(1 + b)/2', why: 'You took the middle two values in the order given. Sort the list first.' }]}>
+
+Six customers waited 3, 9, 1, <P e="b" />, <P e="a" /> and 12 minutes at a help desk. Find the median.
+
+<Hint>
+
+Sort first, then find the two middle values.
+
+</Hint>
+
+<Solution>
+
+Sorted: 1, 3, <P e="a" />, <P e="b" />, 9, 12. The median is the mean of the 3rd and 4th:
+
+<M t={String.raw`\text{median} = \frac{{a} + {b}}{2} = {(a + b)/2} \text{ minutes.}`} display />
+
+</Solution>
+
+</Exercise>
+
+## The mode: the most common value
+
+<Callout type="definition" title="Mode">
+
+The **mode** is the value that occurs most often. A data set can have one mode, several modes (it is then **bimodal** or **multimodal**), or none if every value occurs equally often.
+
+</Callout>
+
+It's the only centre for categorical data: you can't average "Visa, cash", but you can name the most common. A shoe shop wants the modal size, not the mean size.
+
+<Exercise id="mode-shoes" answer={8} difficulty="easy">
+
+A shoe shop sold pairs in sizes 7, 8, 8, 9, 10, 8, 9 this morning. Which size is the mode?
+
+<Hint>
+
+Count how often each size appears.
+
+</Hint>
+
+<Solution>
+
+Size 8 appears three times, more than any other. The mode is 8.
+
+</Solution>
+
+</Exercise>
+
+## Mean vs median vs mode: try it
+
+Mean in red dashes, median in green, mode in gold. Drag one dot far right: the mean chases it, the median barely moves.
+
+<DraggableDataPlot values={[4, 6, 7, 7, 8, 9, 10, 12, 13]} min={0} max={30} />
+
+<Callout type="key" title="Which centre should I report?">
+
+- **Mean** for roughly symmetric data without wild outliers.
+- **Median** for skewed data, like incomes.
+- **Mode** for categories.
+
+A big gap between mean and median tells you the data is lopsided.
+
+</Callout>
+
+<Exercise id="salary-mean" answer={136000} unit="$" difficulty="easy"
+	mistakes={[{ answer: 520000, why: 'You averaged the two different salaries, but nine people earn the lower one and only one the higher.' }, { answer: 40000, why: "That's the median, the typical salary. The question asks for the mean." }]}>
+
+Check the opening example. Nine people earn \$40,000 and one earns \$1,000,000. What is the mean salary?
+
+<Hint>
+
+Total payroll divided by the number of people.
+
+</Hint>
+
+<Solution>
+
+```math
+\bar{x} = \frac{9 \cdot 40\,000 + 1\,000\,000}{10} = \frac{1\,360\,000}{10} = 136\,000.
+```
+
+The median is \$40,000.
+
+</Solution>
+
+</Exercise>
+
+## Weighted means and frequency tables
+
+In a **weighted mean**, value $`x_i`$ gets weight $`w_i`$:
+
+```math
+\bar{x}_w = \frac{\sum w_i x_i}{\sum w_i}.
+```
+
+<Callout type="example" title="A course grade">
+
+Homework counts 20%, the midterm 30% and the final exam 50%. A student scores 90, 72 and 80.
+
+```math
+\bar{x}_w = 0.2 \cdot 90 + 0.3 \cdot 72 + 0.5 \cdot 80 = 18 + 21.6 + 40 = 79.6.
+```
+
+The plain mean, 80.67, would overweight the homework.
+
+</Callout>
+
+A **frequency table** lists each value with its count, the **frequency** $`f`$. Its mean is a weighted mean, weighted by frequency.
+
+<Callout type="example" title="Children per household">
+
+A survey of 50 households:
+
+| children $`x`$ | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| frequency $`f`$ | 12 | 15 | 14 | 6 | 3 |
+
+```math
+\bar{x} = \frac{\sum f x}{\sum f} = \frac{0\cdot 12 + 1\cdot 15 + 2 \cdot 14 + 3 \cdot 6 + 4 \cdot 3}{50} = \frac{73}{50} = 1.46.
+```
+
+For the median, keep a running total, the **cumulative frequency**: zeros fill positions 1–12, ones fill 13–27. The 25th and 26th values are both 1, so the median is 1.
+
+</Callout>
+
+The proportion $`f/n`$ is the **relative frequency**, a probability in waiting.
+
+<Exercise id="weighted-grade" params={{ a: { min: 60, max: 95, value: 76 }, b: { min: 60, max: 95, value: 85 }, c: { min: 60, max: 95, value: 79 } }} where="abs((a + b + c)/3 - (0.5*a + 0.3*b + 0.2*c)) > 1" answer="0.5*a + 0.3*b + 0.2*c" difficulty="medium"
+	mistakes={[{ answer: '(a + b + c)/3', why: 'That is the plain mean. Each score should count in proportion to its weight.' }]}>
+
+An employee's rating combines sales (weight 50%), customer feedback (30%) and teamwork (20%). Her scores are <P e="a" />, <P e="b" /> and <P e="c" />. What is her weighted score?
+
+<Hint>
+
+Multiply each score by its weight as a decimal, then add.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`0.5 \cdot {a} + 0.3 \cdot {b} + 0.2 \cdot {c} = {0.5*a} + {0.3*b} + {0.2*c} = {0.5*a + 0.3*b + 0.2*c}.`} display />
+
+Sales carries the most weight, so the plain mean, <P e="(a + b + c)/3" digits={2} />, would misstate her rating.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="freq-table-mean" params={{ f1: { min: 5, max: 9, value: 8 }, f2: { min: 2, max: 5, value: 4 }, f3: { min: 1, max: 3, value: 2 }, f4: { min: 0, max: 2, value: 1 } }} where="20 - f1 - f2 - f3 - f4 >= 2" answer="(f1 + 2*f2 + 3*f3 + 4*f4)/20" difficulty="medium"
+	mistakes={[{ answer: '(f1 + 2*f2 + 3*f3 + 4*f4)/5', why: 'You divided by the 5 columns. Divide the total absences by the number of days.' }]}>
+
+A class teacher records how many pupils were absent on each of the last 20 school days:
+
+| pupils absent | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| days | <P e="20 - f1 - f2 - f3 - f4" /> | <P e="f1" /> | <P e="f2" /> | <P e="f3" /> | <P e="f4" /> |
+
+What is the mean number of pupils absent per day?
+
+<Hint>
+
+Total absences is $`\sum f x`$; divide by the 20 days.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\bar{x} = \frac{0 \cdot {20 - f1 - f2 - f3 - f4} + 1 \cdot {f1} + 2 \cdot {f2} + 3 \cdot {f3} + 4 \cdot {f4}}{20} = \frac{{f1 + 2*f2 + 3*f3 + 4*f4}}{20} = {(f1 + 2*f2 + 3*f3 + 4*f4)/20}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Histograms: seeing the shape
+
+Summaries throw information away, so draw the data too. Categories get a **bar chart**, with gaps between bars. Numbers get a **histogram**:
+
+1. Split the number line into equal-width intervals called **bins** (0–5, 5–10, 10–15 minutes).
+2. Count the values in each bin. A value on a boundary usually goes right, so 10 lands in 10–15.
+3. Draw touching bars with those counts as heights.
+
+The **bin width** matters more than you'd expect. Too narrow gives a noisy comb, too wide a couple of blocks.
+
+<HistogramBinWidth />
+
+The standard shapes:
+
+- **Symmetric:** mirror-image halves. Mean ≈ median.
+- **Right-skewed** (positively skewed): a long tail to the right, like commute times. The mean sits above the median.
+- **Left-skewed** (negatively skewed): a long tail to the left, like scores on an easy exam. The mean sits below the median.
+- **Bimodal:** two peaks, often two groups mixed, like the geyser in the demo: short waits and long waits between eruptions.
+
+<SkewShapes />
+
+<Callout type="tip">
+
+Skew is named after the tail, not the peak. Right-skewed data peaks on the left. The mean gets pulled towards the tail.
+
+</Callout>
+
+<Exercise id="skew-house-prices" difficulty="medium">
+
+In a city, the mean house price is \$520,000 and the median is \$410,000. What does this suggest about the distribution of prices?
+
+<Choice why="In symmetric data the mean and median nearly agree; a gap of over 100,000 says otherwise.">It is roughly symmetric</Choice>
+<Choice correct>It is skewed to the right: a few very expensive houses pull the mean up</Choice>
+<Choice why="Cheap houses would pull the mean below the median, but here it is above.">It is skewed to the left: a few very cheap houses pull the mean down</Choice>
+<Choice why="Mean and median can't reveal two peaks; only a histogram can.">It must be bimodal</Choice>
+
+<Hint>
+
+The mean is pulled towards the long tail.
+
+</Hint>
+
+<Solution>
+
+The mean is well above the median, so a long right tail of expensive houses is pulling it up. That's why official figures usually quote the median house price.
+
+</Solution>
+
+</Exercise>
+
+## Putting it together
+
+<Exercise id="needed-score" params={{ n: { min: 3, max: 8, value: 5 }, m: { min: 70, max: 85, value: 82 }, k: { min: 1, max: 4, value: 2 } }} where="m + (n + 1)*k <= 100" answer="(n + 1)*(m + k) - n*m" difficulty="medium"
+	mistakes={[{ answer: 'm + 2*k', why: 'The new score has to lift the mean of all the tests, not just land the same distance above the target. Work with totals.' }]}>
+
+Your mean on <P e="n" /> tests is <P e="m" />. What do you need on the next test to raise your mean to exactly <P e="m + k" />?
+
+<Hint>
+
+Work with totals: <P e="n" /> tests averaging <P e="m" /> add up to <M t={String.raw`{n} \times {m}`} />.
+
+</Hint>
+
+<Hint>
+
+<P e="n + 1" /> tests averaging <P e="m + k" /> must add up to <M t={String.raw`{n + 1} \times {m + k}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{n + 1} \times {m + k} - {n} \times {m} = {(n + 1)*(m + k)} - {n*m} = {(n + 1)*(m + k) - n*m}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="combined-mean" params={{ a: { min: 10, max: 40, step: 5, value: 20 }, u: { min: 50, max: 90, step: 5, value: 70 }, b: { min: 10, max: 40, step: 5, value: 30 }, v: { min: 50, max: 90, step: 5, value: 80 } }} where="a != b and abs(u - v) >= 10" answer="(a*u + b*v)/(a + b)" difficulty="hard"
+	mistakes={[{ answer: '(u + v)/2', why: 'Averaging the two means treats both cities as if they had the same number of shops.' }]}>
+
+A bakery chain has <P e="a" /> shops in one city, selling a mean of <P e="u" /> croissants a morning, and <P e="b" /> shops in another, selling a mean of <P e="v" />. What is the mean per shop across all <P e="a + b" /> shops? (It's not <P e="(u + v)/2" />.)
+
+<Hint>
+
+Total croissants = mean × number of shops.
+
+</Hint>
+
+<Hint>
+
+It's a weighted mean of <P e="u" /> and <P e="v" /> with weights <P e="a" /> and <P e="b" />.
+
+</Hint>
+
+<Steps>
+<Step answer="a*u">How many croissants do the first city's shops sell in a morning, in total?</Step>
+<Step answer="a*u + b*v">And all <P e="a + b" /> shops together?</Step>
+</Steps>
+
+<Solution>
+
+<M t={String.raw`\bar{x} = \frac{{a} \cdot {u} + {b} \cdot {v}}{{a} + {b}} = \frac{{a*u} + {b*v}}{{a + b}} = \frac{{a*u + b*v}}{{a + b}} \approx {(a*u + b*v)/(a + b)}.`} digits={2} display />
+
+The city with more shops pulls harder. Averaging the two means treats the cities as if they had the same number of shops.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="which-centre" difficulty="medium">
+
+A journalist wants to describe the typical time a city's ambulances take to reach a patient. Most calls are reached in 6–10 minutes, but a handful in remote areas take over 40. Which measure of centre should she report, and what else would make the report more honest? Write your answer.
+
+<Hint>
+
+Is the data symmetric, or does it have a long tail?
+
+</Hint>
+
+<Solution>
+
+The times are right-skewed, so the median describes a typical call best. For honesty about the remote cases, add a high percentile or a histogram.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Categorical or numerical? The type decides which summaries make sense.
+- The mean is the balance point and gets dragged by outliers. The median ignores them. The mode is for categories.
+- Plot a histogram. In skewed data the mean leans towards the tail.
+
+Two data sets can share a mean and look nothing alike. Next, [Spread and Shape](/learn/probability-statistics/spread-and-shape) measures how spread out the data is.

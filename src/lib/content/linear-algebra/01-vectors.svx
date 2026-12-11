@@ -1,0 +1,533 @@
+---
+title: Vectors
+description: Arrows you can draw and lists you can compute with, and how to combine them.
+keywords: [vector, component, magnitude, direction, displacement, vector addition, scalar multiplication, linear combination, parallelogram rule, R^n, standard basis]
+minutes: 35
+section: Vectors & systems
+prerequisites: [foundations/systems-of-equations, foundations/right-triangle-trigonometry]
+warmup: ['foundations/systems-of-equations#elimination-basic', 'foundations/right-triangle-trigonometry#ladder-pythag']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import VectorSumParallelogram from '#lib/demos/linear-algebra/VectorSumParallelogram.svelte';
+	import LinearCombinationExplorer from '#lib/demos/linear-algebra/LinearCombinationExplorer.svelte';
+	import ShipDisplacement from '#lib/demos/linear-algebra/ShipDisplacement.svelte';
+	import HikerWalk from '#lib/demos/linear-algebra/HikerWalk.svelte';
+	import RingForces from '#lib/demos/linear-algebra/RingForces.svelte';
+</script>
+
+A drone is told to fly 3 km east and 4 km north. A gust pushes it 1 km west on the way. Where does it end up?
+
+You can answer that with a sketch or with two subtractions. The thing that lets you do either is a *vector*, and the whole of linear algebra is built out of them.
+
+## Two views of a vector
+
+Draw it and a vector is an arrow with a *length* (or magnitude) and a direction. Where the arrow starts doesn't matter. "3 east, 4 north" is the same instruction in Oslo or in Lisbon, so a vector describes a *displacement*, not a place.
+
+Fix some axes and the same arrow becomes a pair of numbers, its *components*:
+
+```math
+\mathbf v = \begin{bmatrix} 3 \\ 4 \end{bmatrix} \qquad\text{(3 east, 4 north).}
+```
+
+By hand, write $`\vec v`$ for the bold $`\mathbf v`$. To save space we'll often write $`\mathbf v = (3, 4)`$ for the column.
+
+<Callout type="definition" title="Vector in ℝⁿ">
+
+A **vector** in $`\mathbb R^n`$ is an ordered list of $`n`$ real numbers, its **components**:
+
+```math
+\mathbf v = \begin{bmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{bmatrix}.
+```
+
+$`\mathbb R^2`$ is the plane, $`\mathbb R^3`$ is space. The **zero vector** $`\mathbf 0`$ has every component 0.
+
+</Callout>
+
+Two vectors are equal when every component matches. Order counts: $`(3, 4) \ne (4, 3)`$.
+
+### From points to vectors
+
+A point is a location, a vector is a trip. The trip from $`P`$ to $`Q`$ is end minus start:
+
+```math
+\overrightarrow{PQ} = Q - P = \begin{bmatrix} q_1 - p_1 \\ q_2 - p_2 \end{bmatrix}.
+```
+
+The trip from the origin to $`P`$ is its *position vector*, with the same numbers as the point.
+
+<Callout type="example" title="A ship's displacement">
+
+A ship sails from $`P = (2, -1)`$ to $`Q = (7, 3)`$ on a km grid:
+
+```math
+\overrightarrow{PQ} = \begin{bmatrix} 7 - 2 \\ 3 - (-1) \end{bmatrix} = \begin{bmatrix} 5 \\ 4 \end{bmatrix}.
+```
+
+<ShipDisplacement />
+
+Five east, four north. Watch the double minus.
+
+</Callout>
+
+<Exercise id="vec-pq" answer={['q1 - p1', 'q2 - p2']} difficulty="easy"
+	params={{ p1: { min: -3, max: 5, value: 1 }, p2: { min: -3, max: 5, value: 2 }, q1: { min: -3, max: 6, value: 4 }, q2: { min: -3, max: 6, value: -1 } }}
+	where="q1 != p1 and q2 != p2"
+	mistakes={[{ answer: ['p1 - q1', 'p2 - q2'], why: 'You subtracted the end from the start; the trip from $P$ to $Q$ is $Q - P$.' }]}>
+
+A warehouse robot on a 1 m floor grid is at <M t={'P = ({p1}, {p2})'} /> and is sent to a shelf at <M t={'Q = ({q1}, {q2})'} />. Find its displacement $`\overrightarrow{PQ}`$. Type the components separated by a comma, for example `5, 4`.
+
+<Hint>
+
+End minus start.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\overrightarrow{PQ} = ({q1} - {p1},\ {q2} - {p2}) = ({q1 - p1}, {q2 - p2}).`} display />
+
+</Solution>
+
+</Exercise>
+
+### Vectors you can't draw
+
+Past three dimensions the pictures stop, but the algebra doesn't care. A car's spec sheet (power, mass, length, price, seats) is one vector in $`\mathbb R^{5}`$; a database row with 50 columns is a vector in $`\mathbb R^{50}`$. Everything below works on them unchanged.
+
+## Adding vectors
+
+The drone flies $`\mathbf u = (3, 4)`$ and the wind adds $`\mathbf w = (-1, 0)`$. Do one trip, then the other: put the tail of $`\mathbf w`$ on the tip of $`\mathbf u`$. In components you just add:
+
+```math
+\mathbf u + \mathbf w = \begin{bmatrix} 3 \\ 4 \end{bmatrix} + \begin{bmatrix} -1 \\ 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 4 \end{bmatrix}.
+```
+
+Wind first, then flight, lands in the same spot. The two routes are the sides of a parallelogram and the sum is its diagonal.
+
+<VectorSumParallelogram />
+
+<Callout type="definition" title="Addition and scalar multiplication">
+
+For vectors $`\mathbf u, \mathbf v`$ in $`\mathbb R^n`$ and a real number $`c`$ (a **scalar**):
+
+```math
+\mathbf u + \mathbf v = \begin{bmatrix} u_1 + v_1 \\ \vdots \\ u_n + v_n \end{bmatrix},
+\qquad
+c\,\mathbf v = \begin{bmatrix} c\,v_1 \\ \vdots \\ c\,v_n \end{bmatrix}.
+```
+
+Both work component by component. You can only add vectors of the same size.
+
+</Callout>
+
+## Scaling vectors
+
+Multiplying by $`c`$ stretches the arrow by $`\lvert c\rvert`$, and a negative $`c`$ flips it round. The slider above scales $`\mathbf u`$: $`c = 2`$ doubles it, $`c = -1`$ gives the *negative* $`-\mathbf u`$, and $`c = 0`$ squashes it to $`\mathbf 0`$.
+
+Two nonzero vectors are *parallel* when one is a multiple of the other, like $`(2, 1)`$ and $`(-6, -3)`$.
+
+Subtraction is adding the negative. Drawn, $`\mathbf u - \mathbf v`$ runs from the tip of $`\mathbf v`$ to the tip of $`\mathbf u`$: end minus start again.
+
+<Callout type="example" title="Scale, then add">
+
+With $`\mathbf u = (2, -1, 4)`$ and $`\mathbf v = (1, 3, 0)`$:
+
+```math
+3\mathbf u - 2\mathbf v = \begin{bmatrix} 6 \\ -3 \\ 12 \end{bmatrix} - \begin{bmatrix} 2 \\ 6 \\ 0 \end{bmatrix} = \begin{bmatrix} 4 \\ -9 \\ 12 \end{bmatrix}.
+```
+
+</Callout>
+
+<Exercise id="vec-2u-3v" answer={['2*u1 - 3*v1', '2*u2 - 3*v2']} difficulty="easy"
+	params={{ u1: { min: -3, max: 5, value: 1 }, u2: { min: -3, max: 5, value: 4 }, v1: { min: 1, max: 5, value: 2 }, v2: { min: -4, max: -1, value: -1 } }}
+	mistakes={[{ answer: ['2*u1 - 3*v1', '2*u2 + 3*v2'], why: 'Check the second component: subtracting $3 \\cdot ({v2})$ means adding.' }]}>
+
+Let <M t={String.raw`\mathbf u = ({u1}, {u2})`} /> and <M t={String.raw`\mathbf v = ({v1}, {v2})`} />. Compute $`2\mathbf u - 3\mathbf v`$. Type the answer as `x, y`.
+
+<Hint>
+
+<M t={String.raw`2\mathbf u = ({2*u1}, {2*u2})`} /> and <M t={String.raw`3\mathbf v = ({3*v1}, {3*v2})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2\mathbf u - 3\mathbf v = ({2*u1}, {2*u2}) - ({3*v1}, {3*v2}) = ({2*u1 - 3*v1}, {2*u2 - 3*v2}).`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vec-3d-combo" answer={['-2*u1 + v1', '-2*u2 + v2', '-2*u3 + v3']} difficulty="easy"
+	params={{ u1: { min: 1, max: 4, value: 1 }, u2: { min: 0, max: 3, value: 0 }, u3: { min: -3, max: -1, value: -2 }, v1: { min: -2, max: 4, value: 3 }, v2: { min: -2, max: 3, value: 1 }, v3: { min: -2, max: 3, value: 1 } }}
+	mistakes={[{ answer: ['-2*u1 + v1', '-2*u2 + v2', '2*u3 + v3'], why: 'Check the last component: $-2$ times a negative number is positive.' }]}>
+
+With <M t={String.raw`\mathbf u = ({u1}, {u2}, {u3})`} /> and <M t={String.raw`\mathbf v = ({v1}, {v2}, {v3})`} />, compute $`-2\mathbf u + \mathbf v`$. Type three numbers separated by commas.
+
+<Hint>
+
+<M t={String.raw`-2\mathbf u = ({-2*u1}, {-2*u2}, {-2*u3})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`-2\mathbf u + \mathbf v = ({-2*u1}, {-2*u2}, {-2*u3}) + ({v1}, {v2}, {v3}) = ({-2*u1 + v1}, {-2*u2 + v2}, {-2*u3 + v3}).`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vec-parallel" difficulty="easy">
+
+Which vector is parallel to $`(2, -3)`$?
+
+<Choice why="Swapping the components and a sign gives a perpendicular vector, not a parallel one.">$`(3, 2)`$</Choice>
+<Choice why="Changing the sign of one component isn't scaling: no single number turns $-3$ into $3$ while keeping $2$.">$`(2, 3)`$</Choice>
+<Choice correct why="It is $-2$ times the vector: parallel, pointing the other way.">$`(-4, 6)`$</Choice>
+<Choice why="Only the first component flipped sign; scaling has to treat both components the same way.">$`(-2, -3)`$</Choice>
+
+<Hint>
+
+Look for one number $`c`$ that turns $`(2, -3)`$ into the candidate.
+
+</Hint>
+
+<Solution>
+
+$`(-4, 6) = -2\,(2, -3)`$. For $`(-2, -3)`$ you'd need $`c = -1`$ and $`c = 1`$ at once. And $`(3, 2)`$ is actually perpendicular, as next lesson shows.
+
+</Solution>
+
+</Exercise>
+
+## The rules of vector algebra
+
+Since everything happens component by component, vectors inherit the rules of ordinary arithmetic. For all $`\mathbf u, \mathbf v, \mathbf w`$ in $`\mathbb R^n`$ and scalars $`c, d`$:
+
+| Rule | In symbols |
+| --- | --- |
+| Addition is commutative | $`\mathbf u + \mathbf v = \mathbf v + \mathbf u`$ |
+| Addition is associative | $`(\mathbf u + \mathbf v) + \mathbf w = \mathbf u + (\mathbf v + \mathbf w)`$ |
+| Zero vector | $`\mathbf v + \mathbf 0 = \mathbf v`$ |
+| Negatives | $`\mathbf v + (-\mathbf v) = \mathbf 0`$ |
+| Distributive (over vectors) | $`c(\mathbf u + \mathbf v) = c\mathbf u + c\mathbf v`$ |
+| Distributive (over scalars) | $`(c + d)\mathbf v = c\mathbf v + d\mathbf v`$ |
+| Scalars associate | $`c(d\mathbf v) = (cd)\mathbf v`$ |
+| One | $`1\mathbf v = \mathbf v`$ |
+
+Dull, but they're why vector equations rearrange like ordinary ones. Later these eight rules become the definition of a *vector space*.
+
+<Callout type="example" title="Solving for a vector">
+
+If $`2\mathbf x + (1, 5) = (7, -1)`$, subtract and halve as usual:
+
+```math
+2\mathbf x = (6, -6) \quad\Longrightarrow\quad \mathbf x = (3, -3).
+```
+
+</Callout>
+
+<Exercise id="vec-midpoint" answer={['(p1 + q1)/2', '(p2 + q2)/2']} difficulty="medium"
+	params={{ p1: { min: -4, max: 6, value: 2 }, p2: { min: -4, max: 6, value: 5 }, q1: { min: -4, max: 9, value: 8 }, q2: { min: -4, max: 9, value: -1 } }}
+	where="mod(q1 - p1, 2) == 0 and mod(q2 - p2, 2) == 0 and q1 != p1 and q2 != p2"
+	mistakes={[{ answer: ['(q1 - p1)/2', '(q2 - p2)/2'], why: 'That is half the trip $\\overrightarrow{PQ}$; you still have to start from $P$.' }]}>
+
+Two friends on a city map with a km grid are at <M t={'P = ({p1}, {p2})'} /> and <M t={'Q = ({q1}, {q2})'} /> and agree to meet exactly halfway. The midpoint is $`M = P + \tfrac12\,\overrightarrow{PQ}`$. Where do they meet?
+
+<Hint>
+
+Start with $`\overrightarrow{PQ} = Q - P`$.
+
+</Hint>
+
+<Hint>
+
+The rules turn $`P + \tfrac12(Q - P)`$ into $`\tfrac12(P + Q)`$, the average of the endpoints.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\overrightarrow{PQ} = ({q1 - p1}, {q2 - p2})`} />, so <M t={String.raw`M = ({p1}, {p2}) + ({(q1 - p1)/2}, {(q2 - p2)/2}) = ({(p1 + q1)/2}, {(p2 + q2)/2})`} />. Or average the endpoints: <M t={String.raw`\tfrac12({p1 + q1}, {p2 + q2})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vec-rules-proof" difficulty="medium">
+
+Use components to show that $`c(\mathbf u + \mathbf v) = c\mathbf u + c\mathbf v`$ in $`\mathbb R^2`$. Then say what it means in a picture.
+
+<Hint>
+
+Write $`\mathbf u = (u_1, u_2)`$, $`\mathbf v = (v_1, v_2)`$ and work out both sides.
+
+</Hint>
+
+<Solution>
+
+Left: $`c(\mathbf u + \mathbf v) = c\,(u_1 + v_1,\ u_2 + v_2) = (cu_1 + cv_1,\ cu_2 + cv_2)`$.
+Right: $`c\mathbf u + c\mathbf v = (cu_1, cu_2) + (cv_1, cv_2) = (cu_1 + cv_1,\ cu_2 + cv_2)`$.
+They match by the distributive law for numbers.
+
+In a picture: scale the whole parallelogram by $`c`$ and its diagonal scales by $`c`$ too. Similar triangles.
+
+</Solution>
+
+</Exercise>
+
+## Length, briefly
+
+The components are the legs of a right triangle, so Pythagoras gives the *length* (or *norm*):
+
+```math
+\lVert \mathbf v \rVert = \sqrt{v_1^2 + v_2^2}, \qquad\text{and in } \mathbb R^n:\ \lVert \mathbf v \rVert = \sqrt{v_1^2 + \cdots + v_n^2}.
+```
+
+The drone's $`(3, 4)`$ is 5 km long. Scaling multiplies length by $`\lvert c\rvert`$: $`\lVert c\mathbf v\rVert = \lvert c\rvert\,\lVert \mathbf v\rVert`$. Angles wait for the next lesson.
+
+<Exercise id="vec-walk" answer="sqrt(20)" unit="km" difficulty="medium"
+	mistakes={[{ answer: 8, why: "That's the distance walked along the route; add the three trips as vectors first." }]}>
+
+A hiker walks 3 km east, 4 km north, then 1 km west. How far is she from the start in a straight line? (Exact answers like `sqrt(20)` are fine.)
+
+<HikerWalk />
+
+<Hint>
+
+Add the three trips before taking any length.
+
+</Hint>
+
+<Hint>
+
+The total is $`(2, 4)`$.
+
+</Hint>
+
+<Solution>
+
+$`(3, 0) + (0, 4) + (-1, 0) = (2, 4)`$, with length
+
+```math
+\sqrt{2^2 + 4^2} = \sqrt{20} = 2\sqrt5 \approx 4.47 \text{ km}.
+```
+
+Not 8 km. That's how far she walked, not how far she got.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vec-plane-wind" answer={250} unit="km/h" difficulty="medium"
+	mistakes={[{ answer: 310, why: 'Speeds at right angles don\'t add like numbers; the ground velocity is the vector sum, so take its length.' }]}>
+
+A light aircraft points due north at an airspeed of 240 km/h while a 70 km/h wind blows due east. Its ground velocity is the sum of the two vectors. What is its speed over the ground?
+
+<Hint>
+
+Take east and north as axes: $`(0, 240) + (70, 0)`$.
+
+</Hint>
+
+<Solution>
+
+Ground velocity $`(70, 240)`$, with length $`\sqrt{70^2 + 240^2} = \sqrt{62\,500} = 250`$ km/h. The plane also drifts east of north, so the pilot must aim slightly west to fly a northbound track.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Forces on a bridge joint">
+
+Every joint of a truss bridge is pulled by its bars and its load. It stays put only if those force vectors cancel:
+
+```math
+\mathbf F_1 + \mathbf F_2 + \cdots + \mathbf F_k = \mathbf 0.
+```
+
+That's one equation per direction, at every joint. Solve them all and you know the force in every bar, which is the job of [Linear systems and Gaussian elimination](/learn/linear-algebra/linear-systems-and-gaussian-elimination).
+
+</Callout>
+
+<Exercise id="vec-equilibrium" answer={[200, -500]} unit="N" difficulty="medium"
+	mistakes={[{ answer: [-200, 500], why: "That's $\\mathbf F_1 + \\mathbf F_2$; the third force has to cancel it." }]}>
+
+Two cables pull a ring with $`\mathbf F_1 = (300, 400)`$ N and $`\mathbf F_2 = (-500, 100)`$ N. What third force $`\mathbf F_3`$ keeps the ring still? Type it as `x, y`.
+
+<RingForces />
+
+<Hint>
+
+You need $`\mathbf F_1 + \mathbf F_2 + \mathbf F_3 = \mathbf 0`$.
+
+</Hint>
+
+<Solution>
+
+$`\mathbf F_1 + \mathbf F_2 = (-200, 500)`$, so $`\mathbf F_3 = (200, -500)`$ N, about 539 N pulling right and down.
+
+</Solution>
+
+</Exercise>
+
+## Linear combinations
+
+Scale some vectors, add them up. That one move is what the rest of the subject is about.
+
+<Callout type="definition" title="Linear combination">
+
+A **linear combination** of $`\mathbf v_1, \dots, \mathbf v_k`$ is any vector
+
+```math
+c_1\mathbf v_1 + c_2\mathbf v_2 + \cdots + c_k\mathbf v_k,
+```
+
+where the scalars $`c_1, \dots, c_k`$ are the **coefficients** or **weights**.
+
+</Callout>
+
+Think of $`\mathbf u`$ and $`\mathbf v`$ as two moves you may make as often as you like, backwards or in fractions. Find $`a`$ and $`b`$ so that $`a\mathbf u + b\mathbf v`$ lands on $`T`$.
+
+<LinearCombinationExplorer />
+
+The starting picture needs $`a = 2`$, $`b = 3`$. No trial and error required: with $`\mathbf u = (2, 1)`$, $`\mathbf v = (-1, 1)`$ and $`T = (1, 5)`$, write one equation per component.
+
+```math
+a\begin{bmatrix} 2 \\ 1 \end{bmatrix} + b\begin{bmatrix} -1 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 5 \end{bmatrix}
+\quad\Longleftrightarrow\quad
+\begin{aligned} 2a - b &= 1 \\ a + b &= 5. \end{aligned}
+```
+
+Add them: $`3a = 6`$, so $`a = 2`$ and $`b = 3`$. A question about arrows just became a system of equations, a trade you'll make all course long.
+
+<Callout type="key" title="What can two vectors reach?">
+
+- Two non-parallel vectors in $`\mathbb R^2`$ reach every point. Drag $`T`$ anywhere and there's an answer.
+- Two parallel ones only reach a line through the origin. Drag $`\mathbf v`$ onto the line of $`\mathbf u`$ and see.
+- In $`\mathbb R^3`$, two non-parallel vectors reach a plane, not all of space.
+
+The set of everything reachable is the **span**, which gets its own lesson in [Span, independence and basis](/learn/linear-algebra/span-independence-and-basis).
+
+</Callout>
+
+<Exercise id="lin-comb-solve" answer={['m', 'n']} difficulty="medium"
+	params={{ m: { min: 1, max: 4, value: 1 }, n: { min: 1, max: 4, value: 2 } }}
+	where="m != n"
+	mistakes={[{ answer: ['n', 'm'], why: 'Right numbers, wrong order: give the bars $a$ first, then the shakes $b$.' }]}>
+
+An oat bar has 10 g of protein and 20 g of carbohydrate, so it is the vector $`(10, 20)`$. A protein shake is $`(30, 10)`$. How many bars $`a`$ and shakes $`b`$ give exactly <M t={'({10*m + 30*n}, {20*m + 10*n})'} />, that is <M t={String.raw`a\,(10, 20) + b\,(30, 10) = ({10*m + 30*n}, {20*m + 10*n})`} />? Enter them as `a, b`.
+
+<Hint>
+
+One equation per nutrient, divided by 10: <M t={'a + 3b = {m + 3*n}'} /> and <M t={'2a + b = {2*m + n}'} />.
+
+</Hint>
+
+<Hint>
+
+The second gives <M t={'b = {2*m + n} - 2a'} />.
+
+</Hint>
+
+<Solution>
+
+Substituting <M t={'b = {2*m + n} - 2a'} /> into the first equation gives <M t={'a = {m}'} />, then <M t={'b = {n}'} />. Check: <M t={String.raw`{m}\,(10, 20) + {n}\,(30, 10) = ({10*m + 30*n}, {20*m + 10*n})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lin-comb-parallel" difficulty="medium">
+
+Which of these is a linear combination of $`(1, 2)`$ and $`(-2, -4)`$?
+
+<Choice why="Two vectors don't reach the whole plane when they are parallel; this point is off their line.">$`(3, 1)`$</Choice>
+<Choice correct why="It is $3\,(1, 2)$, so it sits on the one line both vectors point along.">$`(3, 6)`$</Choice>
+<Choice why="Two vectors don't reach the whole plane when they are parallel; this point is off their line.">$`(0, 1)`$</Choice>
+<Choice why="A standard basis vector isn't automatically reachable: every combination here is a multiple of $(1, 2)$.">$`(1, 0)`$</Choice>
+
+<Hint>
+
+$`(-2, -4) = -2\,(1, 2)`$, so every combination is a multiple of $`(1, 2)`$.
+
+</Hint>
+
+<Solution>
+
+$`a(1, 2) + b(-2, -4) = (a - 2b)(1, 2)`$, which lies on $`y = 2x`$. Only $`(3, 6)`$ does, and with many choices of $`a, b`$.
+
+</Solution>
+
+</Exercise>
+
+### The standard basis
+
+The simplest moves in $`\mathbb R^2`$ are $`\mathbf e_1 = (1, 0)`$ and $`\mathbf e_2 = (0, 1)`$, which physicists call $`\mathbf i`$ and $`\mathbf j`$. Any vector is a combination of them, with its components as weights:
+
+```math
+\begin{bmatrix} 3 \\ 4 \end{bmatrix} = 3\begin{bmatrix} 1 \\ 0 \end{bmatrix} + 4\begin{bmatrix} 0 \\ 1 \end{bmatrix} = 3\mathbf e_1 + 4\mathbf e_2.
+```
+
+$`\mathbb R^3`$ adds $`\mathbf e_3 = (0, 0, 1)`$, or $`\mathbf k`$. Pick different basic moves and the same arrow gets different coordinates, an idea that comes back in force later.
+
+<Exercise id="lin-comb-3d" answer="p - q" difficulty="hard"
+	params={{ p: { min: 3, max: 9, value: 4 }, q: { min: 1, max: 6, value: 2 } }}
+	where="p > q"
+	mistakes={[{ answer: 'p', why: 'The middle component of $a\\mathbf u + b\\mathbf v$ is $a$, not $a + b$.' }]}>
+
+For which $`c`$ is <M t={'({p}, c, {q})'} /> a linear combination of $`\mathbf u = (1, 1, 0)`$ and $`\mathbf v = (1, 0, 1)`$?
+
+<Steps>
+<Step answer="q">The third component fixes $`b`$. What is $`b`$?</Step>
+<Step answer="p - q">The first component says $`a + b`$ is <P e="p" />. What is $`a`$?</Step>
+</Steps>
+
+<Hint>
+
+$`a\mathbf u + b\mathbf v = (a + b,\ a,\ b)`$.
+
+</Hint>
+
+<Hint>
+
+The first and third components fix $`a`$ and $`b`$, and then the middle one is forced.
+
+</Hint>
+
+<Solution>
+
+<M t={'b = {q}'} /> and <M t={'a + b = {p}'} />, so <M t={'a = {p - q}'} />, and the middle component $`a`$ makes <M t={'c = {p - q}'} />. Any other $`c`$ is off the plane of $`\mathbf u`$ and $`\mathbf v`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lin-comb-explain" difficulty="hard">
+
+Using a picture, explain why two non-parallel vectors $`\mathbf u`$ and $`\mathbf v`$ in the plane can reach *any* point $`T`$ as $`a\mathbf u + b\mathbf v`$.
+
+<Hint>
+
+Draw a line through $`T`$ parallel to $`\mathbf v`$ and see where it meets the line of $`\mathbf u`$.
+
+</Hint>
+
+<Solution>
+
+The line through the origin along $`\mathbf u`$ holds all the multiples $`a\mathbf u`$. The line through $`T`$ parallel to $`\mathbf v`$ isn't parallel to it, so they cross at exactly one point, some $`a\mathbf u`$. From there a move along $`\mathbf v`$, some $`b\mathbf v`$, reaches $`T`$. One crossing point means one pair $`a, b`$.
+
+If $`\mathbf u`$ and $`\mathbf v`$ were parallel, the lines would never meet unless $`T`$ already sat on the first one.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A vector is an arrow and a list of numbers at once. The trip from $`P`$ to $`Q`$ is $`Q - P`$, length comes from Pythagoras, and adding and scaling happen component by component.
+
+Linear combinations are what you can reach by scaling and adding, and finding the weights means solving linear equations. Next, the dot product: one number that knows about lengths and angles.

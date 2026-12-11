@@ -1,0 +1,486 @@
+---
+title: Fourier Series
+description: Every reasonable periodic signal is a sum of harmonics. Here's how to find them.
+keywords: [Fourier series, harmonics, fundamental frequency, orthogonality, square wave, sawtooth, complex Fourier coefficients, Gibbs phenomenon, Parseval, timbre, THD]
+minutes: 45
+section: Fourier analysis
+prerequisites: [complex-transforms/signals-and-systems, calculus/integration-by-parts, calculus/trigonometric-integrals]
+warmup: ['calculus/integration-by-parts#ibp-def-xsinx', 'calculus/trigonometric-integrals#trig-sin2-def', 'foundations/unit-circle-and-trig-functions#period-5sin4x']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import FourierSeriesPartialSums from '#lib/demos/complex-transforms/FourierSeriesPartialSums.svelte';
+	import Epicycles from '#lib/demos/complex-transforms/Epicycles.svelte';
+	import PeriodicWaveform from '#lib/demos/complex-transforms/PeriodicWaveform.svelte';
+</script>
+
+Play A at 440 Hz on a flute and then on a violin. A tuner calls them the same note, but nobody confuses them. The difference is the shape of the repeating wave, and each shape is a mix of sines at 440, 880, 1320 Hz and so on. The mix is the instrument's *timbre*.
+
+In 1807 Joseph Fourier claimed that any periodic function can be built this way, corners and jumps included. Smooth sines adding up to a sharp corner sounded absurd to his contemporaries. He was essentially right.
+
+## Building a wave from sines
+
+A signal is periodic with period $`T`$ if $`x(t + T) = x(t)`$ for all $`t`$. The smallest such $`T`$ is the **fundamental period**, $`f_0 = 1/T`$ the **fundamental frequency**, and $`\omega_0 = 2\pi/T`$ its angular version.
+
+The sinusoids that repeat every $`T`$ are $`\cos(n\omega_0 t)`$ and $`\sin(n\omega_0 t)`$ for whole $`n`$. $`n = 1`$ is the *fundamental*; $`n = 2, 3, \ldots`$ are the *harmonics*.
+
+Start at $`N = 1`$ and add harmonics.
+
+<FourierSeriesPartialSums />
+
+The square wave uses only odd harmonics, with amplitudes $`\frac{4}{\pi}, \frac{4}{3\pi}, \frac{4}{5\pi}, \ldots`$, falling like $`1/n`$. The triangle's fall like $`1/n^2`$ and it looks done by $`N = 5`$. And next to each jump the sum overshoots to about 1.18, however large $`N`$ gets. Remember that.
+
+<Exercise id="fundamental-hz" params={{ f: { list: [50, 60, 400], value: 50 } }} answer="f" unit="Hz" difficulty="easy"
+	mistakes={[{ answer: '2*pi*f', why: 'That is the angular frequency in rad/s. Hertz count cycles, and one cycle is $2\\pi$ radians.' }, { answer: '2*f', why: 'The angular frequency is $2\\pi f$, so divide by $2\\pi$, not just by $\\pi$.' }]}>
+
+What is the fundamental frequency of <M t={String.raw`x(t) = 3\sin({2*f}\pi t) + \sin({6*f}\pi t)`} />, in hertz?
+
+<Hint>
+
+The angular frequencies are <M t={String.raw`{2*f}\pi`} /> and <M t={String.raw`{6*f}\pi`} />; the second is three times the first.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega_0 = {2*f}\pi`} /> rad/s, so <M t={'f_0 = {f}'} /> Hz, with a third harmonic at <P e="3*f" /> Hz. That's what distorted mains looks like.
+
+</Solution>
+
+</Exercise>
+
+## The trigonometric Fourier series
+
+<Callout type="definition" title="Fourier series (trigonometric form)">
+
+A periodic signal $`x(t)`$ with period $`T`$ and $`\omega_0 = 2\pi / T`$ has the **Fourier series**
+
+```math
+x(t) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \Big( a_n \cos(n\omega_0 t) + b_n \sin(n\omega_0 t) \Big),
+```
+
+with **Fourier coefficients**
+
+```math
+a_n = \frac{2}{T}\int_{0}^{T} x(t)\cos(n\omega_0 t)\,dt, \qquad
+b_n = \frac{2}{T}\int_{0}^{T} x(t)\sin(n\omega_0 t)\,dt.
+```
+
+Any interval of length $`T`$ will do for the integrals.
+
+</Callout>
+
+The constant $`a_0/2 = \frac{1}{T}\int_0^T x(t)\,dt`$ is the average, or DC, value. The $`/2`$ just lets the $`a_n`$ formula work for $`n = 0`$ too.
+
+### Why the formulas work: orthogonality
+
+Over one period, different harmonics are *orthogonal*: their product integrates to zero. For whole $`m, n \ge 1`$,
+
+```math
+\int_0^T \cos(m\omega_0 t)\cos(n\omega_0 t)\,dt = \begin{cases} T/2 & m = n \\ 0 & m \neq n \end{cases}, \qquad
+\int_0^T \sin(m\omega_0 t)\cos(n\omega_0 t)\,dt = 0,
+```
+
+and likewise for sine times sine. Product-to-sum turns each product into sinusoids with whole numbers of cycles, which integrate to zero.
+
+So multiply the series by $`\cos(m\omega_0 t)`$ and integrate. Everything dies except $`a_m \cdot T/2`$.
+
+<Callout type="key" title="Fourier coefficients are projections">
+
+It's the same move as getting a vector's components with dot products, $`v_x = \mathbf{v}\cdot\mathbf{e}_x`$. Here the dot product is $`\int_0^T f(t)g(t)\,dt`$ and the basis is the harmonics. $`b_n`$ measures how much the signal looks like $`\sin(n\omega_0 t)`$.
+
+</Callout>
+
+<Callout type="example" title="The square wave">
+
+Let $`x(t)`$ have period $`2\pi`$ ($`\omega_0 = 1`$), with $`x = 1`$ on $`0 < t < \pi`$ and $`x = -1`$ on $`-\pi < t < 0`$.
+
+Equal time at $`\pm 1`$, so $`a_0 = 0`$. $`x`$ is odd and $`\cos nt`$ even, so $`a_n = 0`$. That leaves
+
+```math
+\begin{aligned}
+b_n &= \frac{2}{2\pi}\int_{-\pi}^{\pi} x(t)\sin(nt)\,dt = \frac{2}{\pi}\int_0^{\pi} \sin(nt)\,dt \\
+&= \frac{2}{\pi}\Big[-\frac{\cos(nt)}{n}\Big]_0^{\pi} = \frac{2}{n\pi}\big(1 - \cos(n\pi)\big) = \frac{2}{n\pi}\big(1 - (-1)^n\big).
+\end{aligned}
+```
+
+Zero for even $`n`$, $`\frac{4}{n\pi}`$ for odd $`n`$:
+
+```math
+x(t) = \frac{4}{\pi}\left(\sin t + \frac{\sin 3t}{3} + \frac{\sin 5t}{5} + \cdots\right).
+```
+
+</Callout>
+
+<FadedExample title="A 0-to-2 pulse wave">
+<Line>Period $`2\pi`$ ($`\omega_0 = 1`$): $`x = 2`$ on $`0 < t < \pi`$ and $`x = 0`$ on $`\pi < t < 2\pi`$.</Line>
+<Line answer="1" prompt="DC term a0/2 (the average over a period) =">The DC term is the average, $`a_0/2 = 1`$.</Line>
+<Line>$`a_n = \frac{2}{2\pi}\int_0^{\pi} 2\cos(nt)\,dt = \frac{2}{\pi}\Big[\frac{\sin nt}{n}\Big]_0^\pi = 0`$ for $`n \ge 1`$.</Line>
+<Line answer="4/pi" prompt="b1 = (1/π) × integral from 0 to π of 2 sin(t) dt =">$`b_1 = \frac{2}{\pi}\int_0^\pi \sin t\,dt = \frac{2}{\pi}\cdot 2 = \frac{4}{\pi}`$.</Line>
+<Line>In general $`b_n = \frac{2}{n\pi}(1 - (-1)^n)`$, so $`x(t) = 1 + \frac{4}{\pi}\left(\sin t + \frac{\sin 3t}{3} + \cdots\right)`$: the square wave, raised by 1.</Line>
+</FadedExample>
+
+Put $`t = \pi/2`$, where $`x = 1`$, and out drops $`1 - \frac13 + \frac15 - \cdots = \frac{\pi}{4}`$. A free series for $`\pi`$.
+
+<Exercise id="dc-term" answer={0.5} difficulty="easy">
+
+A periodic pulse train equals 1 for the first half of each period and 0 for the second half (a 50% duty-cycle clock signal). What is its DC term $`a_0/2`$?
+
+<PeriodicWaveform shape="pulse" />
+
+<Hint>
+
+The DC term is the average over one period.
+
+</Hint>
+
+<Solution>
+
+$`\frac{1}{T}\cdot\frac{T}{2} = 0.5`$. The signal is $`\tfrac12 + \tfrac12\times`$ the square wave.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="square-bn-expr" answer="4/(n*pi)" vars={['n']} difficulty="easy"
+	mistakes={[{ answer: '2/(n*pi)', why: 'For odd $n$, $(-1)^n = -1$, so $1 - (-1)^n$ is 2, not 1.' }]}>
+
+The square wave of period $`2\pi`$ with $`x = 1`$ on $`0 < t < \pi`$ and $`x = -1`$ on $`-\pi < t < 0`$ has $`b_n = \frac{2}{n\pi}\big(1 - (-1)^n\big)`$. Write $`b_n`$ for **odd** $`n`$ as an expression in $`n`$.
+
+<Hint>
+
+Start from $`b_n = \frac{2}{n\pi}(1 - (-1)^n)`$; what is $`(-1)^n`$ for odd $`n`$?
+
+</Hint>
+
+<Solution>
+
+$`(-1)^n = -1`$, so $`b_n = \frac{4}{n\pi}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sawtooth-b3" params={{ m: { min: 2, max: 6, value: 3 } }} answer="2*(-1)^(m+1)/m" difficulty="medium"
+	mistakes={[{ answer: '-2*(-1)^(m+1)/m', why: 'Check the sign of the boundary term: $\\cos(n\\pi) = (-1)^n$, with a minus in front from $v = -\\cos(nt)/n$.' }]}>
+
+The sawtooth $`x(t) = t`$ for $`-\pi < t < \pi`$, repeated with period $`2\pi`$, has only sine terms. Compute <M t={'b_{m}'} />.
+
+<PeriodicWaveform shape="sawtooth" />
+
+<Hint>
+
+$`b_n = \frac{2}{\pi}\int_0^\pi t\sin(nt)\,dt`$, since the integrand is even.
+
+</Hint>
+
+<Hint>
+
+Integrate by parts with $`u = t`$, $`v = -\cos(nt)/n`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^\pi t\sin(nt)\,dt = \Big[-\frac{t\cos(nt)}{n}\Big]_0^\pi + \frac{1}{n}\int_0^\pi \cos(nt)\,dt = -\frac{\pi\cos(n\pi)}{n} + 0 = \frac{\pi(-1)^{n+1}}{n}.
+```
+
+So $`b_n = \frac{2(-1)^{n+1}}{n}`$ and <M t={String.raw`b_{m} = \frac{{2*(-1)^(m+1)}}{m}`} />.
+
+</Solution>
+
+</Exercise>
+
+### Symmetry shortcuts
+
+Check symmetry before integrating:
+
+- **Even** ($`x(-t) = x(t)`$): all $`b_n = 0`$, cosines only.
+- **Odd** ($`x(-t) = -x(t)`$): all $`a_n = 0`$, including $`a_0`$; sines only.
+- **Half-wave symmetry** ($`x(t + T/2) = -x(t)`$): odd harmonics only. Square and triangle have it, the sawtooth doesn't.
+
+That's why a transformer core saturating equally on both peaks makes 3rd and 5th harmonics but no 2nd.
+
+<Exercise id="symmetry-choice" difficulty="easy">
+
+The full-wave rectified sine $`x(t) = \lvert \sin t \rvert`$ is periodic. Which terms appear in its Fourier series?
+
+<Choice why="Sines only would need an odd signal, but $|\sin t|$ is even (and never negative, so its average isn't zero).">Only sine terms</Choice>
+<Choice correct>A constant plus cosine terms only</Choice>
+<Choice why="Odd harmonics need half-wave symmetry, $x(t + T/2) = -x(t)$. This signal never goes negative.">Only odd harmonics, sines and cosines</Choice>
+<Choice why="Check the symmetry first: an even signal has no sine terms.">All harmonics, sines and cosines</Choice>
+
+<Hint>
+
+Is $`\lvert \sin t \rvert`$ even or odd, and is its average zero?
+
+</Hint>
+
+<Solution>
+
+It's even, so no sines, and its average is $`2/\pi`$. With period $`\pi`$ it holds $`\cos 2t, \cos 4t, \ldots`$: the ripple a power supply's smoothing capacitor has to remove.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="clarinet-odd-harmonic" params={{ f: { list: [147, 165, 175, 196, 220], value: 147 } }} answer="3*f" unit="Hz" difficulty="easy"
+	mistakes={[{ answer: '2*f', why: 'That is the octave, harmonic $n = 2$, an even harmonic, which is weak here.' }]}>
+
+In its low register a clarinet acts roughly like a pipe closed at one end, and its wave has close to half-wave symmetry, so its spectrum is dominated by odd harmonics. It plays a low note with fundamental <P e="f" /> Hz. At what frequency is the first strong harmonic above the fundamental?
+
+<Hint>
+
+The even harmonics are weak, so skip $`n = 2`$.
+
+</Hint>
+
+<Solution>
+
+The next odd harmonic is $`n = 3`$: <M t={String.raw`3 \times {f} = {3*f}`} /> Hz. Missing the <P e="2*f" /> Hz octave gives the clarinet its hollow sound.
+
+</Solution>
+
+</Exercise>
+
+## The complex Fourier series
+
+Swap each sine and cosine for exponentials with Euler's formula and the series gets shorter and easier to handle.
+
+<Callout type="definition" title="Fourier series (complex form)">
+
+```math
+x(t) = \sum_{n=-\infty}^{\infty} c_n\,e^{jn\omega_0 t}, \qquad c_n = \frac{1}{T}\int_0^T x(t)\,e^{-jn\omega_0 t}\,dt.
+```
+
+For a real signal,
+
+```math
+c_0 = \frac{a_0}{2}, \qquad c_n = \frac{a_n - j\,b_n}{2}, \qquad c_{-n} = \overline{c_n}.
+```
+
+</Callout>
+
+Negative frequencies are nothing spooky: a real cosine is two phasors spinning opposite ways, and $`c_{-n} = \overline{c_n}`$ is what keeps the sum real.
+
+Each term is a rotating arrow of length $`\lvert c_n \rvert`$ spinning at $`n\omega_0`$. Chain them tip to tail and the last tip draws the signal. These are the epicycles of ancient astronomy.
+
+<Epicycles />
+
+To keep the picture simple, the demo merges each $`\pm n`$ pair into one arrow of length $`b_n = 2\lvert c_n \rvert`$. The tip's height is $`\operatorname{Im}\sum b_n e^{jnt} = \sum b_n \sin(nt)`$, the sine series of the chosen wave.
+
+$`\lvert c_n \rvert`$ is the *amplitude spectrum* and $`\angle c_n`$ the *phase spectrum*. For a real signal, the $`\pm n`$ terms together make $`2\lvert c_n \rvert \cos(n\omega_0 t + \angle c_n)`$.
+
+<Callout type="example" title="Square wave, complex form">
+
+With $`a_n = 0`$ and $`b_n = \frac{4}{n\pi}`$ for odd $`n`$:
+
+```math
+c_n = \frac{-j\,b_n}{2} = \frac{-2j}{n\pi} \quad (n \text{ odd}), \qquad c_n = 0 \quad (n \text{ even}).
+```
+
+Directly: $`c_n = \frac{1}{2\pi}\left(\int_0^\pi e^{-jnt}\,dt - \int_{-\pi}^0 e^{-jnt}\,dt\right) = \frac{1}{2\pi}\cdot\frac{2(1 - (-1)^n)}{jn}`$, the same since $`\frac{1}{j} = -j`$.
+
+</Callout>
+
+<Exercise id="square-c1" answer={[0, -0.63662]} type="vector" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: [0, 0.63662], why: 'Check the sign: $c_n = (a_n - j b_n)/2$ has a minus in front of $j b_n$.' }, { answer: [0, -1.27324], why: 'You forgot to halve: the amplitude $4/\\pi$ is shared between $c_1$ and $c_{-1}$.' }]}>
+
+The square wave of period $`2\pi`$ with $`x = 1`$ on $`0 < t < \pi`$ and $`x = -1`$ on $`-\pi < t < 0`$ has $`a_n = 0`$ and $`b_n = \frac{4}{n\pi}`$ for odd $`n`$. Give its complex coefficient $`c_1`$ as `re, im`. You may type exact values such as `-2/pi`.
+
+<Hint>
+
+$`c_n = (a_n - j b_n)/2`$ with $`a_1 = 0`$, $`b_1 = 4/\pi`$.
+
+</Hint>
+
+<Solution>
+
+$`c_1 = -\frac{2}{\pi}j \approx -0.6366j`$, so `0, -2/pi`. Twice its length is the fundamental's amplitude $`4/\pi`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="omega0" params={{ T: { list: [20, 10, 5, 25, 40], value: 20 } }} answer="2000*pi/T" unit="rad/s" difficulty="easy"
+	mistakes={[{ answer: '2*pi/T', why: 'Put $T$ in seconds first: ${T}$ ms is ${T/1000}$ s.' }, { answer: '1000/T', why: 'That is $f_0$ in hertz. The angular frequency is $2\\pi f_0$.' }]}>
+
+The buzz of an electric shaver repeats every <M t={'T = {T}'} /> ms. What is $`\omega_0`$, the spacing between its harmonics in rad/s?
+
+<Hint>
+
+$`\omega_0 = \frac{2\pi}{T}`$, with $`T`$ in seconds.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega_0 = \frac{2\pi}{{T/1000}} = {2000/T}\pi \approx {2000*pi/T}`} digits={2} /> rad/s: harmonics at <P e="1000/T" />, <P e="2000/T" />, <P e="3000/T" /> Hz and so on, which is why a single <P e="1000/T" /> Hz notch filter never removes all the buzz from a recording.
+
+</Solution>
+
+</Exercise>
+
+## Convergence and the Gibbs phenomenon
+
+<Callout type="theorem" title="Dirichlet conditions">
+
+If $`x(t)`$ is periodic, has finitely many maxima, minima and jumps per period, and is absolutely integrable over a period, its Fourier series converges to $`x(t)`$ wherever $`x`$ is continuous, and to the midpoint $`\frac12\big(x(t^-) + x(t^+)\big)`$ at each jump.
+
+</Callout>
+
+At $`t = 0`$ the square-wave series gives 0, halfway between $`-1`$ and $`+1`$.
+
+Near a jump, though, every partial sum overshoots by about 9% of the jump, and more terms only squeeze the overshoot closer to the edge. For the square wave the peak sits near 1.179. That's the **Gibbs phenomenon**; set $`N`$ to 60 in the first demo to see it.
+
+<Callout type="engineering" title="Gibbs in practice">
+
+Chop the high harmonics off a sharp edge and you get Gibbs ringing, such as the halos round sharp edges in heavily compressed JPEGs. The cure is to roll the harmonics off gently (*windowing*), trading a softer edge for no overshoot.
+
+</Callout>
+
+<Exercise id="gibbs-choice" difficulty="medium">
+
+You keep 1000 harmonics of a square wave that jumps between $`-1`$ and $`+1`$. What is the largest value of the partial sum, approximately?
+
+<Choice why="The series converges at each fixed point, but next to the jump the peak just moves closer to the edge without shrinking.">Exactly 1: with 1000 terms the series has converged</Choice>
+<Choice why="The width of the overshoot shrinks like 1/N, not its height.">About 1.0018, since the error shrinks like 1/N</Choice>
+<Choice correct>About 1.18, the overshoot never goes away</Choice>
+<Choice why="The overshoot settles at about 9% of the jump; it doesn't keep growing.">It grows without bound as N increases</Choice>
+
+<Hint>
+
+Watch the peak readout in the first demo as $`N`$ grows.
+
+</Hint>
+
+<Solution>
+
+The overshoot tends to about 9% of the jump of 2, so the peak stays near 1.179. Only its width shrinks, which is why the series still converges at every fixed point.
+
+</Solution>
+
+</Exercise>
+
+### How fast the coefficients decay
+
+| signal | smoothness | coefficients decay like |
+| --- | --- | --- |
+| square, sawtooth | jumps | $`1/n`$ |
+| triangle | continuous, with corners | $`1/n^2`$ |
+| smooth, e.g. rounded pulses | continuous derivatives | faster than any power of $`1/n`$ |
+
+Integrating a signal divides each coefficient by $`jn\omega_0`$. A triangle is an integrated square wave, hence the extra $`1/n`$. It's also why sharp digital edges radiate at high frequencies, and why slowing the edges is a standard fix for interference.
+
+## Power and Parseval's theorem
+
+The *average power* of a periodic signal (into 1 Ω) is $`P = \frac{1}{T}\int_0^T x(t)^2\,dt`$. Square the series and orthogonality kills the cross terms, so the power splits cleanly between harmonics.
+
+<Callout type="theorem" title="Parseval's theorem for Fourier series">
+
+```math
+\frac{1}{T}\int_0^T \lvert x(t) \rvert^2\,dt = \sum_{n=-\infty}^{\infty} \lvert c_n \rvert^2 = \frac{a_0^2}{4} + \frac{1}{2}\sum_{n=1}^{\infty}\left(a_n^2 + b_n^2\right).
+```
+
+</Callout>
+
+A harmonic of amplitude $`A_n`$ contributes $`A_n^2/2`$, its mean square, as in AC power.
+
+<Callout type="example" title="A famous sum">
+
+The square wave has $`x^2 = 1`$, so $`P = 1`$, and Parseval gives
+
+```math
+1 = \frac{1}{2}\sum_{n \text{ odd}}\frac{16}{n^2\pi^2} \quad\Rightarrow\quad 1 + \frac{1}{9} + \frac{1}{25} + \cdots = \frac{\pi^2}{8}.
+```
+
+</Callout>
+
+<Exercise id="power-fraction" answer="8/pi^2" difficulty="medium"
+	mistakes={[{ answer: '4/pi', why: 'That is the amplitude of the fundamental. Power goes with the square of the amplitude.' }, { answer: '16/pi^2', why: 'A sinusoid of amplitude $A$ has mean square $A^2/2$, not $A^2$.' }]}>
+
+A square wave switching between $`-1`$ and $`+1`$ has series $`\frac{4}{\pi}\left(\sin t + \frac{\sin 3t}{3} + \cdots\right)`$ and total power 1. What fraction of its power is in its fundamental alone? Give an exact value or 3 significant figures.
+
+<Hint>
+
+The fundamental is $`\frac{4}{\pi}\sin t`$, and amplitude $`A`$ carries power $`A^2/2`$.
+
+</Hint>
+
+<Solution>
+
+$`P_1 = \frac12\left(\frac{4}{\pi}\right)^2 = \frac{8}{\pi^2} \approx 0.811`$ of a total of 1.
+
+The *total harmonic distortion* $`\sqrt{P_\text{harmonics}/P_1}`$ is then about 48%, which is why cheap "modified sine wave" inverters upset sensitive equipment.
+
+</Solution>
+
+</Exercise>
+
+## Periodic inputs to LTI systems
+
+Here's the payoff from [the last lesson](/learn/complex-transforms/signals-and-systems). Each $`e^{jn\omega_0 t}`$ goes through an LTI system multiplied by $`H(jn\omega_0)`$, so the output coefficients are
+
+```math
+d_n = H(jn\omega_0)\,c_n.
+```
+
+No convolution needed. A low-pass filter shrinks the high harmonics and rounds the corners, which is how an inverter's square-ish output becomes a clean sine.
+
+<Exercise id="rc-harmonic" params={{ k: { list: [3, 5, 7], value: 3 }, r: { list: [0.5, 1, 2], value: 1 } }} answer="4/(k*pi)/sqrt(1 + (k*r)^2)" tol={0.003} difficulty="hard"
+	mistakes={[{ answer: '4/(k*pi)/(1 + k*r)', why: 'The gain is $1/|1 + ja|$, and $|1 + ja| = \\sqrt{1 + a^2}$, not $1 + a$.' }, { answer: '4/(k*pi)', why: 'That is the harmonic going in. The filter still multiplies it by $|H|$ at that frequency.' }]}>
+
+A cheap inverter makes the square wave $`x(t) = \frac{4}{\pi}(\sin\omega_0 t + \frac13\sin 3\omega_0 t + \frac15\sin 5\omega_0 t + \cdots)`$ (in units of its peak voltage) and smooths it with an RC low-pass filter, $`H(j\omega) = \dfrac{1}{1 + j\omega RC}`$, with <M t={String.raw`\omega_0 RC = {r}`} />. What is the amplitude at the output of the harmonic at <M t={String.raw`{k}\omega_0`} />?
+
+<Steps>
+<Step answer="4/(k*pi)" tol={0.003}>What is the amplitude of that harmonic in the input?</Step>
+<Step answer="1/sqrt(1 + (k*r)^2)" tol={0.003}>What is the filter's gain <M t={String.raw`|H(j{k}\omega_0)|`} />?</Step>
+</Steps>
+
+<Hint>
+
+At <M t={String.raw`{k}\omega_0`} />, <M t={String.raw`\omega RC = {k*r}`} />; multiply <M t={String.raw`\frac{4}{{k}\pi}`} /> by $`\lvert H \rvert`$.
+
+</Hint>
+
+<Solution>
+
+<M display digits={4} t={String.raw`\lvert H(j{k}\omega_0) \rvert = \frac{1}{\lvert 1 + {k*r}j \rvert} = \frac{1}{\sqrt{{1 + (k*r)^2}}}, \qquad
+\text{amplitude} = \frac{4}{{k}\pi}\cdot\frac{1}{\sqrt{{1 + (k*r)^2}}} \approx {4/(k*pi)} \times {1/sqrt(1 + (k*r)^2)} \approx {4/(k*pi)/sqrt(1 + (k*r)^2)}.`} />
+
+The fundamental only drops to <M t={String.raw`1/\sqrt{{1 + r^2}}`} />, so the output is more sine-like, though a real inverter needs a steeper filter than this.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-triangle-fast" difficulty="medium">
+
+Explain in a few sentences why the Fourier coefficients of a triangle wave decay like $`1/n^2`$ while those of a square wave decay like $`1/n`$, and what this means for how many harmonics you need to approximate each.
+
+<Hint>
+
+What is the derivative of a triangle wave?
+
+</Hint>
+
+<Solution>
+
+A triangle's derivative is a square wave. Differentiating multiplies $`c_n`$ by $`jn\omega_0`$, so the triangle's coefficients are the square's divided by $`jn\omega_0`$: $`1/n^2`$.
+
+So the triangle needs only a few harmonics, while the square wave's jumps need many and still show Gibbs overshoot. Smoother signal, more compact spectrum.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- A periodic signal is a constant plus harmonics of $`\omega_0 = 2\pi/T`$, with $`c_n = \frac1T\int x\,e^{-jn\omega_0 t}dt`$ found by orthogonality.
+- Check symmetry first: even means cosines, odd means sines, half-wave means odd harmonics.
+- Jumps give $`1/n`$ decay and a stubborn 9% Gibbs overshoot. Power is $`\sum \lvert c_n \rvert^2`$.
+- An LTI system multiplies each harmonic by $`H(jn\omega_0)`$.
+
+For signals that never repeat, let the period go to infinity: the [Fourier Transform](/learn/complex-transforms/fourier-transform).

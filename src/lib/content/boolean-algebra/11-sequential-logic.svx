@@ -1,0 +1,535 @@
+---
+title: Sequential Logic
+description: Feedback gives circuits memory, and memory gives you counters and state machines.
+keywords: [sequential logic, feedback, memory, SR latch, D latch, flip-flop, edge-triggered, JK flip-flop, T flip-flop, clock, timing diagram, register, shift register, counter, finite state machine, Moore, Mealy, state diagram, state table]
+minutes: 45
+section: Digital circuits
+prerequisites: [boolean-algebra/combinational-circuits, boolean-algebra/logic-gates, boolean-algebra/karnaugh-maps]
+warmup: ['boolean-algebra/logic-gates#nor-column', 'boolean-algebra/combinational-circuits#mux-expr', 'boolean-algebra/karnaugh-maps#kmap-three']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SRLatch from '#lib/demos/boolean-algebra/SRLatch.svelte';
+	import DFlipFlop from '#lib/demos/boolean-algebra/DFlipFlop.svelte';
+	import BinaryCounter from '#lib/demos/boolean-algebra/BinaryCounter.svelte';
+	import TrafficLightFSM from '#lib/demos/boolean-algebra/TrafficLightFSM.svelte';
+	import StateDiagram from '#lib/demos/boolean-algebra/StateDiagram.svelte';
+	import ShiftRegister from '#lib/demos/boolean-algebra/ShiftRegister.svelte';
+	import CircuitDiagram from '#lib/demos/boolean-algebra/CircuitDiagram.svelte';
+	import { gatedDLatch } from '#lib/demos/boolean-algebra/circuitFigures.js';
+</script>
+
+A drink costs €1.50. You put in 50 cents, another 50 cents, then a euro. When the euro drops, the input is just "a euro". With €1 already inside the machine dispenses; with nothing inside it waits. Same input, different answer.
+
+Last lesson's circuits can't do that: their outputs depend only on present inputs. **Sequential circuits** remember history, thanks to one extra ingredient, **feedback**: a wire from a gate's output back to its own input.
+
+## Feedback and memory
+
+Wire two NOT gates in a loop. If the first outputs 1, the second outputs 0, which keeps the first at 1. Start with 0 instead and that's stable too. The loop is **bistable**: it holds one bit for as long as the power is on.
+
+But you can't change it. Swap the NOTs for NORs and each gate gets a spare input to push the loop where you want. That's the **SR latch**.
+
+<SRLatch />
+
+<Callout type="definition" title="SR latch">
+
+An **SR latch** has inputs $`S`$ (set) and $`R`$ (reset) and outputs $`Q`$ and $`\overline{Q}`$. Built from two cross-coupled NOR gates, $`Q = \overline{R + \overline{Q}}`$ and $`\overline{Q} = \overline{S + Q}`$:
+
+| $`S`$ | $`R`$ | $`Q_{\text{next}}`$ | meaning |
+| :-: | :-: | :-: | --- |
+| 0 | 0 | $`Q`$ | hold (remember) |
+| 1 | 0 | 1 | set |
+| 0 | 1 | 0 | reset |
+| 1 | 1 | — | forbidden |
+
+</Callout>
+
+The hold row is the point: $`Q_{\text{next}}`$ depends on $`Q`$. A truth table with the present state as an input is a **characteristic table**.
+
+$`S = R = 1`$ forces both outputs to 0, and dropping both to 0 at once starts a race with an unpredictable winner. Designers never allow it.
+
+<Exercise id="sr-hold" difficulty="easy">
+
+An SR latch has $`Q = 1`$. Its inputs are now $`S = 0`$, $`R = 0`$. What is $`Q`$?
+
+<Choice correct>1, because the latch holds its stored value</Choice>
+<Choice why="Inputs of 0 mean &quot;don't change anything&quot;, not &quot;store 0&quot;; that is what R = 1 does.">0, because both inputs are 0</Choice>
+<Choice why="The forbidden input is S = R = 1. With both at 0 the feedback loop keeps a definite value.">It is unpredictable</Choice>
+
+<Hint>
+
+That's the hold row.
+
+</Hint>
+
+<Solution>
+
+Each NOR just inverts the other, so the loop keeps its 1. That's memory.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sr-sequence" type="text" answer={['11001']} placeholder="five bits" difficulty="medium"
+	mistakes={[{ answer: ['10001'], why: 'At step 2 the patient lets go, but (0, 0) holds the stored value.' }]}>
+
+A hospital nurse-call light is an SR latch: the patient's call button drives $`S`$, the nurse's reset button drives $`R`$, and $`Q = 1`$ means the light above the door is on. It starts off, $`Q = 0`$. Over five moments the inputs $`(S, R)`$ are: (1, 0) patient presses, (0, 0) patient lets go, (0, 1) nurse resets, (0, 0) nothing, (1, 0) patient presses. Write $`Q`$ after each step, as a 5-bit string.
+
+<Hint>
+
+(0, 0) keeps the previous value.
+
+</Hint>
+
+<Solution>
+
+| step | $`(S, R)`$ | action | $`Q`$ |
+| :-: | :-: | --- | :-: |
+| 1 | (1, 0) | set | 1 |
+| 2 | (0, 0) | hold | 1 |
+| 3 | (0, 1) | reset | 0 |
+| 4 | (0, 0) | hold | 0 |
+| 5 | (1, 0) | set | 1 |
+
+`11001`. Step 2 is why the call light uses a latch: letting go of the button doesn't turn it off.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Switch debouncing">
+
+A pressed button's contacts bounce for a few milliseconds, sending a burst of 0-1-0-1. Wire a two-way switch to $`S`$ and $`R`$: the first touch sets the latch, the bounces just repeat "set", and the output switches once.
+
+</Callout>
+
+## The gated D latch
+
+The SR latch has a forbidden input and no say over *when* it changes. Two AND gates and one data input $`D`$ fix both:
+
+```math
+S = D \cdot E, \qquad R = \overline{D} \cdot E.
+```
+
+<CircuitDiagram circuit={gatedDLatch} alt="Input D goes straight into one AND gate and, through a NOT gate, into a second AND gate. The enable E goes into both AND gates. The first AND drives S and the second drives R of an SR latch, whose outputs are Q and not-Q." caption="The NOT makes sure S and R are never 1 together; E decides whether either can be 1 at all." width={440} />
+
+With the **enable** $`E = 0`$, $`S = R = 0`$ and the latch holds. With $`E = 1`$, $`Q`$ becomes $`D`$. And $`S = R = 1`$ can't happen.
+
+<Callout type="definition" title="Gated D latch">
+
+While the enable is 1, the latch is **transparent**: $`Q`$ follows $`D`$. While it's 0, the latch holds. D is for *data* (or *delay*).
+
+</Callout>
+
+<Exercise id="d-latch-r" type="bool" answer="D'E" vars={['D','E']} placeholder="e.g. D'E" difficulty="easy"
+	mistakes={[{ answer: 'DE', why: 'That is the set input. Reset should fire when the latch must store a 0.' }, { answer: "D'", why: 'Without $E$ the latch would change even when it is disabled.' }]}>
+
+In a gated D latch built from an SR latch, the reset input is driven by $`D`$ and the enable $`E`$. Write $`R`$ as a Boolean expression.
+
+<Hint>
+
+Reset when enabled and $`D = 0`$.
+
+</Hint>
+
+<Solution>
+
+$`R = \overline{D}E`$, and $`S = DE`$, so they're never both 1.
+
+</Solution>
+
+</Exercise>
+
+## Clocks and flip-flops
+
+A processor's millions of stored bits must change in step. A **clock** keeps time: a signal flipping 0, 1, 0, 1 at a fixed rate. At 3 GHz one **period** is $`1/(3 \times 10^9)`$ s, about a third of a nanosecond. The moment it goes from 0 to 1 is the **rising edge**.
+
+A clock-enabled D latch is transparent for the whole high phase, so a change can race round a feedback loop several times per cycle. We want each bit to change once per cycle, at one instant.
+
+<Callout type="definition" title="Edge-triggered D flip-flop">
+
+A **D flip-flop** copies $`D`$ to $`Q`$ only at the **rising edge** of the clock, and holds $`Q`$ at all other times:
+
+```math
+Q_{\text{next}} = D \quad \text{(at each rising clock edge)}.
+```
+
+The usual build is two D latches in a row (**master–slave**), one transparent while the clock is 0 and the other while it's 1. Data can only get through both at the instant the clock rises.
+
+</Callout>
+
+A **timing diagram** shows signals over time. Compare the latch and the flip-flop:
+
+<DFlipFlop />
+
+<Exercise id="clock-period" params={{ f: { list: [0.5, 0.8, 1.25, 1.6, 2, 2.5, 3.2, 4, 5], value: 2.5 } }} answer="1/f" unit="ns" difficulty="easy"
+	mistakes={[{ answer: 'f', why: 'Frequency counts cycles per second; the period is the time for one cycle.' }]}>
+
+A processor runs with a <P e="f" /> GHz clock. How long is one clock period, in nanoseconds?
+
+<Hint>
+
+Period is 1 over frequency.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T = \dfrac{1}{{f} \times 10^9}\ \text{s} = {1/f} \times 10^{-9}\ \text{s} = {1/f}`} /> ns. Light covers <P e="30/f" digits={1} /> cm in that time.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="dff-timing" type="text" answer={['1001']} placeholder="four bits" difficulty="medium"
+	mistakes={[{ answer: ['1000'], why: 'In cycle 4, $Q$ takes the value $D$ had at the rising edge. What $D$ does later waits for the next edge.' }, { answer: ['1101'], why: 'The flip-flop only looks at $D$ at the rising edge, so the glitch in cycle 2 never reaches $Q$.' }]}>
+
+A D flip-flop starts with $`Q = 0`$. Over four clock cycles, $`D`$ behaves like this:
+
+| cycle | $`D`$ at the rising edge | what $`D`$ does while the clock is high |
+| :-: | :-: | --- |
+| 1 | 1 | stays 1 |
+| 2 | 0 | goes to 1 briefly, then back to 0 |
+| 3 | 0 | stays 0 |
+| 4 | 1 | drops to 0 |
+
+Write $`Q`$ just after each rising edge, as a 4-bit string.
+
+<Hint>
+
+Ignore the third column entirely.
+
+</Hint>
+
+<Solution>
+
+$`Q`$ copies $`D`$ at each edge: `1001`. A clock-enabled latch would have passed on the glitch in cycle 2 and ended cycle 4 holding 0.
+
+</Solution>
+
+</Exercise>
+
+### T and JK flip-flops
+
+Two other types, both a D flip-flop plus a little logic:
+
+| Type | Inputs | Behaviour | Characteristic equation |
+| --- | --- | --- | --- |
+| D | $`D`$ | store $`D`$ | $`Q_{\text{next}} = D`$ |
+| T (toggle) | $`T`$ | $`T = 0`$: hold, $`T = 1`$: flip | $`Q_{\text{next}} = T \oplus Q`$ |
+| JK | $`J`$, $`K`$ | 00: hold, 10: set, 01: reset, 11: toggle | $`Q_{\text{next}} = J\overline{Q} + \overline{K}Q`$ |
+
+JK is an SR latch whose forbidden input now means "toggle". T is made for counters.
+
+<Exercise id="jk" type="bool" answer="J Q' + K' Q" vars={['J','K','Q']} placeholder="e.g. JQ' + K'Q" difficulty="hard"
+	mistakes={[{ answer: "J Q' + K Q", why: 'With $Q = 1$, $K = 1$ resets or toggles to 0, so the second term needs $K$ barred.' }]}>
+
+Derive the JK flip-flop's characteristic equation: write $`Q_{\text{next}}`$ as a function of $`J`$, $`K`$ and the present state $`Q`$. (Use the behaviour column: 00 hold, 10 set, 01 reset, 11 toggle.)
+
+<Hint>
+
+Make an 8-row table in $`J, K, Q`$.
+
+</Hint>
+
+<Hint>
+
+The 1s are at $`JKQ`$ = 001, 100, 101, 110.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="J" vars={['J','K']} placeholder="e.g. J + K">When $`Q = 0`$, $`Q_{\text{next}}`$ is a function of $`J`$ and $`K`$ only. Which?</Step>
+<Step type="bool" answer="K'" vars={['J','K']} placeholder="e.g. J + K">When $`Q = 1`$, which function of $`J`$ and $`K`$ is $`Q_{\text{next}}`$?</Step>
+</Steps>
+
+<Solution>
+
+| $`J`$ | $`K`$ | $`Q`$ | $`Q_{\text{next}}`$ |
+| :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 (hold) |
+| 0 | 0 | 1 | 1 (hold) |
+| 0 | 1 | 0 | 0 (reset) |
+| 0 | 1 | 1 | 0 (reset) |
+| 1 | 0 | 0 | 1 (set) |
+| 1 | 0 | 1 | 1 (set) |
+| 1 | 1 | 0 | 1 (toggle) |
+| 1 | 1 | 1 | 0 (toggle) |
+
+With $`Q = 0`$ the output is $`J`$; with $`Q = 1`$ it's $`\overline{K}`$. So $`Q_{\text{next}} = J\overline{Q} + \overline{K}Q`$.
+
+</Solution>
+
+</Exercise>
+
+## Registers
+
+Put $`n`$ D flip-flops side by side on one clock and you have an **$`n`$-bit register**, loading a new word at every rising edge. A processor's registers, its few fastest storage slots, are exactly this.
+
+Wire each flip-flop's $`D`$ to its neighbour's $`Q`$ instead, and every edge moves the bits one place: a **shift register**. It turns one-bit-at-a-time data from a wire into a whole word, and shifting a binary number left doubles it.
+
+<ShiftRegister />
+
+## Counters
+
+A **counter** is a register that adds 1 each tick. Look at binary counting:
+
+```
+0000, 0001, 0010, 0011, 0100, 0101, …
+```
+
+$`Q_0`$ flips every step. $`Q_1`$ flips when $`Q_0`$ was 1. $`Q_2`$ flips when $`Q_1`$ and $`Q_0`$ were both 1. A bit flips exactly when every bit below it is 1, which is when adding 1 carries into it. With T flip-flops:
+
+```math
+T_0 = 1, \quad T_1 = Q_0, \quad T_2 = Q_1 Q_0, \quad T_3 = Q_2 Q_1 Q_0.
+```
+
+All share one clock: a **synchronous counter**. A **ripple counter** clocks each flip-flop from the previous one instead, saving gates but leaving the count briefly wrong after each tick.
+
+<BinaryCounter />
+
+$`Q_0`$ runs at half the clock frequency, $`Q_1`$ at a quarter, $`Q_2`$ an eighth. So a counter is also a **frequency divider**. A quartz watch crystal vibrates 32,768 = $`2^{15}`$ times a second, and a 15-bit counter turns that into one tick per second.
+
+A **mod-$`N`$ counter** goes $`0, 1, \ldots, N-1`$ and back to 0. A decade counter (mod 10) spots 9 and goes to 0 next instead of 10. Try mod 10 in the demo.
+
+<Exercise id="counter-next" type="bool" answer="Q2 ^ (Q1 Q0)" vars={['Q2','Q1','Q0']} placeholder="e.g. Q2 ^ (Q1 and Q0)" difficulty="medium"
+	mistakes={[{ answer: 'Q1 Q0', why: 'That says when $Q_2$ flips, not what its next value is. When it doesn’t flip it keeps $Q_2$.' }]}>
+
+In a 3-bit synchronous up-counter built from D flip-flops, write the next value of the top bit, $`Q_2^{\text{next}}`$, in terms of $`Q_2, Q_1, Q_0`$. (Type the variable names in full, with a space or `and` between them, e.g. `Q1 and Q0`.)
+
+<Hint>
+
+$`Q_2`$ flips exactly when $`Q_1 = Q_0 = 1`$.
+
+</Hint>
+
+<Hint>
+
+"Flip when $`X = 1`$, else keep" is $`Q_2 \oplus X`$.
+
+</Hint>
+
+<Solution>
+
+$`Q_2 \oplus Q_1 Q_0`$. From 011 it gives 1 (next is 100); from 111 it gives 0 and the counter wraps to 000.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ff-count" answer={7} difficulty="easy"
+	mistakes={[{ answer: '6', why: 'Six flip-flops give only 64 different codes.' }, { answer: '100', why: 'Flip-flops store the count in binary, so you need far fewer than one per value.' }]}>
+
+What is the smallest number of flip-flops needed for a counter that counts from 0 to 99 and then starts again?
+
+<Hint>
+
+You need 100 different codes.
+
+</Hint>
+
+<Solution>
+
+$`2^6 = 64`$ is too few, $`2^7 = 128`$ enough: 7. A real two-digit display would more likely use two 4-bit decade counters, so each digit decodes separately.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="freq-divide" params={{ n: { min: 3, max: 8, value: 4 }, f: { list: [1, 2, 4, 8, 10], value: 1 } }} answer="1000*f / 2^n" unit="kHz" difficulty="medium"
+	mistakes={[{ answer: '1000*f / 2^(n - 1)', why: 'Count again: $Q_0$ already runs at half the clock frequency.' }, { answer: '1000*f / (2*n)', why: 'Each bit halves the frequency again, so the factors multiply.' }]}>
+
+A <P e="n" />-bit binary counter is clocked at <P e="f" /> MHz. What is the frequency of its top bit <M t={'Q_{{n - 1}}'} />, in kHz?
+
+<Hint>
+
+Each bit halves the frequency again.
+
+</Hint>
+
+<Solution>
+
+<M t={'Q_{{n - 1}}'} /> repeats every <M t={'2^{n} = {2^n}'} /> ticks: <M t={String.raw`{1000*f}\text{ kHz} / {2^n} = {1000*f / 2^n}`} digits={4} /> kHz.
+
+</Solution>
+
+</Exercise>
+
+## Finite state machines
+
+A traffic light, a lift, a vending machine: each is a **finite state machine** (FSM), described by
+
+- a finite set of **states**, exactly one current at any time,
+- **inputs**, read once per clock cycle,
+- a **transition function** giving the next state from the current state and inputs,
+- **outputs**, determined by the current state (and, in some machines, the inputs too).
+
+If outputs depend only on the state, it's a **Moore machine**; if also on the inputs, a **Mealy machine**. In hardware, an FSM is a state register plus gates.
+
+<Callout type="key" title="Designing an FSM in hardware">
+
+1. Draw a **state diagram**: circles for states, arrows labelled with the inputs that cause each transition.
+2. Write the **state table**: current state + inputs → next state, and each state's outputs.
+3. **Encode** the states. $`k`$ flip-flops give up to $`2^k`$ states.
+4. Derive **next-state** and **output equations** (a Karnaugh map helps).
+5. Build it: D flip-flops for the state, gates for the equations.
+
+</Callout>
+
+### A traffic-light controller
+
+A quiet east–west road crosses a main north–south road. Main stays green until a sensor sees a car waiting on the side road ($`C = 1`$). Then: main yellow, side green, side yellow, main green again. Four states, one clock cycle each (a real design would hold the greens longer with a timer):
+
+<TrafficLightFSM />
+
+Encode S0 = 00, S1 = 01, S2 = 10, S3 = 11 (bits $`Q_1 Q_0`$). From the state table under the demo:
+
+```math
+Q_1^{\text{next}} = \overline{Q_1}Q_0 + Q_1\overline{Q_0} = Q_1 \oplus Q_0, \qquad
+Q_0^{\text{next}} = \overline{Q_0}\,(Q_1 + C).
+```
+
+Outputs depend only on the state, so it's Moore. Main is green only in S0, $`\text{NS}_{\text{green}} = \overline{Q_1}\,\overline{Q_0}`$, and the side road is red whenever $`Q_1 = 0`$.
+
+<FadedExample title="A 2-bit counter with an enable input E">
+<Line>States 00, 01, 10, 11 in $`Q_1 Q_0`$. With $`E = 0`$ it holds; with $`E = 1`$ it counts up and wraps from 11 to 00.</Line>
+<Line answer="Q0 ^ E" type="bool" vars={['Q1','Q0','E']} prompt="Q0 flips exactly when E = 1. Next Q0 =">$`Q_0^{\text{next}} = Q_0 \oplus E`$.</Line>
+<Line answer="Q1 ^ (Q0 E)" type="bool" vars={['Q1','Q0','E']} prompt="Q1 flips when counting and Q0 = 1. Next Q1 =">$`Q_1^{\text{next}} = Q_1 \oplus Q_0 E`$.</Line>
+<Line>Two D flip-flops, two XORs and one AND.</Line>
+</FadedExample>
+
+<Exercise id="fsm-q0" type="bool" answer="Q1' (Q0 + C)" vars={['Q1','Q0','C']} placeholder="e.g. not Q0 and (Q1 or C)" difficulty="hard"
+	mistakes={[{ answer: "Q0' (Q1 + C)", why: 'That is the answer for the binary encoding 00, 01, 10, 11. Here S2 is 11 and S3 is 10.' }, { answer: "Q1'", why: 'From S0 the controller waits for a car: $C$ matters there.' }]}>
+
+A traffic-light controller has four states, stored in Gray code as $`Q_1 Q_0`$: S0 = 00 (main road green), S1 = 01 (main yellow), S2 = 11 (side road green), S3 = 10 (side yellow). It stays in S0 until a car sensor reads $`C = 1`$, then steps S1, S2, S3 and back to S0, one state per clock cycle. Derive $`Q_0^{\text{next}}`$ as a function of $`Q_1, Q_0, C`$. (Type full variable names separated by spaces or operators, e.g. `Q1 and not Q0`.)
+
+<Hint>
+
+The next $`Q_0`$ is 1 from 00 with $`C = 1`$, and from 01 with any $`C`$.
+
+</Hint>
+
+<Hint>
+
+Both have $`Q_1 = 0`$, and then $`Q_0 = 1`$ or $`C = 1`$.
+
+</Hint>
+
+<Steps>
+<Step type="text" answer={['01']} placeholder="two bits, Q1 Q0">The next state has $`Q_0 = 1`$ only when it is S1 or S2. From which state ($`Q_1 Q_0`$) do we always go to one of them, whatever $`C`$ is?</Step>
+<Step type="bool" answer="C" vars={['C']} placeholder="e.g. C">From S0 = 00, what is $`Q_0^{\text{next}}`$ as a function of $`C`$?</Step>
+</Steps>
+
+<Solution>
+
+$`\overline{Q_1}\,\overline{Q_0}\,C + \overline{Q_1}Q_0 = \overline{Q_1}(\overline{Q_0}C + Q_0) = \overline{Q_1}\,(Q_0 + C)`$, using $`\overline{X}Y + X = X + Y`$. Same shape as with the binary encoding, but with the roles of the two bits swapped.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="fsm-output" type="bool" answer="Q1 Q0'" vars={['Q1','Q0']} placeholder="e.g. Q1 and not Q0" difficulty="easy"
+	mistakes={[{ answer: 'Q1', why: 'That is also 1 in S3, when the side road shows yellow.' }]}>
+
+A traffic-light controller has four states, stored as $`Q_1 Q_0`$: S0 = 00 (main road green), S1 = 01 (main yellow), S2 = 10 (side road green), S3 = 11 (side yellow). Write the output equation for the side road's green light, $`\text{EW}_{\text{green}}`$, as a function of $`Q_1`$ and $`Q_0`$.
+
+<Hint>
+
+Which single state has the side road green?
+
+</Hint>
+
+<Solution>
+
+S2 = 10: $`Q_1\overline{Q_0}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="moore-mealy" difficulty="easy">
+
+In a **Moore** machine, the outputs depend on…
+
+<Choice why="Then it would have no memory at all: that is a combinational circuit.">the current inputs only</Choice>
+<Choice correct>the current state only</Choice>
+<Choice why="That is a Mealy machine.">the current state and the current inputs</Choice>
+<Choice why="Outputs are computed from the state, which is what the machine remembers.">the previous outputs</Choice>
+
+<Hint>
+
+In each traffic-light state the lights are fixed, whatever the sensor says.
+
+</Hint>
+
+<Solution>
+
+The current state only. Add the inputs and it's Mealy.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sequence-detector" difficulty="hard">
+
+Design a Moore machine with one input $`x`$ (one bit per clock cycle) and one output $`z`$, where $`z = 1`$ exactly when the last two inputs were both 1. For example, the input 0 1 1 1 0 1 1 should produce $`z`$ = 0 0 1 1 0 0 1 (each $`z`$ shown after the corresponding input). Draw the state diagram, choose an encoding, and write the state table.
+
+<Hint>
+
+Remember how many 1s in a row you've just seen: none, one, or two or more.
+
+</Hint>
+
+<Hint>
+
+Three states: A (none), B (one), C (two or more, output 1).
+
+</Hint>
+
+<Steps>
+<Step answer={3}>How many states does the machine need?</Step>
+<Step type="text" answer={['A', 'none']} placeholder="A, B or C">With states A (no 1s just seen), B (one 1) and C (two or more), where does an input of 0 take you from C?</Step>
+</Steps>
+
+<Solution>
+
+A 0 always returns to A. A 1 moves A → B, B → C, and C stays at C.
+
+<StateDiagram width={430} height={215} start="A"
+	states={[{ id: 'A', x: 85, y: 105, sub: 'z = 0' }, { id: 'B', x: 215, y: 105, sub: 'z = 0' }, { id: 'C', x: 345, y: 105, sub: 'z = 1', accent: 'green' }]}
+	edges={[{ from: 'A', to: 'A', label: '0', loop: 'top' }, { from: 'A', to: 'B', label: '1', bend: 14 }, { from: 'B', to: 'A', label: '0', bend: 14 }, { from: 'B', to: 'C', label: '1' }, { from: 'C', to: 'C', label: '1', loop: 'top' }, { from: 'C', to: 'A', label: '0', bend: 72 }]}
+	alt="Three states in a row: A (z = 0), B (z = 0) and C (z = 1), with A the start state. Input 1 moves A to B, B to C, and keeps C at C. Input 0 keeps A at A and sends B and C back to A."
+	caption="Arrows are labelled with the input x. Only C outputs z = 1." />
+
+| state | $`x = 0`$ | $`x = 1`$ | output $`z`$ |
+| :-: | :-: | :-: | :-: |
+| A (00) | A | B | 0 |
+| B (01) | A | C | 0 |
+| C (10) | A | C | 1 |
+
+With A = 00, B = 01, C = 10 (11 unused, a don't-care):
+
+```math
+Q_1^{\text{next}} = x\,(Q_1 + Q_0), \qquad Q_0^{\text{next}} = x\,\overline{Q_1}\,\overline{Q_0}, \qquad z = Q_1.
+```
+
+The example input walks through A B C C A B C, giving 0 0 1 1 0 0 1.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="State machines in software">
+
+The same idea runs plenty of software. TCP, the protocol under most web traffic, is specified as a state machine, and a regular expression can be compiled into one that reads your text a character at a time.
+
+</Callout>
+
+## What to remember
+
+- Feedback makes memory. An SR latch sets, resets or holds; never feed it $`S = R = 1`$.
+- A D latch follows $`D`$ while enabled. A D flip-flop samples $`D`$ only at the rising clock edge.
+- Registers store words, counters add 1 and divide the clock, and an FSM is a state register plus logic.
+
+That's the whole route from "true or false" to circuits that remember, count and decide. A processor is, at heart, a big state machine driving an ALU and a bank of registers, built from these same gates and this same algebra.

@@ -1,0 +1,389 @@
+---
+title: Nonlinear Systems
+description: Hares and lynx, pendulums and epidemics, read one equilibrium at a time.
+keywords: [nonlinear system, equilibrium, nullcline, Jacobian, linearisation, Hartman-Grobman, Lotka-Volterra, predator-prey, conserved quantity, pendulum, separatrix, competing species, competitive exclusion, limit cycle, van der Pol, SIR model, basic reproduction number, herd immunity]
+minutes: 50
+section: Systems & beyond
+prerequisites: [differential-equations/systems-of-linear-odes, multivariable/partial-derivatives, differential-equations/autonomous-equations-and-stability]
+warmup: ['multivariable/partial-derivatives#fx-basic', 'differential-equations/systems-of-linear-odes#sys-eigenvalues', 'differential-equations/autonomous-equations-and-stability#linearise-rate']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import NonlinearPortrait from '#lib/demos/differential-equations/NonlinearPortrait.svelte';
+	import PendulumForces from '#lib/demos/differential-equations/PendulumForces.svelte';
+</script>
+
+The Hudson's Bay Company's fur records show snowshoe hare and lynx pelts rising and crashing in a cycle of roughly ten years, the lynx peaks trailing the hares. Nobody planned it. More hares feed more lynx, more lynx eat the hares, and round it goes.
+
+Rhythms like that, several possible futures, tipping thresholds: those need nonlinear equations.
+
+## Equilibria and nullclines
+
+A planar *autonomous system* is
+
+```math
+x' = f(x, y), \qquad y' = g(x, y).
+```
+
+You usually can't solve these. Instead, find the equilibria, where $`f = g = 0`$, classify each by linearising, and join up the local pictures.
+
+<Callout type="definition" title="Nullclines">
+
+The *$`x`$-nullcline* is the curve $`f(x, y) = 0`$, where trajectories move straight up or down. The *$`y`$-nullcline* is $`g(x, y) = 0`$, where they move sideways. Equilibria are where an $`x`$-nullcline meets a $`y`$-nullcline.
+
+</Callout>
+
+## Linearisation
+
+Near an equilibrium $`(x^*, y^*)`$ put $`x = x^* + u`$, $`y = y^* + v`$. Since $`f(x^*, y^*) = 0`$, Taylor gives $`f \approx f_x u + f_y v`$, and the same for $`g`$:
+
+```math
+\begin{pmatrix} u \\ v \end{pmatrix}' \approx J\begin{pmatrix} u \\ v \end{pmatrix}, \qquad J = \begin{pmatrix} \dfrac{\partial f}{\partial x} & \dfrac{\partial f}{\partial y} \\[2mm] \dfrac{\partial g}{\partial x} & \dfrac{\partial g}{\partial y} \end{pmatrix}\Bigg|_{(x^*, y^*)}.
+```
+
+$`J`$ is the *Jacobian*. Close to each equilibrium, the system behaves like $`\mathbf{u}' = J\mathbf{u}`$, which last lesson taught you to classify.
+
+<Callout type="theorem" title="Linearisation theorem (Hartman–Grobman)">
+
+If no eigenvalue of $`J`$ has zero real part, then near the equilibrium the phase portrait of the nonlinear system looks like that of its linearisation: a saddle stays a saddle, a stable spiral stays a stable spiral, and so on. In particular, the equilibrium is stable if all eigenvalues of $`J`$ have negative real part, and unstable if any has positive real part.
+
+</Callout>
+
+The catch is the borderline. A linear centre might really be a centre, or a slow spiral in or out; the nonlinear terms decide.
+
+<Exercise id="jacobian-matrix" params={{ p: [1, 3], q: [1, 3] }} answer={[['1 - q', '-p'], ['q', 'p - 1']]} difficulty="medium"
+	mistakes={[{ answer: [['1 - q', 'q'], ['-p', 'p - 1']], why: 'Rows go with equations: the first row holds the partial derivatives of $f$, the second those of $g$.' }]}>
+
+Compute the Jacobian of $`x' = x - xy`$, $`y' = xy - y`$ at <M t={String.raw`({p}, {q})`} />. Enter it as `[[a, b], [c, d]]`.
+
+<Hint>
+
+$`f_x = 1 - y`$ and $`f_y = -x`$; do the same for $`g`$.
+
+</Hint>
+
+<Solution>
+
+$`g_x = y`$ and $`g_y = x - 1`$, so at <M t={String.raw`({p}, {q})`} />
+
+<M t={String.raw`J = \begin{pmatrix} {1 - q} & {-p} \\ {q} & {p - 1} \end{pmatrix}.`} display />
+
+At the equilibrium $`(1, 1)`$ this is $`\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}`$, with eigenvalues $`\pm i`$. Linearisation can't decide there.
+
+</Solution>
+
+</Exercise>
+
+## Predator and prey
+
+Prey $`x`$ (hares) grow on their own and get eaten on meeting predators. Predators $`y`$ (lynx) die off on their own and grow by eating. That's the *Lotka–Volterra* model:
+
+```math
+x' = ax - bxy = x(a - by), \qquad y' = -cy + dxy = y(-c + dx).
+```
+
+The equilibria are $`(0, 0)`$ and the coexistence point $`(c/d,\; a/b)`$. The Jacobian is $`J = \begin{pmatrix} a - by & -bx \\ dy & -c + dx \end{pmatrix}`$.
+
+At the origin it's $`\operatorname{diag}(a, -c)`$: a saddle. At $`(c/d, a/b)`$ it's $`\begin{pmatrix} 0 & -bc/d \\ ad/b & 0 \end{pmatrix}`$, eigenvalues $`\pm i\sqrt{ac}`$: the inconclusive centre.
+
+<FadedExample title="Classify the coexistence point of x′ = x(4 − x − y), y′ = y(x − 1)">
+<Line>Both populations positive: the brackets vanish, so $`x = 1`$ and $`4 - x - y = 0`$.</Line>
+<Line answer="3" prompt="y* =">So the equilibrium is $`(1, 3)`$.</Line>
+<Line>Partial derivatives: $`J = \begin{pmatrix} 4 - 2x - y & -x \\ y & x - 1 \end{pmatrix}`$.</Line>
+<Line answer={[[-1, -1], [3, 0]]} type="matrix" prompt="J at (1, 3) =">$`J = \begin{pmatrix} -1 & -1 \\ 3 & 0 \end{pmatrix}`$.</Line>
+<Line>$`\operatorname{tr} = -1`$, $`\det = 3`$, $`\operatorname{tr}^2 - 4\det = -11 < 0`$: a stable spiral. The real part isn't zero, so the nonlinear system spirals in too.</Line>
+</FadedExample>
+
+A conserved quantity settles it. Divide the equations, separate $`dy/dx`$ and integrate, and you find that
+
+```math
+V(x, y) = dx - c\ln x + by - a\ln y
+```
+
+stays constant along every trajectory. Its level curves around the equilibrium are closed loops, so the populations cycle for ever.
+
+With $`\varepsilon = 0`$ you get closed orbits; click to start one and watch the predator peaks trail the prey. Raise $`\varepsilon`$, adding crowding among the prey ($`-\varepsilon x^2`$), and the centre becomes a stable spiral.
+
+<NonlinearPortrait start="predator-prey" />
+
+<Exercise id="lv-equilibrium" params={{ a: { list: [1, 1.5, 2], value: 1 }, b: { list: [0.25, 0.5, 1], value: 0.5 }, c: { list: [0.5, 0.75, 1], value: 0.75 }, d: { list: [0.25, 0.5], value: 0.25 } }} where="a/b != c/d" answer={['c/d', 'a/b']} difficulty="easy"
+	mistakes={[{ answer: ['a/b', 'c/d'], why: "Swapped: the prey's bracket fixes the predator level $y$, and the predator's bracket fixes $x$." }]}>
+
+Find the coexistence equilibrium of <M t={String.raw`x' = x({a} - {b}y)`} />, <M t={String.raw`y' = y(-{c} + {d}x)`} />. Enter it as `[x, y]`.
+
+<Hint>
+
+Set each bracket to zero.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y = {a}/{b} = {a/b}`} /> and <M t={String.raw`x = {c}/{d} = {c/d}`} />: <M t={String.raw`({c/d}, {a/b})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lv-period" params={{ a: { list: [1, 1.5, 2], value: 1 }, b: { list: [0.25, 0.5, 1], value: 0.5 }, c: { list: [0.5, 0.75, 1], value: 0.75 }, d: { list: [0.25, 0.5], value: 0.25 } }} answer="2*pi/sqrt(a*c)" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: 'sqrt(a*c)', why: 'That is the angular frequency $\\beta$ in radians per year. The period is the time for one full turn.' }]}>
+
+Hares $`x`$ and lynx $`y`$ (in thousands, $`t`$ in years) obey <M t={String.raw`x' = x({a} - {b}y)`} />, <M t={String.raw`y' = y(-{c} + {d}x)`} />. Small cycles around the equilibrium <M t={String.raw`({c/d}, {a/b})`} /> follow the linearisation. Compute their period in years.
+
+<Hint>
+
+<M t={String.raw`J = \begin{pmatrix} 0 & -{b*c/d} \\ {a*d/b} & 0 \end{pmatrix}`} />.
+
+</Hint>
+
+<Hint>
+
+The eigenvalues are $`\pm i\beta`$ with <M t={String.raw`\beta^2 = {a*c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2\pi/\sqrt{{a*c}} \approx {2*pi/sqrt(a*c)}`} digits={3} /> years. Bigger cycles take a bit longer, heading towards the ten years or so seen in the fur records.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lv-conserved" difficulty="hard">
+
+Show that $`V(x, y) = dx - c\ln x + by - a\ln y`$ is constant along Lotka–Volterra solutions by computing $`\dfrac{dV}{dt}`$ with the chain rule.
+
+<Hint>
+
+$`\dfrac{dV}{dt} = \dfrac{\partial V}{\partial x}x' + \dfrac{\partial V}{\partial y}y'`$.
+
+</Hint>
+
+<Hint>
+
+$`\dfrac{\partial V}{\partial x} = \dfrac{dx - c}{x}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+\frac{dV}{dt} &= \left(d - \frac{c}{x}\right)x(a - by) + \left(b - \frac{a}{y}\right)y(-c + dx) \\
+&= (dx - c)(a - by) + (by - a)(dx - c) = 0.
+\end{aligned}
+```
+
+$`V`$ has a minimum at the equilibrium, so nearby level curves are closed loops.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history" title="Volterra's principle">
+
+The biologist Umberto D'Ancona noticed that predatory fish made up a larger share of the catch in Adriatic ports during the First World War, when fishing dropped. He asked Volterra, his future father-in-law, why. Over a cycle the populations average out to $`(c/d, a/b)`$. Fishing both species at rate $`h`$ turns $`a`$ into $`a - h`$ and $`c`$ into $`c + h`$, which lowers the average predators and raises the average prey. Fish less, and the predators gain.
+
+</Callout>
+
+## The pendulum
+
+With $`g/L = 1`$ and $`\omega = \theta'`$, the pendulum $`\theta'' + \sin\theta = 0`$ becomes
+
+```math
+\theta' = \omega, \qquad \omega' = -\sin\theta.
+```
+
+<PendulumForces />
+
+Equilibria sit at $`\omega = 0`$, $`\theta = k\pi`$: hanging down, or balanced upright. The Jacobian is $`J = \begin{pmatrix} 0 & 1 \\ -\cos\theta & 0 \end{pmatrix}`$.
+
+Hanging down, $`\cos\theta = 1`$ and the eigenvalues are $`\pm i`$: for small swings it's simple harmonic motion, period $`2\pi\sqrt{L/g}`$. Upright, $`\cos\theta = -1`$ and the eigenvalues are $`\pm 1`$: a saddle.
+
+Multiply by $`\theta'`$ and $`E = \tfrac12\omega^2 - \cos\theta`$ is conserved. Low energy gives loops (swinging), high energy wavy lines (whirling over the top), and the *separatrix* through the saddles divides them.
+
+Pick "Pendulum" and add damping: the centres become stable spirals, and every motion ends hanging down.
+
+<NonlinearPortrait start="pendulum" />
+
+<Exercise id="pendulum-period" params={{ L: { list: [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5], value: 1 } }} answer="2*pi*sqrt(L/9.81)" tol={0.003} unit="s" difficulty="easy"
+	mistakes={[
+		{ answer: 'sqrt(9.81/L)', why: 'That is the angular frequency $\\omega_0$ in rad/s. One period is a full turn of $2\\pi$ radians.' },
+		{ answer: '2*pi*sqrt(9.81/L)', why: 'The fraction is upside down: a longer pendulum swings more slowly.' }
+	]}>
+
+What is the small-swing period of a <P e="L" /> m pendulum, with $`g = 9.81`$ m/s²?
+
+<Hint>
+
+$`\omega_0 = \sqrt{g/L}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2\pi\sqrt{{L}/9.81} \approx {2*pi*sqrt(L/9.81)}`} digits={3} /> s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pendulum-upright" difficulty="easy">
+
+What type of equilibrium is the upright position $`(\theta, \omega) = (\pi, 0)`$ of the undamped pendulum?
+
+<Choice why="A node needs eigenvalues of one sign; here they are $+1$ and $-1$.">stable node</Choice>
+<Choice why="That is the hanging position, where $\cos\theta = 1$. Upright, $\cos\theta = -1$ flips the sign.">centre</Choice>
+<Choice correct>saddle</Choice>
+<Choice why="A spiral needs complex eigenvalues, but $\det J = -1 < 0$ gives two real ones.">unstable spiral</Choice>
+
+<Hint>
+
+$`J = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+$`\lambda = \pm 1`$, a saddle. Its stable direction is a swing with exactly enough energy to stop at the top, which never happens in practice.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pendulum-over-top" answer={2} difficulty="medium"
+	mistakes={[{ answer: 'sqrt(2)', why: 'From bottom to top, $-\\cos\\theta$ goes from $-1$ to $+1$: the energy has to rise by 2, not 1.' }]}>
+
+The pendulum $`\theta'' + \sin\theta = 0`$ hangs straight down, $`\theta(0) = 0`$, and is given angular velocity $`\omega_0`$. What is the smallest $`\omega_0`$ that takes it over the top?
+
+<Hint>
+
+What energy $`E = \tfrac12\omega^2 - \cos\theta`$ does it need at $`\theta = \pi`$?
+
+</Hint>
+
+<Solution>
+
+$`E = \tfrac12\omega_0^2 - 1`$ must reach $`1`$, so $`\omega_0 \geq 2`$. At exactly 2 it rides the separatrix and creeps towards the top for ever.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="damped-pendulum-type" params={{ c: { list: [0.2, 0.5, 1, 1.5], value: 0.5 } }} difficulty="medium">
+
+With damping, $`\theta' = \omega`$, <M t={String.raw`\omega' = -\sin\theta - {c}\,\omega`} />. What type is the equilibrium $`(0, 0)`$?
+
+<Choice why="Damping makes the trace negative, so the eigenvalues have negative real part, not zero.">centre</Choice>
+<Choice correct>stable spiral</Choice>
+<Choice why={'A node needs real eigenvalues, $\\operatorname{tr}^2 \\geq 4\\det$; this damping is too light.'}>stable node</Choice>
+<Choice why="A saddle needs $\det J < 0$, but here $\det J = 1$.">saddle</Choice>
+
+<Hint>
+
+<M t={String.raw`J = \begin{pmatrix} 0 & 1 \\ -1 & -{c} \end{pmatrix}`} />; check $`\operatorname{tr}^2 - 4\det`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\operatorname{tr} = -{c}`} />, $`\det = 1`$, discriminant negative: a stable spiral. The real part isn't zero, so Hartman–Grobman applies and the swing really does die out.
+
+</Solution>
+
+</Exercise>
+
+## Competition, limit cycles and epidemics
+
+The demo has three more systems, each doing something a linear system can't.
+
+**Competing species.** $`x' = x(3 - x - ay)`$, $`y' = y(2 - x - y)`$ with $`a = 2`$ has stable nodes at $`(3, 0)`$ and $`(0, 2)`$ and a saddle at $`(1, 1)`$. The saddle's separatrix splits the plane into two *basins of attraction*: the starting numbers decide which species wins. That's *competitive exclusion*.
+
+**Limit cycles.** The van der Pol oscillator $`x'' - \mu(1 - x^2)x' + x = 0`$ pumps energy in at small $`x`$ and drains it at large $`x`$. Paths from inside and outside converge on one closed orbit, a *limit cycle*, whose size the system chooses. A linear centre never attracts like that.
+
+**Epidemics.** The *SIR model* splits a population into fractions susceptible $`S`$, infected $`I`$ and recovered $`R = 1 - S - I`$:
+
+```math
+S' = -\beta SI, \qquad I' = \beta SI - \gamma I.
+```
+
+The demo measures time in infectious periods ($`\gamma = 1`$), so $`\beta`$ is the *basic reproduction number* $`R_0 = \beta/\gamma`$: how many people one case infects when everyone is susceptible. Since $`I' = \gamma I(R_0S - 1)`$, cases grow only while $`S > 1/R_0`$, and they peak exactly when $`S`$ hits $`1/R_0`$. Immunise a fraction $`1 - 1/R_0`$ up front and the epidemic never starts: *herd immunity*.
+
+<Exercise id="competition-eq" params={{ u: [1, 3], v: [1, 3], a: { list: [2, 3], value: 2 } }} answer={['u', 'v']} difficulty="easy">
+
+Find the coexistence equilibrium (both populations positive) of <M t={String.raw`x' = x({u + a*v} - x - {a}y)`} />, <M t={String.raw`y' = y({u + v} - x - y)`} />. Enter it as `[x, y]`.
+
+<Hint>
+
+Solve <M t={String.raw`x + {a}y = {u + a*v}`} /> and <M t={String.raw`x + y = {u + v}`} />.
+
+</Hint>
+
+<Solution>
+
+Subtracting gives <M t={String.raw`{a - 1}y = {(a - 1)*v}`} />, so <M t={String.raw`y = {v}`} /> and <M t={String.raw`x = {u}`} />: <M t={String.raw`({u}, {v})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="competition-outcome" difficulty="hard">
+
+Two species compete: $`x' = x(3 - x - 2y)`$, $`y' = y(2 - x - y)`$. The Jacobian at the coexistence point $`(1, 1)`$ is $`\begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix}`$. What does that mean for the long run?
+
+<Choice why="That needs a stable equilibrium, but a negative determinant means one eigenvalue is positive.">The species always settle at the coexistence point $`(1, 1)`$.</Choice>
+<Choice why={'Each species alone grows from small numbers, so the origin repels: $J(0,0) = \\operatorname{diag}(3, 2)$.'}>Both species always die out.</Choice>
+<Choice correct>Coexistence is unstable: depending on the initial populations, one species drives the other to extinction.</Choice>
+<Choice why="Oscillation needs complex eigenvalues; a negative determinant gives two real ones of opposite sign.">The populations oscillate forever around $`(1, 1)`$.</Choice>
+
+<Hint>
+
+What does a negative determinant mean?
+
+</Hint>
+
+<Steps>
+<Step answer={-1}>What is $`\det J`$ at $`(1, 1)`$?</Step>
+<Step answer={['-1 + sqrt(2)', '-1 - sqrt(2)']} type="set">What are the eigenvalues of $`J`$? Enter both, separated by a comma.</Step>
+</Steps>
+
+<Solution>
+
+$`\det J = -1`$, so $`(1, 1)`$ is a saddle. Everything else ends at $`(3, 0)`$ or $`(0, 2)`$, and the separatrix decides which. Try the "Competing species" preset.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="herd-immunity" params={{ R: { list: [1.5, 2.5, 3, 4, 5, 6], value: 2.5 } }} answer="1 - 1/R" difficulty="medium"
+	mistakes={[{ answer: '1/R', why: 'That is the largest susceptible fraction that stops growth. The question asks for the immune fraction.' }]}>
+
+A disease has <M t={String.raw`R_0 = {R}`} />. What fraction of the population must be immune to prevent an outbreak?
+
+<Hint>
+
+An outbreak needs $`R_0S > 1`$ at the start.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`S < 1/{R} \approx {1/R}`} digits={3} />, so more than <M t={String.raw`1 - 1/R_0 \approx {1 - 1/R}`} digits={3} /> must be immune. Measles, with $`R_0`$ around 15, needs over 90%, which is why it returns whenever vaccination slips.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Balancing on a saddle">
+
+A Segway is an inverted pendulum: left alone, it sits on a saddle and falls over. Its controller is designed on the linearisation around upright, which is why it only works when you're already close to upright.
+
+</Callout>
+
+## What to remember
+
+Find equilibria where the nullclines cross, then classify each with the Jacobian. That works unless the eigenvalues sit on the imaginary axis; then look for a conserved quantity. Nonlinear systems can cycle (Lotka–Volterra), pick between several fates (competition), lock onto a limit cycle (van der Pol) or tip past a threshold ($`R_0`$).
+
+Last lesson: equations with more than one independent variable, for heat in a rod and a vibrating string.

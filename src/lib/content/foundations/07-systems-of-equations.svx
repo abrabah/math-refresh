@@ -1,0 +1,484 @@
+---
+title: Systems of Equations
+description: Several unknowns, several facts, and two reliable ways to pin them all down.
+keywords: [system of equations, simultaneous equations, substitution, elimination, intersection, parallel lines, no solution, infinitely many solutions, three unknowns, mixture problem, linear system]
+minutes: 40
+section: Numbers & algebra
+prerequisites: [foundations/linear-equations-and-inequalities, foundations/quadratic-equations]
+warmup: ['foundations/linear-equations-and-inequalities#solve-both-sides', 'foundations/linear-equations-and-inequalities#solve-brackets', 'foundations/quadratic-equations#factor-solve']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import TwoLinesIntersection from '#lib/demos/foundations/TwoLinesIntersection.svelte';
+	import MixtureBeakers from '#lib/demos/foundations/MixtureBeakers.svelte';
+</script>
+
+On Monday, 2 coffees and a croissant cost you 8.40 €. On Tuesday, 1 coffee and 2 croissants cost 7.80 €. What's a coffee?
+
+Monday alone, $`2c + p = 8.40`$, has endless solutions. Add Tuesday and there's only one. Equations that must all hold at once form a *system of equations*, also called *simultaneous equations*.
+
+## What a solution is
+
+A *solution* of a system in $`x`$ and $`y`$ is a pair $`(x, y)`$ that satisfies every equation. $`(3, 2)`$ solves
+
+```math
+\begin{cases} x + y = 5 \\ x - y = 1 \end{cases}
+```
+
+because $`3 + 2 = 5`$ and $`3 - 2 = 1`$. $`(4, 1)`$ manages the first and fails the second, so it doesn't count.
+
+<Exercise id="check-solution" difficulty="easy">
+
+Which point solves both $`2x + y = 7`$ and $`x - y = 2`$?
+
+<Choice why="It satisfies $2x + y = 7$, but $2 - 3 = -1$, not 2. A solution must satisfy every equation.">$`(2, 3)`$</Choice>
+<Choice correct>$`(3, 1)`$</Choice>
+<Choice why="It satisfies $x - y = 2$, but $2 \cdot 4 + 2 = 10$, not 7.">$`(4, 2)`$</Choice>
+<Choice why="It satisfies $2x + y = 7$, but $1 - 5 = -4$, not 2. A solution must satisfy every equation.">$`(1, 5)`$</Choice>
+
+<Hint>
+
+Substitute each pair into both equations.
+
+</Hint>
+
+<Solution>
+
+$`(3, 1)`$: $`6 + 1 = 7`$ ✓ and $`3 - 1 = 2`$ ✓. Each of the others fails one equation.
+
+</Solution>
+
+</Exercise>
+
+## The graphical view
+
+A linear equation in $`x`$ and $`y`$ is a straight line: all the points that satisfy it. A solution of the system lies on both lines, so it's where they meet. Two lines can:
+
+- cross once: one solution;
+- run parallel (same slope, different position): no solution;
+- be the same line: infinitely many solutions.
+
+Each line below is $`y = mx + k`$. Make the slopes equal, then the intercepts too, and watch the solution disappear and then multiply.
+
+<TwoLinesIntersection />
+
+Pictures explain; they don't give exact answers. For those you need algebra, and there are two standard methods.
+
+<Exercise id="read-intersection" type="vector" params={{ a: { min: 1, max: 3, value: 1 }, t: { min: 2, max: 6, value: 2 } }} answer={['t', 'a + t']} difficulty="easy">
+
+A rain barrel holds <P e="a" /> litres and fills at 1 litre per minute, so after $`x`$ minutes it holds <M t={'y = x + {a}'} /> litres. A second barrel holds <P e="a + 1.5*t" /> litres and leaks at 0.5 litres per minute: <M t={'y = -0.5x + {a + 1.5*t}'} />. When do they hold the same amount, and how much? Enter it as $`x, y`$.
+
+<Hint>
+
+At that moment the $`y`$-values agree: <M t={'x + {a} = -0.5x + {a + 1.5*t}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'1.5x = {1.5*t}'} />, so <M t={'x = {t}'} /> minutes and <M t={'y = {a + t}'} /> litres in each barrel.
+
+</Solution>
+
+</Exercise>
+
+## Method 1: substitution
+
+Solve one equation for one unknown and plug that into the other. You're left with one equation in one unknown, which you already know how to handle.
+
+<Callout type="example" title="Substitution">
+
+Solve
+
+```math
+\begin{cases} y = 2x - 3 \\ 3x + 2y = 15 \end{cases}
+```
+
+The first already gives $`y`$:
+
+```math
+\begin{aligned}
+3x + 2(2x - 3) &= 15 \\
+3x + 4x - 6 &= 15 \\
+7x &= 21 \quad\Rightarrow\quad x = 3
+\end{aligned}
+```
+
+Then $`y = 2 \cdot 3 - 3 = 3`$. Check: $`9 + 6 = 15`$ ✓.
+
+</Callout>
+
+<FadedExample title="Solve y = 3x − 2 and 2x + y = 13">
+<Line>Replace $`y`$ in the second equation: $`2x + (3x - 2) = 13`$.</Line>
+<Line answer="3" prompt="5x − 2 = 13, so x =">$`5x = 15`$, so $`x = 3`$.</Line>
+<Line answer="7" prompt="y =">$`y = 3 \cdot 3 - 2 = 7`$.</Line>
+<Line>Check: $`2 \cdot 3 + 7 = 13`$ ✓.</Line>
+</FadedExample>
+
+Use substitution when some variable already stands alone, or has coefficient $`\pm 1`$.
+
+<Exercise id="substitution" type="vector" params={{ p: { min: 2, max: 4, value: 2 }, q: { min: 1, max: 5, value: 1 }, r: { min: 2, max: 6, value: 4 }, h: { min: 1, max: 5, value: 3 } }} where="p*h - q != 0" answer={['h', 'p*h - q']} difficulty="easy"
+	mistakes={[{ answer: ['h', 'p*h + q'], why: 'Check the sign when you put the value of $x$ back into $y = {p}x - {q}$.' }]}>
+
+Solve by substitution. Enter the solution as $`x, y`$.
+
+<M t={String.raw`\begin{cases} y = {p}x - {q} \\ {r}x + y = {r*h + p*h - q} \end{cases}`} display />
+
+<Hint>
+
+Replace $`y`$ in the second equation with <M t={'{p}x - {q}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{r + p}x - {q} = {r*h + p*h - q}'} />, so <M t={'x = {h}'} /> and <M t={'y = {p*h - q}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gym-break-even" params={{ a: { min: 20, max: 30, value: 25 }, d: { min: 5, max: 10, value: 8 }, n: { min: 3, max: 8, value: 5 } }} answer="n" unit="months" difficulty="easy">
+
+Gym A charges a <P e="d*n" money /> € joining fee plus <P e="a" money /> € a month. Gym B has no fee but charges <P e="a + d" money /> € a month. After how many months have you paid the same total at either gym?
+
+<Hint>
+
+The totals are <M t={'T = {d*n} + {a}m'} /> and <M t={'T = {a + d}m'} />. Substitute one into the other.
+
+</Hint>
+
+<Solution>
+
+<M t={'{d*n} + {a}m = {a + d}m'} />, so <M t={'{d}m = {d*n}'} /> and <M t={'m = {n}'} />. Both cost <P e="(a + d)*n" money /> € after <P e="n" /> months; after that, Gym A is cheaper.
+
+</Solution>
+
+</Exercise>
+
+## Method 2: elimination
+
+Add or subtract whole equations so that one unknown drops out. That's legal: if $`A = B`$ and $`C = D`$, then $`A + C = B + D`$.
+
+<Callout type="example" title="Elimination">
+
+Back to the café:
+
+```math
+\begin{cases} 2c + p = 8.40 \\ c + 2p = 7.80 \end{cases}
+```
+
+Double the second so both have $`2c`$, then subtract:
+
+```math
+\begin{aligned}
+2c + p &= 8.40 \\
+2c + 4p &= 15.60 \\
+\hline
+-3p &= -7.20 \quad\Rightarrow\quad p = 2.40
+\end{aligned}
+```
+
+Then $`c + 4.80 = 7.80`$, so $`c = 3.00`$. Coffee 3.00 €, croissant 2.40 €.
+
+</Callout>
+
+If nothing matches, scale both equations, much like finding a common denominator. For $`3x + 2y = 7`$ and $`4x - 5y = 17`$, times 5 and times 2 give $`+10y`$ and $`-10y`$.
+
+<Exercise id="elimination-basic" type="vector" params={{ a: { min: 1, max: 4, value: 2 }, c: { min: 2, max: 6, value: 5 }, b: { min: 2, max: 4, value: 3 }, h: { min: 1, max: 5, value: 3 }, k: { min: 1, max: 5, value: 2 } }} answer={['h', 'k']} difficulty="easy">
+
+Solve by elimination. Enter the solution as $`x, y`$.
+
+<M t={String.raw`\begin{cases} {a}x + {b}y = {a*h + b*k} \\ {c}x - {b}y = {c*h - b*k} \end{cases}`} display />
+
+<Hint>
+
+The $`y`$ terms are already opposites.
+
+</Hint>
+
+<Solution>
+
+Adding: <M t={'{a + c}x = {(a + c)*h}'} />, so <M t={'x = {h}'} />. Then <M t={'{b}y = {b*k}'} />, <M t={'y = {k}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="elimination-scale" type="vector" params={{ h: { min: -4, max: 5, value: 3 }, k: { min: -4, max: 4, value: -1 } }} where="h != 0 and k != 0" answer={['h', 'k']} difficulty="medium">
+
+Solve. Enter the solution as $`x, y`$.
+
+<M t={String.raw`\begin{cases} 3x + 2y = {3*h + 2*k} \\ 4x - 5y = {4*h - 5*k} \end{cases}`} display />
+
+<Hint>
+
+Multiply the first by 5 and the second by 2.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{aligned} 15x + 10y &= {15*h + 10*k} \\ 8x - 10y &= {8*h - 10*k} \end{aligned}`} display />
+
+Adding: <M t={'23x = {23*h}'} />, so <M t={'x = {h}'} />, and <M t={'{3*h} + 2y = {3*h + 2*k}'} /> gives <M t={'y = {k}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="plane-wind" params={{ D: { list: [1200, 1500, 1800, 2400], value: 1200 }, T: { list: [2.4, 2.5], value: 2.5 } }} answer="(D/2 - D/T)/2" unit="km/h" difficulty="medium"
+	mistakes={[{ answer: 'D/2 - D/T', why: 'Subtracting the two equations gives $2w$, not $w$.' }]}>
+
+A plane flies <P e="D" /> km with a tailwind in 2 hours, and the same <P e="D" /> km back against the wind in <P e="T" /> hours. Assuming the wind and the plane's airspeed stay the same, what is the wind speed?
+
+<Hint>
+
+With airspeed $`p`$ and wind $`w`$, the ground speeds are <M t={'p + w = {D/2}'} /> and <M t={'p - w = {D/T}'} />.
+
+</Hint>
+
+<Solution>
+
+Subtract: <M t={'2w = {D/2 - D/T}'} />, so <M t={'w = {(D/2 - D/T)/2}'} /> km/h (and <M t={'p = {(D/2 + D/T)/2}'} /> km/h).
+
+</Solution>
+
+</Exercise>
+
+## No solution or infinitely many
+
+If both unknowns vanish, read what's left:
+
+- a false statement, like $`0 = 4`$: no solution (parallel lines);
+- a true one, like $`0 = 0`$: infinitely many (the same line twice).
+
+<Callout type="example" title="Parallel lines">
+
+$`x + 2y = 3`$ and $`2x + 4y = 10`$. Double the first to get $`2x + 4y = 6`$ and subtract: $`0 = 4`$. No solution. Both lines have slope $`-\tfrac12`$, with different intercepts.
+
+</Callout>
+
+<Exercise id="count-solutions" difficulty="medium">
+
+How many solutions does this system have?
+
+```math
+\begin{cases} 2x - 4y = 6 \\ x - 2y = 5 \end{cases}
+```
+
+<Choice why="One crossing needs different slopes. Divide the first equation by 2 and compare the left-hand sides.">exactly one</Choice>
+<Choice correct why="Same left-hand side, different right-hand side: parallel lines.">none</Choice>
+<Choice why="The left-hand sides match after scaling, but the right-hand sides don't, so it's not the same line twice.">infinitely many</Choice>
+
+<Hint>
+
+Double the second equation and compare.
+
+</Hint>
+
+<Solution>
+
+That gives $`2x - 4y = 10`$, while the first says it's 6. Parallel lines, no solution.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="infinitely-many-k" answer={6} difficulty="hard"
+	mistakes={[{ answer: 3, why: 'The first equation is twice the second in $x$ and on the right, so the $y$ coefficient must be doubled too.' }]}>
+
+For which $`k`$ does $`2x + ky = 4`$, $`x + 3y = 2`$ have infinitely many solutions?
+
+<Hint>
+
+Both equations must describe the same line.
+
+</Hint>
+
+<Solution>
+
+Twice the second is $`2x + 6y = 4`$, identical to the first when $`k = 6`$.
+
+</Solution>
+
+</Exercise>
+
+## Three equations, three unknowns
+
+Three unknowns usually need three equations. Eliminate one unknown from two different pairs, and you're back to a $`2 \times 2`$ system. In space, each equation is a plane, and the solution is where all three meet.
+
+<Callout type="example" title="A 3 × 3 system">
+
+```math
+\begin{cases} x + y + z = 6 \\ x - y + z = 2 \\ 2x + y - z = 1 \end{cases}
+```
+
+First minus second: $`2y = 4`$, so $`y = 2`$. Then the first and third become $`x + z = 4`$ and $`2x - z = -1`$. Add them: $`3x = 3`$, so $`x = 1`$ and $`z = 3`$.
+
+</Callout>
+
+Doing this systematically for any size is *Gaussian elimination*, the opening act of [linear algebra](/learn/linear-algebra/linear-systems-and-gaussian-elimination).
+
+<Exercise id="three-by-three" type="vector" answer={[2, -1, 3]} difficulty="hard">
+
+Solve and enter the solution as $`x, y, z`$.
+
+```math
+\begin{cases} x + y + z = 4 \\ x - y + 2z = 9 \\ 2x + y - z = 0 \end{cases}
+```
+
+<Hint>
+
+Combine pairs of equations to get two equations in $`x`$ and $`y`$ only.
+
+</Hint>
+
+<Hint>
+
+First + third: $`3x + 2y = 4`$. Second + 2 × third: $`5x + y = 9`$.
+
+</Hint>
+
+<Steps>
+<Step answer={4}>Add the first and third equations. The $`z`$ terms cancel, leaving $`3x + 2y = {?}`$. What is the right-hand side?</Step>
+<Step answer={9}>Add the second equation and twice the third: $`5x + y = {?}`$. What is the right-hand side?</Step>
+<Step answer={2}>Solve those two equations. What is $`x`$?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\begin{aligned}
+(1) + (3):&\quad 3x + 2y = 4 \\
+(2) + 2\cdot(3):&\quad 5x + y = 9
+\end{aligned}
+```
+
+$`y = 9 - 5x`$, so $`3x + 18 - 10x = 4`$, giving $`x = 2`$, $`y = -1`$, and from (1) $`z = 3`$.
+
+</Solution>
+
+</Exercise>
+
+## Non-linear systems
+
+Substitution doesn't care whether the equations are straight. To meet the line $`y = x + 2`$ with the parabola $`y = x^2`$, set $`x^2 = x + 2`$. That's a quadratic, so two meeting points, one or none, as the discriminant from the [previous lesson](/learn/foundations/quadratic-equations) predicts.
+
+<Exercise id="line-parabola" type="set" params={{ r: { min: 2, max: 5, value: 2 } }} answer={['1 - r', 'r']} difficulty="medium"
+	mistakes={[{ answer: ['r - 1', '-r'], why: 'Check the signs: $(x - a) = 0$ gives $x = a$.' }]}>
+
+At which $`x`$-values does <M t={'y = x + {r*(r - 1)}'} /> meet $`y = x^2`$? Enter all of them.
+
+<Hint>
+
+Solve <M t={'x^2 - x - {r*(r - 1)} = 0'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'(x - {r})(x + {r - 1}) = 0'} />, so <M t={'x = {r}'} /> or <M t={'x = {1 - r}'} />: the points <M t={'({r}, {r^2})'} /> and <M t={'({1 - r}, {(1 - r)^2})'} />.
+
+</Solution>
+
+</Exercise>
+
+## Word problems
+
+Setting up is the hard part. Solving is routine.
+
+1. Name the unknowns, with units: "$`a`$ = number of adult tickets".
+2. Turn each fact into an equation. You need as many independent facts as unknowns.
+3. Solve.
+4. Check against the original words, not just your equations.
+
+<Callout type="engineering">
+
+In an electric circuit, Kirchhoff's laws give one linear equation for each loop and each junction. Solve the system and you know the current in every wire.
+
+</Callout>
+
+<Exercise id="cafe-word" params={{ c: { min: 2.4, max: 3.6, step: 0.2, value: 3 }, p: { min: 1.6, max: 2.8, step: 0.2, value: 2.4 } }} where="c > p" answer="c" unit="€" difficulty="easy"
+	mistakes={[{ answer: 'p', why: "That's the price of a croissant." }]}>
+
+2 coffees and 1 croissant cost <P e="2*c + p" money /> €, and 1 coffee and 2 croissants cost <P e="c + 2*p" money /> €. What does one coffee cost?
+
+<Hint>
+
+Adding gives $`3c + 3p`$, so divide by 3 to get $`c + p`$; subtracting gives $`c - p`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'3c + 3p = {3*(c + p)}'} digits={2} />, so <M t={'c + p = {c + p}'} digits={2} />, and <M t={'c - p = {c - p}'} digits={2} />, so <M t={'2c = {2*c}'} digits={2} /> and a coffee is <P e="c" money /> €.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tickets-word" params={{ A: { min: 12, max: 30, value: 21 }, N: { min: 35, max: 50, value: 40 } }} where="A < N - 4" answer="A" unit="adult tickets" difficulty="medium"
+	mistakes={[{ answer: 'N - A', why: "That's the number of child tickets." }]}>
+
+Adult tickets cost 12 € and child tickets 7 €. One evening a theatre sells <P e="N" /> tickets for <P e="12*A + 7*(N - A)" money /> €. How many adult tickets?
+
+<Hint>
+
+One equation counts tickets, the other counts money.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{cases} a + c = {N} \\ 12a + 7c = {12*A + 7*(N - A)} \end{cases}`} display />
+
+<M t={'c = {N} - a'} />, so <M t={'12a + {7*N} - 7a = {12*A + 7*(N - A)}'} /> and <M t={'a = {A}'} />. Check: <M t={'{12*A} + {7*(N - A)} = {12*A + 7*(N - A)}'} /> ✓.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mixture-word" answer="20/3" tol={0.005} unit="litres" difficulty="hard">
+
+A lab needs 10 litres of 30 % acid. It has 20 % and 50 % solutions. How many litres of the 20 % solution should it use?
+
+<MixtureBeakers />
+
+<Hint>
+
+With $`x`$ litres of 20 % and $`y`$ of 50 %, the volume equation is $`x + y = 10`$.
+
+</Hint>
+
+<Hint>
+
+Count the pure acid: $`0.20x + 0.50y = 3`$.
+
+</Hint>
+
+<Steps>
+<Step answer={3} unit="litres">How many litres of pure acid are in 10 litres of 30 % acid?</Step>
+<Step answer="5 - 0.3x" vars={['x']}>With $`x`$ litres of 20 % and $`10 - x`$ litres of 50 %, simplify the pure acid $`0.2x + 0.5(10 - x)`$.</Step>
+</Steps>
+
+<Solution>
+
+```math
+0.2x + 0.5(10 - x) = 3 \;\Rightarrow\; 5 - 0.3x = 3 \;\Rightarrow\; x = \frac{2}{0.3} = \frac{20}{3} \approx 6.67.
+```
+
+About 6.67 litres of 20 % and 3.33 of 50 %.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+A solution satisfies every equation at once; graphically, it's where the lines meet. Substitute when a variable is already alone, eliminate otherwise.
+
+If everything cancels, false means no solution and true means infinitely many. In word problems, name, translate, solve, then check against the words.
+
+Next: [sequences and summation](/learn/foundations/sequences-and-summation).

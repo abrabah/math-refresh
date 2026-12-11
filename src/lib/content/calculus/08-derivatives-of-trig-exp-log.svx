@@ -1,0 +1,517 @@
+---
+title: Derivatives of Trig, Exponential and Log Functions
+description: The slope of sin is cos, eˣ is its own slope, and ln x slows down like 1/x.
+keywords: [derivative of sin, derivative of cos, derivative of tan, derivative of e^x, derivative of ln x, exponential, logarithm, a^x, log base, sec, radians, simple harmonic motion]
+minutes: 40
+section: Derivatives
+prerequisites: [calculus/differentiation-rules, foundations/unit-circle-and-trig-functions, foundations/logarithms]
+warmup: ['foundations/unit-circle-and-trig-functions#cos-2pi-3', 'foundations/logarithms#log-basic', 'calculus/differentiation-rules#quotient-1']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M } from '#components';
+	import DerivativeTracer from '#lib/demos/calculus/DerivativeTracer.svelte';
+</script>
+
+How much of the Moon's face is lit rises and falls over its 29.5-day cycle almost exactly like a cosine wave, not a polynomial. [Differentiation rules](/learn/calculus/differentiation-rules) can't touch it.
+
+This lesson adds $`\sin`$, $`\cos`$, $`e^x`$ and $`\ln x`$. Two of the answers are worth the price of admission: the slope of a sine wave is a cosine wave, and $`e^x`$ is its own derivative.
+
+## Guess first
+
+Sweep $`x`$ across the top graph. The tangent's slope is plotted below in green, tracing out $`f'`$. Guess the green curve before you reveal it.
+
+<DerivativeTracer />
+
+For $`\sin x`$ the slope is 1 at 0, 0 at the peak, $`-1`$ at $`\pi`$: that's $`\cos x`$. For $`e^x`$ the green curve lands right on top of the original. Now the proofs.
+
+## Sine and cosine
+
+Two limits from [computing limits](/learn/calculus/computing-limits) do the work:
+
+```math
+\lim_{h\to0}\frac{\sin h}{h} = 1, \qquad \lim_{h\to0}\frac{\cos h - 1}{h} = 0.
+```
+
+The second holds because $`\frac{1 - \cos h}{h^2} \to \frac12`$, so $`\frac{\cos h - 1}{h} = -h\cdot\frac{1 - \cos h}{h^2} \to 0`$.
+
+Expand $`\sin(x + h) = \sin x\cos h + \cos x \sin h`$:
+
+```math
+\begin{aligned}
+\frac{\sin(x+h) - \sin x}{h}
+&= \frac{\sin x\cos h + \cos x\sin h - \sin x}{h} \\
+&= \sin x \cdot \frac{\cos h - 1}{h} + \cos x\cdot\frac{\sin h}{h} \\
+&\xrightarrow{h\to 0} \sin x\cdot 0 + \cos x \cdot 1 = \cos x.
+\end{aligned}
+```
+
+Cosine goes the same way; you'll do it in the last exercise.
+
+<Callout type="theorem" title="Derivatives of sine and cosine">
+
+```math
+\frac{d}{dx}\sin x = \cos x, \qquad \frac{d}{dx}\cos x = -\sin x.
+```
+
+In radians.
+
+</Callout>
+
+Mind the minus. Cosine starts at its peak and heads down, so its slope just after 0 must be negative.
+
+Four derivatives bring you home:
+
+```math
+\sin x \;\to\; \cos x \;\to\; -\sin x \;\to\; -\cos x \;\to\; \sin x.
+```
+
+<Callout type="warning" title="Why radians?">
+
+The proof used $`\frac{\sin h}{h}\to1`$, which needs radians. In degrees you'd drag a $`\frac{\pi}{180}`$ through every formula. Radians are simply the unit where sine's slope is exactly cosine.
+
+</Callout>
+
+<Callout type="engineering" title="Simple harmonic motion">
+
+A mass on a spring sits at $`s(t) = A\cos t`$ (in suitable time units). Velocity is $`-A\sin t`$, acceleration $`-A\cos t = -s(t)`$: always pulling back, in proportion to the stretch. That's Hooke's law, and it's why anything that vibrates speaks in sines.
+
+</Callout>
+
+<Exercise id="trig-linear" params={{ a: { min: 2, max: 9, value: 3 }, b: { min: 2, max: 9, value: 2 } }} where="a != b" answer="a*cos(x) + b*sin(x)" difficulty="easy"
+	mistakes={[{ answer: 'a*cos(x) - b*sin(x)', why: 'The derivative of $\\cos x$ is $-\\sin x$, so it meets the minus sign already there.' }]}>
+
+Differentiate <M t={String.raw`f(x) = {a}\sin x - {b}\cos x`} />.
+
+<Hint>
+
+Watch the sign on the cosine term.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f'(x) = {a}\cos x - {b}(-\sin x) = {a}\cos x + {b}\sin x`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="trig-product" params={{ n: { min: 2, max: 5, value: 2 } }} answer="n*x^(n-1)*sin(x) + x^n*cos(x)" difficulty="easy"
+	mistakes={[{ answer: 'n*x^(n-1)*cos(x)', why: "The derivative of a product is not the product of the derivatives: use $u'v + uv'$." }]}>
+
+Differentiate <M t={String.raw`f(x) = x^{n}\sin x`} />.
+
+<Hint>
+
+Product rule with <M t={'u = x^{n}'} />, $`v = \sin x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f'(x) = {n}x^{n-1}\sin x + x^{n}\cos x`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="spring-velocity" params={{ A: { min: 2, max: 9, value: 4 } }} answer="-A/2" unit="m/s" difficulty="medium"
+	mistakes={[
+		{ answer: 'A/2', why: 'The derivative of $\\cos t$ is $-\\sin t$: check the sign.' },
+		{ answer: '-A*sqrt(3)/2', why: 'You used $\\cos$ at the end. The velocity has $\\sin t$ in it.' }
+	]}>
+
+A mass on a spring has position <M t={String.raw`s(t) = {A}\cos t`} /> metres at time $`t`$ seconds. Find its velocity at $`t = \frac{\pi}{6}`$.
+
+<Hint>
+
+Velocity is $`s'(t)`$, and $`\sin\frac\pi6 = \frac12`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`v(t) = -{A}\sin t`} />, so <M t={String.raw`v\left(\frac\pi6\right) = {-A/2}`} /> m/s, heading back towards the centre.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="degrees-trap" difficulty="medium">
+
+Let $`g(x) = \sin x°`$, the sine of $`x`$ degrees. What is $`g'(x)`$?
+
+<Choice why="Right shape, but the rule $\cos x$ is for radians. A degree is a small fraction of a radian, so the slope shrinks by that factor.">$`\cos x°`$</Choice>
+<Choice correct>$`\frac{\pi}{180}\cos x°`$</Choice>
+<Choice why="Upside down: one degree is a fraction $\pi/180$ of a radian, so the slope is smaller, not bigger.">$`\frac{180}{\pi}\cos x°`$</Choice>
+<Choice why="Sine differentiates to plus cosine. The catch here is the units.">$`-\cos x°`$</Choice>
+
+<Hint>
+
+$`x`$ degrees is $`\frac{\pi x}{180}`$ radians.
+
+</Hint>
+
+<Solution>
+
+$`\sin x° = \sin\left(\frac{\pi x}{180}\right)`$, and a degree is only $`\frac{\pi}{180}`$ of a radian, so $`g'(x) = \frac{\pi}{180}\cos x°`$. [The chain rule](/learn/calculus/chain-rule) makes this one line.
+
+</Solution>
+
+</Exercise>
+
+## The other trig functions
+
+The quotient rule does the rest. Tangent:
+
+```math
+\frac{d}{dx}\tan x = \frac{d}{dx}\frac{\sin x}{\cos x} = \frac{\cos x\cdot\cos x - \sin x\cdot(-\sin x)}{\cos^2 x} = \frac{\cos^2 x + \sin^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \sec^2 x.
+```
+
+| $`f(x)`$ | $`f'(x)`$ |
+| --- | --- |
+| $`\sin x`$ | $`\cos x`$ |
+| $`\cos x`$ | $`-\sin x`$ |
+| $`\tan x`$ | $`\sec^2 x`$ |
+| $`\sec x = \frac{1}{\cos x}`$ | $`\sec x \tan x`$ |
+| $`\csc x = \frac{1}{\sin x}`$ | $`-\csc x\cot x`$ |
+| $`\cot x = \frac{\cos x}{\sin x}`$ | $`-\csc^2 x`$ |
+
+Memory aid: the "co-" functions get the minus signs.
+
+<Exercise id="sec-derivative" answer="sin(x)/cos(x)^2" domain={[0.1, 1.4]} difficulty="medium"
+	mistakes={[{ answer: '-sin(x)/cos(x)^2', why: 'The derivative of $\\cos x$ is $-\\sin x$, and the quotient rule subtracts it: two minus signs.' }]}>
+
+Use the quotient rule to differentiate $`\sec x = \dfrac{1}{\cos x}`$. Give your answer in terms of $`\sin x`$ and $`\cos x`$.
+
+<Hint>
+
+The top is 1, with derivative 0.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{d}{dx}\frac{1}{\cos x} = \frac{0\cdot\cos x - 1\cdot(-\sin x)}{\cos^2 x} = \frac{\sin x}{\cos^2 x} = \frac{1}{\cos x}\cdot\frac{\sin x}{\cos x} = \sec x\tan x.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drone-height" params={{ D: { list: [100, 50, 80, 150, 200], value: 100 } }} answer="2*D" unit="m/rad" difficulty="medium"
+	mistakes={[{ answer: 'D', why: '$\\tan\\theta$ differentiates to $\\sec^2\\theta$, which is not 1 at $\\pi/4$.' }]}>
+
+You watch a hot-air balloon rise straight up from a field <P e="D" /> m away. When you look up at angle $`\theta`$, the balloon's height is <M t={String.raw`h = {D}\tan\theta`} /> metres. Find $`\dfrac{dh}{d\theta}`$ at $`\theta = \frac{\pi}{4}`$.
+
+<Hint>
+
+$`\frac{d}{d\theta}\tan\theta = \sec^2\theta`$, and $`\cos\frac\pi4 = \frac{1}{\sqrt2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h' = {D}\sec^2\theta = \dfrac{{D}}{\cos^2\theta}`} />, and $`\cos^2\frac\pi4 = \frac12`$, so <M t={"h' = {2*D}"} /> m per radian. About <P e="2*D*pi/180" digits={1} /> m per degree, and it gets worse the higher you look.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="horizontal-trig" type="set" answer={['pi/4', '5*pi/4']} difficulty="medium">
+
+On the interval $`[0, 2\pi)`$, where does $`y = \sin x + \cos x`$ have a horizontal tangent? Enter the $`x`$-values separated by commas (you can type `pi`).
+
+<Hint>
+
+Solve $`\cos x - \sin x = 0`$.
+
+</Hint>
+
+<Solution>
+
+$`\tan x = 1`$, so $`x = \frac\pi4`$ (the maximum, $`\sqrt2`$) and $`x = \frac{5\pi}4`$ (the minimum, $`-\sqrt2`$).
+
+</Solution>
+
+</Exercise>
+
+## The exponential function
+
+For $`f(x) = a^x`$ the difference quotient splits neatly:
+
+```math
+\frac{a^{x+h} - a^x}{h} = a^x\cdot\frac{a^h - 1}{h}.
+```
+
+The second factor has no $`x`$ in it. It tends to a constant, the slope of $`a^x`$ at 0. So the derivative of $`a^x`$ is a constant times $`a^x`$: exponentials grow in proportion to their size. The constants, with $`h = 0.0001`$:
+
+| $`a`$ | 2 | 2.5 | 2.718… | 3 |
+| --- | --- | --- | --- | --- |
+| $`\frac{a^h - 1}{h}`$ | 0.6932 | 0.9163 | 1.0001 | 1.0987 |
+
+Below 1 for base 2, above for base 3. Somewhere between, it's exactly 1. That base is $`e \approx 2.71828`$.
+
+<Callout type="definition" title="The number e">
+
+$`e`$ is the unique base for which the exponential function has slope exactly 1 at $`x = 0`$:
+
+```math
+\lim_{h\to0}\frac{e^h - 1}{h} = 1.
+```
+
+</Callout>
+
+<Callout type="theorem" title="Derivative of the exponential">
+
+```math
+\frac{d}{dx}e^x = e^x.
+```
+
+</Callout>
+
+Put $`a = e`$ above and the constant is 1. Everywhere on the graph, slope equals height.
+
+<FunctionPlot
+	fns={[{ fn: 'e^x', label: 'eˣ' }, { fn: 'e^a*(x - a) + e^a', label: 'tangent at x = a', dash: true }]}
+	params={{ a: { min: -2, max: 1.8, value: 0.5, step: 0.1 } }}
+	points={[{ x: 'a', y: 'e^a' }, { x: 'a - 1', y: 0, label: 'a − 1' }]}
+	bbox={[-4, 7, 2.5, -1]}
+	caption="The tangent at a always hits the x-axis at a − 1, because slope equals height."
+/>
+
+<Callout type="key" title="Why e is the natural base">
+
+Any exponential $`a^x`$ can be written $`e^{kx}`$ with $`k = \ln a`$, and then $`k`$ is the growth rate, in plain sight. That's why science writes nearly every exponential with base $`e`$.
+
+</Callout>
+
+<Exercise id="exp-product" answer="e^x*cos(x) - e^x*sin(x)" difficulty="easy"
+	mistakes={[{ answer: '-e^x*sin(x)', why: "That is the product of the derivatives. The product rule has two terms, $u'v + uv'$." }]}>
+
+Differentiate $`f(x) = e^x\cos x`$.
+
+<Hint>
+
+Product rule; $`e^x`$ stays put.
+
+</Hint>
+
+<Solution>
+
+$`f'(x) = e^x\cos x + e^x(-\sin x) = e^x(\cos x - \sin x)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exp-quotient" answer="e^x*(x - 1)/x^2" difficulty="medium">
+
+Differentiate $`f(x) = \dfrac{e^x}{x}`$.
+
+<Hint>
+
+Quotient rule, then factor out $`e^x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+f'(x) = \frac{x e^x - e^x}{x^2} = \frac{e^x(x - 1)}{x^2}.
+```
+
+$`e^x`$ is never zero, so the tangent is flat only at $`x = 1`$, where $`f = e`$, its lowest positive value.
+
+</Solution>
+
+</Exercise>
+
+## The natural logarithm
+
+$`\ln x`$ undoes $`e^x`$: $`y = \ln x`$ means $`e^y = x`$. Its graph is $`e^x`$ reflected in $`y = x`$, and reflection swaps rise and run, turning slope $`m`$ into $`\frac1m`$.
+
+The point $`(x, y)`$ on $`\ln x`$ mirrors $`(y, x)`$ on $`e^x`$, where the slope is the height, $`x`$. Flip it: the slope of $`\ln x`$ is $`\frac{1}{x}`$.
+
+<Callout type="theorem" title="Derivative of the natural logarithm">
+
+```math
+\frac{d}{dx}\ln x = \frac{1}{x} \quad (x \gt 0), \qquad\text{and more generally}\qquad \frac{d}{dx}\ln|x| = \frac1x \quad (x \ne 0).
+```
+
+</Callout>
+
+[Implicit differentiation](/learn/calculus/implicit-differentiation) turns this into a method for any inverse function.
+
+<FunctionPlot
+	fns={[{ fn: 'e^x', label: 'eˣ' }, { fn: 'log(x)', label: 'ln x' }, { fn: 'x', label: 'y = x', dash: true, color: '#8a94a6' }]}
+	bbox={[-3, 4, 5, -3]}
+	caption="ln x mirrors eˣ in y = x. Mirrored slopes are reciprocals."
+/>
+
+So $`\ln x`$ climbs forever, ever more slowly. From 1 to 2 it gains 0.69, from 1000 to 1001 about 0.001. Star magnitudes work the same way: each step of one magnitude is the same factor of about 2.512 in brightness (Pogson's scale).
+
+<Exercise id="x-ln-x" answer="ln(x) + 1" difficulty="easy"
+	mistakes={[{ answer: '1/x', why: "That is the product of the derivatives. The product rule has two terms, $u'v + uv'$." }]}>
+
+Differentiate $`f(x) = x\ln x`$.
+
+<Hint>
+
+Product rule.
+
+</Hint>
+
+<Solution>
+
+$`f'(x) = 1\cdot\ln x + x\cdot\frac1x = \ln x + 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ln-tangent" answer="x/e" difficulty="medium">
+
+Find the tangent line to $`y = \ln x`$ at $`x = e`$. Give the right-hand side of $`y = \ldots`$.
+
+<Hint>
+
+The point is $`(e, 1)`$ and the slope is $`\frac1e`$.
+
+</Hint>
+
+<Solution>
+
+$`y = 1 + \frac1e(x - e) = \frac{x}{e}`$. It passes through the origin, a nice surprise.
+
+</Solution>
+
+</Exercise>
+
+## Other bases
+
+Since $`a^x = e^{x\ln a}`$, the constant in the table should be $`\ln a`$. Check: $`\ln 2 \approx 0.6931`$, $`\ln 3 \approx 1.0986`$. With $`k = h\ln a`$,
+
+```math
+\frac{a^h - 1}{h} = \frac{e^{h\ln a} - 1}{h} = \ln a\cdot\frac{e^k - 1}{k} \xrightarrow{h\to0} \ln a \cdot 1 = \ln a.
+```
+
+And $`\log_a x = \frac{\ln x}{\ln a}`$ is just a constant times $`\ln x`$.
+
+<Callout type="theorem" title="Exponentials and logarithms in base a">
+
+For $`a \gt 0`$, $`a \ne 1`$:
+
+```math
+\frac{d}{dx}a^x = (\ln a)\,a^x, \qquad \frac{d}{dx}\log_a x = \frac{1}{x\ln a}.
+```
+
+</Callout>
+
+<Callout type="warning" title="Power or exponential?">
+
+$`x^2`$ has the variable downstairs: power rule, $`2x`$. $`2^x`$ has it upstairs: $`(\ln 2)2^x`$. Mixing them up is the classic slip. $`x^x`$ is neither and needs [logarithmic differentiation](/learn/calculus/implicit-differentiation).
+
+</Callout>
+
+<Exercise id="five-to-x" params={{ a: { list: [5, 2, 3, 7, 10], value: 5 } }} answer="ln(a)*a^x" difficulty="easy"
+	mistakes={[{ answer: 'x*a^(x-1)', why: 'The power rule is for a fixed power of $x$. Here $x$ is the exponent.' }]}>
+
+Differentiate <M t={'f(x) = {a}^x'} />.
+
+<Hint>
+
+Use the base-$`a`$ rule.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f'(x) = (\ln {a})\,{a}^x \approx {log(a)}\cdot {a}^x`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bacteria-rate" params={{ N0: { list: [1000, 500, 2000], value: 1000 }, T: { min: 2, max: 5, value: 3 } }} answer="N0*2^T*ln(2)" unit="bacteria/h" difficulty="medium"
+	mistakes={[
+		{ answer: 'N0*2^T', why: 'That is how many bacteria there are, not how fast the number is growing.' },
+		{ answer: 'N0*T*2^(T-1)', why: 'The power rule is for a fixed power. Here $t$ is the exponent.' }
+	]}>
+
+A glass of milk left on a warm kitchen counter holds <P e="N0" /> bacteria, and they double every hour, so <M t={String.raw`N(t) = {N0} \cdot 2^t`} /> after $`t`$ hours. How fast is it growing at <M t={'t = {T}'} />? (Exact, or to the nearest whole number.)
+
+<Hint>
+
+$`\frac{d}{dt}a^t = (\ln a)\,a^t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`N'(t) = {N0}(\ln 2)\,2^t`} />, so <M t={String.raw`N'({T}) = {N0*2^T}\ln 2 \approx {N0*2^T*log(2)}`} digits={0} /> bacteria per hour. The rate is $`\ln 2 \approx 0.69`$ times the population, at every moment.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="log10" answer="1/(x*ln(10))" difficulty="medium"
+	mistakes={[{ answer: '1/x', why: 'That is the derivative of $\\ln x$. Another base brings a constant factor with it.' }]}>
+
+Differentiate $`f(x) = \log_{10} x`$.
+
+<Hint>
+
+$`\log_{10} x = \dfrac{\ln x}{\ln 10}`$.
+
+</Hint>
+
+<Solution>
+
+$`f'(x) = \dfrac{1}{x\ln 10}`$. At $`x = 100`$ that's about $`0.00434`$: barely moving, which is the point of a log scale.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cos-from-definition" difficulty="hard">
+
+Prove that $`\dfrac{d}{dx}\cos x = -\sin x`$ from the limit definition, using $`\cos(x + h) = \cos x\cos h - \sin x\sin h`$.
+
+<Hint>
+
+Split it into a $`\cos x`$ term and a $`\sin x`$ term, as for sine.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+\frac{\cos(x + h) - \cos x}{h} &= \frac{\cos x\cos h - \sin x\sin h - \cos x}{h} \\
+&= \cos x\cdot\frac{\cos h - 1}{h} - \sin x\cdot\frac{\sin h}{h} \\
+&\xrightarrow{h\to0} \cos x \cdot 0 - \sin x\cdot 1 = -\sin x.
+\end{aligned}
+```
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+| $`f(x)`$ | $`f'(x)`$ |
+| --- | --- |
+| $`\sin x`$ | $`\cos x`$ |
+| $`\cos x`$ | $`-\sin x`$ |
+| $`\tan x`$ | $`\sec^2 x`$ |
+| $`e^x`$ | $`e^x`$ |
+| $`a^x`$ | $`(\ln a)\,a^x`$ |
+| $`\ln x`$ | $`\frac1x`$ |
+| $`\log_a x`$ | $`\frac{1}{x\ln a}`$ |
+
+Trig needs radians. $`e`$ is the base whose slope at 0 is 1. $`\ln x`$ gets its $`\frac1x`$ by reflecting $`e^x`$.
+
+$`\sin(3x)`$ or $`e^{-x^2}`$ hide one function inside another. For those you need [the chain rule](/learn/calculus/chain-rule).

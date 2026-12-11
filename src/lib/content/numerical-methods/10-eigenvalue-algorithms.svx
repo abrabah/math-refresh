@@ -1,0 +1,576 @@
+---
+title: Eigenvalue Algorithms
+description: Finding eigenvalues by multiplying again and again, and the clever variations libraries actually use.
+keywords: [eigenvalues, eigenvectors, power iteration, power method, Rayleigh quotient, inverse iteration, shift, Rayleigh quotient iteration, QR algorithm, PageRank, dominant eigenvalue]
+minutes: 40
+section: Optimisation & more
+prerequisites: [linear-algebra/eigenvalues-and-eigenvectors, numerical-methods/solving-linear-systems-numerically]
+warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-check', 'linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/eigenvalues-and-eigenvectors#ev-trdet']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import PowerIterationDemo from '#lib/demos/numerical-methods/PowerIterationDemo.svelte';
+	import LinkGraph from '#lib/demos/numerical-methods/LinkGraph.svelte';
+	import ShiftedSpectrum from '#lib/demos/numerical-methods/ShiftedSpectrum.svelte';
+</script>
+
+In 1998 Larry Page and Sergey Brin wanted to rank web pages. Their rule: a page is important if important pages link to it. Each page shares its importance $`r_j`$ equally among the pages it links to, so
+
+```math
+r_i = \sum_{j \text{ links to } i} \frac{r_j}{\text{number of links on } j}, \qquad\text{that is,}\qquad \mathbf{r} = M\mathbf{r}
+```
+
+for a matrix $`M`$ built from the links. The ranking is an eigenvector with eigenvalue 1, of a matrix with hundreds of millions of rows. Nobody is solving $`\det(M - \lambda I) = 0`$ for that.
+
+What they did was almost embarrassingly simple: start with equal ranks and apply $`M`$ over and over until nothing changes. That's *power iteration*, and it's where this lesson starts. You'll need the basics of [eigenvalues and eigenvectors](/learn/linear-algebra/eigenvalues-and-eigenvectors): $`A\mathbf{v} = \lambda\mathbf{v}`$ with $`\mathbf{v} \neq \mathbf{0}`$.
+
+## Why not the characteristic polynomial?
+
+By hand you find eigenvalues as roots of $`\det(A - \lambda I)`$. On a computer that's a bad idea. Polynomial roots are often wildly ill-conditioned in the coefficients. Wilkinson's classic example has roots $`1, 2, \ldots, 20`$; nudge the $`x^{19}`$ coefficient, $`-210`$, by $`2^{-23} \approx 10^{-7}`$ and ten roots fly off into the complex plane.
+
+In fact the arrow points the other way: `numpy.roots` builds a matrix whose eigenvalues are the roots, and calls an eigenvalue routine. And since there's no formula for roots beyond degree 4, every general eigenvalue algorithm must iterate.
+
+## Power iteration
+
+Order the eigenvalues by size,
+
+```math
+\lvert\lambda_1\rvert > \lvert\lambda_2\rvert \ge \lvert\lambda_3\rvert \ge \cdots \ge \lvert\lambda_n\rvert,
+```
+
+and assume the eigenvectors $`\mathbf{v}_i`$ form a basis. $`\lambda_1`$ is the *dominant eigenvalue*. Write $`\mathbf{x}_0 = c_1\mathbf{v}_1 + \cdots + c_n\mathbf{v}_n`$ and multiply by $`A`$ repeatedly:
+
+```math
+A^k\mathbf{x}_0 = c_1\lambda_1^k\mathbf{v}_1 + c_2\lambda_2^k\mathbf{v}_2 + \cdots
+= \lambda_1^k\left( c_1\mathbf{v}_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^{\!k}\mathbf{v}_2 + \cdots \right).
+```
+
+The ratios die, so the direction swings towards $`\mathbf{v}_1`$. The length would overflow or underflow, so normalise each step.
+
+<Callout type="definition" title="Power iteration">
+
+Choose $`\mathbf{x}_0`$ with $`\lVert\mathbf{x}_0\rVert = 1`$. For $`k = 0, 1, 2, \ldots`$:
+
+```math
+\mathbf{y} = A\mathbf{x}_k, \qquad \mathbf{x}_{k+1} = \frac{\mathbf{y}}{\lVert\mathbf{y}\rVert}.
+```
+
+If $`\lvert\lambda_1\rvert > \lvert\lambda_2\rvert`$ and $`c_1 \neq 0`$, then $`\mathbf{x}_k`$ converges (up to sign) to the dominant eigenvector, and the error shrinks by a factor of about $`\lvert\lambda_2/\lambda_1\rvert`$ per step.
+
+</Callout>
+
+Press "Step" and watch the red vector swing onto the green line. Make the two diagonal entries close (say 2 and 2.2, with small off-diagonals) and it dawdles. Make it a rotation ($`a_{12} = -1, a_{21} = 1`$, diagonal 0) and the eigenvalues turn complex: the vector just goes round.
+
+<PowerIterationDemo />
+
+Each step is one matrix–vector product, which for a sparse matrix costs about the number of nonzeros.
+
+```python
+import numpy as np
+
+def power_iteration(A, x0, tol=1e-10, max_iter=1000):
+    x = x0 / np.linalg.norm(x0)
+    lam = x @ A @ x
+    for k in range(max_iter):
+        y = A @ x
+        x = y / np.linalg.norm(y)
+        lam_new = x @ A @ x            # Rayleigh quotient (next section)
+        if abs(lam_new - lam) < tol * abs(lam_new):
+            return lam_new, x, k + 1
+        lam = lam_new
+    return lam, x, max_iter
+```
+
+<Callout type="example" title="Power iteration step by step">
+
+$`A = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}`$ has eigenvalues $`\frac{5 \pm \sqrt{5}}{2}`$, that is $`3.618034`$ and $`1.381966`$, with dominant eigenvector $`\mathbf{v}_1 \approx (0.525731, 0.850651)`$. From $`\mathbf{x}_0 = (1, 0)`$:
+
+| $`k`$ | $`\mathbf{x}_k`$ | $`\mathbf{x}_k^{\mathsf T}A\mathbf{x}_k`$ | error in $`\lambda`$ | angle error $`\tan\theta_k`$ |
+| --- | --- | --- | --- | --- |
+| 0 | (1.000000, 0.000000) | 2.0000000000 | $`1.62`$ | $`1.62`$ |
+| 1 | (0.894427, 0.447214) | 3.0000000000 | $`6.18 \times 10^{-1}`$ | $`6.18 \times 10^{-1}`$ |
+| 2 | (0.707107, 0.707107) | 3.5000000000 | $`1.18 \times 10^{-1}`$ | $`2.36 \times 10^{-1}`$ |
+| 3 | (0.600000, 0.800000) | 3.6000000000 | $`1.80 \times 10^{-2}`$ | $`9.02 \times 10^{-2}`$ |
+| 4 | (0.554700, 0.832050) | 3.6153846154 | $`2.65 \times 10^{-3}`$ | $`3.44 \times 10^{-2}`$ |
+| 6 | (0.529999, 0.847998) | 3.6179775281 | $`5.65 \times 10^{-5}`$ | $`5.02 \times 10^{-3}`$ |
+| 8 | (0.526355, 0.850265) | 3.6180327869 | $`1.20 \times 10^{-6}`$ | $`7.33 \times 10^{-4}`$ |
+| 10 | (0.525822, 0.850595) | 3.6180339632 | $`2.56 \times 10^{-8}`$ | $`1.07 \times 10^{-4}`$ |
+
+The angle error shrinks by $`\lambda_2/\lambda_1 = 0.382`$ a step. The eigenvalue estimate does better, by $`0.382^2 = 0.146`$.
+
+</Callout>
+
+<FadedExample title="The same matrix from x₀ = (0, 1)">
+<Line answer={[1, 3]} type="vector" prompt="A x0 =">$`A(0, 1) = (1, 3)`$, so $`\mathbf{x}_1 = (1, 3)/\sqrt{10}`$.</Line>
+<Line answer={[5, 10]} type="vector" prompt="A (1, 3) =">$`A(1, 3) = (5, 10)`$, so $`\mathbf{x}_2 = (1, 2)/\sqrt{5} \approx (0.447, 0.894)`$.</Line>
+<Line>Already close to $`\mathbf{v}_1 \approx (0.526, 0.851)`$, from the other side.</Line>
+</FadedExample>
+
+<Exercise id="power-one-step" params={{ a: { min: 1, max: 4, value: 2 }, d: { min: 2, max: 6, value: 5 } }} where="not (a == 2 and d == 3)" answer={['(a + 1)/sqrt((a + 1)^2 + (d + 1)^2)', '(d + 1)/sqrt((a + 1)^2 + (d + 1)^2)']} difficulty="easy"
+	mistakes={[{ answer: ['a + 1', 'd + 1'], why: 'Right direction, but normalise: divide by the length.' }]}>
+
+Power iteration on <M t={String.raw`A = \begin{pmatrix} {a} & 1 \\ 1 & {d} \end{pmatrix}`} /> has reached $`\mathbf{x}_k = (1, 1)/\sqrt{2}`$. Compute $`\mathbf{x}_{k+1}`$, normalised to length 1.
+
+<Hint>
+
+Normalising at the end handles scale, so just multiply $`A`$ by $`(1, 1)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A(1, 1) = ({a + 1}, {d + 1})`} />, of length <M t={String.raw`\sqrt{{(a + 1)^2 + (d + 1)^2}} \approx {sqrt((a + 1)^2 + (d + 1)^2)}`} digits={4} />, so <M t={String.raw`\mathbf{x}_{k+1} \approx ({(a + 1)/sqrt((a + 1)^2 + (d + 1)^2)}, {(d + 1)/sqrt((a + 1)^2 + (d + 1)^2)})`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="power-rate" params={{ l1: { list: [5, 10], value: 5 }, l2: { min: 2, max: 9, value: 4 }, m: { list: [6, 4, 8], value: 6 } }} where="l2 < l1" answer="ceil(m*log(10)/log(l1/l2))" tol={0.005} difficulty="medium">
+
+A symmetric matrix has eigenvalues <M t={String.raw`{l1}, {l2}, 1`} />. Roughly how many power iterations cut the eigenvector's angle error by <M t={String.raw`10^{{m}}`} />? (Round up.)
+
+<Hint>
+
+Solve <M t={String.raw`({l2}/{l1})^k = 10^{-{m}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k = \dfrac{\ln 10^{-{m}}}{\ln ({l2}/{l1})} \approx {m*log(10)/log(l1/l2)}`} digits={1} />, so <P e="ceil(m*log(10)/log(l1/l2))" />. With eigenvalues <P e="l1" /> and 1 it would be about <P e="ceil(m*log(10)/log(l1))" />. The gap is everything.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="beetle-growth" params={{ f: { min: 2, max: 6, value: 4 }, s: { list: [0.25, 0.2, 0.3, 0.1], value: 0.25 }, p: { list: [0.5, 0.4, 0.6], value: 0.5 } }} answer="(p + sqrt(p^2 + 4*f*s))/2" tol={0.001} difficulty="medium"
+	mistakes={[{ answer: '(p - sqrt(p^2 + 4*f*s))/2', why: 'That root is negative. The long-run growth comes from the dominant eigenvalue, the largest in size.' }]}>
+
+A beetle population has juveniles $`j`$ and adults $`a`$. Each year every adult produces <P e="f" /> juveniles, <P e="100*s" />% of juveniles survive to become adults, and <P e="100*p" />% of the adults survive:
+
+<M t={String.raw`\begin{pmatrix} j \\ a \end{pmatrix}_{\text{next}} = \begin{pmatrix} 0 & {f} \\ {s} & {p} \end{pmatrix}\begin{pmatrix} j \\ a \end{pmatrix}.`} display />
+
+Iterating year after year is power iteration. By what factor does the population grow per year in the long run?
+
+<Hint>
+
+The long-run factor is the dominant eigenvalue. Solve <M t={String.raw`\det(A - \lambda I) = \lambda^2 - {p}\lambda - {f*s} = 0`} /> (fine for a $`2 \times 2`$).
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lambda = \dfrac{{p} + \sqrt{{p^2 + 4*f*s}}}{2} \approx {(p + sqrt(p^2 + 4*f*s))/2}`} digits={4} />. The other eigenvalue is <P e="(p - sqrt(p^2 + 4*f*s))/2" digits={2} />, so iteration settles onto a fixed juvenile-to-adult mix. Ecologists call this a *Leslie matrix* model.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="power-fails" difficulty="medium">
+
+For which matrix does power iteration from a generic start **fail** to converge to an eigenvector?
+
+<Choice why="Eigenvalues 3 and 1: a clear gap, so it converges with ratio 1/3.">$`\begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}`$</Choice>
+<Choice correct>$`\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}`$</Choice>
+<Choice why="Eigenvalues 3 and 1, so it converges, with ratio 1/3.">$`\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}`$</Choice>
+<Choice why="A negative dominant eigenvalue only flips the sign each step; |−4| > |1|, so the direction converges.">$`\begin{pmatrix} -4 & 0 \\ 0 & 1 \end{pmatrix}`$</Choice>
+
+<Hint>
+
+Power iteration needs $`\lvert\lambda_1\rvert > \lvert\lambda_2\rvert`$ strictly.
+
+</Hint>
+
+<Solution>
+
+The swap matrix has eigenvalues $`\pm 1`$, equal in size, and $`(1, 0) \to (0, 1) \to (1, 0)`$ forever. For $`\operatorname{diag}(-4, 1)`$ the vector flips sign each step, but the line it spans converges, which is all we need.
+
+</Solution>
+
+</Exercise>
+
+## The Rayleigh quotient
+
+Once $`\mathbf{x}`$ is close to an eigenvector, estimate the eigenvalue. If $`A\mathbf{x} = \lambda\mathbf{x}`$ then $`\mathbf{x}^{\mathsf T}A\mathbf{x} = \lambda\,\mathbf{x}^{\mathsf T}\mathbf{x}`$, which suggests:
+
+<Callout type="definition" title="Rayleigh quotient">
+
+```math
+R(\mathbf{x}) = \frac{\mathbf{x}^{\mathsf T}A\mathbf{x}}{\mathbf{x}^{\mathsf T}\mathbf{x}}.
+```
+
+If $`\mathbf{x}`$ is an eigenvector, $`R(\mathbf{x})`$ is exactly its eigenvalue. For a **symmetric** $`A`$, if $`\mathbf{x}`$ has angle error $`\varepsilon`$ then $`R(\mathbf{x})`$ has error proportional to $`\varepsilon^2`$.
+
+</Callout>
+
+That squaring is why the eigenvalue column in the table gains digits twice as fast. For symmetric $`A`$, $`R`$ is flat at eigenvectors, so a first-order slip in $`\mathbf{x}`$ costs only second order in $`R`$. Non-symmetric matrices don't get this bonus.
+
+<Exercise id="rayleigh" params={{ a: { min: 1, max: 5, value: 3 }, b: { min: 1, max: 2, value: 1 }, d: { min: 2, max: 6, value: 4 } }} where="not (a == 2 and b == 1 and d == 3)" answer="(a + 2*b + d)/2" difficulty="easy"
+	mistakes={[{ answer: 'a + 2*b + d', why: 'Divide by $\\mathbf{x}^{\\mathsf T}\\mathbf{x} = 2$.' }]}>
+
+Compute the Rayleigh quotient of $`\mathbf{x} = (1, 1)`$ for <M t={String.raw`A = \begin{pmatrix} {a} & {b} \\ {b} & {d} \end{pmatrix}`} />.
+
+<Hint>
+
+<M t={String.raw`A\mathbf{x} = ({a + b}, {b + d})`} /> and $`\mathbf{x}^{\mathsf T}\mathbf{x} = 2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R = {a + 2*b + d}/2 = {(a + 2*b + d)/2}`} />. The largest eigenvalue is <P e="(a + d)/2 + sqrt(((a - d)/2)^2 + b^2)" digits={3} />: close, from a rough vector.
+
+</Solution>
+
+</Exercise>
+
+## Inverse iteration and shifts
+
+Power iteration only finds the biggest eigenvalue, and only as fast as $`\lvert\lambda_2/\lambda_1\rvert`$ allows. Two observations fix both. $`A^{-1}`$ has the same eigenvectors with eigenvalues $`1/\lambda_i`$, so iterating with it finds the *smallest*. And $`(A - \sigma I)^{-1}`$ has eigenvalues $`1/(\lambda_i - \sigma)`$, so iterating with it finds the eigenvalue *closest to* $`\sigma`$.
+
+<Callout type="definition" title="Shifted inverse iteration">
+
+Choose a shift $`\sigma`$ and a unit vector $`\mathbf{x}_0`$. For $`k = 0, 1, \ldots`$:
+
+```math
+\text{solve } (A - \sigma I)\,\mathbf{y} = \mathbf{x}_k, \qquad \mathbf{x}_{k+1} = \frac{\mathbf{y}}{\lVert\mathbf{y}\rVert}.
+```
+
+It converges to the eigenvector whose eigenvalue $`\lambda_J`$ is closest to $`\sigma`$, with error factor
+
+```math
+\frac{\lvert\lambda_J - \sigma\rvert}{\lvert\lambda_K - \sigma\rvert} \quad\text{per step},
+```
+
+where $`\lambda_K`$ is the *second* closest eigenvalue to $`\sigma`$.
+
+</Callout>
+
+<ShiftedSpectrum />
+
+Never form the inverse. Factor $`A - \sigma I = LU`$ [once](/learn/numerical-methods/solving-linear-systems-numerically) and each step is two triangular solves. A good shift makes the ratio tiny. When $`\sigma`$ is very near an eigenvalue the solve is inaccurate, but the error points almost exactly along the eigenvector you want, so normalising wipes it out.
+
+<Callout type="example" title="Finding the small eigenvalue">
+
+Same $`A`$, shift $`\sigma = 1`$, start $`(1, 0)`$. The nearest eigenvalue is $`1.381966`$, and the ratio is $`0.382/2.618 = 0.146`$.
+
+| $`k`$ | $`\mathbf{x}_k`$ | $`R(\mathbf{x}_k)`$ |
+| --- | --- | --- |
+| 0 | (1.000000, 0.000000) | 2.0000000000 |
+| 1 | (0.894427, −0.447214) | 1.4000000000 |
+| 2 | (0.857493, −0.514496) | 1.3823529412 |
+| 3 | (0.851658, −0.524097) | 1.3819742489 |
+| 4 | (0.850798, −0.525493) | 1.3819661866 |
+| 5 | (0.850672, −0.525696) | 1.3819660150 |
+
+</Callout>
+
+Now the obvious next move: use the improving Rayleigh quotient as the shift. That's *Rayleigh quotient iteration*, and for symmetric matrices it converges cubically, tripling the digits each step:
+
+| $`k`$ | $`\sigma_k = R(\mathbf{x}_k)`$ | error |
+| --- | --- | --- |
+| 0 | 2.000000000000000 | $`6.2 \times 10^{-1}`$ |
+| 1 | 1.500000000000000 | $`1.2 \times 10^{-1}`$ |
+| 2 | 1.382352941176471 | $`3.9 \times 10^{-4}`$ |
+| 3 | 1.381966011261697 | $`1.2 \times 10^{-11}`$ |
+| 4 | 1.381966011250105 | 0 (to machine precision) |
+
+The cost is a new factorisation every step, and less say over which eigenvalue you land on.
+
+<Exercise id="inverse-which" difficulty="easy">
+
+A model of a tall factory chimney has eigenvalues $`1, 2, 4, 7`$ (squared natural frequencies, in some unit). The engineer worries about wind vortices shedding off it and forcing it near $`2.6`$ in the same unit, so runs inverse iteration with $`\sigma = 2.6`$. It converges to the mode of which eigenvalue?
+
+<Choice why="1 is 1.6 from the shift; 2 is closer.">1</Choice>
+<Choice correct>2</Choice>
+<Choice why="4 is 1.4 from the shift, close but not the closest.">4</Choice>
+<Choice why="Plain power iteration finds the largest. A shifted inverse finds the eigenvalue nearest the shift.">7</Choice>
+
+<Hint>
+
+It finds the eigenvalue closest to the shift.
+
+</Hint>
+
+<Hint>
+
+The distances from 2.6 are 1.6, 0.6, 1.4 and 4.4.
+
+</Hint>
+
+<Solution>
+
+2, at distance 0.6. $`(A - 2.6I)^{-1}`$ has dominant eigenvalue $`1/(2 - 2.6) = -1.67`$. That's the mode the engineer should check, without computing the others.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-rate" params={{ s: { list: [2.6, 2.3, 1.8, 2.8, 1.6], value: 2.6 } }} answer="abs(s - 2)/min(abs(s - 1), abs(s - 4))" difficulty="medium"
+	mistakes={[{ answer: 'min(abs(s - 1), abs(s - 4))/abs(s - 2)', why: 'Upside down: the factor is below 1, nearest distance over second nearest.' }]}>
+
+A matrix has eigenvalues $`1, 2, 4, 7`$. Inverse iteration with shift <M t={String.raw`\sigma = {s}`} /> converges to the eigenvector for 2. By what factor does the error shrink per step?
+
+<Hint>
+
+Distance to the closest eigenvalue over distance to the second closest.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{abs(s - 2)}/{min(abs(s - 1), abs(s - 4))} \approx {abs(s - 2)/min(abs(s - 1), abs(s - 4))}`} digits={3} />. Plain power iteration would find 7 at factor $`4/7`$, and could never find 2.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="inverse-dominant" params={{ l1: { min: 2, max: 4, value: 2 }, l2: { min: 5, max: 6, value: 5 }, l3: { list: [10, 8, 9], value: 10 } }} answer="1/l1" difficulty="easy"
+	mistakes={[{ answer: '1/l3', why: 'Inverting flips the order: the smallest $\\lambda$ gives the largest $1/\\lambda$.' }]}>
+
+$`A`$ has eigenvalues <M t={String.raw`{l1}, {l2}, {l3}`} />. What is the dominant eigenvalue of $`A^{-1}`$, the value power iteration on $`A^{-1}`$ converges to?
+
+<Hint>
+
+$`A^{-1}`$ has eigenvalues $`1/\lambda`$.
+
+</Hint>
+
+<Hint>
+
+Power iteration picks the largest in absolute value.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1/{l1}, 1/{l2}, 1/{l3}`} />: the dominant one is <M t={String.raw`1/{l1} \approx {1/l1}`} digits={4} />, from $`A`$'s smallest eigenvalue.
+
+</Solution>
+
+</Exercise>
+
+## The QR algorithm: all eigenvalues at once
+
+For every eigenvalue of a dense matrix, libraries use the *QR algorithm*, found independently by John Francis and Vera Kublanovskaya around 1961. Factor $`A = QR`$, with $`Q`$ orthogonal and $`R`$ upper triangular ([Gram–Schmidt and QR](/learn/linear-algebra/orthogonality-and-gram-schmidt)), and then do something that looks like a joke:
+
+<Callout type="definition" title="QR algorithm (basic, unshifted)">
+
+Set $`A_0 = A`$. For $`k = 0, 1, 2, \ldots`$:
+
+```math
+A_k = Q_k R_k \quad\text{(factor)}, \qquad A_{k+1} = R_k Q_k \quad\text{(multiply in reverse order)}.
+```
+
+Under mild conditions $`A_k`$ converges to an upper triangular matrix (diagonal, if $`A`$ is symmetric) with the eigenvalues of $`A`$ on its diagonal.
+
+</Callout>
+
+Reversing keeps the eigenvalues because $`R_k = Q_k^{\mathsf T}A_k`$:
+
+```math
+A_{k+1} = R_k Q_k = Q_k^{\mathsf T} A_k Q_k,
+```
+
+so each $`A_k`$ is *similar* to $`A`$. Why it heads to triangular form is less obvious: it's secretly power iteration on a whole set of orthogonalised vectors at once. The off-diagonal entries decay like $`\lvert\lambda_{i+1}/\lambda_i\rvert^k`$.
+
+<Callout type="example" title="QR iteration on our 2×2 matrix">
+
+```math
+A_0 = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix},\quad
+A_1 = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix},\quad
+A_2 = \begin{pmatrix} 3.5 & 0.5 \\ 0.5 & 1.5 \end{pmatrix},\quad
+A_3 = \begin{pmatrix} 3.6 & 0.2 \\ 0.2 & 1.4 \end{pmatrix}, \ \ldots
+```
+
+| $`k`$ | $`(A_k)_{11}`$ | $`(A_k)_{21}`$ | $`(A_k)_{22}`$ |
+| --- | --- | --- | --- |
+| 0 | 2.000000 | 1.000000 | 3.000000 |
+| 2 | 3.500000 | 0.500000 | 1.500000 |
+| 4 | 3.615385 | 0.076923 | 1.384615 |
+| 6 | 3.617978 | 0.011236 | 1.382022 |
+| 8 | 3.618033 | 0.001639 | 1.381967 |
+
+The off-diagonal entry shrinks by $`0.382`$ a step.
+
+</Callout>
+
+The basic version is too slow. LAPACK, behind NumPy and MATLAB, adds three tricks:
+
+1. **Hessenberg reduction.** First make $`A`$ zero below the first subdiagonal (tridiagonal, if symmetric). Each QR step then costs $`O(n^2)`$ instead of $`O(n^3)`$.
+2. **Shifts.** Factor $`A_k - \sigma_k I`$, with $`\sigma_k`$ from the bottom corner. That's Rayleigh quotient iteration in disguise.
+3. **Deflation.** When an off-diagonal entry is negligible, split off that eigenvalue and carry on with a smaller matrix.
+
+All eigenvalues of a $`1000 \times 1000`$ matrix then take well under a second, about $`10n^3`$ operations.
+
+<Exercise id="qr-trace" params={{ a: { min: 1, max: 5, value: 2 }, b: { min: 1, max: 3, value: 1 }, d: { min: 2, max: 6, value: 3 } }} where="a*d - b^2 != a + d" answer="a + d" difficulty="easy"
+	mistakes={[{ answer: 'a*d - b^2', why: 'That is the determinant, the product of the eigenvalues. The trace is their sum.' }]}>
+
+Without factoring anything: what is the trace of $`A_{50}`$ when the QR algorithm runs on <M t={String.raw`A = \begin{pmatrix} {a} & {b} \\ {b} & {d} \end{pmatrix}`} />?
+
+<Hint>
+
+Similar matrices share eigenvalues, and the trace is their sum.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a} + {d} = {a + d}`} />. Each $`A_k`$ is similar to $`A`$, so the trace never changes.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="qr-one-step" answer={3} difficulty="hard">
+
+Do the first QR step by hand. Factor $`A_0 = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix} = Q_0R_0`$ with Gram–Schmidt on the columns, then compute $`A_1 = R_0 Q_0`$. What is its top-left entry?
+
+<Steps>
+<Step answer={[2, 1]} type="vector">The first column of $`Q_0`$ is $`(a, b)/\sqrt{5}`$. What is $`(a, b)`$?</Step>
+<Step answer="sqrt(5)">What is the top-right entry $`r_{12} = \mathbf{q}_1 \cdot (1, 3)`$ of $`R_0`$?</Step>
+</Steps>
+
+<Hint>
+
+$`\mathbf{q}_1 = (2, 1)/\sqrt{5}`$ and $`\mathbf{q}_2 = (-1, 2)/\sqrt{5}`$.
+
+</Hint>
+
+<Hint>
+
+$`R_0 = Q_0^{\mathsf T}A_0`$, with first row $`(\sqrt{5},\ 5/\sqrt{5})`$.
+
+</Hint>
+
+<Solution>
+
+$`Q_0 = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}`$ and
+
+```math
+R_0 = Q_0^{\mathsf T}A_0 = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix} = \frac{1}{\sqrt{5}}\begin{pmatrix} 5 & 5 \\ 0 & 5 \end{pmatrix}.
+```
+
+```math
+A_1 = R_0 Q_0 = \frac{1}{5}\begin{pmatrix} 5 & 5 \\ 0 & 5 \end{pmatrix}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} 15 & 5 \\ 5 & 10 \end{pmatrix} = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}.
+```
+
+The top-left entry is **3**.
+
+</Solution>
+
+</Exercise>
+
+## PageRank, revisited
+
+Let $`M_{ij} = 1/(\text{links on page } j)`$ if page $`j`$ links to page $`i`$, else 0. Pages with no outgoing links, and clusters that trap the random surfer, break the plain version. The fix is a *damping factor* $`d = 0.85`$: follow a random link with probability $`d`$, otherwise jump to a random page. The *Google matrix* is
+
+```math
+G = d\,M + \frac{1 - d}{n}\,\mathbf{1}\mathbf{1}^{\mathsf T},
+```
+
+and PageRank is its dominant eigenvector. Damping guarantees $`\lvert\lambda_2\rvert \le 0.85`$, so about 50 iterations give 3–4 digits, however many billions of pages there are. $`G`$ is never formed:
+
+```math
+\mathbf{r}_{k+1} = d\,M\mathbf{r}_k + \frac{1 - d}{n}\mathbf{1}
+```
+
+does the same job when the ranks sum to 1 and every page has at least one outgoing link.
+
+<Callout type="example" title="A four-page web">
+
+Page 1 links to 2 and 3; page 2 to 3; page 3 to 1; page 4 to 1 and 3. With $`d = 0.85`$:
+
+<LinkGraph
+	uid="four"
+	nodes={[
+		{ id: '1', x: 60, y: 50 },
+		{ id: '2', x: 220, y: 50 },
+		{ id: '3', x: 220, y: 180 },
+		{ id: '4', x: 60, y: 180 }
+	]}
+	links={[['1', '2'], ['1', '3'], ['2', '3'], ['3', '1'], ['4', '1'], ['4', '3']]}
+	alt="Four pages as circles, with arrows for links: 1 to 2, 1 to 3, 2 to 3, 3 to 1, 4 to 1 and 4 to 3. Pages 1 and 3 link to each other. No arrow points into page 4."
+	caption="The four-page web. Nothing links to page 4; page 3 has three incoming links."
+/>
+
+| $`k`$ | $`r_1`$ | $`r_2`$ | $`r_3`$ | $`r_4`$ |
+| --- | --- | --- | --- | --- |
+| 0 | 0.2500 | 0.2500 | 0.2500 | 0.2500 |
+| 1 | 0.3563 | 0.1437 | 0.4625 | 0.0375 |
+| 2 | 0.4466 | 0.1889 | 0.3270 | 0.0375 |
+| 3 | 0.3314 | 0.2273 | 0.4038 | 0.0375 |
+| 6 | 0.3710 | 0.2002 | 0.3913 | 0.0375 |
+| 60 | 0.3797 | 0.1989 | 0.3839 | 0.0375 |
+
+Nobody links to page 4, so it gets only the random-jump share $`0.15/4`$. Page 3 has the most incoming links; page 1 is close behind because it gets all of page 3's vote.
+
+</Callout>
+
+<Exercise id="pagerank-three" answer={0.2} difficulty="medium">
+
+A tiny web without damping: A links to B and C, B links to C, C links to A. The ranks satisfy $`\mathbf{r} = M\mathbf{r}`$ with $`r_A + r_B + r_C = 1`$. What is $`r_B`$?
+
+<LinkGraph
+	uid="three"
+	nodes={[
+		{ id: 'A', x: 60, y: 60 },
+		{ id: 'B', x: 230, y: 60 },
+		{ id: 'C', x: 145, y: 190 }
+	]}
+	links={[['A', 'B'], ['A', 'C'], ['B', 'C'], ['C', 'A']]}
+	alt="Three pages as circles with arrows: A to B, A to C, B to C, and C back to A."
+	caption="A links to B and C, B links to C, C links back to A."
+	width={300}
+/>
+
+<Hint>
+
+$`r_A = r_C`$, $`r_B = r_A/2`$, $`r_C = r_A/2 + r_B`$.
+
+</Hint>
+
+<Solution>
+
+$`r_A + r_A/2 + r_A = 1`$ gives $`r_A = 0.4`$, so $`r_B = 0.2`$ and $`r_C = 0.4`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="eig-code" difficulty="hard">
+
+Implement power iteration and shifted inverse iteration (factor once with `scipy.linalg.lu_factor`). Test them on
+
+```math
+A = \begin{pmatrix} 4 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 2 \end{pmatrix}.
+```
+
+Find all three eigenvalues with suitable shifts, count iterations for 10 digits, and compare with `numpy.linalg.eigvalsh(A)`. Then run the unshifted QR algorithm with `numpy.linalg.qr` and watch the off-diagonals decay.
+
+<Hint>
+
+By Gershgorin's theorem the eigenvalues lie in $`[3, 5]`$, $`[1, 5]`$ and $`[1, 3]`$; try shifts 4.5, 3 and 1.5.
+
+</Hint>
+
+<Solution>
+
+The eigenvalues are $`3 + \sqrt{3} \approx 4.732051`$, $`3`$ and $`3 - \sqrt{3} \approx 1.267949`$. Power iteration has ratio $`0.63`$: about 50 iterations for the vector, 25 for the Rayleigh quotient. Shifts 4.5 and 1.5 both give ratio about $`0.15`$, around 12 iterations. A shift of exactly 3 makes $`A - 3I`$ singular; it often still works, but 3.1 is safer. In QR, $`(A_k)_{21}`$ decays like $`0.63^k`$ and $`(A_k)_{32}`$ like $`0.42^k`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Why bridges have a resonant frequency">
+
+A structure's natural frequencies are square roots of eigenvalues of $`K\mathbf{v} = \omega^2 M\mathbf{v}`$, with stiffness $`K`$ and mass $`M`$. Engineers only need the lowest few, so they use shift-and-invert Lanczos methods (`scipy.sparse.linalg.eigsh`), grown-up versions of inverse iteration.
+
+</Callout>
+
+## What to remember
+
+Skip the characteristic polynomial; eigenvalue algorithms iterate. Power iteration finds the dominant eigenvector at rate $`\lvert\lambda_2/\lambda_1\rvert`$, one matrix–vector product per step, perfect for huge sparse problems. The Rayleigh quotient estimates the eigenvalue with doubled accuracy for symmetric matrices. Shifted inverse iteration finds the eigenvalue nearest $`\sigma`$, and with Rayleigh shifts converges cubically. QR, with Hessenberg form, shifts and deflation, finds them all.
+
+Last lesson: let randomness do the work, with [Monte Carlo methods](/learn/numerical-methods/monte-carlo-methods).

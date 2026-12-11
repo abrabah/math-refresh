@@ -1,0 +1,529 @@
+---
+title: Graph Transformations
+description: Four moves that turn one known graph into thousands, and why the inside ones run backwards.
+keywords: [transformation, shift, translation, stretch, compression, reflection, even function, odd function, symmetry, vertex form]
+minutes: 35
+section: Functions & trigonometry
+prerequisites: [foundations/functions, foundations/composition-and-inverse-functions]
+warmup: ['foundations/functions#evaluate-quadratic', 'foundations/functions#evaluate-expression', 'foundations/composition-and-inverse-functions#compose-f-of-g']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import GraphTransformationDemo from '#lib/demos/foundations/GraphTransformationDemo.svelte';
+</script>
+
+Three formulas:
+
+```math
+y = x^2, \qquad y = 2(x - 3)^2 + 1, \qquad y = -\tfrac{1}{2}(x + 4)^2 - 2.
+```
+
+They're all the same parabola. One has been moved and stretched, one moved and turned upside down. Learn a handful of basic shapes and four moves, and you can sketch thousands of functions without plotting a single point.
+
+Throughout, $`f`$ is a function whose graph you already know (refresher: [Functions](/learn/foundations/functions)).
+
+## Shifting up and down
+
+$`y = f(x) + d`$ adds $`d`$ to every output, so every point $`(x, y)`$ moves to $`(x, y + d)`$. Positive $`d`$ moves the graph up, negative moves it down. No surprises: $`x^2 + 3`$ is the same bowl with its bottom at $`(0, 3)`$.
+
+## Shifting sideways
+
+Now subtract inside: $`y = (x - 3)^2`$. The square is zero when $`x = 3`$, so the bottom of the bowl has moved right by 3, despite the minus sign.
+
+The reason: $`f(x - 3)`$ gives at $`x`$ what $`f`$ gave at $`x - 3`$. It reaches everything 3 units later. Whatever happened at 0 now happens at 3.
+
+<Callout type="key" title="Inside changes act on x, and they act backwards">
+
+- $`y = f(x - c)`$ shifts the graph right by $`c`$ (if $`c > 0`$).
+- $`y = f(x + c)`$ shifts the graph left by $`c`$.
+
+A point $`(x, y)`$ on the graph of $`f`$ moves to $`(x + c, y)`$. To find where something went, ask which $`x`$ makes the inside what it used to be.
+
+</Callout>
+
+The bottom point always sits at $`(c, d)`$. Try it.
+
+<FunctionPlot
+	fns={[{ fn: 'x^2', label: 'y = x²', dash: true, color: '#8a94a6' }, { fn: '(x - c)^2 + d', label: 'y = (x − c)² + d' }]}
+	params={{ c: { min: -4, max: 4, value: 2, step: 0.5 }, d: { min: -4, max: 4, value: 1, step: 0.5 } }}
+	points={[{ x: 'c', y: 'd', label: '(c, d)' }]}
+	bbox={[-6, 8, 6, -5]}
+	caption="c slides the graph sideways, d slides it up and down."
+/>
+
+<Callout type="example" title="A time delay">
+
+A sensor at the start of a conveyor reads each part's temperature $`T(t)`$. A second sensor sits 8 seconds further along and sees the same pattern later:
+
+```math
+T_2(t) = T(t - 8).
+```
+
+At $`t = 20`$ it reads $`T(12)`$. A delay is a shift to the right, and it always comes with a minus sign inside.
+
+</Callout>
+
+<Exercise id="shift-formula" params={{ h: { min: 1, max: 6, value: 2 }, k: { min: 1, max: 6, value: 3 } }} answer="(x-h)^2+k" difficulty="easy"
+	mistakes={[{ answer: '(x+h)^2+k', why: 'That moves the graph left: a plus sign inside shifts the other way.' }]}>
+
+The graph of $`y = x^2`$ is moved <P e="h" /> units right and <P e="k" /> units up. Write the formula of the new graph.
+
+<Hint>
+
+Up is outside, right is inside.
+
+</Hint>
+
+<Solution>
+
+<M t={'y = (x - {h})^2 + {k}.'} display />
+
+Its lowest point is <M t={'({h}, {k})'} />, as it should be.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sqrt-left" difficulty="easy">
+
+Compared with the graph of $`y = \sqrt{x}`$, the graph of $`y = \sqrt{x + 4}`$ is
+
+<Choice why="Inside changes run backwards: a plus inside moves the graph left, not right.">shifted 4 units to the right</Choice>
+<Choice correct why="The inside is 0 at x = −4, so the starting point moved 4 to the left.">shifted 4 units to the left</Choice>
+<Choice why="Adding 4 outside the root would move it up; this 4 is inside.">shifted 4 units up</Choice>
+<Choice why="A vertical stretch multiplies the output; nothing multiplies the square root here.">stretched vertically by a factor 4</Choice>
+
+<Hint>
+
+Where is the inside equal to 0?
+
+</Hint>
+
+<Solution>
+
+$`\sqrt{x}`$ starts at $`x = 0`$; $`\sqrt{x + 4}`$ starts at $`x = -4`$. Four to the left.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="point-shift" params={{ px: { min: -3, max: 6, value: 2 }, py: { min: 1, max: 8, value: 5 }, h: { min: 1, max: 4, value: 1 }, k: { min: 1, max: 6, value: 4 } }} answer={['px + h', 'py - k']} type="vector" difficulty="easy"
+	mistakes={[{ answer: ['px - h', 'py - k'], why: 'You moved the point left. $f(x - {h})$ shifts the graph to the right.' }]}>
+
+The point <M t={'({px}, {py})'} /> lies on the graph of $`y = f(x)`$. Which point must lie on the graph of <M t={'y = f(x - {h}) - {k}'} />? Enter it as `(x, y)`.
+
+<Hint>
+
+Inside: <P e="h" /> to the right. Outside: <P e="k" /> down.
+
+</Hint>
+
+<Solution>
+
+At <M t={'x = {px + h}'} />: <M t={'f({px}) - {k} = {py - k}'} />. So <M t={'({px + h}, {py - k})'} />.
+
+</Solution>
+
+</Exercise>
+
+## Stretching and flipping vertically
+
+$`y = a\,f(x)`$ multiplies every height by $`a`$. Points on the $`x`$-axis stay put.
+
+- $`a > 1`$ stretches: taller, steeper.
+- $`0 < a < 1`$ compresses: flatter.
+- $`a = -1`$ reflects in the $`x`$-axis.
+- Any negative $`a`$: flip, then stretch by $`\lvert a \rvert`$.
+
+So $`2x^2`$ is a narrow bowl, $`\tfrac12 x^2`$ a wide one, and $`-x^2`$ an arch.
+
+## Squeezing and flipping horizontally
+
+$`y = f(bx)`$, and again the inside runs backwards. With $`b = 2`$, $`f(2x)`$ reaches at $`x = 1`$ what $`f`$ reached at 2. Everything happens twice as early, so the graph is squeezed towards the $`y`$-axis. A point $`(x, y)`$ moves to $`(x/b, y)`$.
+
+- $`b > 1`$ compresses by $`b`$.
+- $`0 < b < 1`$ stretches by $`1/b`$ ($`b = \tfrac13`$ makes it 3 times wider).
+- $`b = -1`$ reflects in the $`y`$-axis.
+
+Sine shows it best. $`\sin x`$ repeats every $`2\pi`$; set $`b = 2`$ and it repeats every $`\pi`$.
+
+<FunctionPlot
+	fns={[{ fn: 'sin(x)', label: 'y = sin x', dash: true, color: '#8a94a6' }, { fn: 'a*sin(b*x)', label: 'y = a·sin(bx)' }]}
+	params={{ a: { min: -3, max: 3, value: 2, step: 0.25 }, b: { min: -3, max: 3, value: 2, step: 0.25 } }}
+	bbox={[-7, 4, 7, -4]}
+	caption="a sets the height (negative flips the wave); b squeezes it (negative mirrors it left–right)."
+/>
+
+<Callout type="warning" title="Common mistake">
+
+$`f(2x)`$ is half as wide, not twice. Inside changes do the opposite of what instinct says: minus inside moves right, times $`b`$ inside squeezes.
+
+</Callout>
+
+<Exercise id="reflect-stretch" params={{ a: { min: 2, max: 5, value: 2 } }} answer="-a*sqrt(x)" difficulty="easy">
+
+The graph of $`y = \sqrt{x}`$ is stretched vertically by a factor <P e="a" /> and then reflected in the $`x`$-axis. Write the formula of the result.
+
+<Hint>
+
+Both changes multiply the output.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a}\sqrt{x}`} />, then negate: <M t={String.raw`y = -{a}\sqrt{x}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="period-compress" params={{ b: { min: 3, max: 8, value: 3 } }} answer="2*pi/b" difficulty="medium"
+	mistakes={[{ answer: '2*pi*b', why: 'A factor inside squeezes the graph, so the period gets shorter, not longer.' }]}>
+
+The graph of $`y = \sin x`$ repeats every $`2\pi`$ units (its *period* is $`2\pi`$). What is the period of <M t={String.raw`y = \sin({b}x)`} />? You may type `pi`.
+
+<Hint>
+
+Every horizontal length is divided by <P e="b" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{2\pi}{{b}} \approx {2*pi/b}`} digits={2} />. As $`x`$ runs from 0 to <M t={String.raw`\frac{2\pi}{{b}}`} />, <M t={'{b}x'} /> runs through one full cycle.
+
+</Solution>
+
+</Exercise>
+
+## All four at once
+
+```math
+y = a\,f\big(b(x - c)\big) + d.
+```
+
+<Callout type="key" title="The transformation rule">
+
+The graph of $`y = a\,f\big(b(x - c)\big) + d`$ is the graph of $`y = f(x)`$ after these changes:
+
+| parameter | where | effect on the graph | effect on a point |
+| --- | --- | --- | --- |
+| $`b`$ | inside | horizontal squeeze by $`b`$ (mirror left–right if $`b < 0`$) | $`x \to x/b`$ |
+| $`c`$ | inside | shift right by $`c`$ | $`x \to x + c`$ |
+| $`a`$ | outside | vertical stretch by $`a`$ (flip if $`a < 0`$) | $`y \to a y`$ |
+| $`d`$ | outside | shift up by $`d`$ | $`y \to y + d`$ |
+
+In one line: a point $`(x, y)`$ on the graph of $`f`$ goes to
+
+```math
+\left(\frac{x}{b} + c,\ \ a y + d\right).
+```
+
+</Callout>
+
+Order matters. Outside, it's the natural order: multiply by $`a`$, then add $`d`$. Inside, undo in reverse: squeeze by $`b`$, then shift by $`c`$. The point rule handles this for you.
+
+Pick a base function and move the sliders. The red arrows track three key points with exactly that rule.
+
+<GraphTransformationDemo />
+
+<Callout type="example" title="Sketching y = −2(x + 1)² + 3">
+
+With $`f(x) = x^2`$: $`a = -2`$ (flip, stretch by 2), $`b = 1`$, $`c = -1`$ (left 1), $`d = 3`$ (up 3). Track the key points of $`x^2`$ with $`(x, y) \mapsto (x - 1,\ -2y + 3)`$:
+
+```math
+(-1, 1) \mapsto (-2, 1), \qquad (0, 0) \mapsto (-1, 3), \qquad (1, 1) \mapsto (0, 1).
+```
+
+An arch, peak at $`(-1, 3)`$.
+
+</Callout>
+
+<FadedExample title="Sketching y = 3(x − 2)² − 1">
+<Line>With $`f(x) = x^2`$: $`a = 3`$, $`b = 1`$, $`c = 2`$, $`d = -1`$, so $`(x, y) \mapsto (x + 2,\ 3y - 1)`$.</Line>
+<Line answer="(2, -1)" type="vector" prompt="(0, 0) goes to">$`(0, 0) \mapsto (2, -1)`$, the lowest point.</Line>
+<Line answer="(3, 2)" type="vector" prompt="(1, 1) goes to">$`(1, 1) \mapsto (3, 2)`$, and by symmetry $`(-1, 1) \mapsto (1, 2)`$.</Line>
+<Line>A narrow bowl with its bottom at $`(2, -1)`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Watch out for a factor inside">
+
+$`y = \sqrt{2x - 6}`$ is not "shift right 6". Factor first:
+
+```math
+\sqrt{2x - 6} = \sqrt{2(x - 3)}.
+```
+
+Squeeze by 2, then shift right 3. The graph starts where $`2x - 6 = 0`$, at $`x = 3`$.
+
+</Callout>
+
+<Exercise id="point-general" params={{ a: { list: [-2, -3, 2, 3], value: -2 }, b: { list: [3, 2, 4], value: 3 }, q: { min: 1, max: 4, value: 2 }, py: { min: 1, max: 6, value: 4 }, d: { min: -3, max: 4, value: 1 } }} where="d != 0" answer={['q', 'a*py + d']} type="vector" difficulty="medium"
+	mistakes={[{ answer: ['b*q*b', 'a*py + d'], why: 'You multiplied $x$ by ${b}$. A factor inside squeezes the graph, so divide instead.' }]}>
+
+The point <M t={'({b*q}, {py})'} /> lies on the graph of $`y = f(x)`$. Which point must lie on the graph of <M t={'y = {a}f({b}x) + {d}'} />? Enter it as `(x, y)`.
+
+<Hint>
+
+<M t={'a = {a}'} />, <M t={'b = {b}'} />, $`c = 0`$, <M t={'d = {d}'} />: use $`(x/b + c,\ a y + d)`$.
+
+</Hint>
+
+<Hint>
+
+At your $`x`$, the inside <M t={'{b}x'} /> should be <P e="b*q" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({b*q}, {py}) \mapsto \left(\tfrac{{b*q}}{{b}},\ {a} \cdot {py} + {d}\right) = ({q}, {a*py + d}).`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="factor-trap" params={{ b: { min: 2, max: 5, value: 2 }, c: { min: 2, max: 6, value: 3 } }} answer="c" difficulty="medium"
+	mistakes={[{ answer: 'b*c', why: 'Factor the inside first: the shift is what replaces $x$, not the number subtracted from ${b}x$.' }]}>
+
+The graph of <M t={'y = f({b}x - {b*c})'} /> is obtained from the graph of <M t={'y = f({b}x)'} /> by a horizontal shift. How many units to the right?
+
+<Hint>
+
+<M t={String.raw`{b}x - {b*c} = {b}(\ldots)`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f({b}x - {b*c}) = f\big({b}(x - {c})\big)`} />: $`x`$ became <M t={'x - {c}'} />, so <P e="c" /> units, not <P e="b*c" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="build-formula" params={{ b: { min: 2, max: 4, value: 2 }, h: { min: 1, max: 5, value: 1 }, k: { min: 1, max: 6, value: 4 } }} answer="abs(b*(x-h))+k" difficulty="medium"
+	mistakes={[{ answer: 'abs(b*x-h)+k', why: 'Shifting replaces $x$ by $x - {h}$ everywhere, so the factor ${b}$ multiplies the whole bracket.' }]}>
+
+Start with $`y = \lvert x \rvert`$. Squeeze it horizontally by a factor <P e="b" /> (toward the $`y`$-axis), then shift it <P e="h" /> units right, then <P e="k" /> units up. Write the formula. (Type `abs(...)` for absolute value.)
+
+<Hint>
+
+Squeeze gives <M t={String.raw`\lvert {b}x \rvert`} />; shifting that right replaces $`x`$ by <M t={'x - {h}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`y = \lvert {b}(x - {h}) \rvert + {k} = {b}\lvert x - {h} \rvert + {k}.`} display />
+
+Corner at <M t={'({h}, {k})'} />. For $`\lvert x \rvert`$, squeezing by <P e="b" /> and stretching by <P e="b" /> look the same.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="surge-fare" params={{ km: { min: 3, max: 15, value: 5 }, fare: { min: 8, max: 30, value: 12 }, m: { list: [1.5, 1.2, 2], value: 1.5 }, s: { min: 1, max: 4, value: 2 } }} answer={['km', 'm*fare + s']} type="vector" difficulty="easy"
+	mistakes={[{ answer: ['km', 'm*(fare + s)'], why: 'Multiply first, then add: the fare is ${m}\,p(x) + {s}$, not ${m}(p(x) + {s})$.' }]}>
+
+A ride-hailing app's fare for a trip of $`x`$ km is $`p(x)`$ euros, and <M t={'p({km}) = {fare}'} />. During surge pricing the fare becomes <M t={String.raw`{m}\,p(x) + {s}`} />. Which point on the surge graph corresponds to the <P e="km" /> km trip? Enter it as `(x, y)`.
+
+<Hint>
+
+Both changes are outside: they act on the fare, not the distance.
+
+</Hint>
+
+<Solution>
+
+$`x`$ stays <P e="km" />; the fare becomes <M t={String.raw`{m} \cdot {fare} + {s} = {m*fare + s}`} />. So <M t={'({km}, {m*fare + s})'} />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Double-speed playback">
+
+Volume is a vertical stretch and an echo is a horizontal shift. Playing a recording at double speed is $`s(2t)`$, a horizontal squeeze: every wave is half as long, so the pitch goes up an octave.
+
+</Callout>
+
+<Exercise id="temperature-range" params={{ lo: { min: 2, max: 15, value: 10 }, hi: { min: 18, max: 35, value: 25 } }} answer="1.8*(hi - lo)" unit="°F" difficulty="medium"
+	mistakes={[{ answer: '1.8*(hi - lo) + 32', why: 'The +32 moves the maximum and the minimum by the same amount, so it cancels in a difference.' }]}>
+
+A city's temperature varies between <P e="lo" /> °C and <P e="hi" /> °C during a day. The graph is converted to Fahrenheit with $`F = 1.8\,C + 32`$. What is the difference between the maximum and minimum temperature in °F?
+
+<Hint>
+
+Which part of the conversion changes a difference of heights?
+
+</Hint>
+
+<Solution>
+
+The shift moves both ends equally. Only the stretch counts:
+
+<M t={String.raw`1.8 \times ({hi} - {lo}) = 1.8 \times {hi - lo} = {1.8*(hi - lo)} \text{ °F}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="vertex-fit" params={{ h: { min: 1, max: 5, value: 3 }, k: { min: -5, max: 3, value: -2 }, u: { min: 1, max: 2, value: 1 }, s: { min: 1, max: 3, value: 2 } }} answer="s*(x-h)^2+k" difficulty="hard">
+
+A parabola is a transformed copy of $`y = x^2`$ (no horizontal squeeze). Its lowest point is <M t={'({h}, {k})'} /> and it passes through <M t={'({h + u}, {k + s*u^2})'} />. Find its formula.
+
+<Steps>
+<Step answer="(x-h)^2+k" vars={['x']} mistakes={[{ answer: '(x+h)^2+k', why: 'The bottom is at $x = {h}$, so the bracket must be 0 there.' }]}>Before stretching, the copy of $`y = x^2`$ with the same lowest point is?</Step>
+<Step answer="s">With $`y = a(x - h)^2 + k`$, put in the second point. What is $`a`$?</Step>
+</Steps>
+
+<Hint>
+
+The vertex gives <M t={'y = a(x - {h})^2 + {k}'} />; use the other point to find $`a`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'{k + s*u^2} = a({h + u} - {h})^2 + {k}'} />, so <M t={'a = {s}'} />:
+
+<M t={'y = {s}(x - {h})^2 + {k}.'} display />
+
+This vertex form is what completing the square produces (see [Quadratic Equations](/learn/foundations/quadratic-equations)).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="slow-motion-jump" params={{ v: { list: [4, 3, 3.5, 4.5], value: 4 }, r: { list: [2, 3, 4], value: 2 } }} answer="r*v/5" unit="s" difficulty="medium"
+	mistakes={[{ answer: 'v/(5*r)', why: 'Slowing the replay down stretches the graph sideways, so the jump takes longer, not shorter.' }]}>
+
+A footballer's header jump has height <M t={'h(t) = {v}t - 5t^2'} /> metres after $`t`$ seconds, so it lasts <P e="v/5" /> s. A replay slowed down by a factor <P e="r" /> shows height <M t={'H(t) = h(t/{r})'} /> at replay time $`t`$. How long does the jump last in the replay?
+
+<Hint>
+
+<M t={'h(bx)'} /> with <M t={String.raw`b = \tfrac{1}{{r}}`} /> stretches the graph horizontally by <P e="r" />.
+
+</Hint>
+
+<Solution>
+
+$`H(t) = 0`$ when <M t={'t/{r} = {v/5}'} />, so <M t={'t = {r*v/5}'} /> s. Same peak height of <P e="v^2/20" digits={2} /> m, reached <P e="r" /> times as slowly.
+
+</Solution>
+
+</Exercise>
+
+## Even and odd functions
+
+Fold $`y = x^2`$ along the $`y`$-axis and the halves match: replacing $`x`$ by $`-x`$ changes nothing. $`y = x^3`$ doesn't fold, but it survives a half turn about the origin.
+
+<Callout type="definition" title="Even and odd functions">
+
+A function $`f`$ is *even* if
+
+```math
+f(-x) = f(x) \quad \text{for every } x \text{ in its domain.}
+```
+
+Its graph is symmetric about the $`y`$-axis.
+
+A function $`f`$ is *odd* if
+
+```math
+f(-x) = -f(x) \quad \text{for every } x \text{ in its domain.}
+```
+
+Its graph is symmetric under a half turn about the origin. If an odd function is defined at 0, then $`f(0) = -f(0)`$, so $`f(0) = 0`$.
+
+</Callout>
+
+The names come from powers: $`(-x)^n = x^n`$ for even $`n`$ and $`-x^n`$ for odd $`n`$. Also $`\lvert x \rvert`$ and $`\cos x`$ are even, $`\sin x`$ and $`1/x`$ odd.
+
+<FunctionPlot
+	fns={[{ fn: 'x^4 - 3*x^2 + 1', label: 'even: x⁴ − 3x² + 1' }, { fn: 'x^3 - 2*x', label: 'odd: x³ − 2x' }]}
+	bbox={[-3, 4, 3, -4]}
+	caption="The even function mirrors across the y-axis; the odd one survives a half turn."
+/>
+
+<Callout type="example" title="Testing algebraically">
+
+Compute $`f(-x)`$ and compare.
+
+1. $`f(x) = x^4 - 3x^2 + 1`$: $`f(-x) = x^4 - 3x^2 + 1 = f(x)`$. Even.
+2. $`g(x) = x^3 - 2x`$: $`g(-x) = -x^3 + 2x = -g(x)`$. Odd.
+3. $`h(x) = x^2 + x`$: $`h(-x) = x^2 - x`$, neither. ($`h(1) = 2`$, $`h(-1) = 0`$.)
+
+Most functions are neither. Only $`f(x) = 0`$ is both.
+
+</Callout>
+
+<Callout type="tip">
+
+Symmetry halves the work. Know an even function on $`x \ge 0`$ and you know it everywhere. In calculus, an odd function integrated over $`[-3, 3]`$ gives zero, because the two halves cancel.
+
+</Callout>
+
+<Exercise id="x-abs-x" difficulty="medium">
+
+Is $`f(x) = x\,\lvert x \rvert`$ even, odd, or neither?
+
+<Choice why="An even function would give the same value at −x; here the sign flips, because |−x| = |x| but −x is negative.">even</Choice>
+<Choice correct>odd</Choice>
+<Choice why="Work out f(−x) before deciding: it comes out as exactly −f(x).">neither</Choice>
+<Choice why="Only the zero function is both even and odd.">both</Choice>
+
+<Hint>
+
+$`\lvert -x \rvert = \lvert x \rvert`$.
+
+</Hint>
+
+<Solution>
+
+```math
+f(-x) = (-x)\,\lvert -x \rvert = -x\,\lvert x \rvert = -f(x).
+```
+
+Odd: $`x^2`$ on the right, $`-x^2`$ on the left.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="odd-times-odd" difficulty="hard">
+
+Show that if $`f`$ and $`g`$ are both odd, then their product $`p(x) = f(x)\,g(x)`$ is even. Then decide, with a one-line argument, what the product of an even and an odd function is.
+
+<Hint>
+
+Write $`p(-x) = f(-x)\,g(-x)`$ and use the definition on each factor.
+
+</Hint>
+
+<Solution>
+
+```math
+p(-x) = f(-x)\,g(-x) = \big(-f(x)\big)\big(-g(x)\big) = f(x)\,g(x) = p(x),
+```
+
+so $`p`$ is even (like $`x \cdot x^3 = x^4`$).
+
+Even times odd: $`f(x)\,\big(-g(x)\big) = -f(x)\,g(x)`$, so odd (like $`x^2 \cdot x = x^3`$). Odd behaves like $`-1`$, even like $`+1`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Outside changes do what they look like. Inside changes do the opposite: $`f(x - c)`$ moves right, $`f(bx)`$ squeezes.
+
+For $`a\,f(b(x - c)) + d`$, a point goes to $`(x/b + c,\ a y + d)`$. Factor the inside before reading off the shift.
+
+Even: $`f(-x) = f(x)`$, mirror in the $`y`$-axis. Odd: $`f(-x) = -f(x)`$, half turn about the origin.
+
+Next, the simplest graphs of all: [Linear Functions](/learn/foundations/linear-functions).

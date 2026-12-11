@@ -1,0 +1,562 @@
+---
+title: Iterative Methods for Linear Systems
+description: Solving a million equations by averaging neighbours over and over, and knowing when that works.
+keywords: [Jacobi method, Gauss-Seidel, SOR, successive over-relaxation, sparse matrix, diagonal dominance, spectral radius, iteration matrix, stopping criterion, Laplace equation]
+minutes: 40
+section: Linear algebra & ODEs
+prerequisites: [numerical-methods/solving-linear-systems-numerically, linear-algebra/eigenvalues-and-eigenvectors]
+warmup: ['numerical-methods/solving-linear-systems-numerically#matrix-norm', 'linear-algebra/eigenvalues-and-eigenvectors#ev-char']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import JacobiVsGaussSeidel from '#lib/demos/numerical-methods/JacobiVsGaussSeidel.svelte';
+	import HeatedPlateGrid from '#lib/demos/numerical-methods/HeatedPlateGrid.svelte';
+	import JacobiGaussSeidelFlow from '#lib/demos/numerical-methods/JacobiGaussSeidelFlow.svelte';
+</script>
+
+A square metal plate has its top edge at 100 °C and the other three at 0 °C. What's the temperature inside once it settles?
+
+Lay a grid over it. At steady state, each interior point is the average of its four neighbours:
+
+```math
+u_{i,j} = \tfrac14\bigl(u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1}\bigr).
+```
+
+<HeatedPlateGrid />
+
+A $`1000 \times 1000`$ grid means a million unknowns. The matrix has $`10^{12}`$ entries, 8 terabytes, and [LU](/learn/numerical-methods/solving-linear-systems-numerically) would need $`\tfrac23 \times 10^{18}`$ flops. But each row has at most five nonzeros. The matrix is *sparse*.
+
+So try something naive. Guess any temperatures, then sweep the grid replacing each value with the average of its neighbours. Repeat. Each sweep is cheap and needs no extra memory. Does it get there? That's the Jacobi method, and the question of when it works is this lesson.
+
+## The Jacobi method
+
+A small system first:
+
+```math
+\begin{aligned}
+4x - y + z &= 7\\
+4x - 8y + z &= -21\\
+-2x + y + 5z &= 15
+\end{aligned}
+\qquad\text{(solution } x = 2,\ y = 4,\ z = 3\text{)}.
+```
+
+Solve equation $`i`$ for unknown $`i`$:
+
+```math
+x = \frac{7 + y - z}{4}, \qquad y = \frac{21 + 4x + z}{8}, \qquad z = \frac{15 + 2x - y}{5}.
+```
+
+Feed the current guess into the right-hand sides to get the next one. From $`(0, 0, 0)`$:
+
+```math
+x^{(1)} = \tfrac{7}{4} = 1.75, \quad y^{(1)} = \tfrac{21}{8} = 2.625, \quad z^{(1)} = \tfrac{15}{5} = 3.
+```
+
+| $`k`$ | $`x`$ | $`y`$ | $`z`$ | max error |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 4 |
+| 1 | 1.7500 | 2.6250 | 3.0000 | 1.38 |
+| 2 | 1.6563 | 3.8750 | 3.1750 | 0.344 |
+| 3 | 1.9250 | 3.8500 | 2.8875 | 0.150 |
+| 4 | 1.9906 | 3.9484 | 3.0000 | 0.0516 |
+| 5 | 1.9871 | 3.9953 | 3.0066 | 0.0129 |
+| 10 | 2.0000 | 3.9999 | 3.0000 | $`7.3 \times 10^{-5}`$ |
+
+<FadedExample title="Two Jacobi steps for 4x + y = 9, x + 3y = 5">
+<Line>Solve each equation for its own unknown: $`x = (9 - y)/4`$, $`y = (5 - x)/3`$.</Line>
+<Line>From $`(0, 0)`$: $`x^{(1)} = 9/4 = 2.25`$, $`y^{(1)} = 5/3 \approx 1.667`$.</Line>
+<Line answer="(9 - 5/3)/4" prompt="x(2) =">$`x^{(2)} = (9 - 1.667)/4 \approx 1.833`$.</Line>
+<Line answer="(5 - 2.25)/3" prompt="y(2) =">$`y^{(2)} = (5 - 2.25)/3 \approx 0.917`$, closing in on $`(2, 1)`$.</Line>
+</FadedExample>
+
+In matrix terms, split $`A = D + L + U`$ into diagonal, strictly lower and strictly upper parts.
+
+<Callout type="definition" title="Jacobi iteration">
+
+```math
+\mathbf{x}^{(k+1)} = D^{-1}\bigl(\mathbf{b} - (L + U)\,\mathbf{x}^{(k)}\bigr),
+\qquad\text{i.e.}\qquad
+x_i^{(k+1)} = \frac{1}{a_{ii}}\Bigl(b_i - \sum_{j \ne i} a_{ij}\, x_j^{(k)}\Bigr).
+```
+
+Every component of the new iterate uses only the **old** iterate.
+
+</Callout>
+
+```python
+def jacobi(A, b, x, sweeps):
+    n = len(b)
+    for _ in range(sweeps):
+        x = [(b[i] - sum(A[i][j] * x[j] for j in range(n) if j != i)) / A[i][i]
+             for i in range(n)]
+    return x
+```
+
+For a sparse matrix the sum only visits the nonzeros, so a sweep costs $`O(\text{nonzeros})`$.
+
+<Exercise id="jacobi-step" type="vector" params={{ a: { min: 4, max: 6, value: 5 }, d: { min: 3, max: 5, value: 4 }, b1: { min: 5, max: 12, value: 7 }, b2: { min: 4, max: 10, value: 6 } }} answer={['b1/a', 'b2/d']} difficulty="easy"
+	mistakes={[{ answer: ['b1/a', '(b2 - b1/a)/d'], why: 'That is Gauss–Seidel. Jacobi computes both updates from the old values.' }]}>
+
+Do one Jacobi step for <M t={String.raw`{a}x + y = {b1}`} />, <M t={String.raw`x + {d}y = {b2}`} /> from $`(0, 0)`$. Enter $`x^{(1)}, y^{(1)}`$.
+
+<Hint>
+
+Both updates use the old values: <M t={String.raw`x^{(1)} = ({b1} - y^{(0)})/{a}`} />, <M t={String.raw`y^{(1)} = ({b2} - x^{(0)})/{d}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x^{(1)} = {b1}/{a} \approx {b1/a}`} digits={4} /> and <M t={String.raw`y^{(1)} = {b2}/{d} \approx {b2/d}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+## Gauss–Seidel: use the newest values
+
+When Jacobi computes $`y^{(k+1)}`$, it already has a better $`x`$ and ignores it. *Gauss–Seidel* uses each new value straight away:
+
+```math
+x^{(1)} = \tfrac{7 + 0 - 0}{4} = 1.75, \quad
+y^{(1)} = \tfrac{21 + 4(1.75) + 0}{8} = 3.5, \quad
+z^{(1)} = \tfrac{15 + 2(1.75) - 3.5}{5} = 3.
+```
+
+| $`k`$ | $`x`$ | $`y`$ | $`z`$ | max error |
+| --- | --- | --- | --- | --- |
+| 1 | 1.7500 | 3.5000 | 3.0000 | 0.5 |
+| 2 | 1.8750 | 3.9375 | 2.9625 | 0.125 |
+| 3 | 1.9937 | 3.9922 | 2.9991 | 0.0078 |
+| 4 | 1.9983 | 3.9990 | 2.9995 | 0.0017 |
+| 5 | 1.9999 | 3.9999 | 3.0000 | $`1.2 \times 10^{-4}`$ |
+| 10 | 2.0000 | 4.0000 | 3.0000 | $`5.4 \times 10^{-9}`$ |
+
+Ten sweeps in, it's four orders of magnitude ahead of Jacobi.
+
+<Callout type="definition" title="Gauss–Seidel iteration">
+
+```math
+x_i^{(k+1)} = \frac{1}{a_{ii}}\Bigl(b_i - \sum_{j < i} a_{ij}\, x_j^{(k+1)} - \sum_{j > i} a_{ij}\, x_j^{(k)}\Bigr),
+```
+
+or in matrix form $`(D + L)\,\mathbf{x}^{(k+1)} = \mathbf{b} - U\mathbf{x}^{(k)}`$.
+
+</Callout>
+
+In code you just overwrite `x` in place:
+
+```python
+def gauss_seidel(A, b, x, sweeps):
+    n = len(b)
+    x = list(x)
+    for _ in range(sweeps):
+        for i in range(n):
+            s = sum(A[i][j] * x[j] for j in range(n) if j != i)   # new x[j] for j < i
+            x[i] = (b[i] - s) / A[i][i]
+    return x
+```
+
+The catch: each Gauss–Seidel update waits for the ones before it, while Jacobi's updates are independent and parallelise perfectly.
+
+<JacobiGaussSeidelFlow />
+
+<Exercise id="gs-step" type="vector" params={{ a: { min: 4, max: 6, value: 5 }, d: { min: 3, max: 5, value: 4 }, b1: { min: 5, max: 12, value: 7 }, b2: { min: 4, max: 10, value: 6 } }} answer={['b1/a', '(b2 - b1/a)/d']} difficulty="easy"
+	mistakes={[{ answer: ['b1/a', 'b2/d'], why: 'That is Jacobi. Gauss–Seidel uses the new $x^{(1)}$ when computing $y^{(1)}$.' }]}>
+
+Do one Gauss–Seidel step for <M t={String.raw`{a}x + y = {b1}`} />, <M t={String.raw`x + {d}y = {b2}`} /> from $`(0, 0)`$.
+
+<Hint>
+
+Use the new $`x^{(1)}`$ when computing $`y^{(1)}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x^{(1)} = {b1}/{a} \approx {b1/a}`} digits={4} />, then <M t={String.raw`y^{(1)} = ({b2} - {b1/a})/{d} \approx {(b2 - b1/a)/d}`} digits={4} />. The true $`y`$ is <M t={String.raw`\approx {(a*b2 - b1)/(a*d - 1)}`} digits={4} />, much closer than Jacobi's <P e="b2/d" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+## The picture in two dimensions
+
+With two unknowns, each equation is a line. Gauss–Seidel moves horizontally to line 1, then vertically to line 2: a staircase into the crossing. Jacobi moves both ways at once from the old point.
+
+The demo solves $`2x + cy = 2 + c`$, $`x + 2y = 3`$, whose solution is always $`(1, 1)`$. Drag the start, then the slider. Below about $`c = -4`$ the staircase spirals outward.
+
+<JacobiVsGaussSeidel />
+
+## When do they converge?
+
+Both methods have the form
+
+```math
+\mathbf{x}^{(k+1)} = T\,\mathbf{x}^{(k)} + \mathbf{c}
+```
+
+for an *iteration matrix* $`T`$: $`T_J = -D^{-1}(L + U)`$ and $`T_{GS} = -(D + L)^{-1}U`$. The solution is a fixed point, so the error obeys
+
+```math
+\mathbf{e}^{(k+1)} = T\,\mathbf{e}^{(k)} \quad\Longrightarrow\quad \mathbf{e}^{(k)} = T^{k}\,\mathbf{e}^{(0)}.
+```
+
+Along an eigenvector, $`T^k\mathbf{v} = \lambda^k\mathbf{v}`$, which dies only if $`\lvert\lambda\rvert < 1`$.
+
+<Callout type="theorem" title="Convergence of stationary iterations">
+
+The *spectral radius* $`\rho(T)`$ is the largest absolute value of the eigenvalues of $`T`$. The iteration $`\mathbf{x}^{(k+1)} = T\mathbf{x}^{(k)} + \mathbf{c}`$ converges for **every** starting vector if and only if
+
+```math
+\rho(T) < 1.
+```
+
+The error then shrinks by about a factor $`\rho(T)`$ per iteration in the long run, so reducing it by $`10^{-d}`$ takes about
+
+```math
+k \approx \frac{d}{-\log_{10}\rho(T)} \quad\text{iterations.}
+```
+
+</Callout>
+
+Eigenvalues of $`T`$ are usually harder to get than the solution itself. So you want a test you can do by eye.
+
+<Callout type="theorem" title="Diagonal dominance is sufficient">
+
+A matrix is *strictly diagonally dominant* if, in every row, the diagonal entry is larger in absolute value than the sum of the other entries:
+
+```math
+\lvert a_{ii}\rvert > \sum_{j \ne i} \lvert a_{ij}\rvert \quad\text{for all } i.
+```
+
+For such matrices, both Jacobi and Gauss–Seidel converge from any starting point. Gauss–Seidel also converges whenever $`A`$ is symmetric positive definite.
+
+</Callout>
+
+Our $`3 \times 3`$ example passes: $`4 > 2`$, $`8 > 5`$, $`5 > 3`$. The plate's matrix only ties ($`4 = 1 + 1 + 1 + 1`$) in most rows. It's symmetric positive definite, which is enough for Gauss–Seidel, and Jacobi converges too (its $`\rho`$ is computed below). Slowly.
+
+<Callout type="example" title="Spectral radii for the demo system">
+
+For $`A = \begin{pmatrix} 2 & c \\ 1 & 2 \end{pmatrix}`$,
+
+```math
+T_J = -D^{-1}(L + U) = \begin{pmatrix} 0 & -c/2 \\ -1/2 & 0 \end{pmatrix}.
+```
+
+Its eigenvalues satisfy $`\lambda^2 = c/4`$, so $`\rho(T_J) = \sqrt{\lvert c\rvert}/2`$. $`T_{GS}`$ has eigenvalues $`0`$ and $`c/4`$, so $`\rho(T_{GS}) = \rho(T_J)^2`$. Both converge exactly when $`\lvert c\rvert < 4`$, and one Gauss–Seidel step is worth two of Jacobi.
+
+</Callout>
+
+That squaring isn't a $`2 \times 2`$ fluke. It holds for a large class of matrices, the heat equation's included.
+
+<Exercise id="diag-dominant" difficulty="easy">
+
+Which matrix is strictly diagonally dominant?
+
+<Choice why="Row 1 ties: 3 = 2 + 1. Strict dominance needs the diagonal to be bigger.">$`\begin{pmatrix} 3 & 2 & 1 \\ 1 & 4 & 1 \\ 0 & 1 & 2 \end{pmatrix}`$</Choice>
+<Choice correct>$`\begin{pmatrix} 5 & -2 & 2 \\ 1 & 4 & -1 \\ 3 & 0 & -6 \end{pmatrix}`$</Choice>
+<Choice why="The big entries sit off the diagonal. Dominance compares each diagonal entry with the rest of its row.">$`\begin{pmatrix} 1 & 4 \\ 3 & 1 \end{pmatrix}`$</Choice>
+<Choice why="Row 2 ties: 2 = 2. Equal isn't enough.">$`\begin{pmatrix} 2 & 1 \\ 2 & 2 \end{pmatrix}`$</Choice>
+
+<Hint>
+
+In each row, is the diagonal strictly bigger than the rest combined?
+
+</Hint>
+
+<Solution>
+
+$`5 > 4`$, $`4 > 2`$, $`6 > 3`$. The first ties in row 1, the third fails both rows, the fourth ties in row 2.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="reorder" difficulty="medium">
+
+Jacobi on $`x + 5y = 7`$, $`4x - y = 3`$, in that order, diverges. What simple change makes it converge?
+
+<Choice why="Convergence depends on the iteration matrix, not on the start: with ρ > 1 any error grows.">Start from a better initial guess</Choice>
+<Choice correct>Swap the two equations</Choice>
+<Choice why="Jacobi divides each row by its diagonal, so scaling a row leaves the iteration unchanged.">Multiply the first equation by 10</Choice>
+<Choice why="For 2 × 2, ρ(GS) = ρ(J)², so Gauss–Seidel diverges even faster here.">Use Gauss–Seidel instead, in the same order</Choice>
+
+<Hint>
+
+Is the swapped matrix diagonally dominant?
+
+</Hint>
+
+<Solution>
+
+As given, $`\rho(T_J) = \sqrt{20} > 1`$. Swapped, $`\begin{pmatrix} 4 & -1 \\ 1 & 5 \end{pmatrix}`$ is dominant and $`\rho(T_J) \approx 0.22`$. Scaling changes nothing, and Gauss–Seidel in the original order has $`\rho = 20`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rho-jacobi" params={{ p: { min: 3, max: 6, value: 4 }, q: { min: 1, max: 2, value: 1 }, r: { min: 1, max: 3, value: 2 }, s: { min: 4, max: 6, value: 5 } }} answer="sqrt(q*r/(p*s))" tol={0.002} difficulty="medium"
+	mistakes={[{ answer: 'q*r/(p*s)', why: 'That is $\\lambda^2$. Take the square root (what you have is $\\rho$ for Gauss–Seidel).' }]}>
+
+Find $`\rho(T_J)`$ for <M t={String.raw`A = \begin{pmatrix} {p} & {q} \\ {r} & {s} \end{pmatrix}`} />.
+
+<Hint>
+
+<M t={String.raw`T_J = \begin{pmatrix} 0 & -{q}/{p} \\ -{r}/{s} & 0 \end{pmatrix}`} />, so <M t={String.raw`\lambda^2 = ({q}/{p})({r}/{s})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lambda^2 = {q*r}/{p*s}`} />, so <M t={String.raw`\rho(T_J) = \sqrt{{q*r}/{p*s}} \approx {sqrt(q*r/(p*s))}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rho-gs" params={{ p: { min: 3, max: 6, value: 4 }, q: { min: 1, max: 2, value: 1 }, r: { min: 1, max: 3, value: 2 }, s: { min: 4, max: 6, value: 5 } }} answer="q*r/(p*s)" difficulty="medium"
+	mistakes={[{ answer: 'sqrt(q*r/(p*s))', why: 'That is $\\rho(T_J)$. For a $2 \\times 2$ matrix, Gauss–Seidel squares it.' }]}>
+
+Find the spectral radius $`\rho(T_{GS})`$ of the Gauss–Seidel iteration matrix for <M t={String.raw`A = \begin{pmatrix} {p} & {q} \\ {r} & {s} \end{pmatrix}`} />.
+
+<Hint>
+
+For $`2 \times 2`$ matrices, $`\rho(T_{GS}) = \rho(T_J)^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\rho(T_J)^2 = \frac{{q} \cdot {r}}{{p} \cdot {s}} = {q*r}/{p*s} \approx {q*r/(p*s)}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="iterations-needed" params={{ rho: { list: [0.9, 0.8, 0.95, 0.5], value: 0.9 }, m: { list: [6, 4, 8, 10], value: 6 } }} answer="ceil(m/(-log10(rho)))" tol={0.005} difficulty="medium">
+
+An iteration has <M t={String.raw`\rho(T) = {rho}`} />. About how many iterations does it take to cut the error by <M t={String.raw`10^{{m}}`} />? (Round up.)
+
+<Hint>
+
+Solve <M t={String.raw`{rho}^k \le 10^{-{m}}`} /> with logarithms.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k \ge \frac{{m}}{-\log_{10} {rho}} = \frac{{m}}{{-log10(rho)}} \approx {m/(-log10(rho))},`} digits={4} display />
+
+so <P e="ceil(m/(-log10(rho)))" />. At $`\rho = 0.99`$ it would be about <P e="ceil(m/(-log10(0.99)))" />.
+
+</Solution>
+
+</Exercise>
+
+## Successive over-relaxation (SOR)
+
+Gauss–Seidel usually heads the right way but stops short. *SOR* pushes it further by a factor $`\omega`$.
+
+<Callout type="definition" title="SOR">
+
+```math
+x_i^{(k+1)} = (1 - \omega)\,x_i^{(k)} + \omega\,\tilde{x}_i,
+```
+
+where $`\tilde{x}_i`$ is the value Gauss–Seidel would compute. $`\omega = 1`$ is Gauss–Seidel; $`1 < \omega < 2`$ is *over-relaxation*. For symmetric positive definite $`A`$, SOR converges if and only if $`0 < \omega < 2`$.
+
+</Callout>
+
+For the plate on an $`n \times n`$ grid the best value is known, $`\omega_{\text{opt}} = 2/\bigl(1 + \sin\frac{\pi}{n+1}\bigr)`$, and the payoff is huge. Sweeps until the change drops below $`10^{-6}`$:
+
+| interior grid | Jacobi | Gauss–Seidel | SOR ($`\omega_{\text{opt}}`$) |
+| --- | --- | --- | --- |
+| $`10 \times 10`$ | 347 | 181 | 35 ($`\omega = 1.56`$) |
+| $`20 \times 20`$ | 1160 | 607 | 64 ($`\omega = 1.74`$) |
+| $`40 \times 40`$ | 3978 | 2098 | 124 ($`\omega = 1.86`$) |
+
+Gauss–Seidel takes half of Jacobi's sweeps, as $`\rho_{GS} = \rho_J^2`$ predicts. Refine the grid and Jacobi's count grows by about 3.4 (heading for 4), SOR's only doubles. For the plate $`\rho(T_J) = \cos\frac{\pi}{n+1}`$, which creeps towards 1 on fine grids. That's the weakness of all these classical methods.
+
+```python
+def sor_plate(n, omega, tol=1e-6):
+    u = [[0.0] * (n + 2) for _ in range(n + 2)]
+    u[0] = [100.0] * (n + 2)                      # hot top edge
+    for sweep in range(1, 100_000):
+        change = 0.0
+        for i in range(1, n + 1):
+            for j in range(1, n + 1):
+                gs = (u[i-1][j] + u[i+1][j] + u[i][j-1] + u[i][j+1]) / 4
+                new = (1 - omega) * u[i][j] + omega * gs
+                change = max(change, abs(new - u[i][j]))
+                u[i][j] = new
+        if change < tol:
+            return u, sweep
+```
+
+<Exercise id="sor-step" params={{ xo: { min: 0.5, max: 2, step: 0.1, value: 1.2 }, g: { min: 0.5, max: 2.5, step: 0.1, value: 1.5 }, w: { list: [1.6, 1.2, 1.4, 1.5, 1.8], value: 1.6 } }} where="abs(g - xo) >= 0.2" answer="(1 - w)*xo + w*g" difficulty="medium"
+	mistakes={[{ answer: '(1 - w)*g + w*xo', why: 'Swapped: $\\omega$ multiplies the Gauss–Seidel value, $1 - \\omega$ the current one.' }]}>
+
+The current value is <M t={String.raw`x_i^{(k)} = {xo}`} /> and Gauss–Seidel would give <M t={String.raw`\tilde{x}_i = {g}`} />. What does SOR with <M t={String.raw`\omega = {w}`} /> store?
+
+<Hint>
+
+$`(1 - \omega)\,x_i^{(k)} + \omega\,\tilde{x}_i`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(1 - {w})({xo}) + {w}({g}) = {(1 - w)*xo + w*g}`} digits={4} />: <P e="w" /> times as far as Gauss–Seidel's step of <P e="g - xo" digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tiny-plate" params={{ H: { list: [100, 80, 60, 120, 200], value: 100 } }} answer="3*H/8" unit="°C" difficulty="medium"
+	mistakes={[{ answer: 'H/4', why: 'That is the average of all four points. The top ones, next to the hot edge, are warmer.' }]}>
+
+A square tile is modelled with a $`2 \times 2`$ grid of interior points. Its top edge is held at <P e="H" /> °C and the other three edges at 0 °C. At steady state each point is the average of its four neighbours. By symmetry the two top points share a temperature $`T`$ and the two bottom points share $`B`$. Find $`T`$.
+
+<Hint>
+
+A top point's neighbours are the hot edge, a cold side edge, the other top point and the bottom point below it: <M t={String.raw`4T = {H} + 0 + T + B`} />.
+
+</Hint>
+
+<Hint>
+
+A bottom point gives $`4B = T + B + 0 + 0`$, so $`T = 3B`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`3T - B = {H}`} /> and $`T = 3B`$ give <M t={String.raw`8B = {H}`} />, so <M t={String.raw`B = {H/8}`} /> °C and <M t={String.raw`T = {3*H/8}`} /> °C. The four points average <P e="H/4" /> °C: one hot edge out of four. Gauss–Seidel from all zeros gets there too, one sweep at a time.
+
+</Solution>
+
+</Exercise>
+
+## When to stop
+
+You can't see the true error, so stop when the relative change $`\lVert\mathbf{x}^{(k+1)} - \mathbf{x}^{(k)}\rVert / \lVert\mathbf{x}^{(k+1)}\rVert`$ or the relative residual $`\lVert\mathbf{b} - A\mathbf{x}^{(k)}\rVert / \lVert\mathbf{b}\rVert`$ is small. Always cap the iteration count too.
+
+Slow convergence makes the change test lie. A useful estimate:
+
+```math
+\lVert\mathbf{x}^{(k+1)} - \mathbf{x}\rVert \lesssim \frac{\rho}{1 - \rho}\,\lVert\mathbf{x}^{(k+1)} - \mathbf{x}^{(k)}\rVert,
+```
+
+so when $`\rho`$ is close to 1, a tiny step can hide a large error.
+
+<Exercise id="stopping-trap" params={{ rho: { list: [0.999, 0.99, 0.9, 0.9999], value: 0.999 } }} answer="rho/(1 - rho)" tol={0.01} difficulty="hard">
+
+An iteration has <M t={String.raw`\rho(T) = {rho}`} /> and its last step changed $`\mathbf{x}`$ by $`10^{-8}`$. By the estimate $`\lVert \mathbf{e}^{(k)}\rVert \lesssim \frac{\rho}{1 - \rho}\lVert \mathbf{x}^{(k)} - \mathbf{x}^{(k-1)}\rVert`$, the error may be up to about $`C \times 10^{-8}`$. What is $`C`$?
+
+<Hint>
+
+$`C = \rho/(1 - \rho)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`C = {rho}/{1 - rho} \approx {rho/(1 - rho)}`} digits={0} />. The error may be about <P e="rho/(1 - rho)" digits={0} /> times what the step suggests.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="jacobi-parallel" difficulty="easy">
+
+You're writing a solver for a GPU with thousands of cores. Why might you prefer Jacobi despite its slower convergence?
+
+<Choice why="Not in general; for many common matrices Gauss–Seidel converges whenever Jacobi does, and faster.">Jacobi converges for more matrices</Choice>
+<Choice correct>All Jacobi updates in a sweep are independent, so they can run simultaneously</Choice>
+<Choice why="The reverse: Jacobi keeps a copy of the old iterate, Gauss–Seidel updates in place.">Jacobi needs less memory</Choice>
+<Choice why="Both methods only touch nonzeros, so both suit sparse matrices.">Gauss–Seidel cannot be used on sparse matrices</Choice>
+
+<Hint>
+
+Which method's updates wait for values computed earlier in the same sweep?
+
+</Hint>
+
+<Solution>
+
+Jacobi only reads old values, so every core can work at once. Gauss–Seidel's $`x_i`$ waits for $`x_1, \ldots, x_{i-1}`$. (Jacobi actually uses more memory.)
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="What real solvers do">
+
+Nobody solves a million-unknown plate with plain SOR any more. *Multigrid* runs a few Gauss–Seidel sweeps to smooth out the jagged part of the error, then fixes the smooth remainder on a coarser grid, for $`O(n)`$ total work. Krylov methods such as *conjugate gradient* use Jacobi- or SOR-style sweeps as preconditioners. The classical methods live on inside them.
+
+</Callout>
+
+<Exercise id="gs-2x2-proof" difficulty="hard">
+
+For $`A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}`$ with $`a, d \ne 0`$, show that $`\rho(T_{GS}) = \rho(T_J)^2`$. Conclude that the two methods converge or diverge together.
+
+<Hint>
+
+$`T_J = \begin{pmatrix} 0 & -b/a \\ -c/d & 0 \end{pmatrix}`$; find its eigenvalues.
+
+</Hint>
+
+<Hint>
+
+For Gauss–Seidel, follow the error: $`e_x \leftarrow -\tfrac{b}{a}e_y`$, then $`e_y \leftarrow -\tfrac{c}{d}e_x`$ with the *new* $`e_x`$.
+
+</Hint>
+
+<Solution>
+
+$`T_J`$ has $`\lambda^2 = \frac{bc}{ad}`$, so $`\rho(T_J) = \sqrt{\lvert bc/(ad)\rvert}`$. One Gauss–Seidel sweep maps $`e_y`$ to $`\frac{bc}{ad}e_y`$, so
+
+```math
+T_{GS} = \begin{pmatrix} 0 & -b/a \\ 0 & bc/(ad) \end{pmatrix},
+```
+
+with eigenvalues $`0`$ and $`\frac{bc}{ad}`$. Hence $`\rho(T_{GS}) = \rho(T_J)^2`$, and $`\rho_J < 1 \iff \rho_J^2 < 1`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="implement-plate" difficulty="hard">
+
+Implement Jacobi, Gauss–Seidel and SOR for the heated plate ($`n \times n`$ interior grid, top edge 100, others 0), stopping when the largest change in a sweep is below $`10^{-6}`$. Reproduce the $`n = 20`$ counts (about 1160, 607 and 64 sweeps), then try $`\omega = 1.5, 1.7, 1.9`$. Finally, with an odd $`n`$ such as 21 so that there is a centre point, what is the temperature at the centre?
+
+<Hint>
+
+Jacobi needs a copy of the old grid; the others update in place.
+
+</Hint>
+
+<Hint>
+
+Rotate the plate so each edge takes a turn being hot, and add the four solutions.
+
+</Hint>
+
+<Solution>
+
+Use `sor_plate` (with `omega = 1` for Gauss–Seidel) and a copy-based Jacobi. For $`n = 20`$, $`\omega = 1.5`$ takes about 208 sweeps, $`1.7`$ about 96 and $`1.9`$ about 170: the optimum ($`1.74`$, 64 sweeps) is sharp.
+
+The four rotated solutions add up to a plate with every edge at 100, which is 100 everywhere. By symmetry each contributes equally at the centre: $`100/4 = 25`$ °C.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Sparse systems call for iteration. Jacobi updates from the old iterate, Gauss–Seidel from the newest values and runs about twice as fast, SOR over-relaxes and can be much faster still. All converge if and only if $`\rho(T) < 1`$, and strict diagonal dominance guarantees it. When $`\rho`$ is close to 1, a small step doesn't mean a small error.
+
+Next, systems that change in time: [numerical ODE solvers](/learn/numerical-methods/ode-solvers).

@@ -1,0 +1,594 @@
+---
+title: Numerical Integration
+description: Areas from function values, from trapezoids to Gauss's cleverly placed points.
+keywords: [numerical integration, quadrature, trapezoid rule, trapezoidal rule, Simpson's rule, midpoint rule, Romberg, adaptive quadrature, Gaussian quadrature, Gauss-Legendre, degree of precision]
+minutes: 45
+section: Foundations
+prerequisites: [calculus/area-and-riemann-sums, calculus/the-definite-integral, numerical-methods/interpolation]
+warmup: ['calculus/area-and-riemann-sums#left-sum-basic', 'calculus/area-and-riemann-sums#midpoint-reciprocal', 'calculus/the-definite-integral#triangle-integral']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import QuadratureExplorer from '#lib/demos/numerical-methods/QuadratureExplorer.svelte';
+	import QuadratureConvergence from '#lib/demos/numerical-methods/QuadratureConvergence.svelte';
+	import QuadratureWeights from '#lib/demos/numerical-methods/QuadratureWeights.svelte';
+	import AdaptiveSimpsonPanels from '#lib/demos/numerical-methods/AdaptiveSimpsonPanels.svelte';
+</script>
+
+Type `NORM.DIST(1.96, 0, 1, TRUE)` into a spreadsheet and you get 0.975. That's an area under the bell curve,
+
+```math
+\Phi(1.96) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{1.96} e^{-t^2/2}\,dt,
+```
+
+and $`e^{-t^2/2}`$ has no antiderivative in elementary functions. Most integrals in practice are like that. Often you don't even have a formula for the integrand, just a table of measurements.
+
+*Quadrature* computes definite integrals from function values. It's the [Riemann sum](/learn/calculus/area-and-riemann-sums) idea, done well: with the same 10 function values, the error can be $`10^{-2}`$ or $`10^{-14}`$ depending on how you use them. Every rule here has one shape:
+
+```math
+\int_a^b f(x)\,dx \approx \sum_{i} w_i\, f(x_i).
+```
+
+All that changes is the *nodes* $`x_i`$ and the *weights* $`w_i`$.
+
+## The trapezoid rule
+
+Join the endpoints with a straight line and take the area underneath:
+
+```math
+\int_a^b f(x)\,dx \approx \frac{b - a}{2}\big(f(a) + f(b)\big).
+```
+
+One trapezoid is crude, so use $`n`$ of width $`h = (b - a)/n`$. Interior points belong to two trapezoids and get weight $`h`$; the ends get $`h/2`$.
+
+<Callout type="definition" title="Composite trapezoid rule">
+
+```math
+T_n = h\left(\tfrac{1}{2}f(x_0) + f(x_1) + f(x_2) + \cdots + f(x_{n-1}) + \tfrac{1}{2}f(x_n)\right).
+```
+
+</Callout>
+
+<Callout type="example" title="Distance from a speed log">
+
+A commuter train pulling out of a station, speed logged every 10 seconds:
+
+| $`t`$ (s) | 0 | 10 | 20 | 30 | 40 |
+| --- | --- | --- | --- | --- | --- |
+| $`v`$ (m/s) | 0 | 12 | 20 | 24 | 25 |
+
+Distance $`= \int_0^{40} v\,dt \approx 10\left(\tfrac{0}{2} + 12 + 20 + 24 + \tfrac{25}{2}\right) = 10 \times 68.5 = 685`$ m.
+
+</Callout>
+
+<FadedExample title="Fuel used from a flow log">
+<Line>A generator's fuel flow every half hour: 4, 6, 7, 6, 5 L/h at $`t = 0, 0.5, 1, 1.5, 2`$ h, so $`h = 0.5`$.</Line>
+<Line answer="23.5" prompt="bracket (ends halved) =">$`\tfrac{4}{2} + 6 + 7 + 6 + \tfrac{5}{2} = 23.5`$.</Line>
+<Line answer="11.75" prompt="T4 (litres) =">$`T_4 = 0.5 \times 23.5 = 11.75`$ L.</Line>
+</FadedExample>
+
+The shaded area below is exactly what each rule computes. Start with trapezoids and raise $`n`$.
+
+<QuadratureExplorer />
+
+<Exercise id="trap-one-panel" params={{ b: { min: 1, max: 5, value: 2 } }} answer="b^3/2" difficulty="easy"
+	mistakes={[{ answer: 'b^3', why: 'A trapezoid is width times the average of the two heights: divide by 2.' }]}>
+
+Approximate <M t={String.raw`\int_0^{b} x^2\,dx`} /> with a **single** trapezoid ($`n = 1`$). (The exact value is <M t={String.raw`{b^3}/3`} />.)
+
+<Hint>
+
+You only need $`f(0)`$ and <M t={String.raw`f({b})`} />.
+
+</Hint>
+
+<Hint>
+
+The area is $`\dfrac{b - a}{2}\big(f(a) + f(b)\big)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{b} - 0}{2}\big(0^2 + {b}^2\big) = {b^3/2}`} />. Too big by <M t={String.raw`{b^3/6}`} digits={3} />: the chord sits above a convex curve.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="trap-gauss" answer={0.7429840978} tol={0.00001} difficulty="medium"
+	mistakes={[{ answer: '0.25*(1 + 0.939413 + 0.778801 + 0.569783 + 0.367879)', why: 'The two end values belong to one trapezoid each, so they get weight 1/2.' }]}>
+
+Use the composite trapezoid rule with $`n = 4`$ to approximate $`\int_0^1 e^{-x^2}\,dx`$. Give 6 decimals.
+
+<Hint>
+
+$`h = 0.25`$, so evaluate at $`x = 0, 0.25, 0.5, 0.75, 1`$.
+
+</Hint>
+
+<Hint>
+
+The values are $`1, 0.939413, 0.778801, 0.569783, 0.367879`$.
+
+</Hint>
+
+<Solution>
+
+```math
+T_4 = 0.25\left(\tfrac{1}{2}(1) + 0.939413 + 0.778801 + 0.569783 + \tfrac{1}{2}(0.367879)\right) = 0.25 \times 2.971936 = 0.742984.
+```
+
+The truth is $`0.746824\ldots`$, so the error is about $`-3.8 \times 10^{-3}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drug-auc" params={{ r1: { min: 6, max: 10, value: 8 }, r2: { min: 4, max: 7, value: 6 }, r3: { min: 2, max: 4, value: 3 }, r4: { min: 1, max: 2, value: 1 } }} where="r2 < r1 and r3 < r2" answer="r1/2 + (r1 + r2)/2 + (r2 + r3) + 2*(r3 + r4)" difficulty="easy"
+	mistakes={[{ answer: 'r1/2 + (r1 + r2)/2 + (r2 + r3)/2 + (r3 + r4)/2', why: 'The samples are not equally spaced: the last two panels are 2 h and 4 h wide.' }]}>
+
+A Christmas market counts its arrival rate at 0, 1, 2, 4 and 8 hours after opening: 0, <P e="r1" />, <P e="r2" />, <P e="r3" /> and <P e="r4" /> hundred visitors per hour. Estimate the total number of visitors over those 8 hours with trapezoids, in hundreds.
+
+<Hint>
+
+The samples aren't equally spaced, so add the panels one at a time: width times average height.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1 \cdot \tfrac{0 + {r1}}{2} + 1 \cdot \tfrac{{r1} + {r2}}{2} + 2 \cdot \tfrac{{r2} + {r3}}{2} + 4 \cdot \tfrac{{r3} + {r4}}{2} = {r1/2} + {(r1 + r2)/2} + {r2 + r3} + {2*(r3 + r4)} = {r1/2 + (r1 + r2)/2 + (r2 + r3) + 2*(r3 + r4)},`} display />
+
+so about <P e="100*(r1/2 + (r1 + r2)/2 + (r2 + r3) + 2*(r3 + r4))" /> visitors.
+
+</Solution>
+
+</Exercise>
+
+### How accurate is it?
+
+Integrate the linear-interpolation error over each panel and you get:
+
+<Callout type="theorem" title="Trapezoid rule error">
+
+If $`f''`$ is continuous on $`[a, b]`$, then for some $`\xi \in [a, b]`$
+
+```math
+\int_a^b f(x)\,dx - T_n = -\frac{(b - a)\,h^2}{12} f''(\xi).
+```
+
+</Callout>
+
+Second order: double $`n`$, quarter the error. Here's $`\int_0^1 e^{-x^2}\,dx = 0.746824132812427`$:
+
+| $`n`$ | trapezoid $`T_n`$ | error | midpoint $`M_n`$ | error |
+| --- | --- | --- | --- | --- |
+| 1 | 0.6839397206 | $`-6.3 \times 10^{-2}`$ | 0.7788007831 | $`+3.2 \times 10^{-2}`$ |
+| 2 | 0.7313702518 | $`-1.5 \times 10^{-2}`$ | 0.7545979438 | $`+7.8 \times 10^{-3}`$ |
+| 4 | 0.7429840978 | $`-3.8 \times 10^{-3}`$ | 0.7487471319 | $`+1.9 \times 10^{-3}`$ |
+| 8 | 0.7458656148 | $`-9.6 \times 10^{-4}`$ | 0.7473035787 | $`+4.8 \times 10^{-4}`$ |
+| 16 | 0.7465845968 | $`-2.4 \times 10^{-4}`$ | 0.7469439125 | $`+1.2 \times 10^{-4}`$ |
+
+The *midpoint rule* (one rectangle per panel, height at the centre) is second order too, with error $`+\frac{(b-a)h^2}{24}f''(\xi)`$. Half the trapezoid error, opposite sign. Hold that thought.
+
+<Exercise id="trap-n-needed" params={{ k: { list: [6, 4, 5, 8], value: 6 } }} answer="ceil(1/sqrt(6*10^(-k)))" tol={0.000001} difficulty="medium"
+	mistakes={[{ answer: 'floor(1/sqrt(6*10^(-k)))', why: 'Rounding $n$ down makes $h$ slightly too big, so the bound is no longer met.' }]}>
+
+Using the bound $`\dfrac{(b-a)h^2}{12}\max\lvert f''\rvert`$ with $`\max\lvert f''\rvert = 2`$ on $`[0, 1]`$ for $`f(x) = e^{-x^2}`$, what is the smallest $`n`$ that guarantees a trapezoid error below <M t={String.raw`10^{-{k}}`} />?
+
+<Hint>
+
+Solve <M t={String.raw`\dfrac{h^2 \cdot 2}{12} \le 10^{-{k}}`} />, then round $`n = 1/h`$ up.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h^2 \le 6 \times 10^{-{k}}`} />, <M t={String.raw`h \le {sqrt(6*10^(-k))}`} digits={7} />, <M t={String.raw`n \ge {1/sqrt(6*10^(-k))}`} digits={1} />, so $`n = `$ <P e="ceil(1/sqrt(6*10^(-k)))" />. Hundreds of evaluations for six digits. We can do far better.
+
+</Solution>
+
+</Exercise>
+
+## Simpson's rule
+
+Fit a parabola through each three consecutive nodes instead. Over a double panel $`[x_0, x_2]`$:
+
+```math
+\int_{x_0}^{x_2} f(x)\,dx \approx \frac{h}{3}\big(f(x_0) + 4f(x_1) + f(x_2)\big).
+```
+
+<Callout type="definition" title="Composite Simpson's rule (n even)">
+
+```math
+S_n = \frac{h}{3}\Big(f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\Big).
+```
+
+The weights follow the pattern $`1, 4, 2, 4, 2, \ldots, 4, 1`$.
+
+</Callout>
+
+<QuadratureWeights />
+
+<Callout type="theorem" title="Simpson's rule error">
+
+If $`f^{(4)}`$ is continuous, then for some $`\xi \in [a, b]`$
+
+```math
+\int_a^b f(x)\,dx - S_n = -\frac{(b - a)\,h^4}{180} f^{(4)}(\xi).
+```
+
+</Callout>
+
+Fourth order. With the same function values as $`T_{16}`$, $`S_{16}`$ is off by only $`1.25 \times 10^{-7}`$.
+
+There's a bonus. The error involves $`f^{(4)}`$, so Simpson is exact for cubics as well as parabolas; the cubic term cancels by symmetry. The *degree of precision* of a rule is the highest degree $`d`$ for which it's exact on every polynomial up to degree $`d`$: 1 for trapezoid and midpoint, 3 for Simpson.
+
+And remember those opposite signs? $`S_{2n} = \tfrac{1}{3}T_n + \tfrac{2}{3}M_n`$. Simpson is the average that makes the errors cancel.
+
+```python
+def simpson(f, a, b, n):
+    if n % 2:
+        raise ValueError("n must be even")
+    h = (b - a) / n
+    s = f(a) + f(b)
+    for i in range(1, n):
+        s += (4 if i % 2 else 2) * f(a + i * h)
+    return s * h / 3
+
+import math
+print(simpson(lambda x: math.exp(-x*x), 0, 1, 16))   # 0.7468242574357303
+```
+
+<Exercise id="simpson-cubic" params={{ b: { list: [2, 4, 3, 5], value: 2 } }} answer="b^4/4" difficulty="easy"
+	mistakes={[{ answer: '4*(b/2)^3 + b^3', why: 'That is only the weighted sum. Multiply it by $h/3$.' }]}>
+
+Apply Simpson's rule with $`n = 2`$ to <M t={String.raw`\int_0^{b} x^3\,dx`} />.
+
+<Hint>
+
+<M t={String.raw`h = {b/2}`} />, nodes <M t={String.raw`0, {b/2}, {b}`} />, weights $`1, 4, 1`$ times $`h/3`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\dfrac{{b/2}}{3}\big(0 + 4 \cdot {(b/2)^3} + {b^3}\big) = {b^4/4}`} />, exactly <M t={String.raw`\int_0^{b} x^3\,dx = {b}^4/4`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simpson-sin" answer={2.0944} tol={0.0005} difficulty="medium"
+	mistakes={[{ answer: 'pi/2', why: 'That is the trapezoid rule on these points. Simpson weights them 1, 4, 1 and multiplies by $h/3$.' }]}>
+
+Use Simpson's rule with $`n = 2`$ to approximate $`\int_0^\pi \sin x\,dx`$ (exact value 2).
+
+<Hint>
+
+$`h = \pi/2`$, nodes $`0, \pi/2, \pi`$.
+
+</Hint>
+
+<Solution>
+
+$`\dfrac{\pi/2}{3}\big(0 + 4 + 0\big) = \dfrac{2\pi}{3} \approx 2.0944`$. About 5% off from three points; trapezoids on the same points are 21% off.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="simpson-ratio" params={{ k: { list: [2, 3, 10], value: 2 } }} answer="k^4" difficulty="easy"
+	mistakes={[{ answer: 'k^2', why: 'That is the trapezoid rule\'s order. Simpson\'s error goes like $h^4$.' }]}>
+
+With Simpson's rule you multiply the number of subintervals by <P e="k" />. By roughly what factor does the error fall, for a smooth integrand?
+
+<Hint>
+
+The error is proportional to $`h^4`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}^4 = {k^4}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="speed-simpson" answer="2090/3" difficulty="medium"
+	mistakes={[{ answer: '685', why: 'That is the trapezoid estimate. Use Simpson weights 1, 4, 2, 4, 1 times $h/3$.' }]}>
+
+A commuter train pulls out of a station. Apply Simpson's rule to its speed log ($`v = 0, 12, 20, 24, 25`$ m/s at $`t = 0, 10, 20, 30, 40`$ s) to estimate the distance.
+
+<Hint>
+
+$`n = 4`$, $`h = 10`$, weights $`1, 4, 2, 4, 1`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{10}{3}\big(0 + 4(12) + 2(20) + 4(24) + 25\big) = \frac{10}{3} \times 209 = 696.67 \text{ m}.
+```
+
+Trapezoids said 685 m. The speed curve is concave, so trapezoids undershoot.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solar-energy" params={{ p1: { min: 0.8, max: 1.6, step: 0.1, value: 1.2 }, p2: { min: 2.5, max: 3.5, step: 0.1, value: 3.1 }, p3: { min: 3.4, max: 4.2, step: 0.1, value: 3.8 }, p4: { min: 2.8, max: 3.6, step: 0.1, value: 3.2 }, p5: { min: 1, max: 1.8, step: 0.1, value: 1.4 } }} answer="2/3*(4*p1 + 2*p2 + 4*p3 + 2*p4 + 4*p5)" tol={0.001} unit="kWh" difficulty="medium"
+	mistakes={[{ answer: '1/3*(4*p1 + 2*p2 + 4*p3 + 2*p4 + 4*p5)', why: 'The factor is $h/3$ with $h = 2$ hours, not $1/3$.' }]}>
+
+A micro-hydro turbine on a farm stream logs its output every 2 hours while a rainstorm's flood pulse passes: 0, <P e="p1" />, <P e="p2" />, <P e="p3" />, <P e="p4" />, <P e="p5" /> and 0 kW at 06:00, 08:00, …, 18:00. Use Simpson's rule to estimate the energy it generated, in kWh.
+
+<Hint>
+
+$`n = 6`$ panels of $`h = 2`$ h, weights $`1, 4, 2, 4, 2, 4, 1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{2}{3}\big(0 + 4({p1}) + 2({p2}) + 4({p3}) + 2({p4}) + 4({p5}) + 0\big) = \frac{2}{3} \times {4*p1 + 2*p2 + 4*p3 + 2*p4 + 4*p5} \approx {2/3*(4*p1 + 2*p2 + 4*p3 + 2*p4 + 4*p5)} \text{ kWh}.`} digits={2} display />
+
+Power in kW integrated over hours gives energy in kWh, the unit on your electricity bill.
+
+</Solution>
+
+</Exercise>
+
+## Romberg integration
+
+For smooth $`f`$, the trapezoid error comes in even powers: $`T(h) = I + c_1h^2 + c_2h^4 + \cdots`$ (the Euler–Maclaurin formula). That's made for [Richardson extrapolation](/learn/numerical-methods/numerical-differentiation):
+
+```math
+\frac{4T(h/2) - T(h)}{3} = I + O(h^4).
+```
+
+That combination is exactly Simpson's rule. Do it again with factor 16 to kill $`h^4`$, then 64 for $`h^6`$, and you have *Romberg integration*: a triangular table that reuses every function value and converges very fast on smooth integrands.
+
+<Exercise id="romberg-step" answer={0.7471804289} tol={0.000001} difficulty="medium"
+	mistakes={[{ answer: '2*0.7313702518 - 0.6839397206', why: 'Use the weights in the formula, 4 and 1 over 3: the trapezoid error is $O(h^2)$.' }]}>
+
+For $`\int_0^1 e^{-x^2}dx`$, $`T_1 = 0.6839397206`$ and $`T_2 = 0.7313702518`$. Compute $`\dfrac{4T_2 - T_1}{3}`$.
+
+<Hint>
+
+Keep all ten digits.
+
+</Hint>
+
+<Solution>
+
+$`\dfrac{2.2415412866}{3} = 0.7471804289`$. That's Simpson's $`S_2`$, 40 times more accurate than $`T_2`$.
+
+</Solution>
+
+</Exercise>
+
+## Adaptive quadrature
+
+Equal spacing wastes effort. $`\sqrt{x}`$ on $`[0, 1]`$ is tame everywhere except near 0, where its derivatives blow up. Let the computer find the hard parts.
+
+*Adaptive Simpson* compares Simpson on $`[a, b]`$ with Simpson on its two halves. If they agree within tolerance, accept; their difference is a good error estimate. If not, split and recurse on each half with half the tolerance.
+
+<AdaptiveSimpsonPanels />
+
+```python
+def adaptive_simpson(f, a, b, tol=1e-8):
+    def simpson(a, b, fa, fm, fb):
+        return (b - a) / 6 * (fa + 4 * fm + fb)
+
+    def recurse(a, b, fa, fm, fb, whole, tol, depth):
+        m = (a + b) / 2
+        lm, rm = (a + m) / 2, (m + b) / 2
+        flm, frm = f(lm), f(rm)
+        left, right = simpson(a, m, fa, flm, fm), simpson(m, b, fm, frm, fb)
+        diff = left + right - whole
+        if depth == 0 or abs(diff) <= 15 * tol:
+            return left + right + diff / 15          # Richardson correction
+        return (recurse(a, m, fa, flm, fm, left, tol / 2, depth - 1) +
+                recurse(m, b, fm, frm, fb, right, tol / 2, depth - 1))
+
+    fa, fm, fb = f(a), f((a + b) / 2), f(b)
+    return recurse(a, b, fa, fm, fb, simpson(a, b, fa, fm, fb), tol, 50)
+
+import math
+print(adaptive_simpson(math.sqrt, 0, 1))   # 0.66666666664..., error ~3e-11
+```
+
+On $`\int_0^1 \sqrt{x}\,dx`$ this uses 317 evaluations, bunched near 0, for an error of $`3 \times 10^{-11}`$. Plain Simpson with 64 panels is still off by $`1.6 \times 10^{-4}`$.
+
+## Gaussian quadrature
+
+So far we fixed the nodes and chose weights. Choose the nodes too, and $`n`$ points give $`2n`$ parameters: enough to integrate every polynomial up to degree $`2n - 1`$ exactly. Gauss worked this out in 1814.
+
+<Callout type="definition" title="Gauss–Legendre quadrature">
+
+On $`[-1, 1]`$, the $`n`$-point Gauss–Legendre rule
+
+```math
+\int_{-1}^{1} f(x)\,dx \approx \sum_{i=1}^{n} w_i f(x_i)
+```
+
+uses as nodes the roots of the Legendre polynomial $`P_n`$, with matching positive weights. It is exact for all polynomials of degree $`\le 2n - 1`$, the maximum possible.
+
+| $`n`$ | nodes $`x_i`$ | weights $`w_i`$ |
+| --- | --- | --- |
+| 1 | 0 | 2 |
+| 2 | $`\pm 1/\sqrt{3} \approx \pm 0.577350`$ | 1, 1 |
+| 3 | $`0,\ \pm\sqrt{3/5} \approx \pm 0.774597`$ | $`8/9,\ 5/9`$ |
+
+For an interval $`[a, b]`$, substitute $`x = \frac{a+b}{2} + \frac{b-a}{2}t`$:
+
+```math
+\int_a^b f(x)\,dx \approx \frac{b-a}{2}\sum_{i} w_i\, f\!\left(\frac{a+b}{2} + \frac{b-a}{2}t_i\right).
+```
+
+</Callout>
+
+You can derive $`n = 2`$ yourself. Symmetric nodes $`\pm c`$ with equal weights $`w`$ handle odd powers for free. Exactness on $`1`$ gives $`2w = 2`$, and on $`x^2`$ gives $`2c^2 = 2/3`$, so $`c = 1/\sqrt{3}`$.
+
+On $`\int_0^1 e^{-x^2}dx`$, 5 Gauss points get within $`6 \times 10^{-9}`$. Simpson needed 17 points for $`10^{-7}`$. On the plot, trapezoid and Simpson are straight lines; Gauss dives to machine precision. Switch to $`\sqrt{x}`$ and everyone struggles.
+
+<QuadratureConvergence />
+
+<Exercise id="gauss-x4" params={{ m: { list: [2, 3], value: 2 } }} answer="2*(1/3)^m" difficulty="medium"
+	mistakes={[{ answer: '2/(2*m + 1)', why: 'That is the exact integral. Two Gauss points are only exact up to degree 3.' }]}>
+
+Apply 2-point Gauss–Legendre to <M t={String.raw`\int_{-1}^{1} x^{{2*m}}\,dx`} />. (The exact value is <M t={String.raw`2/{2*m + 1}`} />; the rule only promises degree $`\le 3`$.)
+
+<Hint>
+
+<M t={String.raw`f(\pm 1/\sqrt{3}) = 1/{3^m}`} />, and both weights are 1.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\tfrac{1}{{3^m}} + \tfrac{1}{{3^m}} = \tfrac{2}{{3^m}} \approx {2/3^m}`} digits={3} />, not <P e="2/(2*m + 1)" digits={3} />. Degree <P e="2*m" /> is past what 2 points can do.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gauss-two-point" answer={0.7465946883} tol={0.000001} difficulty="hard">
+
+Use 2-point Gauss–Legendre to approximate $`\int_0^1 e^{-x^2}\,dx`$.
+
+<Steps>
+<Step answer="0.5 - 0.5/sqrt(3)" tol={0.0005}>The nodes $`\pm 1/\sqrt{3}`$ on $`[-1, 1]`$ map to two points in $`[0, 1]`$. What is the smaller one?</Step>
+<Step answer={1.4931894} tol={0.0005}>What is the sum of $`e^{-x^2}`$ at the two mapped nodes?</Step>
+</Steps>
+
+<Hint>
+
+The nodes map to $`x = 0.5 \pm 0.5/\sqrt{3} \approx 0.211325, 0.788675`$, with a factor $`0.5`$ in front.
+
+</Hint>
+
+<Hint>
+
+$`e^{-0.211325^2} \approx 0.956324`$ and $`e^{-0.788675^2} \approx 0.536865`$.
+
+</Hint>
+
+<Solution>
+
+```math
+0.5\left(e^{-0.211325^2} + e^{-0.788675^2}\right) = 0.5(0.956324 + 0.536865) = 0.746595.
+```
+
+Two evaluations, error $`2.3 \times 10^{-4}`$: better than 17-point trapezoids.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gauss-degree" params={{ n: { min: 2, max: 8, value: 5 } }} answer="2*n - 1" difficulty="easy"
+	mistakes={[{ answer: 'n - 1', why: 'That is what $n$ equally spaced points promise. Free node positions buy $n$ more degrees.' }]}>
+
+What is the highest polynomial degree the <P e="n" />-point Gauss–Legendre rule integrates exactly?
+
+<Hint>
+
+$`n`$ points integrate exactly up to degree $`2n - 1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2({n}) - 1 = {2*n - 1}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="tip" title="What libraries actually do">
+
+`scipy.integrate.quad` and MATLAB's `integral` use adaptive Gauss–Kronrod. MATLAB pairs a 7-point Gauss rule with a 15-point extension that reuses those 7 points, so the difference is a free error estimate (`quad`, via QUADPACK, uses 10 and 21 points). Bad intervals get split. For tabulated data, use `numpy.trapezoid` or `scipy.integrate.simpson`.
+
+</Callout>
+
+<Callout type="engineering" title="Inside a crash simulation">
+
+A finite-element model of a car body computes a stiffness matrix for every element using Gaussian quadrature, often with just 2 or 3 points per direction. Millions of elements, a handful of points each.
+
+</Callout>
+
+<Exercise id="which-rule" difficulty="medium">
+
+You need $`\int_0^{10} g(x)\,dx`$, where $`g`$ is smooth but takes a second to evaluate. You want 10 correct digits. What's most sensible?
+
+<Choice why="Second order needs a vast number of points for 10 digits, and each costs a second: 11 days.">Composite trapezoid rule with $`n = 10^6`$</Choice>
+<Choice why="A first-order rule: very small h means very many slow evaluations, and rounding piles up.">Left Riemann sum with a very small $`h`$</Choice>
+<Choice correct why="For a smooth integrand, Gauss gets most digits per evaluation.">Gauss–Legendre (or adaptive Gauss–Kronrod) with a modest number of points</Choice>
+<Choice why="Three points can't give 10 digits unless g is a cubic.">Simpson's rule with $`n = 2`$</Choice>
+
+<Hint>
+
+Count evaluations: a million seconds is a long time.
+
+</Hint>
+
+<Hint>
+
+For a smooth integrand, which rule does most with fewest points?
+
+</Hint>
+
+<Solution>
+
+Gauss. A million trapezoid points would take 11 days, two Simpson panels won't reach 10 digits, and a Riemann sum is first order.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="implement-romberg" difficulty="hard">
+
+Implement Romberg integration: compute $`T_1, T_2, T_4, \ldots, T_{2^k}`$, reusing old values via $`T_{2n} = \tfrac{1}{2}T_n + h_{2n}\sum f(\text{new midpoints})`$, and build $`R_{k,j} = R_{k,j-1} + \dfrac{R_{k,j-1} - R_{k-1,j-1}}{4^j - 1}`$. Test it on $`\int_0^1 e^{-x^2}dx`$ and $`\int_0^1 \sqrt{x}\,dx`$. Why is the first so much better?
+
+<Hint>
+
+$`R_{k,0} = T_{2^k}`$, and column $`j = 1`$ is Simpson's rule.
+
+</Hint>
+
+<Solution>
+
+```python
+import math
+def romberg(f, a, b, levels=6):
+    R = [[(b - a) / 2 * (f(a) + f(b))]]
+    for k in range(1, levels):
+        n = 2 ** k
+        h = (b - a) / n
+        new = sum(f(a + (2 * i - 1) * h) for i in range(1, n // 2 + 1))
+        row = [R[-1][0] / 2 + h * new]
+        for j in range(1, k + 1):
+            row.append(row[j-1] + (row[j-1] - R[-1][j-1]) / (4 ** j - 1))
+        R.append(row)
+    return R[-1][-1]
+
+print(romberg(lambda x: math.exp(-x*x), 0, 1))   # 0.746824132812...
+print(romberg(math.sqrt, 0, 1))                  # 0.66629, error ~4e-4
+```
+
+With 33 evaluations, $`e^{-x^2}`$ is good to about 13 digits; $`\sqrt{x}`$ is still off by $`4 \times 10^{-4}`$. Romberg assumes the even-power error expansion, which needs smooth derivatives, and $`\sqrt{x}`$ has an infinite slope at 0. Substituting $`x = t^2`$ gives the smooth $`\int_0^1 2t^2\,dt`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Every rule is $`\sum w_i f(x_i)`$. Trapezoid and midpoint are $`O(h^2)`$; Simpson ($`1, 4, 2, 4, \ldots, 1`$) is $`O(h^4)`$ and exact for cubics. Richardson turns trapezoids into Simpson and then Romberg. Adaptive methods spend points where the integrand is hard, and Gauss's $`n`$ points are exact up to degree $`2n - 1`$. Kinks slow everything down, so split there.
+
+Next, the workhorse of scientific computing: [solving linear systems numerically](/learn/numerical-methods/solving-linear-systems-numerically).

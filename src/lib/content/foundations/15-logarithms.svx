@@ -1,0 +1,654 @@
+---
+title: Logarithms
+description: "A logarithm answers one question: what power?"
+keywords: [logarithm, log, ln, natural log, log laws, change of base, exponential equations, doubling time, half-life, decibels, pH, Richter scale, log scale]
+minutes: 40
+section: Functions & trigonometry
+prerequisites: [foundations/exponential-functions, foundations/composition-and-inverse-functions, foundations/exponents-and-roots]
+warmup: ['foundations/exponential-functions#match-bases', 'foundations/exponents-and-roots#negative-exponent', 'foundations/composition-and-inverse-functions#inverse-linear']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import DecibelLadder from '#lib/demos/foundations/DecibelLadder.svelte';
+</script>
+
+A basket of shopping costs €1000, and prices rise 5% a year. How long until the same basket costs €2000? You need
+
+```math
+1.05^t = 2.
+```
+
+$`1.05^{14} \approx 1.98`$, $`1.05^{15} \approx 2.08`$, so somewhere just past 14 years. But guessing is slow, and nothing you've learned so far can get $`t`$ down out of the exponent.
+
+A *logarithm* can. It's the undo button for [exponential functions](/learn/foundations/exponential-functions), the way a square root undoes squaring, and it's an [inverse function](/learn/foundations/composition-and-inverse-functions) in exactly the sense you've met.
+
+## What is a logarithm?
+
+| $`y`$ | 0 | 1 | 2 | 3 | 4 | 5 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $`2^y`$ | 1 | 2 | 4 | 8 | 16 | 32 | 1024 |
+
+Read left to right, that's exponentiation. Read right to left, it's the logarithm: what power of 2 gives 32? Five. We write $`\log_2 32 = 5`$.
+
+<Callout type="definition" title="Logarithm">
+
+Let $`b > 0`$ with $`b \ne 1`$. For $`x > 0`$, the *logarithm of $`x`$ to base $`b`$* is the number $`y`$ such that $`b^y = x`$:
+
+```math
+\log_b x = y \quad\Longleftrightarrow\quad b^y = x.
+```
+
+A logarithm is an exponent: $`\log_b x`$ is the power you put on $`b`$ to get $`x`$.
+
+</Callout>
+
+Switching between the two forms is the most useful skill in this lesson. Get fluent at it.
+
+| Log form | Exponential form |
+| --- | --- |
+| $`\log_{10} 1000 = 3`$ | $`10^3 = 1000`$ |
+| $`\log_3 81 = 4`$ | $`3^4 = 81`$ |
+| $`\log_2 \tfrac{1}{8} = -3`$ | $`2^{-3} = \tfrac{1}{8}`$ |
+| $`\log_{25} 5 = \tfrac{1}{2}`$ | $`25^{1/2} = 5`$ |
+| $`\log_7 1 = 0`$ | $`7^0 = 1`$ |
+
+Logs can be negative or fractional. What they can't take is zero or a negative input, because a positive base to any power stays positive.
+
+<Callout type="example" title="Evaluating logarithms by hand">
+
+$`\log_{10} 0.01`$: $`0.01 = 10^{-2}`$, so it's $`-2`$.
+
+$`\log_4 8`$: write both as powers of 2. $`4^y = 8`$ becomes
+
+```math
+(2^2)^y = 2^3 \;\Longrightarrow\; 2^{2y} = 2^3 \;\Longrightarrow\; 2y = 3 \;\Longrightarrow\; y = \tfrac{3}{2}.
+```
+
+</Callout>
+
+<Exercise id="log-basic" params={{ b: { list: [2, 3, 4, 5], value: 2 }, n: { min: 2, max: 6, value: 5 } }} where="b^n <= 1024" answer="n" difficulty="easy"
+	mistakes={[{ answer: 'b^n/b', why: 'You divided by the base. A log asks for the exponent: how many times you multiply by the base.' }]}>
+
+Evaluate <M t={String.raw`\log_{b} {b^n}`} /> without a calculator.
+
+<Hint>
+
+<P e="b" /> to what power is <P e="b^n" />?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{b}^{n} = {b^n}`} />, so <P e="n" />.
+
+</Solution>
+
+</Exercise>
+
+## Common and natural logs
+
+Two bases get their own buttons. The *common logarithm* $`\log x = \log_{10} x`$ counts zeros: $`\log 1000 = 3`$. The *natural logarithm* $`\ln x = \log_e x`$ uses $`e \approx 2.71828`$, the base of continuous growth, and it's the one calculus prefers.
+
+<Callout type="warning" title="Which log is log?">
+
+On calculators, $`\log`$ means base 10. In much of pure maths and in Python's `math.log` and JavaScript's `Math.log`, it means $`\ln`$. In computer science it's often base 2. Write the base when it matters.
+
+In this course's answer boxes, type `ln(x)` for the natural log, `log10(x)` for base 10, and `log(x, b)` for base $`b`$.
+
+</Callout>
+
+## Logs undo exponentials
+
+```math
+b^{\log_b x} = x \quad (x > 0), \qquad\qquad \log_b\!\left(b^x\right) = x \quad (\text{all } x).
+```
+
+That's what it means for $`b^x`$ and $`\log_b x`$ to be inverses. Two cases to know by heart:
+
+```math
+\log_b 1 = 0 \quad (\text{because } b^0 = 1), \qquad \log_b b = 1 \quad (\text{because } b^1 = b).
+```
+
+So the log graph is the exponential reflected in $`y = x`$. Move the base and watch them move together.
+
+<FunctionPlot
+	fns={[
+		{ fn: 'b^x', label: 'y = bˣ' },
+		{ fn: 'log(x, b)', label: 'y = log_b(x)', domain: [0.0001, 8] },
+		{ fn: 'x', label: 'y = x', dash: true, color: '#8a94a6' }
+	]}
+	params={{ b: { min: 1.1, max: 6, value: 2, step: 0.1 } }}
+	points={[
+		{ x: 0, y: 1, label: '(0, 1)' },
+		{ x: 1, y: 0, label: '(1, 0)' },
+		{ x: 1, y: 'b', label: '(1, b)' },
+		{ x: 'b', y: 1, label: '(b, 1)' }
+	]}
+	bbox={[-4, 7, 8, -4]}
+	caption="bˣ and log_b(x), mirror images in y = x."
+/>
+
+For $`b > 1`$:
+
+- Domain $`(0, \infty)`$, range all real numbers.
+- Through $`(1, 0)`$ and $`(b, 1)`$.
+- Vertical asymptote at $`x = 0`$: as $`x \to 0^+`$, $`\log_b x \to -\infty`$.
+- It climbs very slowly. From 1 to a million, $`\log_{10}`$ only goes from 0 to 6.
+
+For $`0 < b < 1`$ the log decreases instead, but the mirror still holds.
+
+<Exercise id="ln-domain" params={{ c: { min: 1, max: 9, value: 3 } }} difficulty="easy">
+
+What is the domain of <M t={String.raw`f(x) = \ln(x - {c})`} />?
+
+<Choice why="A log only takes positive inputs, so some x must be excluded.">All real numbers</Choice>
+<Choice why="That is the domain of ln x itself; here the input is shifted.">$`x > 0`$</Choice>
+<Choice correct><M t={String.raw`x > {c}`} /></Choice>
+<Choice why="At the boundary the input is 0, and ln 0 is undefined."><M t={String.raw`x \ge {c}`} /></Choice>
+
+<Hint>
+
+The input <M t={String.raw`x - {c}`} /> must be strictly positive.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x - {c} > 0`} />, so <M t={String.raw`x > {c}`} />. It's $`\ln x`$ shifted right, asymptote and all.
+
+</Solution>
+
+</Exercise>
+
+## The laws of logarithms
+
+Logs are exponents, so the exponent laws carry straight over. Multiplying powers adds exponents; logging a product adds logs.
+
+<Callout type="theorem" title="Laws of logarithms">
+
+For $`b > 0`$, $`b \ne 1`$, and positive $`x`$ and $`y`$:
+
+```math
+\begin{aligned}
+&\textbf{Product:} && \log_b(xy) = \log_b x + \log_b y \\
+&\textbf{Quotient:} && \log_b\!\left(\frac{x}{y}\right) = \log_b x - \log_b y \\
+&\textbf{Power:} && \log_b\!\left(x^r\right) = r \log_b x \quad (\text{any real } r)
+\end{aligned}
+```
+
+</Callout>
+
+The proof of the product law is two lines. Let $`x = b^m`$ and $`y = b^n`$:
+
+```math
+xy = b^m \cdot b^n = b^{m+n} \quad\Longrightarrow\quad \log_b(xy) = m + n = \log_b x + \log_b y.
+```
+
+The other two follow from $`b^m / b^n = b^{m-n}`$ and $`(b^m)^r = b^{mr}`$.
+
+<Callout type="history" title="Multiplication by addition">
+
+John Napier published logarithms in 1614 to speed up astronomers' arithmetic: to multiply two long numbers, look up their logs, add, and look up the result. Kepler used them on planetary orbits. Engineers then carried slide rules, which multiply by sliding one log scale along another, until pocket calculators arrived in the 1970s.
+
+</Callout>
+
+<Callout type="example" title="Expanding and condensing">
+
+```math
+\begin{aligned}
+\log\!\left(\frac{100\,x^3}{y^{1/2}}\right) &= \log 100 + \log x^3 - \log y^{1/2} && \text{product and quotient laws} \\
+&= 2 + 3\log x - \tfrac{1}{2}\log y && \text{power law, } \log 100 = 2.
+\end{aligned}
+```
+
+And backwards:
+
+```math
+2\ln x - \ln(x+1) = \ln x^2 - \ln(x + 1) = \ln\!\left(\frac{x^2}{x+1}\right).
+```
+
+</Callout>
+
+<Callout type="warning" title="Common mistakes">
+
+There is no law for $`\log(x + y)`$. With $`x = y = 1`$, $`\log 2 \approx 0.301`$ but $`\log 1 + \log 1 = 0`$.
+
+Also $`\dfrac{\log x}{\log y} \ne \log x - \log y`$ and $`(\log x)^2 \ne 2\log x`$. The laws only work on what's inside a single log.
+
+</Callout>
+
+<Exercise id="log-expand" answer="3*ln(x) + ln(y) - 2*ln(z)" vars={['x', 'y', 'z']} difficulty="medium"
+	mistakes={[{ answer: '3*ln(x) + ln(y) + 2*ln(z)', why: 'Check the sign of the term from the denominator: dividing becomes subtracting.' }]}>
+
+Use the log laws to expand $`\ln\!\left(\dfrac{x^3 y}{z^2}\right)`$ into a sum and difference of simple logarithms. (Assume $`x, y, z > 0`$; type `ln(x)` for $`\ln x`$.)
+
+<Hint>
+
+Split the quotient first, then the product, then bring the powers down.
+
+</Hint>
+
+<Solution>
+
+```math
+\ln\!\left(\frac{x^3 y}{z^2}\right) = \ln x^3 + \ln y - \ln z^2 = 3\ln x + \ln y - 2\ln z.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="log-combine" params={{ b: { list: [6, 10, 12], value: 6 }, k: { list: [2, 3], value: 2 }, a: { min: 2, max: 9, value: 4 } }} where="mod(b^k, a) == 0 and a != b and a*a != b^k" answer="k" difficulty="medium">
+
+Evaluate <M t={String.raw`\log_{b} {a} + \log_{b} {b^k/a}`} /> without a calculator.
+
+<Hint>
+
+Combine them with the product law.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\log_{b} {a} + \log_{b} {b^k/a} = \log_{b} ({a} \cdot {b^k/a}) = \log_{b} {b^k} = {k}, \quad\text{since } {b}^{k} = {b^k}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Change of base
+
+Your calculator has $`\log`$ and $`\ln`$. For $`\log_3 50`$, call it $`y`$, so $`3^y = 50`$, and take $`\ln`$ of both sides:
+
+```math
+\ln(3^y) = \ln 50 \;\Longrightarrow\; y \ln 3 = \ln 50 \;\Longrightarrow\; y = \frac{\ln 50}{\ln 3}.
+```
+
+<Callout type="theorem" title="Change of base formula">
+
+For any valid bases $`a`$ and $`b`$:
+
+```math
+\log_b x = \frac{\log_a x}{\log_a b} = \frac{\ln x}{\ln b} = \frac{\log x}{\log b}.
+```
+
+</Callout>
+
+So every log function is a constant multiple of every other: $`\log_2 x \approx 1.4427 \ln x`$. Same shape, different vertical scale.
+
+<Exercise id="change-base" params={{ b: { list: [3, 5, 7], value: 3 }, x: { min: 20, max: 90, value: 50 } }} where="mod(log(x)/log(b), 1) > 0.05 and mod(log(x)/log(b), 1) < 0.95" answer="log(x)/log(b)" difficulty="easy"
+	mistakes={[{ answer: 'log(b)/log(x)', why: 'Your fraction is upside down: the number you take the log of goes on top.' }]}>
+
+Use the change of base formula and a calculator to find <M t={String.raw`\log_{b} {x}`} /> to four decimal places.
+
+<Hint>
+
+<M t={String.raw`\log_{b} {x} = \dfrac{\ln {x}}{\ln {b}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\log_{b} {x} = \frac{\ln {x}}{\ln {b}} = \frac{{log(x)}}{{log(b)}} \approx {log(x)/log(b)}.`} digits={4} display />
+
+Between <P e="floor(log(x)/log(b))" /> and <P e="floor(log(x)/log(b)) + 1" />, since <M t={String.raw`{b}^{floor(log(x)/log(b))} = {b^floor(log(x)/log(b))}`} /> and <M t={String.raw`{b}^{floor(log(x)/log(b)) + 1} = {b^(floor(log(x)/log(b)) + 1)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="semitones" answer={7.02} tol={0.002} unit="semitones" difficulty="medium">
+
+On a piano each semitone up multiplies a note's frequency by $`2^{1/12}`$, so 12 semitones make an octave (double the frequency). How many semitones above 220 Hz is 330 Hz? Give two decimal places.
+
+<Hint>
+
+Solve $`2^{n/12} = \frac{330}{220} = 1.5`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{n}{12} = \log_2 1.5 = \frac{\ln 1.5}{\ln 2} \approx 0.58496 \;\Longrightarrow\; n \approx 7.02.
+```
+
+A ratio of 3 : 2 is the perfect fifth, and 7 semitones is the piano's slightly flat version of it. That missing 0.02 is the compromise of equal temperament.
+
+</Solution>
+
+</Exercise>
+
+## Solving exponential equations
+
+Isolate the exponential, take a log of both sides, bring the exponent down.
+
+<Callout type="example" title="Doubling time">
+
+```math
+\begin{aligned}
+\ln(1.05^t) &= \ln 2 && \text{take ln of both sides} \\
+t \ln 1.05 &= \ln 2 && \text{power law} \\
+t &= \frac{\ln 2}{\ln 1.05} = \frac{0.6931}{0.04879} \approx 14.21 && \text{divide.}
+\end{aligned}
+```
+
+About 14.2 years, and the €1000 never mattered: at 5% inflation every price doubles in that time.
+
+</Callout>
+
+<Callout type="tip" title="The rule of 70">
+
+For a growth rate of $`r`$ percent, the doubling time is roughly $`\dfrac{70}{r}`$. At 5%, 14 years. It works because $`\ln 2 \approx 0.693`$ and $`\ln(1 + x) \approx x`$ for small $`x`$.
+
+</Callout>
+
+<Callout type="example" title="Isolate first, then take logs">
+
+Solve $`5 \cdot e^{2x} - 3 = 47`$.
+
+```math
+\begin{aligned}
+5e^{2x} &= 50 && \text{add 3} \\
+e^{2x} &= 10 && \text{divide by 5} \\
+2x &= \ln 10 && \text{take ln: } \ln(e^{2x}) = 2x \\
+x &= \tfrac{1}{2}\ln 10 \approx 1.1513.
+\end{aligned}
+```
+
+Take the log too early and you're stuck with $`\ln(5e^{2x} - 3)`$, which no law can open.
+
+</Callout>
+
+<FadedExample title="Solve 4·e³ˣ + 2 = 30">
+<Line>Subtract 2: $`4e^{3x} = 28`$.</Line>
+<Line answer="7" prompt="Divide by 4: e^(3x) =">$`e^{3x} = 7`$.</Line>
+<Line answer="ln(7)" prompt="Take ln of both sides: 3x =">$`3x = \ln 7`$.</Line>
+<Line>So $`x = \tfrac{1}{3}\ln 7 \approx 0.6486`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="How deep does the light go?">
+
+In a murky lake, sunlight halves with every 5 m of depth. At what depth $`d`$ is only 30% of it left?
+
+```math
+\begin{aligned}
+\left(\tfrac{1}{2}\right)^{d/5} &= 0.3 \\
+\frac{d}{5}\,\ln 0.5 &= \ln 0.3 \\
+d &= 5 \cdot \frac{\ln 0.3}{\ln 0.5} = 5 \cdot \frac{-1.2040}{-0.6931} \approx 8.7 \text{ m.}
+\end{aligned}
+```
+
+</Callout>
+
+<Exercise id="doubling-population" params={{ r: { min: 1.2, max: 4.5, step: 0.1, value: 1.8 } }} answer="log(2)/log(1 + r/100)" unit="years" tol={0.0005} difficulty="medium"
+	mistakes={[{ answer: 'log(2)/log(1 + r)', why: 'The yearly growth factor is not $1 + {r}$: convert the percentage to a decimal first.' }]}>
+
+A country's electricity demand grows by <P e="r" />% per year. How many years does it take to double? Give your answer to two decimal places, then compare it with the rule of 70.
+
+<Hint>
+
+Solve <M t={String.raw`{1 + r/100}^t = 2`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{1 + r/100}^t = 2 \;\Longrightarrow\; t = \frac{\ln 2}{\ln {1 + r/100}}`} display />
+
+That is about <P e="log(2)/log(1 + r/100)" digits={2} /> years.
+
+The rule of 70 says <P e="70/r" digits={1} />.
+
+</Solution>
+
+</Exercise>
+
+## Solving logarithmic equations
+
+Unknown inside a log? Combine into one log, then rewrite in exponential form. And check every answer in the original, because logs refuse non-positive inputs.
+
+<Callout type="example" title="Watch out for extraneous solutions">
+
+Solve $`\log_2 x + \log_2(x - 2) = 3`$.
+
+```math
+\begin{aligned}
+\log_2\big(x(x-2)\big) &= 3 && \text{product law} \\
+x(x - 2) &= 2^3 = 8 && \text{exponential form} \\
+x^2 - 2x - 8 &= 0 \\
+(x - 4)(x + 2) &= 0 \;\Longrightarrow\; x = 4 \text{ or } x = -2.
+\end{aligned}
+```
+
+$`x = 4`$ works. $`x = -2`$ needs $`\log_2(-2)`$, so it goes.
+
+</Callout>
+
+<Exercise id="solve-log-eq" params={{ b: { list: [2, 3], value: 3 }, k: { list: [3, 4, 5], value: 3 }, r: { list: [2, 3, 4, 9], value: 3 } }} where="mod(b^k, r) == 0 and b^k/r - r > 0" answer="r" difficulty="medium"
+	mistakes={[{ answer: '-b^k/r', why: 'That root makes $x$ negative, and $\\log_{b} x$ is undefined there. Check each root in the original equation.' }]}>
+
+Solve <M t={String.raw`\log_{b} x + \log_{b}(x + {b^k/r - r}) = {k}`} />.
+
+<Hint>
+
+Combine, then <M t={String.raw`x(x + {b^k/r - r}) = {b}^{k}`} />; one root won't survive.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x(x + {b^k/r - r}) = {b^k} \;\Longrightarrow\; x^2 + {b^k/r - r}x - {b^k} = 0 \;\Longrightarrow\; (x + {b^k/r})(x - {r}) = 0.`} display />
+
+<M t={String.raw`-{b^k/r}`} /> is out, so <M t={String.raw`x = {r}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ln-squared" type="set" answer="1, e^2" difficulty="hard"
+	mistakes={[{ answer: 'e^2', why: 'One solution is missing. Did you divide both sides by $\\ln x$? It can be 0.' }]}>
+
+Find all solutions of $`(\ln x)^2 = \ln(x^2)`$. Enter them separated by commas (you may type `e^2`).
+
+<Steps>
+<Step answer="2*ln(x)" vars={['x']} domain={[1.5, 4]}>Rewrite $`\ln(x^2)`$ with the power law.</Step>
+<Step type="set" answer={[0, 2]}>With $`u = \ln x`$, the equation is $`u^2 = 2u`$. Which values of $`u`$ solve it?</Step>
+</Steps>
+
+<Hint>
+
+$`\ln(x^2) = 2\ln x`$, but the left side is not.
+
+</Hint>
+
+<Hint>
+
+With $`u = \ln x`$ you get $`u^2 = 2u`$; factor, don't divide.
+
+</Hint>
+
+<Solution>
+
+```math
+u^2 - 2u = 0 \;\Longrightarrow\; u(u - 2) = 0 \;\Longrightarrow\; u = 0 \text{ or } u = 2.
+```
+
+So $`x = 1`$ or $`x = e^2`$. Dividing by $`u`$ would have lost $`x = 1`$.
+
+</Solution>
+
+</Exercise>
+
+## Logarithmic scales
+
+The faintest sound you can hear carries about $`10^{-12}`$ watts per square metre; a jet engine up close, about $`10^{2}`$. A factor of a hundred trillion. On a linear scale everything but the jet sits on zero. A *logarithmic scale* records the exponent instead, so each step multiplies by a fixed factor.
+
+### Decibels
+
+```math
+L = 10 \log_{10}\!\left(\frac{I}{I_0}\right) \text{ dB}, \qquad I_0 = 10^{-12} \text{ W/m}^2,
+```
+
+where $`I_0`$ is the threshold of hearing. Every 10 dB is another factor of 10 in intensity.
+
+<DecibelLadder />
+
+<Callout type="example" title="Comparing two sounds">
+
+A 90 dB lawnmower against a 60 dB conversation:
+
+```math
+L_1 - L_2 = 10\log\frac{I_1}{I_0} - 10\log\frac{I_2}{I_0} = 10\log\frac{I_1}{I_2}.
+```
+
+$`30 = 10\log(I_1/I_2)`$, so the ratio is $`10^3`$. A thousand times the intensity, though 90 is only 1.5 times 60.
+
+</Callout>
+
+<Exercise id="two-speakers" answer={83.01} unit="dB" tol={0.001} difficulty="hard"
+	mistakes={[{ answer: 160, why: 'Decibels are a log scale: doubling the intensity adds to the level, it does not double it.' }]}>
+
+One loudspeaker produces 80 dB at your seat. A second, identical speaker is switched on, so the intensity at your seat doubles. What is the new sound level, to two decimal places?
+
+<Steps>
+<Step answer={1e8}>With $`L = 10\log_{10}(I/I_0)`$, what is $`I/I_0`$ for one speaker at 80 dB?</Step>
+<Step answer={2e8}>And $`I/I_0`$ with both speakers on?</Step>
+</Steps>
+
+<Hint>
+
+Split the factor 2 off with the product law.
+
+</Hint>
+
+<Solution>
+
+```math
+10\log\!\left(\frac{2I}{I_0}\right) = 10\log 2 + 10\log\!\left(\frac{I}{I_0}\right) = 10(0.30103) + 80 \approx 83.01 \text{ dB.}
+```
+
+Doubling the intensity adds 3 dB; it doesn't double the level to 160 dB. Sound engineers use that rule daily.
+
+</Solution>
+
+</Exercise>
+
+### pH
+
+Hydrogen-ion concentrations run from about 1 down to $`10^{-14}`$ mol/L, so chemists use
+
+```math
+\text{pH} = -\log_{10}[\text{H}^+].
+```
+
+Pure water has $`[\text{H}^+] = 10^{-7}`$: pH 7. Lemon juice, around pH 2, is 100 000 times more acidic. Each step down is ten times more acid.
+
+<Exercise id="ph" params={{ m: { min: 1.1, max: 9.9, step: 0.1, value: 3.2 }, n: { list: [4, 5], value: 5 } }} answer="n - log10(m)" tol={0.002} difficulty="medium"
+	mistakes={[{ answer: 'log10(m) - n', why: 'pH has a minus sign in front of the log, so acidic water gets a positive pH.' }]}>
+
+A sample of rainwater has a hydrogen ion concentration of <M t={String.raw`{m} \times 10^{-n}`} /> mol/L. What is its pH, to two decimal places?
+
+<Hint>
+
+<M t={String.raw`\log({m}) + \log(10^{-n})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\text{pH} = -\left(\log {m} + \log 10^{-n}\right) = -({log10(m)} - {n}) \approx {n - log10(m)}.`} digits={4} display />
+
+Acid rain: normal rain is about pH 5.6.
+
+</Solution>
+
+</Exercise>
+
+### Earthquakes
+
+Richter magnitude is the base-10 log of the shaking amplitude against a reference. One step up is 10 times the shaking and about 31.6 times the energy ($`10^{1.5}`$).
+
+<Exercise id="richter" difficulty="medium">
+
+Earthquake A has magnitude 7.5 and earthquake B has magnitude 5.5. How do their ground-shaking amplitudes compare?
+
+<Choice why="That treats the scale as linear. Each step of 1 is a factor, not an addition.">A shakes about 2 times as hard as B</Choice>
+<Choice why="Two steps on a log scale multiply, they don't add: 10 × 10, not 10 + 10.">A shakes about 20 times as hard as B</Choice>
+<Choice correct>A shakes about 100 times as hard as B</Choice>
+<Choice why="That is roughly the energy ratio (31.6 per step). Shaking amplitude is 10 per step.">A shakes about 1000 times as hard as B</Choice>
+
+<Hint>
+
+How many steps of 10 apart are they?
+
+</Hint>
+
+<Solution>
+
+Two steps: $`10^2 = 100`$. (In energy, about 1000.)
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Thirty steps to find one in a billion">
+
+$`\log_2 n`$ is how many times you can halve $`n`$ before you're down to one. That's how many steps binary search needs to find an entry among $`n`$ sorted ones: about 30 for a billion, since $`2^{30} \approx 10^9`$.
+
+</Callout>
+
+<Exercise id="guess-number" answer={20} unit="guesses" difficulty="easy">
+
+A friend thinks of a whole number from 1 to 1 000 000 and answers each guess with "higher" or "lower". If you always guess the middle of the numbers still possible, how many guesses do you need, at most, to be sure of hitting it?
+
+<Hint>
+
+Each guess halves what's left. How many halvings take a million down to one? Compare with $`2^{20} = 1\,048\,576`$.
+
+</Hint>
+
+<Solution>
+
+$`\log_2 1\,000\,000 \approx 19.93`$. Nineteen halvings leave a couple of candidates, so in the worst case the twentieth guess is the hit: 20 guesses. Since $`2^{19} = 524\,288`$ is less than a million, 19 isn't always enough.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-log-zero" difficulty="medium">
+
+Explain why $`\log_{10} 0`$ and $`\log_{10}(-5)`$ are undefined, and what the graph of $`y = \log_{10} x`$ does as $`x`$ gets close to 0.
+
+<Hint>
+
+$`\log_{10} x = y`$ means $`10^y = x`$. Can $`10^y`$ be 0 or negative?
+
+</Hint>
+
+<Hint>
+
+Try $`\log_{10} 0.1`$, $`\log_{10} 0.001`$, $`\log_{10} 10^{-20}`$.
+
+</Hint>
+
+<Solution>
+
+$`10^y`$ is positive for every real $`y`$; very negative powers give tiny positive numbers, never 0 or $`-5`$. So no such $`y`$ exists.
+
+As $`x \to 0^+`$ you need ever more negative powers, so $`\log x \to -\infty`$. The graph plunges down the $`y`$-axis, a vertical asymptote.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+$`\log_b x = y`$ means $`b^y = x`$. A log is an exponent, and it only takes positive inputs.
+
+Products become sums, quotients differences, powers factors. Nothing works on $`\log(x + y)`$. For any base on a calculator, $`\log_b x = \frac{\ln x}{\ln b}`$.
+
+To free an exponent: isolate, take logs, bring it down. To free something inside a log: one log, exponential form, then check.
+
+Next, angles and triangles: [right-triangle trigonometry](/learn/foundations/right-triangle-trigonometry).

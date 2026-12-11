@@ -1,0 +1,543 @@
+---
+title: The Fundamental Theorem of Calculus
+description: Differentiation and integration undo each other, and integrals become one-liners.
+keywords: [fundamental theorem of calculus, FTC, accumulation function, area function, evaluation theorem, net change, antiderivative, displacement]
+minutes: 40
+section: Integrals
+prerequisites: [calculus/the-definite-integral, calculus/antiderivatives]
+warmup: ['calculus/antiderivatives#anti-poly', 'calculus/antiderivatives#anti-roots', 'calculus/the-definite-integral#props-split']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import AccumulationFunction from '#lib/demos/calculus/AccumulationFunction.svelte';
+</script>
+
+Last lesson it took half a page of sums of squares to show that $`\int_0^3 x^2\,dx = 9`$. After this lesson it takes one line:
+
+```math
+\int_0^3 x^2\,dx = \left[\frac{x^3}{3}\right]_0^3 = 9 - 0 = 9.
+```
+
+The reason is the Fundamental Theorem of Calculus. Derivatives ask how fast something changes, integrals ask how much has piled up, and the theorem says they undo each other.
+
+## The accumulation function
+
+Fix a start $`a`$ and let the upper limit move:
+
+```math
+A(x) = \int_a^x f(t)\,dt.
+```
+
+This is the *accumulation function*: the net area under $`f`$ from $`a`$ to $`x`$. The variable inside is $`t`$ only because $`x`$ is busy being the upper limit.
+
+If $`f(t)`$ is the flow into a tank in litres per minute, $`A(x)`$ is the water added from minute $`a`$ to minute $`x`$. Drag $`x`$ and watch $`A`$ being drawn.
+
+<AccumulationFunction />
+
+Where $`f > 0`$, $`A`$ climbs. Where $`f < 0`$, it falls. Where $`f`$ crosses zero, $`A`$ goes flat; try $`f(t) = t - 2`$ and $`A`$ bottoms out at 2. And the purple tangent to $`A`$ always has slope $`f(x)`$.
+
+That last observation is the theorem.
+
+### Why it's true
+
+Nudge $`x`$ by $`h`$. The extra area $`A(x+h) - A(x)`$ is a thin strip of width $`h`$ and height almost exactly $`f(x)`$, so
+
+```math
+A(x + h) - A(x) \approx f(x)\,h
+\qquad\Longrightarrow\qquad
+\frac{A(x + h) - A(x)}{h} \approx f(x).
+```
+
+As $`h \to 0`$, continuity squeezes the strip's height to $`f(x)`$. The left side is the [difference quotient](/learn/calculus/the-derivative), so $`A'(x) = f(x)`$.
+
+<Callout type="theorem" title="Fundamental Theorem of Calculus, Part 1">
+
+If $`f`$ is continuous on an interval containing $`a`$, then the function
+
+```math
+A(x) = \int_a^x f(t)\,dt
+```
+
+is differentiable, and
+
+```math
+\frac{d}{dx} \int_a^x f(t)\,dt = f(x).
+```
+
+</Callout>
+
+So every continuous function has an antiderivative: its own accumulation function. Even $`e^{-t^2}`$, which has no formula for one.
+
+<Callout type="example" title="Using Part 1">
+
+Plain: $`\dfrac{d}{dx}\displaystyle\int_1^x \sqrt{1 + t^3}\,dt = \sqrt{1 + x^3}`$.
+
+Moving upper limit: for $`\int_0^{x^2} \cos t\,dt`$, call $`u = x^2`$ and use the [chain rule](/learn/calculus/chain-rule):
+
+```math
+\frac{d}{dx}\int_0^{x^2} \cos t\,dt = A'(u)\,\frac{du}{dx} = \cos(x^2)\cdot 2x.
+```
+
+Moving lower limit: flip it to the top first.
+
+```math
+\frac{d}{dx}\int_x^{3} t^4\,dt = \frac{d}{dx}\left(-\int_3^{x} t^4\,dt\right) = -x^4.
+```
+
+</Callout>
+
+Both limits moving:
+
+```math
+\frac{d}{dx}\int_{u(x)}^{v(x)} f(t)\,dt = f\big(v(x)\big)\,v'(x) - f\big(u(x)\big)\,u'(x).
+```
+
+<Exercise id="ftc1-basic" answer="sin(x^2)" difficulty="easy"
+	mistakes={[{ answer: 'sin(x^2) - sin(4)', why: 'The lower limit is a constant, so its term differentiates to zero.' }]}>
+
+Find $`\dfrac{d}{dx}\displaystyle\int_2^x \sin(t^2)\,dt`$.
+
+<Hint>
+
+You get the integrand back, at the upper limit.
+
+</Hint>
+
+<Solution>
+
+$`\sin(x^2)`$. The lower limit only shifts $`A`$ by a constant, so it doesn't matter.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ftc1-chain" params={{ k: { list: [3, 4, 5], value: 3 } }} answer="k*x^(k-1)*sqrt(1+x^k)" difficulty="medium"
+	mistakes={[{ answer: 'sqrt(1+x^k)', why: 'The upper limit is a function of $x$, so the chain rule adds a factor: its derivative.' }]}>
+
+Find <M t={String.raw`\dfrac{d}{dx}\displaystyle\int_0^{x^{k}} \sqrt{1 + t}\,dt`} />.
+
+<Hint>
+
+The upper limit is <M t={String.raw`u = x^{k}`} />, so the answer is $`f(u)\cdot u'`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{d}{dx}\int_0^{x^{k}}\sqrt{1+t}\,dt = \sqrt{1 + u}\cdot\frac{du}{dx} = \sqrt{1 + x^{k}}\cdot {k}x^{{k-1}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ftc1-lower" answer="-e^(x^2)" difficulty="medium"
+	mistakes={[{ answer: 'e^(x^2)', why: 'Here $x$ is the lower limit. Flip the limits first, and see what that costs.' }]}>
+
+Find $`\dfrac{d}{dx}\displaystyle\int_x^5 e^{t^2}\,dt`$.
+
+<Hint>
+
+Flip the limits to bring $`x`$ to the top, at the cost of a minus sign.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{d}{dx}\int_x^5 e^{t^2}\,dt = \frac{d}{dx}\left(-\int_5^x e^{t^2}\,dt\right) = -e^{x^2}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="accum-max" params={{ c: { min: 2, max: 6, value: 2 } }} answer="c" difficulty="medium"
+	mistakes={[{ answer: 0, why: 'At $x = 0$ the inflow is fastest, but the pool keeps filling for as long as the net inflow is positive.' }]}>
+
+A paddling pool is filling from a hose, but a split seam leaks faster and faster, so the net inflow is <M t={String.raw`{c^2} - t^2`} /> litres per minute. The water added after $`x`$ minutes is <M t={String.raw`g(x) = \displaystyle\int_0^x ({c^2} - t^2)\,dt`} />. At which $`x \ge 0`$ is the pool fullest?
+
+<Hint>
+
+<M t={String.raw`g'(x) = {c^2} - x^2`} />.
+
+</Hint>
+
+<Hint>
+
+Look for where $`g'`$ goes from positive to negative.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`g' = {c^2} - x^2`} /> is positive before <P e="c" /> and negative after, so $`g`$ peaks at <M t={String.raw`x = {c}`} /> minutes. Water piles up while the hose wins and drains once the leak wins.
+
+</Solution>
+
+</Exercise>
+
+## Part 2: evaluating integrals with antiderivatives
+
+$`A`$ is an antiderivative of $`f`$. If $`F`$ is any other one, say from the [antiderivative rules](/learn/calculus/antiderivatives), they differ by a constant:
+
+```math
+A(x) = F(x) + C \quad\text{for some constant } C.
+```
+
+At $`x = a`$, $`A(a) = 0`$, so $`C = -F(a)`$. At $`x = b`$:
+
+```math
+\int_a^b f(t)\,dt = A(b) = F(b) - F(a).
+```
+
+<Callout type="theorem" title="Fundamental Theorem of Calculus, Part 2 (evaluation theorem)">
+
+If $`f`$ is continuous on $`[a, b]`$ and $`F`$ is any antiderivative of $`f`$ (that is, $`F' = f`$), then
+
+```math
+\int_a^b f(x)\,dx = F(b) - F(a).
+```
+
+</Callout>
+
+We write $`F(b) - F(a)`$ as $`\big[F(x)\big]_a^b`$ or $`F(x)\big|_a^b`$. The $`+C`$ cancels in the subtraction, so leave it out.
+
+<Callout type="key" title="The recipe">
+
+Find an antiderivative, evaluate it at the top and the bottom, subtract.
+
+</Callout>
+
+<Callout type="example" title="Four integrals in four lines">
+
+```math
+\begin{aligned}
+\int_0^1 x^2\,dx &= \left[\tfrac{x^3}{3}\right]_0^1 = \tfrac13 - 0 = \tfrac13, \\
+\int_0^\pi \sin x\,dx &= \big[-\cos x\big]_0^\pi = (-\cos\pi) - (-\cos 0) = 1 + 1 = 2, \\
+\int_1^e \frac{1}{x}\,dx &= \big[\ln x\big]_1^e = 1 - 0 = 1, \\
+\int_1^4 \sqrt{x}\,dx &= \left[\tfrac{2}{3}x^{3/2}\right]_1^4 = \tfrac23 \cdot 8 - \tfrac23 \cdot 1 = \tfrac{14}{3}.
+\end{aligned}
+```
+
+One arch of the sine curve has area exactly 2. Nice to know.
+
+</Callout>
+
+<FadedExample title="Evaluate ∫ from 1 to 3 of (3x² − 2) dx">
+<Line answer="x^3 - 2x" prompt="An antiderivative F(x) =">An antiderivative is $`F(x) = x^3 - 2x`$.</Line>
+<Line>At the top, $`F(3) = 27 - 6 = 21`$. At the bottom, $`F(1) = 1 - 2 = -1`$.</Line>
+<Line answer="22" prompt="F(3) − F(1) =">So the integral is $`21 - (-1) = 22`$.</Line>
+</FadedExample>
+
+Here are $`f(x) = x^2`$ and $`F(x) = x^3/3`$. The area under $`f`$ from 0 to $`b`$ is the height of $`F`$ at $`b`$.
+
+<FunctionPlot
+	fns={[{ fn: 'x^2', label: 'f(x) = x²' }, { fn: 'x^3/3', label: 'F(x) = x³/3', dash: true }]}
+	params={{ b: { min: 0, max: 2.5, value: 1.5, step: 0.05 } }}
+	points={[{ x: 'b', y: 'b^2', label: 'f(b)' }, { x: 'b', y: 'b^3/3', label: 'F(b) = area from 0 to b' }]}
+	bbox={[-1, 6, 3, -1]}
+	caption="The area under f from 0 to b is F(b) − F(0) = b³/3."
+/>
+
+<Exercise id="ftc-cubic" params={{ b: { min: 1, max: 5, value: 2 } }} answer="b^4/4" difficulty="easy"
+	mistakes={[{ answer: '3*b^2', why: 'That is the derivative of $x^3$ evaluated at the top. You need an antiderivative.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_0^{{b}} x^3\,dx`} />.
+
+<Hint>
+
+Use $`\frac{x^4}{4}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{{b}} x^3\,dx = \left[\frac{x^4}{4}\right]_0^{{b}} = \frac{{b^4}}{4} - 0 = {b^4/4}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ftc-linear" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 4, max: 8, value: 4 } }} answer="(b^2 + b) - (a^2 + a)" difficulty="easy"
+	mistakes={[{ answer: 'b^2 + b', why: 'You evaluated at the top only. Subtract the value of the antiderivative at the bottom limit.' }, { answer: '(a^2 + a) - (b^2 + b)', why: 'Top minus bottom, not bottom minus top.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_{a}^{b} (2x + 1)\,dx`} />.
+
+<Hint>
+
+An antiderivative is $`x^2 + x`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_{a}^{b} (2x + 1)\,dx = \big[x^2 + x\big]_{a}^{b} = ({b^2} + {b}) - ({a^2} + {a}) = {(b^2 + b) - (a^2 + a)}.`} display />
+
+The trapezoid agrees: <M t={String.raw`\frac{{2*a + 1} + {2*b + 1}}{2}\cdot {b - a} = {(b^2 + b) - (a^2 + a)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ftc-cos" answer={1} difficulty="easy"
+	mistakes={[{ answer: -1, why: 'Check the sign of your antiderivative: differentiate it and you should get $\\cos x$ back.' }]}>
+
+Evaluate $`\displaystyle\int_0^{\pi/2} \cos x\,dx`$.
+
+<Hint>
+
+$`\sin x`$ differentiates to $`\cos x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^{\pi/2} \cos x\,dx = \big[\sin x\big]_0^{\pi/2} = \sin\tfrac{\pi}{2} - \sin 0 = 1.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ftc-root" params={{ k: { min: 2, max: 7, value: 3 } }} answer="2*k - 2" difficulty="medium"
+	mistakes={[{ answer: 'k - 1', why: 'Raising the power to $1/2$ means dividing by $1/2$, which doubles. Differentiate your antiderivative to check it.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_1^{{k^2}} \frac{1}{\sqrt{x}}\,dx`} />.
+
+<Hint>
+
+Write it as $`x^{-1/2}`$ and use the power rule backwards.
+
+</Hint>
+
+<Solution>
+
+An antiderivative is $`2\sqrt{x}`$, so
+
+<M t={String.raw`\int_1^{{k^2}} x^{-1/2}\,dx = \big[2\sqrt x\big]_1^{{k^2}} = 2\cdot {k} - 2\cdot 1 = {2*k - 2}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ftc-exp" params={{ c: { min: 1, max: 4, value: 1 } }} answer="e^c - 1" difficulty="medium"
+	mistakes={[{ answer: 'e^c', why: 'The bottom limit contributes too: $e^0$ is 1, not 0.' }]}>
+
+Evaluate <M t={String.raw`\displaystyle\int_0^{{c}} e^x\,dx`} />. Give an exact answer (you can type `e`).
+
+<Hint>
+
+$`e^x`$ is its own antiderivative.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{{c}} e^x\,dx = \big[e^x\big]_0^{{c}} = e^{{c}} - e^0 = e^{{c}} - 1 \approx {e^c - 1}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="Check continuity first">
+
+Part 2 needs $`f`$ continuous on all of $`[a, b]`$. Ignore that and you get nonsense, as the next exercise shows.
+
+</Callout>
+
+<Exercise id="ftc-misuse" difficulty="hard">
+
+A student writes:
+
+```math
+\int_{-1}^{1} \frac{1}{x^2}\,dx = \left[-\frac{1}{x}\right]_{-1}^{1} = (-1) - (1) = -2.
+```
+
+What is wrong?
+
+<Choice why="A positive integrand can't have a negative integral, so something must be wrong.">Nothing, the answer is $`-2`$</Choice>
+<Choice why="$-1/x$ does differentiate to $1/x^2$. The antiderivative is fine; the trouble is elsewhere.">The antiderivative is wrong; it should be $`\ln x^2`$</Choice>
+<Choice correct>$`1/x^2`$ is not continuous on $`[-1, 1]`$ (it blows up at $`x = 0`$), so FTC does not apply</Choice>
+<Choice why="Top minus bottom is the right order. The problem is what happens between the limits.">The limits should have been subtracted the other way round, giving $`+2`$</Choice>
+
+<Hint>
+
+$`\frac{1}{x^2}`$ is positive everywhere. Can its integral be negative?
+
+</Hint>
+
+<Solution>
+
+A positive integrand can't give a negative area, which is the giveaway. $`1/x^2`$ blows up at 0, inside the interval, so Part 2 doesn't apply. The area is actually infinite; see [improper integrals](/learn/calculus/improper-integrals).
+
+</Solution>
+
+</Exercise>
+
+## The net change theorem
+
+Read Part 2 with $`f = F'`$:
+
+<Callout type="theorem" title="Net change theorem">
+
+```math
+\int_a^b F'(x)\,dx = F(b) - F(a).
+```
+
+The integral of a rate of change is the net change.
+
+</Callout>
+
+This is how the theorem earns its living. You know how fast something changes and want the total change.
+
+| Rate $`F'(t)`$ | Integral $`\int_a^b F'(t)\,dt`$ is the net change in … |
+| --- | --- |
+| velocity $`v(t)`$ | position (displacement) |
+| acceleration $`a(t)`$ | velocity |
+| flow rate $`r(t)`$ (L/min) | volume of liquid |
+| current $`i(t)`$ (A) | electric charge (C) |
+| power $`P(t)`$ (W) | energy (J) |
+| marginal cost $`C'(q)`$ | total cost, from $`q = a`$ to $`q = b`$ |
+| birth rate minus death rate | population |
+
+<Callout type="warning" title="Displacement vs distance">
+
+$`\int_a^b v(t)\,dt`$ is displacement, forward minus backward. Total distance is $`\int_a^b \lvert v(t) \rvert\,dt`$: split where $`v`$ changes sign and add the sizes of the pieces.
+
+</Callout>
+
+<Callout type="engineering" title="Flood volume">
+
+A river gauge measures flow in cubic metres per second. Integrate it over the flood and you get the total volume of water that went past.
+
+</Callout>
+
+<Exercise id="tank-volume" params={{ R: { min: 20, max: 30, value: 20 }, V: { min: 50, max: 200, step: 10, value: 100 } }} answer="V + 10*R - 100" unit="L" difficulty="medium"
+	mistakes={[{ answer: '10*R - 100', why: 'That is the water added. The tank already held some at the start.' }]}>
+
+Water flows into a tank at <M t={String.raw`r(t) = {R} - 2t`} /> litres per minute for $`0 \le t \le 10`$. The tank holds <P e="V" /> L at $`t = 0`$. How much does it hold at $`t = 10`$?
+
+<Hint>
+
+The volume added is $`\int_0^{10} r(t)\,dt`$.
+
+</Hint>
+
+<Hint>
+
+An antiderivative of <M t={String.raw`{R} - 2t`} /> is <M t={String.raw`{R}t - t^2`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{10} ({R} - 2t)\,dt = \big[{R}t - t^2\big]_0^{10} = {10*R} - 100 = {10*R - 100} \text{ L}.`} display />
+
+So <M t={String.raw`{V} + {10*R - 100} = {V + 10*R - 100}`} /> L.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="total-distance" answer="8/3" unit="m" difficulty="hard"
+	mistakes={[{ answer: 0, why: 'That is the displacement. Distance adds the backward stretch as a positive amount.' }]}>
+
+A remote-controlled car on a straight track has velocity $`v(t) = t^2 - 4t + 3`$ m/s for $`0 \le t \le 3`$ s. It drives forward, then reverses. Find the total distance it travels.
+
+<Hint>
+
+$`v(t) = (t - 1)(t - 3)`$, so check its sign on $`[0, 3]`$.
+
+</Hint>
+
+<Hint>
+
+Use $`F(t) = \frac{t^3}{3} - 2t^2 + 3t`$ on $`[0, 1]`$ and $`[1, 3]`$ separately.
+
+</Hint>
+
+<Steps>
+<Step answer={1}>At what time $`t`$ between 0 and 3 does the car stop and reverse?</Step>
+<Step answer="4/3" unit="m">How far does it go forwards, $`\int_0^1 v\,dt`$?</Step>
+<Step answer="-4/3" unit="m">What is $`\int_1^3 v\,dt`$?</Step>
+</Steps>
+
+<Solution>
+
+$`v > 0`$ on $`[0, 1)`$ and $`v < 0`$ on $`(1, 3)`$. $`F(0) = 0`$, $`F(1) = \frac43`$, $`F(3) = 0`$:
+
+```math
+\begin{aligned}
+\int_0^1 v\,dt &= F(1) - F(0) = \tfrac43 \quad\text{(forwards)}, \\
+\int_1^3 v\,dt &= F(3) - F(1) = -\tfrac43 \quad\text{(backwards)}.
+\end{aligned}
+```
+
+Displacement 0: the car ends back on its start line, having driven $`\frac83 \approx 2.67`$ m.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sprint-energy" params={{ p: { min: 900, max: 1500, step: 100, value: 1200 }, k: { min: 30, max: 70, step: 10, value: 60 } }} answer="(10*p - 50*k)/1000" unit="kJ" difficulty="medium"
+	mistakes={[{ answer: '10*p - 50*k', why: 'That is the energy in joules. The question asks for kJ.' }, { answer: '(10*p - 100*k)/1000', why: 'Check the antiderivative of the fading term: integrating $t$ gives $t^2/2$.' }]}>
+
+A track cyclist's power output in a 10-second sprint fades as <M t={String.raw`P(t) = {p} - {k}t`} /> watts. How much energy does she put into the pedals, in kJ?
+
+<Hint>
+
+Energy is the integral of power: $`\int_0^{10} P(t)\,dt`$ joules.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{10} ({p} - {k}t)\,dt = \big[{p}t - {k/2}t^2\big]_0^{10} = {10*p} - {50*k} = {10*p - 50*k} \text{ J} = {(10*p - 50*k)/1000} \text{ kJ}.`} display />
+
+That is about <P e="(10*p - 50*k)/4184" digits={0} /> food Calories (kcal) at the pedals. Her body burns roughly four times that, since muscles turn only about a quarter of their fuel into work.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="explain-ftc" difficulty="medium">
+
+In your own words, explain why the derivative of $`A(x) = \int_a^x f(t)\,dt`$ is $`f(x)`$. Use the tank or the area picture.
+
+<Hint>
+
+What is $`A(x + h) - A(x)`$ for a small $`h`$?
+
+</Hint>
+
+<Hint>
+
+It's a strip of width $`h`$; what's its height?
+
+</Hint>
+
+<Solution>
+
+In the next tiny step $`h`$, the total grows by a strip about $`f(x)`$ high and $`h`$ wide, so by about $`f(x)\,h`$. The growth rate is $`f(x)`$.
+
+With the tank: if water flows in at 12 L/min right now, the amount in the tank is rising at 12 L/min right now.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history">
+
+Isaac Barrow, Newton's predecessor as Lucasian Professor at Cambridge, published a geometric version of the theorem in 1670. Newton and Leibniz saw what it meant: area problems, hard since Archimedes, became routine calculations with antiderivatives. That's when calculus became a calculus, a mechanical method.
+
+</Callout>
+
+## What to remember
+
+Part 1: $`\frac{d}{dx}\int_a^x f(t)\,dt = f(x)`$, with a chain-rule factor if the limit is a function of $`x`$.
+
+Part 2: $`\int_a^b f(x)\,dx = F(b) - F(a)`$ for any antiderivative, as long as $`f`$ is continuous on $`[a, b]`$. Integrating a rate gives the net change; use $`\lvert v \rvert`$ for distance.
+
+Now everything hinges on finding antiderivatives. What about $`\int 2x\cos(x^2)\,dx`$? Next, [substitution](/learn/calculus/substitution) runs the chain rule backwards.

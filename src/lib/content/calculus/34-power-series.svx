@@ -1,0 +1,497 @@
+---
+title: Power Series
+description: Infinite polynomials, where they make sense, and how to make new ones from old.
+keywords: [power series, radius of convergence, interval of convergence, centre, term by term differentiation, term by term integration, geometric series, arctan series, ln series, Bessel function]
+minutes: 40
+section: Sequences & series
+prerequisites: [calculus/convergence-tests, calculus/infinite-series]
+warmup: ['calculus/convergence-tests#ratio-compute', 'calculus/convergence-tests#abs-cond', 'calculus/infinite-series#geom-shifted']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import SeriesPowerInterval from '#lib/demos/calculus/SeriesPowerInterval.svelte';
+</script>
+
+Polynomials are the friendliest functions there are. $`3 - 2x + 5x^3`$ needs only adding and multiplying, and its derivative takes one line. In 1665–66, with Cambridge closed by the plague, the young Isaac Newton turned logarithms into endless polynomials and worked them out by hand to dozens of decimal places. He later wrote that he was ashamed to say how many, having no other business at the time.
+
+Now try computing $`\arctan(0.3)`$ from scratch.
+
+Here's a way in. From [infinite series](/learn/calculus/infinite-series), for $`\lvert x\rvert < 1`$,
+
+```math
+\frac{1}{1 - x} = 1 + x + x^2 + x^3 + x^4 + \cdots
+```
+
+On the right is a polynomial that never ends. If $`\frac{1}{1-x}`$ can be one, maybe $`\arctan x`$ can too, and then adding and multiplying would be enough. First, though: for which $`x`$ does an infinite polynomial even make sense?
+
+## What is a power series?
+
+<Callout type="definition" title="Power series">
+
+A *power series centred at $`a`$* is a series of the form
+
+```math
+\sum_{n=0}^{\infty} c_n (x - a)^n = c_0 + c_1 (x - a) + c_2 (x - a)^2 + c_3 (x - a)^3 + \cdots
+```
+
+The numbers $`c_n`$ are its *coefficients*, and $`a`$ is its *centre*. When $`a = 0`$ it is simply $`\sum c_n x^n`$.
+
+</Callout>
+
+Fix $`x`$ and you have an ordinary series of numbers. Where it converges, the sum is a function $`f(x) = \sum c_n (x - a)^n`$.
+
+At the centre it converges to $`c_0`$, since every other term is zero. Far away the powers $`(x - a)^n`$ are huge and it usually diverges. The border between the two is as simple as it could be.
+
+## Radius and interval of convergence
+
+<Callout type="theorem" title="Radius of convergence">
+
+For a power series $`\sum c_n (x - a)^n`$, exactly one of these holds:
+
+1. It converges only at $`x = a`$. (We say $`R = 0`$.)
+2. It converges for all $`x`$. (We say $`R = \infty`$.)
+3. There is a number $`R > 0`$, the *radius of convergence*, such that the series converges absolutely when $`\lvert x - a\rvert < R`$ and diverges when $`\lvert x - a \rvert > R`$.
+
+At the two endpoints $`x = a \pm R`$ anything can happen, and each must be checked separately. The set of all $`x`$ where the series converges is the *interval of convergence*.
+
+</Callout>
+
+Why symmetric? If the series converges at $`x_1`$, its terms are bounded there. Anywhere closer to the centre they're beaten by a geometric series with ratio $`\frac{\lvert x - a\rvert}{\lvert x_1 - a\rvert} < 1`$. Convergence at one distance spreads to every smaller one.
+
+Raise $`N`$ below. Inside the green interval the partial sums (dashed red) hug the function ever tighter; outside they swing away however many terms you add.
+
+<SeriesPowerInterval />
+
+Look at $`\frac{1}{1-x}`$ at $`x = -1`$. The function is a calm $`\frac12`$ there, but the series fails: the blow-up at $`x = 1`$ sets the radius, and the radius works both ways.
+
+### Finding the radius with the ratio test
+
+Use the [ratio test](/learn/calculus/convergence-tests), with $`x`$ held fixed:
+
+```math
+L = \lim_{n\to\infty} \left\lvert \frac{c_{n+1}(x - a)^{n+1}}{c_n (x - a)^n} \right\rvert = \lvert x - a\rvert \lim_{n\to\infty} \left\lvert \frac{c_{n+1}}{c_n} \right\rvert.
+```
+
+$`L < 1`$ gives the radius. The endpoints need the other tests.
+
+<Callout type="example" title="Four power series">
+
+(a) $`\displaystyle\sum_{n=1}^{\infty} \frac{x^n}{n}`$. Ratio: $`\left\lvert \frac{x^{n+1}}{n+1}\cdot\frac{n}{x^n}\right\rvert = \frac{n}{n+1}\lvert x\rvert \to \lvert x\rvert`$. Converges for $`\lvert x \rvert < 1`$, so $`R = 1`$.
+Endpoints: at $`x = 1`$ it's the harmonic series $`\sum \frac1n`$, which diverges. At $`x = -1`$ it's $`\sum \frac{(-1)^n}{n}`$, which converges by the alternating series test. Interval: $`[-1, 1)`$.
+
+(b) $`\displaystyle\sum_{n=0}^{\infty} \frac{x^n}{n!}`$. Ratio: $`\frac{\lvert x\rvert}{n+1} \to 0 < 1`$ for every $`x`$. So $`R = \infty`$, interval $`(-\infty, \infty)`$.
+
+(c) $`\displaystyle\sum_{n=0}^{\infty} n!\,x^n`$. Ratio: $`(n+1)\lvert x\rvert \to \infty`$ for every $`x \ne 0`$. So $`R = 0`$: it converges only at $`x = 0`$, and is useless as a function.
+
+(d) $`\displaystyle\sum_{n=1}^{\infty} \frac{(x - 3)^n}{n\, 2^n}`$. Centre $`3`$. Ratio: $`\frac{n}{n+1}\cdot\frac{\lvert x - 3\rvert}{2} \to \frac{\lvert x - 3\rvert}{2}`$. Converges for $`\lvert x - 3 \rvert < 2`$, so $`R = 2`$, i.e. $`1 < x < 5`$.
+Endpoints: at $`x = 5`$, $`\frac{2^n}{n 2^n} = \frac1n`$: diverges. At $`x = 1`$, $`\frac{(-2)^n}{n 2^n} = \frac{(-1)^n}{n}`$: converges. Interval: $`[1, 5)`$.
+
+</Callout>
+
+<FadedExample title="Radius of the sum of n xⁿ / 2ⁿ">
+<Line>Take $`\displaystyle\sum_{n=1}^{\infty} \frac{n\,x^n}{2^n}`$ and fix $`x > 0`$.</Line>
+<Line answer="x/2" vars={['x']} domain={[0.1, 1]} prompt="limit of the ratio =">$`\dfrac{(n+1)x^{n+1}}{2^{n+1}}\cdot\dfrac{2^n}{n\,x^n} = \dfrac{n+1}{n}\cdot\dfrac{x}{2} \to \dfrac{x}{2}`$.</Line>
+<Line answer="2" prompt="R =">It converges when $`\frac{\lvert x\rvert}{2} < 1`$, so $`R = 2`$.</Line>
+<Line>At $`x = \pm 2`$ the terms are $`(\pm 1)^n n`$, which don't go to 0. Interval: $`(-2, 2)`$.</Line>
+</FadedExample>
+
+<Exercise id="radius-3n" params={{ b: { min: 2, max: 9, value: 3 } }} answer="b" difficulty="easy"
+	mistakes={[{ answer: '1/b', why: 'That is the ratio per unit of $x$. The radius is how far $x$ can go before $\\lvert x/{b} \\rvert$ reaches 1.' }]}>
+
+Find the radius of convergence of <M t={String.raw`\displaystyle\sum_{n=0}^{\infty} \frac{x^n}{{b}^n}`} />.
+
+<Hint>
+
+It's geometric with ratio <M t={String.raw`\frac{x}{{b}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sum \left(\frac x{{b}}\right)^n`} /> converges exactly when <M t={String.raw`\left\lvert\frac x{{b}}\right\rvert < 1`} />, i.e. <M t={String.raw`\lvert x\rvert < {b}`} />. So <M t={String.raw`R = {b}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="radius-2x" params={{ c: { min: 2, max: 6, value: 2 } }} answer="1/c" difficulty="easy"
+	mistakes={[{ answer: 'c', why: 'The ratio tends to ${c}\\lvert x \\rvert$. Solve ${c}\\lvert x \\rvert < 1$ for $\\lvert x \\rvert$.' }]}>
+
+Find the radius of convergence of <M t={String.raw`\displaystyle\sum_{n=1}^{\infty} \frac{({c}x)^n}{n}`} />.
+
+<Hint>
+
+The ratio of consecutive terms tends to <M t={String.raw`\lvert {c}x \rvert`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\left\lvert \frac{({c}x)^{n+1}}{n+1} \cdot \frac{n}{({c}x)^n} \right\rvert = \frac{n}{n+1}\,{c}\lvert x\rvert \to {c}\lvert x\rvert.`} display />
+
+This is less than 1 when <M t={String.raw`\lvert x\rvert < \frac1{{c}}`} />, so <M t={String.raw`R = \frac1{{c}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="radius-factorial" difficulty="easy">
+
+What is the radius of convergence of $`\displaystyle\sum_{n=0}^{\infty} \frac{(x - 5)^n}{n!}`$?
+
+<Choice why="R = 0 belongs to series like the sum of n! xⁿ, where the factorial is on top.">$`R = 0`$</Choice>
+<Choice why="The ratio |x − 5|/(n + 1) goes to 0, not to |x − 5|.">$`R = 1`$</Choice>
+<Choice why="5 is the centre, not the radius.">$`R = 5`$</Choice>
+<Choice correct>$`R = \infty`$</Choice>
+
+<Hint>
+
+Ratio test, using $`(n+1)! = (n+1)\,n!`$.
+
+</Hint>
+
+<Hint>
+
+For fixed $`x`$, where does $`\dfrac{\lvert x - 5\rvert}{n+1}`$ go?
+
+</Hint>
+
+<Solution>
+
+The ratio $`\frac{\lvert x - 5\rvert}{n + 1} \to 0`$ for every $`x`$, so $`R = \infty`$. Moving the centre doesn't change the radius.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="interval-shifted" params={{ h: { min: -3, max: 4, value: 2 }, r: { min: 2, max: 5, value: 3 } }} where="h != 0" difficulty="medium">
+
+Find the interval of convergence of <M t={String.raw`\displaystyle\sum_{n=1}^{\infty} \frac{(x - {h})^n}{n\,{r}^n}`} />.
+
+<Choice why="Check the endpoints: at one of them the series is the alternating harmonic series, which converges."><M t={String.raw`({h-r}, {h+r})`} /></Choice>
+<Choice correct><M t={String.raw`[{h-r}, {h+r})`} /></Choice>
+<Choice why="At the right endpoint the terms are 1/n, the harmonic series, which diverges."><M t={String.raw`({h-r}, {h+r}]`} /></Choice>
+<Choice why="The interval is centred at the centre of the series, not at 0."><M t={String.raw`[{-r}, {r})`} /></Choice>
+
+<Hint>
+
+<M t={String.raw`R = {r}`} /> around <P e="h" />; test <M t={String.raw`x = {h-r}`} /> and <M t={String.raw`x = {h+r}`} /> separately.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R = {r}`} /> around <P e="h" />, so it converges on <M t={String.raw`({h-r}, {h+r})`} /> at least.
+
+- <M t={String.raw`x = {h+r}`} />: terms <M t={String.raw`\frac{{r}^n}{n\, {r}^n} = \frac1n`} />, the harmonic series: diverges.
+- <M t={String.raw`x = {h-r}`} />: terms <M t={String.raw`\frac{(-{r})^n}{n\, {r}^n} = \frac{(-1)^n}{n}`} />, the alternating harmonic series: converges.
+
+Interval: <M t={String.raw`[{h-r}, {h+r})`} />, as in example (d).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="interval-sqrt" difficulty="medium">
+
+Find the interval of convergence of $`\displaystyle\sum_{n=1}^{\infty} \frac{(x + 1)^n}{\sqrt n}`$.
+
+<Choice why="At x = −2 the series alternates with terms shrinking to 0, so it converges there.">$`(-2, 0)`$</Choice>
+<Choice why="At x = 0 it is the p-series with p = 1/2, which diverges.">$`[-2, 0]`$</Choice>
+<Choice correct>$`[-2, 0)`$</Choice>
+<Choice why="(x + 1) means the centre is −1, not +1.">$`(0, 2]`$</Choice>
+
+<Hint>
+
+The centre is $`-1`$, and the ratio tends to $`\lvert x + 1\rvert`$.
+
+</Hint>
+
+<Solution>
+
+$`\sqrt{\frac{n}{n+1}}\,\lvert x+1\rvert \to \lvert x + 1\rvert`$, so $`R = 1`$ and the series converges on $`(-2, 0)`$.
+
+- $`x = 0`$: $`\sum \frac{1}{\sqrt n}`$, a p-series with $`p = \frac12`$: diverges.
+- $`x = -2`$: $`\sum \frac{(-1)^n}{\sqrt n}`$: converges (alternating series test).
+
+Interval: $`[-2, 0)`$.
+
+</Solution>
+
+</Exercise>
+
+## Building power series from the geometric series
+
+Anything you can massage into $`\frac{\text{something}}{1 - (\text{something else})}`$ gets a power series for free from $`\frac{1}{1 - u} = \sum u^n`$. The interval comes from $`\lvert u\rvert < 1`$.
+
+<Callout type="example" title="Substitution into the geometric series">
+
+(a) Replace $`u`$ by $`-x`$:
+
+```math
+\frac{1}{1 + x} = \frac{1}{1 - (-x)} = \sum_{n=0}^{\infty} (-x)^n = 1 - x + x^2 - x^3 + \cdots, \qquad \lvert x\rvert < 1.
+```
+
+(b) Replace $`u`$ by $`-x^2`$:
+
+```math
+\frac{1}{1 + x^2} = \sum_{n=0}^{\infty} (-1)^n x^{2n} = 1 - x^2 + x^4 - x^6 + \cdots, \qquad \lvert x\rvert < 1.
+```
+
+(c) Factor out a constant to get "1 minus something":
+
+```math
+\frac{1}{2 - x} = \frac{1}{2}\cdot\frac{1}{1 - x/2} = \frac12\sum_{n=0}^{\infty} \left(\frac x2\right)^n = \sum_{n=0}^{\infty} \frac{x^n}{2^{n+1}}, \qquad \lvert x\rvert < 2.
+```
+
+(d) Multiply by a power of $`x`$:
+
+```math
+\frac{x^3}{1 - x} = x^3 \sum_{n=0}^{\infty} x^n = \sum_{n=0}^{\infty} x^{n+3} = x^3 + x^4 + x^5 + \cdots, \qquad \lvert x\rvert < 1.
+```
+
+</Callout>
+
+Look again at (b). $`\frac{1}{1 + x^2}`$ is smooth for every real $`x`$, yet its series stops at $`\lvert x\rvert < 1`$. The culprit is invisible on the real line: $`1 + x^2 = 0`$ at $`x = \pm i`$, distance 1 from the centre. Radii of convergence are secretly about complex numbers.
+
+<Exercise id="closed-form-2x" params={{ c: { min: 2, max: 5, value: 2 } }} answer="1/(1 - c*x)" domain={[-0.15, 0.15]} difficulty="easy"
+	mistakes={[{ answer: '1/(1 - x)', why: 'Each term is $({c}x)^n$, so the ratio of the geometric series is ${c}x$, not $x$.' }]}>
+
+Find a closed form (a formula without a sum) for <M t={String.raw`\displaystyle\sum_{n=0}^{\infty} {c}^n x^n`} />, valid for <M t={String.raw`\lvert x \rvert < \frac1{{c}}`} />.
+
+<Hint>
+
+<M t={String.raw`{c}^n x^n = ({c}x)^n`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\displaystyle\sum ({c}x)^n = \frac{1}{1 - {c}x}`} />, valid when <M t={String.raw`\lvert {c}x\rvert < 1`} />, i.e. <M t={String.raw`\lvert x\rvert < \frac1{{c}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="coeff-4-x" params={{ b: { min: 2, max: 6, value: 4 } }} answer="1/b^4" difficulty="medium"
+	mistakes={[{ answer: '1/b^3', why: 'Don\'t forget the factor $\\frac{1}{{b}}$ in front of the geometric series.' }]}>
+
+Write <M t={String.raw`\dfrac{1}{{b} - x}`} /> as a power series centred at 0. What is the coefficient of $`x^3`$?
+
+<Hint>
+
+<M t={String.raw`\dfrac{1}{{b} - x} = \dfrac1{{b}} \cdot \dfrac{1}{1 - x/{b}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{1}{{b} - x} = \frac1{{b}}\sum_{n=0}^{\infty} \frac{x^n}{{b}^n} = \sum_{n=0}^{\infty} \frac{x^n}{{b}^{n+1}}.`} display />
+
+The coefficient of $`x^3`$ is <M t={String.raw`\frac{1}{{b}^4} = \frac{1}{{b^4}}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Differentiating and integrating term by term
+
+Inside its interval, a power series behaves like a polynomial. You can differentiate and integrate it one term at a time.
+
+<Callout type="theorem" title="Term-by-term calculus">
+
+If $`f(x) = \sum_{n=0}^{\infty} c_n (x - a)^n`$ has radius of convergence $`R > 0`$, then $`f`$ is differentiable on $`(a - R, a + R)`$ and
+
+```math
+f'(x) = \sum_{n=1}^{\infty} n\,c_n (x - a)^{n-1}, \qquad \int f(x)\,dx = C + \sum_{n=0}^{\infty} \frac{c_n (x - a)^{n+1}}{n + 1}.
+```
+
+Both new series have the same radius $`R`$. Convergence at the endpoints can change.
+
+</Callout>
+
+<Callout type="example" title="Three series from one">
+
+*Differentiate.* From $`\frac{1}{1-x} = \sum_{n=0}^{\infty} x^n`$:
+
+```math
+\frac{1}{(1 - x)^2} = \sum_{n=1}^{\infty} n\,x^{n-1} = 1 + 2x + 3x^2 + 4x^3 + \cdots, \qquad \lvert x\rvert < 1.
+```
+
+*Integrate for the logarithm.* $`\ln(1 + x) = \int_0^x \frac{dt}{1 + t}`$, so integrate example (a) term by term:
+
+```math
+\ln(1 + x) = \int_0^x \left(1 - t + t^2 - t^3 + \cdots\right) dt = x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \cdots = \sum_{n=1}^{\infty} \frac{(-1)^{n+1} x^n}{n}.
+```
+
+This holds for $`-1 < x \le 1`$. At $`x = 1`$ it finally pays the debt from last lesson: $`1 - \frac12 + \frac13 - \frac14 + \cdots = \ln 2`$.
+
+*Integrate for the arctangent.* $`\arctan x = \int_0^x \frac{dt}{1 + t^2}`$, so integrate example (b):
+
+```math
+\arctan x = x - \frac{x^3}{3} + \frac{x^5}{5} - \frac{x^7}{7} + \cdots = \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n+1}}{2n + 1}, \qquad -1 \le x \le 1.
+```
+
+At $`x = 1`$ you get the *Leibniz series* $`\frac{\pi}{4} = 1 - \frac13 + \frac15 - \frac17 + \cdots`$, known in India to Madhava's school centuries before Leibniz.
+
+</Callout>
+
+The constants of integration are zero: at $`x = 0`$ both functions and both series are 0.
+
+<Callout type="history" title="Computing π with power series">
+
+The Leibniz series is hopelessly slow for computing $`\pi`$. In 1706 John Machin used $`\frac{\pi}{4} = 4\arctan\frac15 - \arctan\frac{1}{239}`$ instead. With $`x = \frac15`$ and $`x = \frac1{239}`$ the powers shrink fast, and he got 100 digits by hand. Formulas like his stayed the standard way to compute $`\pi`$ until the 1970s.
+
+</Callout>
+
+<Exercise id="series-1-plus-x-sq" answer="1 - 2x + 3x^2" difficulty="medium"
+	mistakes={[
+		{ answer: '-1 + 2x - 3x^2', why: 'That is the derivative of $\\frac{1}{1+x}$. There is a minus sign in front.' },
+		{ answer: '1 + 2x + 3x^2', why: 'That is the series of $\\frac{1}{(1-x)^2}$. Start from $\\frac{1}{1+x} = 1 - x + x^2 - \\cdots$.' }
+	]}>
+
+Use $`\dfrac{1}{(1+x)^2} = -\dfrac{d}{dx}\left[\dfrac{1}{1+x}\right]`$ to find the first three terms (up to $`x^2`$) of the power series of $`\dfrac{1}{(1 + x)^2}`$.
+
+<Hint>
+
+Differentiate $`1 - x + x^2 - x^3 + \cdots`$ term by term, then flip every sign.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{d}{dx}\left(1 - x + x^2 - x^3 + \cdots\right) = -1 + 2x - 3x^2 + \cdots
+```
+
+Flip the signs: $`\dfrac{1}{(1+x)^2} = 1 - 2x + 3x^2 - 4x^3 + \cdots`$
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sum-n-over-2n" answer={2} difficulty="hard">
+
+You flip a fair coin until the first head. The chance that this takes exactly $`n`$ flips is $`\frac{1}{2^n}`$, so the average number of flips is $`\displaystyle\sum_{n=1}^{\infty} \frac{n}{2^n} = \frac12 + \frac24 + \frac38 + \cdots`$ Find its exact value.
+
+<Hint>
+
+Multiply $`\sum_{n=1}^{\infty} n x^{n-1} = \dfrac{1}{(1-x)^2}`$ by $`x`$.
+
+</Hint>
+
+<Hint>
+
+$`\sum n x^n = \dfrac{x}{(1-x)^2}`$; now pick $`x`$.
+
+</Hint>
+
+<Steps>
+<Step answer="x/(1-x)^2" vars={['x']} domain={[-0.5, 0.5]}>Multiply $`\sum_{n=1}^{\infty} n x^{n-1} = \dfrac{1}{(1-x)^2}`$ by $`x`$: what is $`\sum_{n=1}^{\infty} n x^n`$ in closed form?</Step>
+<Step answer="1/2">At which $`x`$ does $`\sum n x^n`$ become $`\sum \frac{n}{2^n}`$?</Step>
+</Steps>
+
+<Solution>
+
+Multiply the differentiated geometric series by $`x`$:
+
+```math
+\sum_{n=1}^{\infty} n x^n = \frac{x}{(1 - x)^2}, \qquad \lvert x\rvert < 1.
+```
+
+At $`x = \frac12`$: $`\displaystyle\sum \frac{n}{2^n} = \frac{1/2}{(1/2)^2} = 2`$ flips on average. The same trick shows that waiting for a six on a die takes 6 rolls on average.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ln-1-1" params={{ g: { min: 5, max: 20, value: 10 } }} answer="g/100 - (g/100)^2/2 + (g/100)^3/3" tol={0.0001} difficulty="medium"
+	mistakes={[
+		{ answer: 'g/100 - (g/100)^2/2', why: 'That is two terms. The question asks for the first three.' },
+		{ answer: 'g/100 + (g/100)^2/2 + (g/100)^3/3', why: 'The signs of the $\\ln(1+x)$ series alternate.' }
+	]}>
+
+House prices in a booming city rise <P e="g" /> % a year. The continuous growth rate that gives the same result is <M t={String.raw`\ln({1 + g/100})`} />. Use the first three terms of the series for $`\ln(1 + x)`$ to approximate it. Give at least five decimal places.
+
+<Hint>
+
+<M t={String.raw`x = {g/100}`} />: compute $`x - \frac{x^2}{2} + \frac{x^3}{3}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\ln({1 + g/100}) \approx {g/100} - \frac{{(g/100)^2}}{2} + \frac{{(g/100)^3}}{3} \approx {g/100 - (g/100)^2/2 + (g/100)^3/3}`} digits={7} display />
+
+The true value is <P e="log(1 + g/100)" digits={7} />, an error under the promised next term <M t={String.raw`\frac{{g/100}^4}{4} \approx {(g/100)^4/4}`} digits={7} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arctan-x2" answer="x^2 - x^6/3" difficulty="medium">
+
+From the arctangent series, find the first two nonzero terms of the power series for $`\arctan(x^2)`$.
+
+<Hint>
+
+Substitute $`x^2`$ for $`x`$ in $`\arctan x = x - \frac{x^3}{3} + \cdots`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\arctan(x^2) = x^2 - \frac{(x^2)^3}{3} + \frac{(x^2)^5}{5} - \cdots = x^2 - \frac{x^6}{3} + \frac{x^{10}}{5} - \cdots
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="endpoints-change" difficulty="hard">
+
+$`f(x) = \sum_{n=1}^{\infty} \frac{x^n}{n}`$ converges on $`[-1, 1)`$. Its derivative series is $`\sum_{n=1}^{\infty} x^{n-1}`$. On what interval does that converge, and why doesn't this contradict the term-by-term theorem?
+
+<Hint>
+
+$`1 + x + x^2 + \cdots`$ is geometric.
+
+</Hint>
+
+<Hint>
+
+Does the theorem promise the radius, or the whole interval?
+
+</Hint>
+
+<Solution>
+
+It's geometric, so it converges exactly on $`(-1, 1)`$; at $`x = -1`$ it's $`1 - 1 + 1 - \cdots`$.
+
+The theorem promises the same radius, $`R = 1`$, and nothing about endpoints. Differentiating multiplies coefficients by $`n`$, which can cost you an endpoint; integrating divides by $`n + 1`$, which can gain one.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="A function that is its series">
+
+Some useful functions have no formula in terms of familiar functions, only a power series. The *Bessel function*
+
+```math
+J_0(x) = \sum_{n=0}^{\infty} \frac{(-1)^n}{(n!)^2} \left(\frac{x}{2}\right)^{2n} = 1 - \frac{x^2}{4} + \frac{x^4}{64} - \cdots
+```
+
+(with $`R = \infty`$) gives the shape of a vibrating drum skin. It comes from writing the solution of a differential equation as $`\sum c_n x^n`$ and solving for the coefficients, the standard move when no elementary solution exists.
+
+</Callout>
+
+## What to remember
+
+A power series converges on an interval around its centre: inside the radius $`R`$ absolutely, outside not at all, and the endpoints are up to you to check. The ratio test finds $`R`$.
+
+To get new series, substitute into $`\frac{1}{1-u} = \sum u^n`$, or differentiate and integrate term by term. That's where $`\ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots`$ and $`\arctan x = x - \frac{x^3}{3} + \frac{x^5}{5} - \cdots`$ come from.
+
+Tricks only go so far. For $`\sin x`$ or $`e^x`$ you need a system: [Taylor series](/learn/calculus/taylor-series).

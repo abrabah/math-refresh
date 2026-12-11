@@ -1,0 +1,430 @@
+---
+title: Area Between Curves
+description: Top minus bottom, integrated, including when the curves cross.
+keywords: [area between curves, top minus bottom, intersection points, horizontal slices, integrate with respect to y, Lorenz curve, Gini coefficient, consumer surplus]
+minutes: 30
+section: Applications of integrals
+prerequisites: [calculus/fundamental-theorem, foundations/quadratic-equations]
+warmup: ['foundations/quadratic-equations#factor-solve', 'calculus/fundamental-theorem#ftc-cubic']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import AreaBetweenCurvesBounds from '#lib/demos/calculus/AreaBetweenCurvesBounds.svelte';
+	import AreaStripTopMinusBottom from '#lib/demos/calculus/AreaStripTopMinusBottom.svelte';
+	import AreaTwoPiecesVertical from '#lib/demos/calculus/AreaTwoPiecesVertical.svelte';
+</script>
+
+Two cars leave a traffic light together. Car A accelerates steadily, $`v_A(t) = 4t`$ m/s. Car B is a sports car with a lazy driver, $`v_B(t) = t^2`$. A pulls ahead, then B reels it in. How big does A's lead get?
+
+Each car's distance is the area under its velocity curve, so the lead is the area between the two curves. The method here is the one for this whole section: slice into thin strips, measure one, add them up.
+
+## Top minus bottom
+
+If $`f(x) \ge g(x)`$ on $`[a, b]`$, a thin vertical strip at $`x`$ has height $`f(x) - g(x)`$ and width $`\Delta x`$. Add up the strips, let $`\Delta x\to 0`$, and the Riemann sum becomes an integral, as in [the definite integral](/learn/calculus/the-definite-integral).
+
+<AreaStripTopMinusBottom />
+
+<Callout type="definition" title="Area between two curves">
+
+If $`f`$ and $`g`$ are continuous and $`f(x) \ge g(x)`$ on $`[a, b]`$, the area between them is
+
+```math
+A = \int_a^b\big[f(x) - g(x)\big]\,dx = \int_a^b(\text{top} - \text{bottom})\,dx.
+```
+
+</Callout>
+
+It doesn't matter if the curves dip below the $`x`$-axis. Shift both up and $`f - g`$ stays the same: only the gap counts.
+
+<Callout type="example" title="The two cars">
+
+$`4t \ge t^2`$ when $`t(4 - t) \ge 0`$, so for $`0 \le t \le 4`$ A is faster and the lead grows. At $`t = 4`$ both do 16 m/s, and after that B closes in. The biggest lead is
+
+```math
+\int_0^4(4t - t^2)\,dt = \Big[2t^2 - \frac{t^3}{3}\Big]_0^4 = 32 - \frac{64}{3} = \frac{32}{3} \approx 10.7 \text{ m}.
+```
+
+</Callout>
+
+<FadedExample title="The region enclosed by y = 2x and y = x²">
+<Line>Solve $`2x = x^2`$: $`x(x - 2) = 0`$.</Line>
+<Line answer="2" prompt="The curves meet at x = 0 and x =">$`x = 0`$ and $`x = 2`$. At $`x = 1`$ the line is at 2 and the parabola at 1, so the line is on top.</Line>
+<Line answer="4/3" prompt="Area =">$`\int_0^2(2x - x^2)\,dx = \Big[x^2 - \frac{x^3}{3}\Big]_0^2 = 4 - \frac83 = \frac43`$.</Line>
+</FadedExample>
+
+<Exercise id="abc-cars" params={{ a: { min: 2, max: 8, value: 4 } }} answer="a^3/6" unit="m" difficulty="easy"
+	mistakes={[{ answer: 'a^3/2', why: 'That is only the area under the top curve. Subtract the bottom one.' }]}>
+
+Car A has <M t={String.raw`v_A = {a}t`} /> m/s and car B has $`v_B = t^2`$ m/s. A's biggest lead is <M t={String.raw`\displaystyle\int_0^{{a}}({a}t - t^2)\,dt`} />. Evaluate it.
+
+<Hint>
+
+An antiderivative is <M t={String.raw`{a/2}t^2 - \frac{t^3}{3}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\left({a/2}\cdot{a^2} - \frac{{a^3}}{3}\right) - 0 = \frac{{a^3}}{6} \approx {a^3/6}`} digits={2} /> m.
+
+</Solution>
+
+</Exercise>
+
+## Where do the curves meet?
+
+"The region enclosed by" two curves comes with no interval. The limits are where the curves cross, so solve $`f(x) = g(x)`$.
+
+<Callout type="key" title="Recipe">
+
+1. Sketch, however roughly, to see the region and which curve is on top.
+2. Solve $`f(x) = g(x)`$ for the intersections.
+3. Integrate top minus bottom between them.
+
+</Callout>
+
+<Callout type="example" title="The region enclosed by y = x and y = x² − 2">
+
+$`x = x^2 - 2`$ gives $`(x - 2)(x + 1) = 0`$, so $`x = -1`$ and $`x = 2`$. At $`x = 0`$ the line is at 0 and the parabola at $`-2`$, so the line is on top.
+
+```math
+A = \int_{-1}^{2}\big[x - (x^2 - 2)\big]\,dx = \Big[\frac{x^2}{2} - \frac{x^3}{3} + 2x\Big]_{-1}^{2} = \left(2 - \frac83 + 4\right) - \left(\frac12 + \frac13 - 2\right) = \frac{10}{3} + \frac76 = \frac92.
+```
+
+</Callout>
+
+<FunctionPlot fns={[{ fn: 'x', label: 'y = x' }, { fn: 'x^2 - 2', label: 'y = x² − 2' }]} bbox={[-3, 5, 4, -3]} points={[{ x: -1, y: -1, label: '(−1, −1)' }, { x: 2, y: 2, label: '(2, 2)' }]} caption="The line sits above the parabola between x = −1 and x = 2." />
+
+<Exercise id="abc-x-x2" answer="1/6" difficulty="easy"
+	mistakes={[{ answer: '-1/6', why: 'An area is positive: you took bottom minus top. Check which curve is higher at $x = \\frac12$.' }]}>
+
+Find the area of the region enclosed by $`y = x`$ and $`y = x^2`$.
+
+<Hint>
+
+They meet at $`x = 0`$ and $`x = 1`$; test $`x = \frac12`$ to see which is on top.
+
+</Hint>
+
+<Solution>
+
+On $`[0, 1]`$, $`x \ge x^2`$:
+
+```math
+A = \int_0^1(x - x^2)\,dx = \frac12 - \frac13 = \frac16.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-parabola-line" answer="9/2" difficulty="medium"
+	mistakes={[{ answer: '-9/2', why: 'You have the line on top. Test a point between the crossings, such as $x = 0$.' }]}>
+
+Find the area of the region enclosed by $`y = 4 - x^2`$ and $`y = x + 2`$.
+
+<Hint>
+
+Solve $`x^2 + x - 2 = 0`$.
+
+</Hint>
+
+<Hint>
+
+They meet at $`x = -2`$ and $`x = 1`$, with the parabola on top.
+
+</Hint>
+
+<Solution>
+
+```math
+A = \int_{-2}^{1}\big[(4 - x^2) - (x + 2)\big]\,dx = \int_{-2}^{1}(2 - x - x^2)\,dx = \Big[2x - \frac{x^2}{2} - \frac{x^3}{3}\Big]_{-2}^{1}.
+```
+
+At 1: $`\frac76`$. At $`-2`$: $`-\frac{10}{3}`$. So $`A = \frac76 + \frac{10}{3} = \frac92`$.
+
+</Solution>
+
+</Exercise>
+
+## When the curves cross
+
+If the curves swap over, $`\int_a^b(f - g)\,dx`$ subtracts the stretches where $`g`$ is on top. You get a net difference, not an area. For area, integrate the absolute value:
+
+```math
+A = \int_a^b\lvert f(x) - g(x)\rvert\,dx,
+```
+
+which in practice means splitting at every crossing and doing top minus bottom on each piece.
+
+In the demo, keep $`a`$ and $`b`$ between $`-1`$ and $`2`$ and the two readouts agree. Push $`b`$ past 2 and the red region starts eating into the signed integral while the area keeps growing.
+
+<AreaBetweenCurvesBounds />
+
+<Callout type="example" title="sin x and cos x on [0, π/2]">
+
+They cross at $`x = \frac\pi4`$. Cosine is on top before that, sine after.
+
+```math
+A = \int_0^{\pi/4}(\cos x - \sin x)\,dx + \int_{\pi/4}^{\pi/2}(\sin x - \cos x)\,dx = (\sqrt2 - 1) + (\sqrt2 - 1) = 2\sqrt2 - 2.
+```
+
+The signed integral over $`[0, \frac\pi2]`$ is 0: the two pieces cancel exactly.
+
+</Callout>
+
+<Exercise id="abc-sincos-setup" difficulty="medium">
+
+Which expression gives the area between $`y = \sin x`$ and $`y = \cos x`$ for $`0 \le x \le \pi`$?
+
+<Choice why="The curves cross inside the interval, so one integral gives a net difference, not an area.">$`\displaystyle\int_0^{\pi}(\cos x - \sin x)\,dx`$</Choice>
+<Choice why="Sine isn't on top all the way: cosine is higher before the crossing.">$`\displaystyle\int_0^{\pi}(\sin x - \cos x)\,dx`$</Choice>
+<Choice correct>$`\displaystyle\int_0^{\pi/4}(\cos x - \sin x)\,dx + \int_{\pi/4}^{\pi}(\sin x - \cos x)\,dx`$</Choice>
+<Choice why="Split where the curves cross, $\sin x = \cos x$, not where one of them peaks.">$`\displaystyle\int_0^{\pi/2}(\cos x - \sin x)\,dx + \int_{\pi/2}^{\pi}(\sin x - \cos x)\,dx`$</Choice>
+
+<Hint>
+
+Solve $`\tan x = 1`$ in $`[0, \pi]`$.
+
+</Hint>
+
+<Solution>
+
+The only crossing in $`[0, \pi]`$ is $`\frac\pi4`$. After it, sine stays on top (at $`\frac\pi2`$ it's 1 against 0, at $`\pi`$ it's 0 against $`-1`$). So split at $`\frac\pi4`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-sincos-value" answer="2*sqrt(2)" difficulty="medium"
+	mistakes={[
+		{ answer: -2, why: 'That is the signed integral of $\\cos x - \\sin x$ over the whole interval. Split at the crossing.' },
+		{ answer: 2, why: 'Taking the absolute value at the end isn\'t enough: the pieces have already cancelled. Split at the crossing.' }
+	]}>
+
+Compute the area between $`y = \sin x`$ and $`y = \cos x`$ for $`0 \le x \le \pi`$. Give an exact answer or three significant figures.
+
+<Hint>
+
+$`\int(\cos x - \sin x)\,dx = \sin x + \cos x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\Big[\sin x + \cos x\Big]_0^{\pi/4} = \sqrt2 - 1, \qquad \Big[-\cos x - \sin x\Big]_{\pi/4}^{\pi} = (1 - 0) - (-\sqrt2) = 1 + \sqrt2.
+```
+
+Total: $`2\sqrt2 \approx 2.828`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-cubic" answer="1/2" difficulty="medium"
+	mistakes={[
+		{ answer: 0, why: 'The curves swap over at 0, so the two pieces cancelled. Split at the crossing.' },
+		{ answer: '1/4', why: 'That is one of the two loops. There is a second one on the other side of 0.' }
+	]}>
+
+Find the total area enclosed between $`y = x^3`$ and $`y = x`$.
+
+<Hint>
+
+They meet at $`x = -1, 0, 1`$ and swap at 0.
+
+</Hint>
+
+<Hint>
+
+Both are odd, so compute $`\int_0^1(x - x^3)\,dx`$ and double it.
+
+</Hint>
+
+<Solution>
+
+```math
+A = 2\int_0^1(x - x^3)\,dx = 2\left(\frac12 - \frac14\right) = \frac12.
+```
+
+Without splitting you'd get $`\int_{-1}^{1}(x - x^3)\,dx = 0`$.
+
+</Solution>
+
+</Exercise>
+
+## Slicing sideways
+
+Sometimes the top or bottom boundary changes partway along and vertical strips need several integrals. Turn the strips horizontal. A strip at height $`y`$ has length right minus left and thickness $`\Delta y`$:
+
+```math
+A = \int_c^d\big[x_{\text{right}}(y) - x_{\text{left}}(y)\big]\,dy,
+```
+
+with both boundaries written as $`x`$ in terms of $`y`$.
+
+<Callout type="example" title="Between y = √x, y = x − 2 and the x-axis">
+
+With vertical strips the bottom is the axis up to $`x = 2`$ and the line after, so two integrals. Sideways, the left edge is $`x = y^2`$ and the right is $`x = y + 2`$ all the way. They meet at $`y = 2`$:
+
+```math
+A = \int_0^2\big[(y + 2) - y^2\big]\,dy = \Big[\frac{y^2}{2} + 2y - \frac{y^3}{3}\Big]_0^2 = 2 + 4 - \frac83 = \frac{10}{3}.
+```
+
+</Callout>
+
+<FunctionPlot fns={[{ fn: 'sqrt(x)', label: 'y = √x  (x = y²)' }, { fn: 'x - 2', label: 'y = x − 2  (x = y + 2)' }]} bbox={[-0.5, 3, 5, -1]} caption="Vertical strips need two integrals here; horizontal strips need one." />
+
+<Exercise id="abc-horizontal" answer="10/3" difficulty="medium">
+
+The region bounded by $`y = \sqrt x`$, $`y = x - 2`$ and the $`x`$-axis is easiest with horizontal strips. Do it the hard way instead, with vertical strips: $`\displaystyle\int_0^2\sqrt x\,dx + \int_2^4\big[\sqrt x - (x - 2)\big]\,dx`$.
+
+<AreaTwoPiecesVertical />
+
+<Hint>
+
+$`\int\sqrt x\,dx = \frac23x^{3/2}`$, with $`4^{3/2} = 8`$.
+
+</Hint>
+
+<Hint>
+
+The $`\sqrt x`$ parts combine into $`\int_0^4\sqrt x\,dx`$.
+
+</Hint>
+
+<Solution>
+
+$`\int_0^4\sqrt x\,dx = \frac23\cdot 8 = \frac{16}{3}`$ and $`\int_2^4(x - 2)\,dx = 2`$, so $`A = \frac{16}{3} - 2 = \frac{10}{3}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-tangent" params={{ a: { min: 1, max: 4, value: 1 } }} answer="a^3/3" difficulty="hard">
+
+Find the area of the region bounded by $`y = x^2`$, its tangent line at <M t={String.raw`x = {a}`} />, and the $`y`$-axis.
+
+<Hint>
+
+The tangent at <M t={String.raw`({a}, {a^2})`} /> is <M t={String.raw`y = {2*a}x - {a^2}`} />, and the parabola is above it.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`x^2 - ({2*a}x - {a^2}) = (x - {a})^2`} />.
+
+</Hint>
+
+<Steps>
+<Step answer="2*a*x - a^2" vars={['x']}>What is the tangent line to $`y = x^2`$ at <M t={String.raw`x = {a}`} />?</Step>
+<Step answer="(x - a)^2" vars={['x']}>Simplify the strip height, parabola minus tangent.</Step>
+</Steps>
+
+<Solution>
+
+The tangent is <M t={String.raw`y = {a^2} + {2*a}(x - {a}) = {2*a}x - {a^2}`} />, and the region runs from $`x = 0`$ to <M t={String.raw`x = {a}`} />:
+
+<M t={String.raw`A = \int_0^{{a}}\big[x^2 - ({2*a}x - {a^2})\big]\,dx = \int_0^{{a}}(x - {a})^2\,dx = \Big[\frac{(x - {a})^3}{3}\Big]_0^{{a}} = 0 - \left(-\frac{{a^3}}{3}\right) = \frac{{a^3}}{3}.`} display />
+
+</Solution>
+
+</Exercise>
+
+## Measuring inequality
+
+<Callout type="engineering">
+
+A *Lorenz curve* $`L(x)`$ gives the share of a country's income earned by its poorest fraction $`x`$ of people. Perfect equality is the line $`y = x`$. The *Gini coefficient* is twice the area between that line and the Lorenz curve, $`G = 2\int_0^1\big(x - L(x)\big)\,dx`$: 0 if everyone earns the same, 1 if one person earns everything.
+
+</Callout>
+
+<Exercise id="abc-gini" params={{ n: { min: 2, max: 5, value: 3 } }} answer="(n - 1)/(n + 1)" difficulty="medium"
+	mistakes={[{ answer: '(n - 1)/(2*(n + 1))', why: 'That is the area between the curves. The Gini coefficient is twice it.' }]}>
+
+A country's Lorenz curve is <M t={String.raw`L(x) = x^{{n}}`} />. Compute its Gini coefficient $`G = 2\displaystyle\int_0^1\big(x - L(x)\big)\,dx`$.
+
+<Hint>
+
+<M t={String.raw`\int_0^1(x - x^{{n}})\,dx = \frac12 - \frac{1}{{n+1}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`G = 2\int_0^1(x - x^{{n}})\,dx = 2\left(\frac12 - \frac{1}{{n+1}}\right) = {(n-1)/(n+1)}.`} digits={3} display />
+
+Real income Gini coefficients run from about 0.25 to 0.6.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-ex" answer="e - 3/2" unit="million €" difficulty="easy"
+	mistakes={[{ answer: 'e - 1/2', why: 'The lower limit counts too: $e^0 = 1$, not 0.' }]}>
+
+In its first year, a start-up's revenue comes in at $`e^t`$ million euros per year and its costs go out at $`t`$ million euros per year, $`t`$ years after launch. Its profit for the year is the area between $`y = e^t`$ and $`y = t`$ for $`0 \le t \le 1`$. Find it. Give an exact answer or three significant figures.
+
+<Hint>
+
+$`e^t > t`$ everywhere, so revenue is always on top.
+
+</Hint>
+
+<Solution>
+
+```math
+\int_0^1(e^t - t)\,dt = \Big[e^t - \frac{t^2}{2}\Big]_0^1 = \left(e - \frac12\right) - 1 = e - \frac32 \approx 1.218 \text{ million euros}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-cases-prevented" params={{ D: { list: [30, 15, 18, 21, 24, 27, 36], value: 30 } }} answer="D^3/9" unit="cases" difficulty="easy"
+	mistakes={[{ answer: 'D^3/3', why: 'Integrating $t^2$ gives $\\frac{t^3}{3}$, and the gap had a $\\frac13$ in front already.' }]}>
+
+A small-claims court expects $`200 + 10t`$ new cases a day, $`t`$ days from now. If a free online mediation service opens today, the model predicts $`200 + 10t - \tfrac13 t^2`$ a day instead, as word spreads. How many cases would the service keep out of court in its first <P e="D" /> days, according to the model?
+
+<Hint>
+
+It's the area between the two curves for <M t={String.raw`0 \le t \le {D}`} />.
+
+</Hint>
+
+<Solution>
+
+The gap is $`\tfrac13 t^2`$, so
+
+<M t={String.raw`\int_0^{{D}}\tfrac13 t^2\,dt = \Big[\frac{t^3}{9}\Big]_0^{{D}} = \frac{{D^3}}{9} = {D^3/9} \text{ cases}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="abc-zero-explain" difficulty="medium">
+
+A colleague gets $`\int_{-1}^{1}(x^3 - x)\,dx = 0`$ and concludes that $`y = x^3`$ and $`y = x`$ enclose no area. What's the mistake, and what does the integral measure?
+
+<Hint>
+
+Which curve is on top on $`[-1, 0]`$, and which on $`[0, 1]`$?
+
+</Hint>
+
+<Solution>
+
+The curves cross at 0. The integrand is positive on $`[-1, 0]`$ and negative on $`[0, 1]`$, and the two pieces cancel. The integral is the net, signed difference. The area is $`\int_{-1}^{1}\lvert x^3 - x\rvert\,dx = \frac12`$, found by splitting at the crossing.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Area is $`\int(\text{top} - \text{bottom})\,dx`$, between the points where the curves meet. If they cross, split at each crossing; otherwise you get a net difference, not an area. If vertical strips get messy, go sideways: $`\int(\text{right} - \text{left})\,dy`$.
+
+Next, [volumes](/learn/calculus/volumes): the same slicing, in three dimensions.

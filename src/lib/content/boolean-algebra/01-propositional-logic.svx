@@ -1,0 +1,472 @@
+---
+title: Propositional Logic
+description: True, false, and the handful of words that glue statements together.
+keywords: [proposition, statement, truth value, connective, negation, conjunction, disjunction, exclusive or, conditional, biconditional, boolean search]
+minutes: 30
+section: Logic & sets
+prerequisites: [foundations/numbers-and-arithmetic, probability-statistics/probability-basics]
+warmup: ['foundations/numbers-and-arithmetic#order-basic', 'probability-statistics/probability-basics#survey-neither', 'probability-statistics/counting#dna-codons']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import ConnectiveExplorer from '#lib/demos/boolean-algebra/ConnectiveExplorer.svelte';
+	import StaircaseSwitches from '#lib/demos/boolean-algebra/StaircaseSwitches.svelte';
+</script>
+
+Type this into a holiday-rental search box:
+
+```
+(beach OR lake) AND wifi AND NOT "shared bathroom"
+```
+
+The site knows nothing about beaches or bathrooms. For each listing it checks a few small statements, true or false, and combines the answers with AND, OR and NOT. That is *propositional logic*, and by the end of this module you'll have built circuits out of it.
+
+## Statements and truth values
+
+<Callout type="definition" title="Proposition">
+
+A **proposition** (or statement) is a sentence that is either true or false, not both. Its *truth value* is written T or F, or, as engineers prefer, 1 or 0.
+
+</Callout>
+
+| Sentence | Proposition? | Truth value |
+| --- | --- | --- |
+| "Paris is the capital of France." | yes | T |
+| "7 is an even number." | yes | F |
+| "There is life on a planet orbiting Proxima Centauri." | yes | unknown to us, but it *is* one or the other |
+| "Close the window." | no, it's a command | — |
+| "Is it raining?" | no, it's a question | — |
+| "$`x + 2 = 5`$" | no, it depends on $`x`$ | — |
+| "This sentence is false." | no, it can't consistently be either | — |
+
+We don't have to *know* the truth value, only be sure there is one. And $`x + 2 = 5`$ only becomes a proposition once you pick $`x`$, or say "for every $`x`$". That's [lesson 3](/learn/boolean-algebra/implication-quantifiers-and-proof).
+
+We name propositions $`P`$, $`Q`$, $`R`$. One that can't be split, like "it is raining", is **atomic**. Words such as *not*, *and*, *or* and *if… then* are **connectives**, and they build **compound** statements.
+
+<Exercise id="which-proposition" difficulty="easy">
+
+Which of these is a proposition?
+
+<Choice why="A request can be obeyed or ignored, but it can't be true or false.">"Please send me the report."</Choice>
+<Choice why="Its truth depends on which $n$ you pick, and none has been picked.">"$`n`$ is a prime number."</Choice>
+<Choice correct why="Nobody knows which it is yet, but it is one or the other.">"Every even number greater than 2 is a sum of two primes."</Choice>
+<Choice why="A question asks for a truth value; it doesn't have one.">"Who left the lights on?"</Choice>
+
+<Hint>
+
+Commands, questions and sentences with an unchosen variable have no truth value.
+
+</Hint>
+
+<Solution>
+
+The third (Goldbach's conjecture) is true or false; nobody has proved which. The others are a request, a sentence waiting for $`n`$, and a question.
+
+</Solution>
+
+</Exercise>
+
+## The basic connectives
+
+Pick a truth value for each statement and watch the compounds respond. Try to say in words when each one is true before reading on.
+
+<ConnectiveExplorer />
+
+The truth of a compound depends only on the truth of its parts, never on what they're about. That's what makes logic mechanical, and so something a machine can do.
+
+<Callout type="definition" title="Negation, conjunction, disjunction">
+
+- **NOT** (negation), $`\lnot P`$: true exactly when $`P`$ is false.
+- **AND** (conjunction), $`P \land Q`$: true exactly when both are true.
+- **OR** (disjunction), $`P \lor Q`$: true when at least one is true, including both.
+
+</Callout>
+
+A **truth table** lists every combination of inputs, one per row:
+
+| $`P`$ | $`Q`$ | $`\lnot P`$ | $`P \land Q`$ | $`P \lor Q`$ |
+| :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 1 | 0 | 0 |
+| 0 | 1 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 0 | 1 |
+| 1 | 1 | 0 | 1 | 1 |
+
+The rows count in binary: 00, 01, 10, 11. Keep that order and tables become easy to compare.
+
+<Callout type="note" title="Notation zoo">
+
+| Operation | Logic | Engineering | Programming |
+| --- | --- | --- | --- |
+| NOT | $`\lnot P`$ | $`\overline{P}`$ or $`P'`$ | `!p`, `not p` |
+| AND | $`P \land Q`$ | $`P \cdot Q`$ or $`PQ`$ | `p && q`, `p and q` |
+| OR | $`P \lor Q`$ | $`P + Q`$ | `p or q` |
+| XOR | $`P \oplus Q`$ | $`P \oplus Q`$ | `p ^ q`, `p != q` |
+
+From [the laws of Boolean algebra](/learn/boolean-algebra/boolean-algebra-laws) on, we'll mostly write AND like multiplication and OR like addition. In answer boxes, `P'` or `not P`, `PQ` or `P and Q`, `P + Q` or `P or Q` all work.
+
+</Callout>
+
+<Exercise id="eval-compound" difficulty="easy">
+
+Let $`P`$ be true, $`Q`$ false and $`R`$ true. What is the truth value of $`(P \lor Q) \land \lnot R`$?
+
+<Choice why="$P \lor Q$ is true, but the AND also needs $\lnot R$, and $R$ is true.">True</Choice>
+<Choice correct>False</Choice>
+
+<Hint>
+
+Work from the inside out.
+
+</Hint>
+
+<Solution>
+
+$`P \lor Q = 1`$ and $`\lnot R = 0`$, so $`1 \land 0 = 0`$: false.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rows-count" params={{ n: { min: 3, max: 8, value: 4 } }} answer="2^n" difficulty="easy"
+	mistakes={[{ answer: '2*n', why: "Each new input doesn't add two rows, it doubles the number of rows." }]}>
+
+A smart-home lighting scene depends on <P e="n" /> yes/no inputs, such as "someone home" and "after sunset". To test the rule on every combination, how many rows does its truth table need?
+
+<Hint>
+
+Each input is 0 or 1, independently.
+
+</Hint>
+
+<Solution>
+
+<M t={'2^{n} = {2^n}'} />. In general, $`n`$ propositions need $`2^n`$ rows, which is why exhaustive testing stops being practical after a few dozen inputs.
+
+</Solution>
+
+</Exercise>
+
+## Inclusive and exclusive OR
+
+"Pay by card or cash" lets you do either, or both. "Comes with soup or salad" means one, not both. Logic keeps the two apart.
+
+<Callout type="definition" title="Exclusive or">
+
+**XOR**, $`P \oplus Q`$: true when exactly one of $`P`$, $`Q`$ is true. In other words, when they differ.
+
+| $`P`$ | $`Q`$ | $`P \lor Q`$ | $`P \oplus Q`$ |
+| :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 1 |
+| 1 | 0 | 1 | 1 |
+| 1 | 1 | **1** | **0** |
+
+</Callout>
+
+In maths, "or" means the inclusive $`\lor`$ unless someone says otherwise. Keep an eye on XOR, though: it's how a computer adds two bits.
+
+<Callout type="engineering" title="A light with two switches">
+
+A staircase light with a switch at each end is XOR. Flip either switch and the light changes. With switch positions $`P`$ and $`Q`$, it's on when $`P \oplus Q = 1`$.
+
+<StaircaseSwitches />
+
+</Callout>
+
+## If… then, and if and only if
+
+<Callout type="definition" title="Conditional and biconditional">
+
+- **Conditional** $`P \to Q`$, "if $`P`$ then $`Q`$". False only when $`P`$ is true and $`Q`$ is false. $`P`$ is the **hypothesis**, $`Q`$ the **conclusion**.
+- **Biconditional** $`P \leftrightarrow Q`$, "$`P`$ if and only if $`Q`$" (iff). True when $`P`$ and $`Q`$ have the same value.
+
+| $`P`$ | $`Q`$ | $`P \to Q`$ | $`P \leftrightarrow Q`$ |
+| :-: | :-: | :-: | :-: |
+| 0 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | **0** | 0 |
+| 1 | 1 | 1 | 1 |
+
+</Callout>
+
+The first two rows bother almost everyone. Why is "if $`P`$ then $`Q`$" true when $`P`$ is false? Treat it as a promise: "If you tidy your room, I'll give you €5." The promise is broken only if you tidy up and get nothing. A messy room doesn't test it, and an untested promise counts as true.
+
+Note that $`P \leftrightarrow Q`$ is the exact opposite of $`P \oplus Q`$: same versus different.
+
+<Exercise id="promise-broken" difficulty="easy">
+
+A commuter is told: "If you arrive before 9, you get a seat." Which situation shows the statement is **false**?
+
+<Choice why="Arriving after 9 doesn't test the promise; it says nothing about late arrivals.">You arrive at 9:30 and stand.</Choice>
+<Choice why="A seat for a late arrival is a bonus, not a broken promise.">You arrive at 9:30 and get a seat anyway.</Choice>
+<Choice correct>You arrive at 8:30 and have to stand.</Choice>
+<Choice why="That is the promise kept.">You arrive at 8:30 and get a seat.</Choice>
+
+<Hint>
+
+$`P \to Q`$ is false in exactly one row.
+
+</Hint>
+
+<Solution>
+
+$`P`$ = "arrive before 9", $`Q`$ = "get a seat". False only when $`P`$ is true and $`Q`$ false: arriving at 8:30 and standing. Arriving at 9:30 never tests the promise.
+
+</Solution>
+
+</Exercise>
+
+## Precedence
+
+As $`2 + 3 \times 4`$ means $`2 + (3 \times 4)`$, logic has an order of operations:
+
+1. $`\lnot`$ (binds tightest)
+2. $`\land`$
+3. $`\lor`$ (and $`\oplus`$)
+4. $`\to`$
+5. $`\leftrightarrow`$ (binds loosest)
+
+So $`\lnot P \land Q \lor R`$ is $`((\lnot P) \land Q) \lor R`$. Nobody was ever marked down for extra parentheses, and $`\lnot(P \land Q)`$ is not $`\lnot P \land Q`$.
+
+<Exercise id="precedence" difficulty="medium">
+
+Which statement is $`\lnot P \lor Q \land R`$ with all parentheses written in?
+
+<Choice why="NOT binds tightest, so it applies to $P$ alone, not to $P \lor Q$.">$`\lnot(P \lor Q) \land R`$</Choice>
+<Choice why="That does the OR before the AND; AND binds tighter, as $\times$ does before $+$.">$`(\lnot P \lor Q) \land R`$</Choice>
+<Choice correct>$`(\lnot P) \lor (Q \land R)`$</Choice>
+<Choice why="NOT takes only the letter right after it, not the whole rest of the statement.">$`\lnot (P \lor (Q \land R))`$</Choice>
+
+<Hint>
+
+It's like $`-a + b \times c`$: NOT, then AND, then OR.
+
+</Hint>
+
+<Solution>
+
+$`\lnot`$ takes only $`P`$, $`\land`$ binds $`Q`$ and $`R`$, and $`\lor`$ joins them: $`(\lnot P) \lor (Q \land R)`$.
+
+</Solution>
+
+</Exercise>
+
+## Translating English
+
+This is where real mistakes happen, in code and in contracts. A phrasebook:
+
+| English | Logic | Comment |
+| --- | --- | --- |
+| $`P`$ and $`Q`$; $`P`$ but $`Q`$; $`P`$ although $`Q`$ | $`P \land Q`$ | "but" is AND with an attitude |
+| $`P`$ or $`Q`$ | $`P \lor Q`$ | inclusive unless "but not both" is stated or obvious |
+| either $`P`$ or $`Q`$ but not both | $`P \oplus Q`$ | |
+| neither $`P`$ nor $`Q`$ | $`\lnot P \land \lnot Q`$ | |
+| not both $`P`$ and $`Q`$ | $`\lnot (P \land Q)`$ | |
+| if $`P`$ then $`Q`$; $`Q`$ if $`P`$; $`P`$ only if $`Q`$ | $`P \to Q`$ | "only if" points the other way from "if" |
+| $`P`$ unless $`Q`$ | $`\lnot Q \to P`$, i.e. $`P \lor Q`$ | |
+| $`P`$ if and only if $`Q`$ | $`P \leftrightarrow Q`$ | |
+
+<Callout type="example" title="Boarding a plane">
+
+"You may board if you have a ticket and a passport, unless the flight is full."
+
+Let $`T`$ = ticket, $`S`$ = passport, $`F`$ = flight full, $`B`$ = may board. The condition is $`T \land S \land \lnot F`$, and the sentence says it is enough to board:
+
+```math
+(T \land S \land \lnot F) \to B.
+```
+
+Here "unless" became "and not". When English gets slippery, ask: in which situations is this sentence false?
+
+</Callout>
+
+<Exercise id="but-not" type="bool" answer="P Q'" vars={['P','Q']} placeholder="e.g. P and not Q,  or  PQ'" difficulty="easy">
+
+Let $`P`$ = "it is raining" and $`Q`$ = "I take an umbrella". Write "It is raining, but I don't take an umbrella" in logic.
+
+<Hint>
+
+"But" is AND.
+
+</Hint>
+
+<Solution>
+
+$`P \land \lnot Q`$, typed `P and not Q` or `PQ'`.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="neither-nor" type="bool" answer="P'Q'" vars={['P','Q']} placeholder="e.g. not P and not Q" difficulty="easy"
+	mistakes={[{ answer: "P' + Q'", why: "That's “not both”, which is also true when exactly one of them holds. “Neither” rules out each one." }]}>
+
+Let $`P`$ = "it is raining" and $`Q`$ = "I take an umbrella". Translate "It is neither raining nor am I taking an umbrella."
+
+<Hint>
+
+Not $`P`$, and also not $`Q`$.
+
+</Hint>
+
+<Solution>
+
+$`\lnot P \land \lnot Q`$, or equivalently $`\lnot (P \lor Q)`$. That these agree is De Morgan's law, next lesson.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="soup-salad" type="bool" answer="P ^ Q" vars={['P','Q']} placeholder="e.g. (P or Q) and not (P and Q)" difficulty="medium"
+	mistakes={[{ answer: 'P + Q', why: 'That is the inclusive OR, which also allows soup and salad together.' }]}>
+
+Let $`P`$ = "the meal comes with soup" and $`Q`$ = "the meal comes with salad". The menu says "soup or salad (not both)". Write this using only AND, OR and NOT (no XOR symbol).
+
+<Hint>
+
+"At least one" is $`P \lor Q`$; "not both" is $`\lnot(P \land Q)`$.
+
+</Hint>
+
+<Hint>
+
+Or list the two good cases: soup without salad, salad without soup.
+
+</Hint>
+
+<Solution>
+
+$`(P \lor Q) \land \lnot(P \land Q)`$, or $`(P \land \lnot Q) \lor (\lnot P \land Q)`$. Both equal $`P \oplus Q`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="unless" type="bool" answer="P + Q" vars={['P','Q']} placeholder="e.g. P or Q" difficulty="medium"
+	mistakes={[{ answer: 'P ^ Q', why: "That also says the match is cancelled when it snows. $\\lnot Q \\to P$ only says what happens when it doesn't snow." }]}>
+
+Let $`P`$ = "the match is played" and $`Q`$ = "it snows". Read "The match is played unless it snows" as $`\lnot Q \to P`$, and write it using only OR, AND and NOT. (When is $`\lnot Q \to P`$ false?)
+
+<Hint>
+
+It's false only when there's no snow and no match.
+
+</Hint>
+
+<Hint>
+
+Which simple connective is false only when both inputs are 0?
+
+</Hint>
+
+<Solution>
+
+False only when $`P = Q = 0`$, which is the table of $`P \lor Q`$.
+
+This reading doesn't promise the match is cancelled if it snows. Many people hear "unless" as "if and only if not", a stronger claim.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="search-query" type="bool" answer="(C + D) A'" vars={['A','C','D']} placeholder="e.g. (C or D) and not A" difficulty="medium"
+	mistakes={[{ answer: "C + D A'", why: 'AND binds tighter than OR, so this lets through every cat, allergy-friendly or not. Check your parentheses.' }]}>
+
+On a pet-adoption site, $`C`$ = "is a cat", $`D`$ = "is a dog", $`A`$ = "needs an owner with no allergies". Write a filter for "cats or dogs, but only ones that don't need an allergy-free owner".
+
+<Hint>
+
+Mind the parentheses around $`C \lor D`$.
+
+</Hint>
+
+<Solution>
+
+$`(C \lor D) \land \lnot A`$. Without parentheses you'd get $`C \lor (D \land \lnot A)`$: every cat, allergy-friendly or not. A classic filter bug.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history">
+
+George Boole, a largely self-taught schoolteacher, published *The Laws of Thought* in 1854, showing that reasoning with "and", "or" and "not" follows an algebra much like arithmetic. In 1937 Claude Shannon, a 21-year-old MIT student, showed in his master's thesis that Boole's algebra describes circuits of switches. Digital electronics grew from there.
+
+</Callout>
+
+## Two puzzles
+
+Logic earns its keep when intuition gets tangled. This one is from the logician Raymond Smullyan.
+
+<Exercise id="knights-knaves" difficulty="hard">
+
+On an island, every inhabitant is either a **knight**, who always tells the truth, or a **knave**, who always lies. A says: "We are both knaves." What are A and B?
+
+<Choice why="Then A, a knight, would be saying something false about himself.">Both are knights.</Choice>
+<Choice why="Then A's statement would be true, and a knave can't say something true.">Both are knaves.</Choice>
+<Choice correct>A is a knave and B is a knight.</Choice>
+<Choice why="A knight never calls himself a knave.">A is a knight and B is a knave.</Choice>
+
+<Steps>
+<Step type="text" answer={['knave']} placeholder="knight or knave">A says "We are both knaves." Could A be a knight? So what is A?</Step>
+<Step type="text" answer={['false', 'f']} placeholder="true or false">Then is A's statement true or false?</Step>
+<Step type="text" answer={['knight']} placeholder="knight or knave">For "we are both knaves" to be false while A is a knave, what must B be?</Step>
+</Steps>
+
+<Hint>
+
+Could a knight say "I am a knave"?
+
+</Hint>
+
+<Hint>
+
+So A lies. What makes "both are knaves" false when A is a knave?
+
+</Hint>
+
+<Solution>
+
+Let $`a`$ = "A is a knight", $`b`$ = "B is a knight". A's statement is $`\lnot a \land \lnot b`$, and it is true exactly when A is a knight: $`a \leftrightarrow (\lnot a \land \lnot b)`$.
+
+- If $`a`$ is true, A claims to be a knave. Contradiction.
+- So $`a`$ is false and the statement is false. With $`\lnot a`$ true, $`\lnot b`$ must be false, so $`b`$ is true.
+
+A is a knave, B a knight.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="translate-contract" difficulty="medium">
+
+A rental contract says: "The deposit is refunded if the flat is clean and there is no damage, or if the landlord waives the inspection." Write the clause in logic. Is the deposit guaranteed if the flat is clean but slightly damaged and the landlord waives the inspection?
+
+<Hint>
+
+Four atomic statements: clean, damaged, waiver, refunded.
+
+</Hint>
+
+<Solution>
+
+With $`C`$ = clean, $`D`$ = damage, $`W`$ = waiver, $`R`$ = refunded:
+
+```math
+\big((C \land \lnot D) \lor W\big) \to R.
+```
+
+With $`C = D = W = 1`$ the hypothesis is $`(1 \land 0) \lor 1 = 1`$, so yes: the waiver alone guarantees the refund. Whether the drafter meant that is why lawyers argue about commas.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- NOT flips, AND needs both, OR needs at least one, XOR needs exactly one.
+- $`P \to Q`$ is false only when $`P`$ is true and $`Q`$ false. $`P \leftrightarrow Q`$ means "same value".
+- When translating English, ask when the sentence is false. "Unless" is OR, and "only if" points the other way.
+
+Next: using truth tables to show that two different-looking statements say the same thing.

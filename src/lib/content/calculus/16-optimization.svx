@@ -1,0 +1,461 @@
+---
+title: Optimisation
+description: Turn "the biggest box" or "the cheapest can" into a function, then find its best value.
+keywords: [optimization, optimisation, maximum, minimum, modelling, word problems, closed interval method, box problem, can problem, marginal profit]
+minutes: 45
+section: Applications of derivatives
+prerequisites: [calculus/extreme-values, calculus/curve-sketching, foundations/functions]
+warmup: ['calculus/extreme-values#ev-closed-max', 'calculus/curve-sketching#second-test', 'foundations/functions#box-volume']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import BoxFromSheetOptimizer from '#lib/demos/calculus/BoxFromSheetOptimizer.svelte';
+	import RiverFence from '#lib/demos/calculus/RiverFence.svelte';
+	import CanSurfaceNet from '#lib/demos/calculus/CanSurfaceNet.svelte';
+	import RiverCable from '#lib/demos/calculus/RiverCable.svelte';
+	import RectInSemicircle from '#lib/demos/calculus/RectInSemicircle.svelte';
+</script>
+
+Take a 30 × 20 cm sheet of cardboard, cut a square from each corner, and fold up the sides into an open box. Tiny squares give a flat tray that holds almost nothing. Huge squares give a tall box with almost no floor. Somewhere in between is the biggest box.
+
+The calculus here is what you already have from [extreme values](/learn/calculus/extreme-values) and [curve sketching](/learn/calculus/curve-sketching). The new skill, and the hard part, is turning the words into a function.
+
+## Play first
+
+Move $`x`$ and watch the volume curve. Then change the sheet and see where the best cut goes.
+
+<BoxFromSheetOptimizer />
+
+The volume rises, peaks and falls, and at the peak the curve is flat. That flat spot is what the algebra will find.
+
+## The strategy
+
+<Callout type="key" title="Six steps for optimisation problems">
+
+1. **Draw it** and label the quantities.
+2. **Name the target**: the thing to maximise or minimise.
+3. **Write it as a formula.** It may have several variables at first.
+4. **Use the constraint** (fixed perimeter, volume, budget) to get down to one variable.
+5. **Find the domain**: which values make physical sense?
+6. **Optimise and check** that it's a global max or min. Answer the actual question, with units.
+
+</Callout>
+
+Step 6 is where people get lazy. Two ways to be sure it's global:
+
+- **Closed interval method.** On $`[a, b]`$, compare $`f`$ at the critical numbers and both endpoints.
+- **Only one critical number.** If a continuous $`f`$ has a single critical number on an interval and it's a local max, it's the global max. The graph can't turn round again without making another critical number.
+
+## Worked example: the box
+
+<Callout type="example" title="The biggest box from a 30 × 20 sheet">
+
+Let $`x`$ be the side of each cut square. The box is $`x`$ high, $`30 - 2x`$ long and $`20 - 2x`$ wide, so
+
+```math
+V(x) = x(30 - 2x)(20 - 2x) = 4x^3 - 100x^2 + 600x,
+```
+
+on $`0 \le x \le 10`$, with $`V = 0`$ at both ends. Then
+
+```math
+V'(x) = 12x^2 - 200x + 600 = 0 \quad\Longrightarrow\quad x = \frac{200 \pm \sqrt{200^2 - 4\cdot 12\cdot 600}}{24} = \frac{200 \pm \sqrt{11200}}{24}.
+```
+
+That's $`x \approx 3.92`$ or $`x \approx 12.74`$, and the second is off the sheet. With $`V(3.92) \approx 1056`$ against zero at the ends, cut squares of about 3.92 cm for about 1056 cm³. Check it in the demo.
+
+</Callout>
+
+<FadedExample title="The biggest box from a 24 × 9 sheet">
+<Line>$`V(x) = x(24 - 2x)(9 - 2x) = 4x^3 - 66x^2 + 216x`$ on $`0 \le x \le 4.5`$.</Line>
+<Line answer={2} prompt="V'(x) = 12x² − 132x + 216 = 12(x − 2)(x − 9) is zero on the sheet at x =">$`V'(x) = 12(x - 2)(x - 9)`$, and only $`x = 2`$ is on the sheet.</Line>
+<Line answer={200} unit="cm³" prompt="Largest volume V(2) =">$`V(2) = 2 \cdot 20 \cdot 5 = 200`$ cm³, against zero at both ends.</Line>
+</FadedExample>
+
+<Exercise id="box-square-sheet" params={{ S: { list: [12, 18, 24, 30], value: 12 } }} answer="S/6" unit="cm" difficulty="medium"
+	mistakes={[{ answer: 'S/2', why: "That root of $V'$ cuts the whole sheet away: no box at all." }]}>
+
+A square metal sheet is <P e="S" /> cm on each side. Squares of side $`x`$ are cut from the corners and the sides folded up. What $`x`$ gives the largest volume?
+
+<Hint>
+
+<M t={String.raw`V(x) = x({S} - 2x)^2`} /> with <M t={String.raw`0 \le x \le {S/2}`} />.
+
+</Hint>
+
+<Hint>
+
+$`V'(x)`$ factors as <M t={'({S} - 2x)({S} - 6x)'} />.
+
+</Hint>
+
+<Solution>
+
+$`V' = 0`$ at <M t={'x = {S/2}'} /> or <M t={'x = {S/6}'} />. <M t={'V(0) = V({S/2}) = 0'} /> and <M t={String.raw`V({S/6}) = {S/6} \cdot {2*S/3}^2 = {S/6*(2*S/3)^2}`} /> cm³, so <M t={'x = {S/6}'} /> cm.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="box-general" answer="s/6" vars={['s']} difficulty="hard"
+	mistakes={[{ answer: 's/2', why: "That root of $V'$ cuts the whole sheet away: no box at all." }]}>
+
+For a square sheet of side $`s`$, what cut $`x`$ (in terms of $`s`$) maximises the volume?
+
+<Hint>
+
+Replace 12 by $`s`$: $`V'(x) = (s - 2x)(s - 6x)`$.
+
+</Hint>
+
+<Steps>
+<Step answer="x*(s - 2x)^2" vars={['x', 's']}>Write the volume $`V(x)`$ in terms of $`x`$ and $`s`$.</Step>
+<Step answer="(s - 2x)(s - 6x)" vars={['x', 's']}>Differentiate and factor: what is $`V'(x)`$?</Step>
+</Steps>
+
+<Solution>
+
+$`V(x) = x(s - 2x)^2`$ and $`V'(x) = (s - 2x)(s - 6x)`$. $`x = s/2`$ gives no box, so the answer is $`x = s/6`$. Double the sheet, double the cut.
+
+</Solution>
+
+</Exercise>
+
+## Warm-ups: numbers and fences
+
+<Exercise id="sum-product" params={{ N: { list: [20, 16, 24, 30, 50], value: 20 } }} answer="N^2/4" difficulty="easy"
+	mistakes={[{ answer: 'N/2', why: 'That is each of the two numbers; the question asks for their product.' }]}>
+
+Two positive numbers add up to <P e="N" />. What is the largest possible value of their product?
+
+<Hint>
+
+Maximise <M t={'P(x) = x({N} - x)'} /> for <M t={String.raw`0 \lt x \lt {N}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={"P'(x) = {N} - 2x = 0"} /> at <M t={'x = {N/2}'} />, and $`P'' = -2 < 0`$. The maximum is <M t={String.raw`{N/2} \cdot {N/2} = {N^2/4}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rect-perimeter" params={{ L: { list: [40, 24, 60, 100], value: 40 } }} answer="(L/4)^2" unit="m²" difficulty="easy"
+	mistakes={[{ answer: 'L/4', why: 'That is the side of the best rectangle; the question asks for its area.' }]}>
+
+Road workers have <P e="L" /> m of barrier tape to cordon off a rectangle of pavement. What is the largest area they can enclose?
+
+<Hint>
+
+With sides $`x`$ and $`y`$, <M t={'2x + 2y = {L}'} />, so <M t={'y = {L/2} - x'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'A(x) = x({L/2} - x)'} /> peaks at <M t={'x = {L/4}'} />: a <P e="L/4" /> × <P e="L/4" /> square, <P e="(L/4)^2" /> m². For a fixed perimeter, the square always wins.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="river-fence" answer={45000} unit="m²" difficulty="medium"
+	mistakes={[{ answer: 40000, why: 'Equal sides are best only when all four sides need fence. Here one side is free.' }]}>
+
+A farmer has 600 m of fencing for a rectangular field along a straight river. The river side needs no fence. What is the largest area she can enclose?
+
+<Hint>
+
+With $`x`$ for each side perpendicular to the river, the parallel side is $`600 - 2x`$.
+
+<RiverFence total="600" />
+
+</Hint>
+
+<Hint>
+
+Maximise $`A(x) = x(600 - 2x)`$ on $`0 \le x \le 300`$.
+
+</Hint>
+
+<Solution>
+
+$`A'(x) = 600 - 4x = 0`$ at $`x = 150`$, so the field is 150 × 300 and $`A = 45\,000`$ m². Not a square: the river gives one side for free, so it pays to make that side long.
+
+</Solution>
+
+</Exercise>
+
+## Worked example: the cheapest can
+
+<Callout type="example" title="Minimising the metal in a can">
+
+A cylindrical can must hold 330 cm³. Which radius uses the least metal?
+
+The area is top, bottom and side, $`A = 2\pi r^2 + 2\pi r h`$.
+
+<CanSurfaceNet />
+
+The volume fixes $`h = \dfrac{330}{\pi r^2}`$, so
+
+```math
+A(r) = 2\pi r^2 + 2\pi r\cdot\frac{330}{\pi r^2} = 2\pi r^2 + \frac{660}{r}, \qquad r > 0.
+```
+
+Set the derivative to zero:
+
+```math
+A'(r) = 4\pi r - \frac{660}{r^2} = 0 \quad\Longrightarrow\quad r^3 = \frac{660}{4\pi} = \frac{165}{\pi} \quad\Longrightarrow\quad r \approx 3.74 \text{ cm}.
+```
+
+$`A''(r) = 4\pi + \dfrac{1320}{r^3} > 0`$ everywhere, so this is the global minimum: $`r \approx 3.74`$ cm, $`h \approx 7.49`$ cm, about 264 cm² of metal.
+
+Notice $`h = 2r`$: the best can is exactly as tall as it is wide. From $`4\pi r = 2V/r^2`$ you get $`V = 2\pi r^3 = \pi r^2 h`$.
+
+</Callout>
+
+<FunctionPlot
+	fns={[{ fn: '2*pi*x^2 + 2*V/x', label: 'A(r) = 2πr² + 2V/r' }]}
+	params={{ V: { min: 100, max: 1000, value: 330, step: 10 } }}
+	bbox={[-0.5, 900, 10, -50]}
+	caption="Surface area against radius for a can of volume V. Change V and watch the minimum move."
+/>
+
+<Callout type="note">
+
+Real drink cans are taller than $`h = 2r`$. Their ends are thicker than their walls, so the ends cost more, and cans have to fit hands and machines. Change the cost model and the optimum moves. The answer is only as good as the model.
+
+</Callout>
+
+<Exercise id="can-radius" params={{ V: { list: [1000, 330, 500, 750], value: 1000 } }} answer="cbrt(V/(2*pi))" tol={0.003} unit="cm" difficulty="medium"
+	mistakes={[{ answer: 'cbrt(V/pi)', why: 'Check the derivative of $2\\pi r^2$.' }]}>
+
+A closed cylindrical tin must hold <P e="V" /> cm³. Find the radius that minimises its surface area, to 3 decimal places.
+
+<Hint>
+
+<M t={String.raw`A(r) = 2\pi r^2 + \dfrac{{2*V}}{r}`} />.
+
+</Hint>
+
+<Hint>
+
+$`A'(r) = 0`$ gives <M t={String.raw`r^3 = \dfrac{{V/2}}{\pi}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`r = \sqrt[3]{{V/2}/\pi} \approx {cbrt(V/(2*pi))}`} digits={3} /> cm, with <M t={String.raw`h = 2r \approx {2*cbrt(V/(2*pi))}`} digits={3} /> cm. $`A'' > 0`$, so it's a minimum.
+
+</Solution>
+
+</Exercise>
+
+## Geometry: closest points and inscribed shapes
+
+<Callout type="tip" title="Minimise the square of a distance">
+
+Distance means square roots. Since $`\sqrt{u}`$ is increasing, $`d`$ is smallest exactly where $`d^2`$ is. Minimise $`d^2`$ and skip the roots.
+
+</Callout>
+
+<Exercise id="closest-point" params={{ a: { list: [3, 2, 4, 5], value: 3 } }} answer="a - 0.5" difficulty="medium"
+	mistakes={[{ answer: 'a', why: 'The point straight above the hut is not the closest: the path slopes, so moving back shortens the distance.' }]}>
+
+A footpath follows the curve $`y = \sqrt{x}`$ (in km) and a mountain hut stands at <M t={'({a}, 0)'} />. Which point of the path is closest to the hut? Give its $`x`$-coordinate.
+
+<Hint>
+
+Minimise <M t={'D(x) = (x - {a})^2 + x'} />, the squared distance from $`(x, \sqrt{x})`$.
+
+</Hint>
+
+<Solution>
+
+<M t={"D'(x) = 2(x - {a}) + 1 = 0"} /> at <M t={'x = {a - 0.5}'} />, and $`D'' = 2 > 0`$. The closest point is <M t={String.raw`({a - 0.5}, \sqrt{{a - 0.5}})`} />, about <P e="sqrt(a - 0.25)" digits={2} /> km from the hut, better than <P e="a" /> km from the start of the path at $`x = 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="semicircle-rect" answer={1} difficulty="medium"
+	mistakes={[{ answer: '1/sqrt(2)', why: 'That is the half-width $x$ of the best rectangle; the question asks for its area.' }]}>
+
+A rectangle is inscribed in a semicircle of radius 1, with its base on the diameter. What is its largest possible area?
+
+<RectInSemicircle />
+
+<Hint>
+
+With the top-right corner at $`(x, \sqrt{1 - x^2})`$, the rectangle is $`2x`$ wide and $`\sqrt{1 - x^2}`$ high.
+
+<RectInSemicircle labelled />
+
+</Hint>
+
+<Hint>
+
+Maximise $`A^2 = 4x^2(1 - x^2)`$ to dodge the square root.
+
+</Hint>
+
+<Solution>
+
+$`A^2 = 4(x^2 - x^4)`$ has derivative $`8x(1 - 2x^2)`$, zero at $`x = 1/\sqrt2`$. Then $`A = 2 \cdot \tfrac{1}{\sqrt2} \cdot \tfrac{1}{\sqrt2} = 1`$, with zero at the endpoints.
+
+</Solution>
+
+</Exercise>
+
+## Money and cables
+
+If $`R(q)`$ is revenue and $`C(q)`$ cost for $`q`$ items, profit $`P = R - C`$ peaks where $`R'(q) = C'(q)`$: *marginal revenue equals marginal cost*. Keep making things while the next one earns more than it costs.
+
+<Exercise id="best-price" params={{ A: { list: [1000, 800, 1200], value: 1000 }, c: { list: [10, 6, 8, 12], value: 10 } }} answer="(A + 20*c)/40" unit="€" difficulty="medium"
+	mistakes={[{ answer: 'A/40', why: 'That price maximises revenue. Profit subtracts what each case costs the shop.' }]}>
+
+A shop sells <M t={'q = {A} - 20p'} /> phone cases a month at $`p`$ euros each. Each case costs the shop €<P e="c" money />. What price maximises monthly profit?
+
+<Hint>
+
+Profit is <M t={'(p - {c})({A} - 20p)'} />.
+
+</Hint>
+
+<Hint>
+
+Product rule: <M t={"P'(p) = ({A} - 20p) - 20(p - {c})"} />.
+
+</Hint>
+
+<Solution>
+
+<M t={"P'(p) = {A + 20*c} - 40p = 0"} /> at <M t={'p = {(A + 20*c)/40}'} />, and $`P'' = -40 < 0`$. That's <P e="A - 20*(A + 20*c)/40" /> cases at €<P e="(A + 20*c)/40 - c" money /> profit each, €<P e="(A - 20*(A + 20*c)/40)*((A + 20*c)/40 - c)" money />. Revenue alone would peak at €<P e="A/40" money />; costs push the best price up.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="truck-speed" params={{ w: { list: [32, 18, 24.5, 50], value: 32 } }} answer="sqrt(200*w)" unit="km/h" difficulty="medium"
+	mistakes={[{ answer: '200*w', why: 'That is $v^2$, not $v$.' }]}>
+
+A lorry burns $`0.005v^2`$ euros of diesel per hour at $`v`$ km/h, and the driver is paid €<P e="w" money /> an hour. What speed makes the cost per kilometre, <M t={String.raw`C(v) = 0.005v + \dfrac{{w}}{v}`} />, as small as possible?
+
+<Hint>
+
+<M t={String.raw`C'(v) = 0.005 - \dfrac{{w}}{v^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`v^2 = \frac{{w}}{0.005} = {200*w}`} />, so <M t={'v = {sqrt(200*w)}'} /> km/h, and <M t={String.raw`C'' = {2*w}/v^3 > 0`} /> confirms a minimum. At that speed fuel and wages cost exactly the same per hour, €<P e="w" money /> each: the same balance as the can's ends and wall.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pipeline" answer={16} unit="k€" difficulty="hard"
+	mistakes={[{ answer: 0.75, why: 'That is where the cable should land; the question asks for the cost.' }]}>
+
+A power station is on one bank of a straight river 1 km wide. A factory is on the other bank, 4 km downstream. Cable costs 5 k€ per km under water and 3 k€ per km over land. The cable runs underwater straight to a point $`x`$ km downstream on the far bank, then along the bank to the factory. What is the minimum total cost?
+
+<RiverCable />
+
+<Hint>
+
+$`C(x) = 5\sqrt{1 + x^2} + 3(4 - x)`$ for $`0 \le x \le 4`$.
+
+</Hint>
+
+<Hint>
+
+Set $`C'(x) = \dfrac{5x}{\sqrt{1 + x^2}} - 3`$ to zero and square both sides.
+
+</Hint>
+
+<Solution>
+
+$`5x = 3\sqrt{1 + x^2}`$ gives $`16x^2 = 9`$, so $`x = 0.75`$ km. Then
+
+```math
+C(0.75) = 5\sqrt{1.5625} + 3(3.25) = 5(1.25) + 9.75 = 16.
+```
+
+The endpoints cost 17 and about 20.6, so the minimum is 16 k€. Light crossing from air to water makes the same trade-off, which is Snell's law.
+
+</Solution>
+
+<Steps>
+<Step answer="5*sqrt(1 + x^2) + 3*(4 - x)" vars={['x']} domain={[0, 4]}>Write the total cost $`C(x)`$ in k€.</Step>
+<Step answer={0.75} unit="km">Where is $`C'(x) = 0`$?</Step>
+</Steps>
+
+</Exercise>
+
+<Callout type="engineering" title="Cutting a beam from a log">
+
+Saw a rectangular beam out of a round log. It's stiffest when height to width is $`\sqrt3`$ and strongest when it's $`\sqrt2`$. Both come from optimising a rectangle inside a circle, just like the semicircle exercise.
+
+</Callout>
+
+## Common pitfalls
+
+<Exercise id="endpoint-check" difficulty="medium">
+
+On $`[0, 5]`$, the only critical number of a continuous $`f`$ is $`x = 2`$, where $`f(2) = 7`$. Also $`f(0) = 3`$ and $`f(5) = 9`$. What is the maximum value of $`f`$ on $`[0, 5]`$?
+
+<Choice why="A maximum on a closed interval can also sit at an endpoint, and here one is higher.">$`7`$, because the maximum is always at a critical number</Choice>
+<Choice correct>$`9`$, attained at the endpoint $`x = 5`$</Choice>
+<Choice why="That is the smallest candidate, not the largest.">$`3`$</Choice>
+<Choice why="The closed interval method needs only the critical numbers and the endpoints, and you have them all.">It cannot be determined</Choice>
+
+<Hint>
+
+The closed interval method checks endpoints too.
+
+</Hint>
+
+<Solution>
+
+The candidates are 3, 7 and 9, so the maximum is 9, at an endpoint. Forgetting the endpoints is the most common mistake in optimisation.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="can-explain" difficulty="medium">
+
+Explain why the best can for a given volume is neither tall and thin nor short and wide. Link each extreme to one of the two terms in $`A(r) = 2\pi r^2 + \dfrac{2V}{r}`$.
+
+<Hint>
+
+What happens to each term as $`r`$ gets very large, or very small?
+
+</Hint>
+
+<Hint>
+
+If $`A(r)`$ is huge at both ends, what must happen in between?
+
+</Hint>
+
+<Solution>
+
+Short and wide means big $`r`$, and the ends $`2\pi r^2`$ grow without bound. Tall and thin means tiny $`r`$, and the side wall $`2V/r`$ blows up. With $`A \to \infty`$ at both ends there has to be a lowest point between, where shrinking the ends saves exactly as much as the taller wall costs.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Most of the work is modelling: a target, a constraint to get to one variable, and a domain. Then find the critical numbers and prove the winner is global, usually by checking endpoints.
+
+Minimise squared distances. In business, the optimum is where marginal revenue equals marginal cost.
+
+Many limits in these problems look like $`\tfrac{0}{0}`$ or $`\tfrac{\infty}{\infty}`$. Next, [L'Hôpital's rule](/learn/calculus/lhopitals-rule) uses derivatives to evaluate them.

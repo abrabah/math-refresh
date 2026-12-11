@@ -1,0 +1,491 @@
+---
+title: The Fourier Transform
+description: The spectrum of a signal that never repeats, and the pairs worth knowing on sight.
+keywords: [Fourier transform, spectrum, inverse Fourier transform, sinc, rectangular pulse, time shift, modulation, convolution theorem, duality, Parseval, bandwidth, time-bandwidth product, AM radio]
+minutes: 45
+section: Fourier analysis
+prerequisites: [complex-transforms/fourier-series, complex-transforms/signals-and-systems, calculus/improper-integrals]
+warmup: ['complex-transforms/fourier-series#omega0', 'calculus/improper-integrals#imp-e2x', 'complex-transforms/signals-and-systems#freq-resp-value']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import PulseSpectrum from '#lib/demos/complex-transforms/PulseSpectrum.svelte';
+	import AmSpectrumShift from '#lib/demos/complex-transforms/AmSpectrumShift.svelte';
+</script>
+
+Turn an FM dial from 88.1 MHz to 94.6 MHz and you jump between stations sharing the same air without trampling each other. That works because every signal has a **spectrum**, a recipe of how much of each frequency it holds, and regulators hand out slices of the frequency axis like plots of land.
+
+The **Fourier transform** computes that spectrum. It also turns the convolution integral from [signals and systems](/learn/complex-transforms/signals-and-systems) into a plain multiplication.
+
+## From series to transform
+
+A [Fourier series](/learn/complex-transforms/fourier-series) handles signals that repeat. A single pulse doesn't. Treat it as a periodic signal with an enormous period $`T`$.
+
+As $`T`$ grows, the harmonics crowd together ($`\omega_0 = 2\pi/T \to 0`$) and each $`c_n`$ shrinks like $`1/T`$. So watch $`T c_n`$ instead. In the limit, $`n\omega_0`$ becomes a continuous $`\omega`$:
+
+```math
+T c_n = \int_{-T/2}^{T/2} x(t)\,e^{-jn\omega_0 t}\,dt \;\longrightarrow\; \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt = X(\omega).
+```
+
+And the series $`x(t) = \sum_n \frac{T c_n}{2\pi} e^{jn\omega_0 t}\,\omega_0`$ is a Riemann sum with step $`\omega_0`$, which becomes an integral.
+
+<Callout type="definition" title="Fourier transform">
+
+The **Fourier transform** of a signal $`x(t)`$ is
+
+```math
+X(\omega) = \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt,
+```
+
+and the **inverse Fourier transform** recovers the signal:
+
+```math
+x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(\omega)\,e^{j\omega t}\,d\omega.
+```
+
+We write $`x(t) \leftrightarrow X(\omega)`$, a *transform pair*. $`X(\omega)`$ is the **spectrum**; $`\lvert X(\omega) \rvert`$ is the magnitude spectrum and $`\angle X(\omega)`$ the phase spectrum.
+
+</Callout>
+
+The inverse builds $`x(t)`$ from a phasor at every frequency, weighted by $`X(\omega)\,d\omega/2\pi`$. The forward formula measures each weight by the same multiply-and-integrate trick as before.
+
+<Callout type="note" title="Hertz or radians?">
+
+Many engineering texts use $`f`$ in hertz, with $`\omega = 2\pi f`$:
+
+```math
+X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt, \qquad x(t) = \int_{-\infty}^{\infty} X(f)\,e^{j2\pi f t}\,df.
+```
+
+No $`2\pi`$ in front of the inverse. Always check which convention a table uses. Here formulas use $`\omega`$, and we talk about hertz with $`f`$.
+
+</Callout>
+
+If $`\int \lvert x \rvert\,dt < \infty`$ the transform exists. Constants and sinusoids fail that test, but delta functions still give them transforms.
+
+## Three transforms worked out
+
+<Callout type="example" title="1. The rectangular pulse">
+
+Let $`x(t) = 1`$ for $`\lvert t \rvert \le T/2`$ and 0 otherwise:
+
+```math
+X(\omega) = \int_{-T/2}^{T/2} e^{-j\omega t}\,dt = \frac{e^{-j\omega T/2} - e^{j\omega T/2}}{-j\omega} = \frac{2\sin(\omega T/2)}{\omega}.
+```
+
+At $`\omega = 0`$ the limit is $`T`$, the pulse's area. With $`\operatorname{sinc}(u) = \frac{\sin(\pi u)}{\pi u}`$ and $`\omega = 2\pi f`$,
+
+```math
+X(f) = T\,\operatorname{sinc}(fT).
+```
+
+A main lobe round $`f = 0`$, zeros at $`f = \pm\frac1T, \pm\frac2T, \ldots`$, and shrinking side lobes.
+
+</Callout>
+
+<Callout type="example" title="2. The one-sided exponential">
+
+Let $`x(t) = e^{-at}u(t)`$ with $`a > 0`$:
+
+```math
+X(\omega) = \int_0^{\infty} e^{-at}e^{-j\omega t}\,dt = \Big[\frac{e^{-(a + j\omega)t}}{-(a + j\omega)}\Big]_0^\infty = \frac{1}{a + j\omega}.
+```
+
+$`\lvert X \rvert = \frac{1}{\sqrt{a^2 + \omega^2}}`$ peaks at $`\omega = 0`$ and falls like $`1/\omega`$. Up to a factor $`a`$, it's the RC low-pass response with $`a = 1/RC`$.
+
+</Callout>
+
+<Callout type="example" title="3. The impulse">
+
+By sifting, $`\int \delta(t)e^{-j\omega t}\,dt = 1`$:
+
+```math
+\delta(t) \leftrightarrow 1.
+```
+
+Every frequency in equal measure. That's why one hammer tap sets off all of a structure's resonances.
+
+</Callout>
+
+Narrow the pulse and its spectrum spreads; widen it and the spectrum bunches near zero. Then delay it with $`t_0`$.
+
+<PulseSpectrum />
+
+<Callout type="key" title="Time–frequency trade-off">
+
+You can't be short in time and narrow in frequency at once. Halve the pulse width and the main lobe doubles. In general, duration times bandwidth, $`\Delta t \cdot \Delta f`$, can't go below a fixed constant (its value depends on how you measure the widths; for the pulse, width $`T`$ times first zero $`1/T`$ gives 1). In quantum mechanics the same maths is Heisenberg's uncertainty principle.
+
+</Callout>
+
+<Exercise id="pulse-area" params={{ v: { list: [1, 0.5, 1.5, 2], value: 1 }, d: { min: 2, max: 10, value: 4 } }} answer="v*d" difficulty="easy">
+
+A conveyor belt runs at <P e="v" /> m/s for exactly <P e="d" /> seconds, then stops, so its speed is a rectangular pulse of height <P e="v" /> and width <P e="d" /> s. What is $`X(0)`$, the value of the speed's spectrum at zero frequency?
+
+<Hint>
+
+At $`\omega = 0`$, $`X(0) = \int x(t)\,dt`$.
+
+</Hint>
+
+<Solution>
+
+The area, <M t={String.raw`{v} \times {d} = {v*d}`} />: the <P e="v*d" /> metres the belt moved. For any signal, $`X(0)`$ is the total area.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pulse-first-zero" params={{ w: { list: [2, 0.5, 1, 4, 5], value: 2 } }} answer="1000/w" unit="Hz" difficulty="easy"
+	mistakes={[{ answer: '1/w', why: 'Convert the width to seconds first: ${w}$ ms is ${w/1000}$ s.' }, { answer: '500/w', why: 'The first zero is at $1/T$ with $T$ the full width of the pulse, not half of it.' }]}>
+
+A radar transmits rectangular pulses of width <P e="w" /> ms. At what frequency (in Hz) is the first zero of the pulse's spectrum?
+
+<Hint>
+
+$`T\operatorname{sinc}(fT)`$ first hits zero at $`f = 1/T`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'f = 1/{w/1000} = {1000/w}'} /> Hz. Shorter pulses would sharpen the radar's range but cost bandwidth.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="wifi-symbol" params={{ T: { list: [3.2, 1.6, 4, 12.8], value: 3.2 } }} answer="1000/T" unit="kHz" difficulty="medium"
+	mistakes={[{ answer: '1/T', why: 'Mind the units: $1/T$ with $T$ in µs gives MHz, and the question asks for kHz.' }]}>
+
+A rectangular pulse of fixed amplitude lasts <P e="T" /> µs. Where is the first zero of its spectrum, measured from the centre frequency, in kHz?
+
+<Hint>
+
+The first zero of a width-$`T`$ pulse's spectrum is at $`1/T`$ from the centre.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1/({T} \times 10^{-6}\text{ s}) = {1e6/T}`} digits={0} /> Hz <M t={'= {1000/T}'} digits={2} /> kHz. Microseconds in time, hundreds of kilohertz in frequency: short pulses need wide bands.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exp-mag" params={{ k: { min: 2, max: 5, value: 3 } }} answer="1/sqrt(k^2+w^2)" vars={['w']} difficulty="medium"
+	mistakes={[{ answer: '1/(k+w)', why: 'The modulus of $a + j\\omega$ is $\\sqrt{a^2 + \\omega^2}$, not $a + \\omega$.' }]}>
+
+A 1 F supercapacitor charged to 1 V discharges through a <M t={String.raw`\frac{1}{{k}}`} /> Ω resistor from $`t = 0`$, so its voltage is <M t={'x(t) = e^{-{k}t}u(t)'} />. Find its magnitude spectrum $`\lvert X(\omega) \rvert`$. Write $`\omega`$ as `w`.
+
+<Hint>
+
+$`e^{-at}u(t) \leftrightarrow \frac{1}{a + j\omega}`$ with <M t={'a = {k}'} />, and $`\lvert 1/z \rvert = 1/\lvert z \rvert`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X(\omega) = \frac{1}{{k} + j\omega}`} />, so <M t={String.raw`\lvert X(\omega) \rvert = \frac{1}{\sqrt{{k^2} + \omega^2}}`} />. Most of the discharge lives below about <P e="k" /> rad/s, one over the time constant.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exp-value" params={{ k: { min: 2, max: 5, value: 3 }, b: { min: 2, max: 5, value: 3 } }} answer={['k/(k^2+b^2)', '-b/(k^2+b^2)']} type="vector" difficulty="medium"
+	mistakes={[{ answer: ['k/(k^2+b^2)', 'b/(k^2+b^2)'], why: 'Check the sign: multiplying by the conjugate puts a minus in front of the imaginary part.' }]}>
+
+For <M t={'x(t) = e^{-{k}t}u(t)'} />, compute <M t={'X({b})'} /> (that is, at <M t={String.raw`\omega = {b}`} /> rad/s). Type `re, im`.
+
+<Hint>
+
+Multiply top and bottom of <M t={String.raw`\frac{1}{{k} + {b}j}`} /> by <M t={'{k} - {b}j'} />.
+
+</Hint>
+
+<Solution>
+
+<M display t={String.raw`\frac{1}{{k} + {b}j} = \frac{{k} - {b}j}{{k^2} + {b^2}} = \frac{{k}}{{k^2 + b^2}} - \frac{{b}}{{k^2 + b^2}}j.`} />
+
+</Solution>
+
+</Exercise>
+
+## Properties
+
+Nobody integrates from scratch every time. You combine a small table of pairs with these rules, for $`x(t) \leftrightarrow X(\omega)`$ and $`y(t) \leftrightarrow Y(\omega)`$:
+
+| Property | Time domain | Frequency domain |
+| --- | --- | --- |
+| Linearity | $`a\,x(t) + b\,y(t)`$ | $`a\,X(\omega) + b\,Y(\omega)`$ |
+| Time shift | $`x(t - t_0)`$ | $`e^{-j\omega t_0}X(\omega)`$ |
+| Frequency shift | $`e^{j\omega_0 t}x(t)`$ | $`X(\omega - \omega_0)`$ |
+| Modulation | $`x(t)\cos(\omega_0 t)`$ | $`\tfrac12\left[X(\omega - \omega_0) + X(\omega + \omega_0)\right]`$ |
+| Time scaling | $`x(at)`$ | $`\dfrac{1}{\lvert a \rvert}X\!\left(\dfrac{\omega}{a}\right)`$ |
+| Differentiation | $`\dfrac{dx}{dt}`$ | $`j\omega\,X(\omega)`$ |
+| Convolution | $`(x * y)(t)`$ | $`X(\omega)\,Y(\omega)`$ |
+| Multiplication | $`x(t)\,y(t)`$ | $`\tfrac{1}{2\pi}(X * Y)(\omega)`$ |
+| Duality | $`X(t)`$ | $`2\pi\,x(-\omega)`$ |
+| Real signal | $`x(t)`$ real | $`X(-\omega) = \overline{X(\omega)}`$ |
+
+Each is a substitution in the integral. For the shift, put $`s = t - t_0`$: $`\int x(t - t_0)e^{-j\omega t}dt = \int x(s)e^{-j\omega(s + t_0)}ds = e^{-j\omega t_0}X(\omega)`$.
+
+The ones to understand, not just look up:
+
+- **Time shift** only touches the phase. Move $`t_0`$ in the demo: the red magnitude stays put.
+- **Scaling**: play a recording twice as fast and every frequency doubles. Chipmunks.
+- **Differentiation** becomes $`\times j\omega`$, the seed of the [Laplace transform](/learn/complex-transforms/laplace-transform).
+- **Convolution** becomes multiplication. For an LTI system with impulse response $`h`$,
+
+```math
+y = x * h \quad\Longleftrightarrow\quad Y(\omega) = H(\omega)\,X(\omega).
+```
+
+$`H(\omega)`$ is the frequency response from before. Filtering is multiplying spectra.
+
+A real signal's magnitude spectrum is symmetric, so analysers usually only show $`\omega \ge 0`$.
+
+<Exercise id="shift-choice" difficulty="easy">
+
+A recorded pulse $`x(t)`$ arrives 2 seconds late: $`y(t) = x(t - 2)`$. How does $`\lvert Y(\omega) \rvert`$ compare with $`\lvert X(\omega) \rvert`$?
+
+<Choice correct>They are equal; only the phase changes, by $`-2\omega`$</Choice>
+<Choice why={'A shift in frequency comes from multiplying by $e^{j\\omega_0 t}$ in time. A delay in time multiplies the spectrum instead.'}>$`\lvert Y \rvert`$ is $`\lvert X \rvert`$ shifted 2 rad/s to the right</Choice>
+<Choice why={"The factor is $e^{-j2\\omega}$, with a $j$: it has modulus 1, so it doesn't shrink anything."}>$`\lvert Y \rvert = e^{-2}\lvert X \rvert`$</Choice>
+<Choice why="Compression comes from time scaling, $x(at)$. A delay keeps the shape and only moves it.">$`\lvert Y \rvert`$ is $`\lvert X \rvert`$ compressed by a factor 2</Choice>
+
+<Hint>
+
+What is $`\lvert e^{-j2\omega} \rvert`$?
+
+</Hint>
+
+<Solution>
+
+$`\lvert e^{-j2\omega} \rvert = 1`$, so the magnitudes match and the phase gains $`-2\omega`$. "Linear phase" filters delay every frequency equally and keep a waveform's shape.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="scale-bandwidth" params={{ fm: { min: 3, max: 8, value: 4 }, k: { list: [2, 3, 1.5], value: 2 } }} answer="k*fm" unit="kHz" difficulty="easy"
+	mistakes={[{ answer: 'fm/k', why: 'Squeezing a signal in time stretches its spectrum, it does not squeeze it.' }]}>
+
+A voice recording contains frequencies up to <P e="fm" /> kHz. You play it back <P e="k" /> times as fast, producing <M t={'x({k}t)'} />. Up to what frequency does the new signal extend?
+
+<Hint>
+
+<M t={String.raw`x({k}t) \leftrightarrow \frac{1}{{k}} X(\omega/{k})`} />; where is <M t={String.raw`X(\omega/{k})`} /> zero?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X(\omega/{k})`} /> is non-zero up to <M t={String.raw`{k}\,\omega_\text{max}`} />: <P e="k*fm" /> kHz. Squeeze in time, stretch in frequency.
+
+</Solution>
+
+</Exercise>
+
+## Common transform pairs
+
+Duality turns $`\delta(t) \leftrightarrow 1`$ into $`1 \leftrightarrow 2\pi\delta(\omega)`$: a constant is pure DC. Add the frequency shift and you get pure tones.
+
+| $`x(t)`$ | $`X(\omega)`$ |
+| --- | --- |
+| $`\delta(t)`$ | $`1`$ |
+| $`1`$ | $`2\pi\,\delta(\omega)`$ |
+| $`e^{j\omega_0 t}`$ | $`2\pi\,\delta(\omega - \omega_0)`$ |
+| $`\cos(\omega_0 t)`$ | $`\pi\left[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)\right]`$ |
+| $`\sin(\omega_0 t)`$ | $`\dfrac{\pi}{j}\left[\delta(\omega - \omega_0) - \delta(\omega + \omega_0)\right]`$ |
+| $`e^{-at}u(t)`$, $`a > 0`$ | $`\dfrac{1}{a + j\omega}`$ |
+| $`t\,e^{-at}u(t)`$, $`a > 0`$ | $`\dfrac{1}{(a + j\omega)^2}`$ |
+| $`e^{-a\lvert t \rvert}`$, $`a > 0`$ | $`\dfrac{2a}{a^2 + \omega^2}`$ |
+| rectangular pulse, width $`T`$ | $`\dfrac{2\sin(\omega T/2)}{\omega}`$ |
+| $`\dfrac{\sin(Wt)}{\pi t}`$ | 1 for $`\lvert \omega \rvert \le W`$, else 0 |
+| $`e^{-t^2/2}`$ (Gaussian) | $`\sqrt{2\pi}\,e^{-\omega^2/2}`$ (Gaussian) |
+| $`u(t)`$ | $`\pi\delta(\omega) + \dfrac{1}{j\omega}`$ |
+
+A tone is two spikes at $`\pm\omega_0`$; a chord is a handful of spikes. The Gaussian is its own transform, which makes it the best possible compromise between duration and bandwidth.
+
+<Callout type="example" title="Two-sided exponential">
+
+Split $`e^{-a\lvert t \rvert} = e^{-at}u(t) + e^{at}u(-t)`$. The first part gives $`\frac{1}{a + j\omega}`$. The second is its time reversal, which swaps $`\omega`$ for $`-\omega`$:
+
+```math
+\frac{1}{a + j\omega} + \frac{1}{a - j\omega} = \frac{(a - j\omega) + (a + j\omega)}{a^2 + \omega^2} = \frac{2a}{a^2 + \omega^2}.
+```
+
+Real and even, as a real even signal's transform must be.
+
+</Callout>
+
+<Exercise id="two-sided-exp" params={{ k: { min: 1, max: 5, value: 2 } }} answer="2*k/(k^2+w^2)" vars={['w']} difficulty="medium">
+
+Find the Fourier transform of <M t={String.raw`x(t) = e^{-{k}\lvert t \rvert}`} />. Write $`\omega`$ as `w`.
+
+<Hint>
+
+$`e^{-a\lvert t \rvert} \leftrightarrow \frac{2a}{a^2 + \omega^2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X(\omega) = \frac{{2*k}}{{k^2} + \omega^2}`} />. Check: <M t={String.raw`X(0) = {2/k} = \int e^{-{k}\lvert t \rvert}dt`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Modulation: how radio shares the air
+
+Multiply by a cosine and the spectrum moves: $`x(t)\cos(\omega_c t) \leftrightarrow \frac12[X(\omega - \omega_c) + X(\omega + \omega_c)]`$. Write the cosine as two exponentials and apply the frequency shift twice.
+
+That's AM radio. Audio occupying 0–5 kHz is multiplied by a 1 MHz *carrier* and lands in a band round 1 MHz. A station at 1.02 MHz sits next door without overlap. The receiver multiplies by the carrier again, shifting a copy back to zero, and a low-pass filter tidies up.
+
+<AmSpectrumShift />
+
+<Exercise id="am-bandwidth" params={{ B: { min: 3, max: 10, value: 5 } }} answer="2*B" unit="kHz" difficulty="medium"
+	mistakes={[{ answer: 'B', why: 'The spectrum is copied around the carrier on both sides: a lower and an upper sideband.' }]}>
+
+An audio signal containing frequencies from 0 to <P e="B" /> kHz amplitude-modulates a 1 MHz carrier: $`y(t) = x(t)\cos(2\pi\cdot 10^6\,t)`$. How wide (in kHz) is the band of positive frequencies that $`y`$ occupies?
+
+<Hint>
+
+$`X`$ spans <M t={'-{B}'} /> to <M t={'+{B}'} /> kHz; centre that on 1 MHz.
+
+</Hint>
+
+<Solution>
+
+<P e="1000 - B" /> to <P e="1000 + B" /> kHz: <P e="2*B" /> kHz, double the audio bandwidth. These are the two *sidebands*; single-sideband radio sends just one.
+
+</Solution>
+
+</Exercise>
+
+## Energy and Parseval's theorem
+
+<Callout type="theorem" title="Parseval's theorem (energy)">
+
+```math
+\int_{-\infty}^{\infty} \lvert x(t) \rvert^2\,dt = \frac{1}{2\pi}\int_{-\infty}^{\infty} \lvert X(\omega) \rvert^2\,d\omega = \int_{-\infty}^{\infty} \lvert X(f) \rvert^2\,df.
+```
+
+</Callout>
+
+Energy is the same in either domain. $`\lvert X(f) \rvert^2`$, the *energy spectral density*, says where along the frequency axis it lives.
+
+<Exercise id="parseval-integral" answer="pi" difficulty="hard"
+	mistakes={[{ answer: '1/2', why: 'That is the energy. Parseval has a factor $1/(2\\pi)$ in front of the frequency integral.' }]}>
+
+Use Parseval's theorem with $`x(t) = e^{-t}u(t)`$ to evaluate $`\displaystyle\int_{-\infty}^{\infty}\frac{d\omega}{1 + \omega^2}`$.
+
+<Steps>
+<Step answer="1/2">What is the signal's energy, $`\int_0^\infty e^{-2t}\,dt`$?</Step>
+<Step answer="1/2">Parseval says that energy equals $`\frac{1}{2\pi}`$ times the integral of $`\lvert X(\omega) \rvert^2`$. What is $`\lvert X(\omega) \rvert^2`$ at $`\omega = 1`$?</Step>
+</Steps>
+
+<Hint>
+
+$`\lvert X(\omega) \rvert^2 = \frac{1}{1 + \omega^2}`$, and the time-domain energy is $`\int_0^\infty e^{-2t}\,dt`$.
+
+</Hint>
+
+<Solution>
+
+$`\int_0^\infty e^{-2t}\,dt = \frac12 = \frac{1}{2\pi}\int \frac{d\omega}{1 + \omega^2}`$, so the integral is $`\pi`$. Arctan agrees.
+
+</Solution>
+
+</Exercise>
+
+## Filtering in the frequency domain
+
+To get an LTI system's output: transform the input, multiply by $`H(\omega)`$, and transform back, usually by splitting $`Y`$ into pieces from the table.
+
+<Callout type="example" title="Exponential into an RC filter">
+
+Input $`x(t) = e^{-t}u(t)`$, system $`h(t) = e^{-2t}u(t)`$:
+
+```math
+Y(\omega) = \frac{1}{1 + j\omega}\cdot\frac{1}{2 + j\omega}.
+```
+
+Split into *partial fractions*, $`\frac{A}{1 + j\omega} + \frac{B}{2 + j\omega}`$. From $`1 = A(2 + j\omega) + B(1 + j\omega)`$: $`2A + B = 1`$ and $`A + B = 0`$, so $`A = 1`$, $`B = -1`$:
+
+```math
+Y(\omega) = \frac{1}{1 + j\omega} - \frac{1}{2 + j\omega} \quad\Longrightarrow\quad y(t) = \left(e^{-t} - e^{-2t}\right)u(t).
+```
+
+No convolution integral. The same move with $`s`$ for $`j\omega`$ is the core of [Solving ODEs with Laplace](/learn/complex-transforms/solving-odes-with-laplace).
+
+</Callout>
+
+<Exercise id="filter-output" params={{ b: { min: 2, max: 5, value: 3 }, m: { min: 1, max: 3, value: 1 } }} where="m*(b-1) > 1" answer="m*(e^(-t) - e^(-b*t))" vars={['t']} difficulty="hard"
+	mistakes={[{ answer: 'm*(e^(-t) + e^(-b*t))', why: 'Check the sign of $B$: with $A + B = 0$, the two terms have opposite signs, so $y(0) = 0$.' }]}>
+
+Input <M t={'x(t) = {m*(b-1)}e^{-t}u(t)'} /> drives a system with <M t={'h(t) = e^{-{b}t}u(t)'} />. Find $`y(t)`$ for $`t \ge 0`$.
+
+<Steps>
+<Step answer="m"><M t={String.raw`Y(\omega) = \frac{{m*(b-1)}}{(1 + j\omega)({b} + j\omega)} = \frac{A}{1 + j\omega} + \frac{B}{{b} + j\omega}`} />. What is $`A`$?</Step>
+<Step answer="-m">And $`B`$?</Step>
+</Steps>
+
+<Hint>
+
+Write <M t={String.raw`\frac{{m*(b-1)}}{(1 + j\omega)({b} + j\omega)}`} /> as <M t={String.raw`\frac{A}{1 + j\omega} + \frac{B}{{b} + j\omega}`} />.
+
+</Hint>
+
+<Hint>
+
+You need <M t={'{b}A + B = {m*(b-1)}'} /> and $`A + B = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'A = {m}'} />, <M t={'B = {-m}'} />, so
+
+<M display t={String.raw`Y(\omega) = \frac{{m}}{1 + j\omega} - \frac{{m}}{{b} + j\omega} \quad\Longrightarrow\quad y(t) = {m}\left(e^{-t} - e^{-{b}t}\right), \quad t \ge 0.`} />
+
+$`y(0) = 0`$: the filter output can't jump.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ideal-lowpass" difficulty="hard">
+
+An **ideal low-pass filter** passes everything below $`W`$ rad/s unchanged and removes everything above: $`H(\omega) = 1`$ for $`\lvert \omega \rvert \le W`$ and 0 otherwise. Use the table to find its impulse response, and explain why such a filter cannot be built to run in real time.
+
+<Hint>
+
+Find the pair whose transform is a rectangle, then recall what causality needs of $`h(t)`$.
+
+</Hint>
+
+<Solution>
+
+$`h(t) = \frac{\sin(Wt)}{\pi t}`$, a sinc that ripples forever in both directions. Non-zero for $`t < 0`$ means it responds before the impulse arrives: not causal. Real filters delay and truncate the sinc, or use rational responses like the Butterworth in [Transfer Functions and Stability](/learn/complex-transforms/transfer-functions-and-stability). A sharper cutoff costs a longer delay.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="MRI">
+
+An MRI scanner records the Fourier transform of the tissue's magnetisation directly, in what's called k-space. The picture you see is a 2D inverse Fourier transform of that data.
+
+</Callout>
+
+## What to remember
+
+- $`X(\omega) = \int x(t)e^{-j\omega t}dt`$ is a Fourier series with the period sent to infinity.
+- Rectangle ↔ sinc, $`e^{-at}u(t) \leftrightarrow \frac{1}{a + j\omega}`$, $`\delta \leftrightarrow 1`$, a cosine ↔ two spikes.
+- Delay changes phase only. Shorter in time means wider in frequency. Multiplying by a cosine moves the spectrum. Convolution becomes $`Y = HX`$.
+
+Computers can't integrate forever. [The DFT and the FFT](/learn/complex-transforms/discrete-fourier-transform-and-fft) shows what happens when you sample.

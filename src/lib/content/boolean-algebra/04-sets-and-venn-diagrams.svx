@@ -1,0 +1,432 @@
+---
+title: Sets and Venn Diagrams
+description: Collections, overlapping circles, and why set algebra is logic in a different costume.
+keywords: [set, element, subset, empty set, universal set, union, intersection, complement, difference, symmetric difference, Venn diagram, inclusion-exclusion, power set, cardinality]
+minutes: 35
+section: Logic & sets
+prerequisites: [boolean-algebra/truth-tables-and-equivalence, probability-statistics/probability-basics]
+warmup: ['boolean-algebra/propositional-logic#search-query', 'boolean-algebra/truth-tables-and-equivalence#demorgan-1', 'probability-statistics/probability-basics#survey-neither']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import VennBuilder from '#lib/demos/boolean-algebra/VennBuilder.svelte';
+	import VennCounts from '#lib/demos/boolean-algebra/VennCounts.svelte';
+</script>
+
+A streaming service surveys 100 customers. 60 watch films, 45 watch series, 25 watch both. How many watch neither, and might be about to cancel?
+
+$`100 - 60 - 45`$ is negative, which can't be right: the 25 were counted twice. Two overlapping circles sort it out in seconds. That sketch is a *Venn diagram*, and the circles are *sets*.
+
+## Sets and elements
+
+<Callout type="definition" title="Set">
+
+A **set** is a collection of distinct objects, its **elements**. We write $`x \in A`$ for "$`x`$ is in $`A`$" and $`x \notin A`$ for "it isn't".
+
+</Callout>
+
+You can list the elements, $`A = \{2, 3, 5, 7\}`$, where order and repeats don't matter. Or give a rule: $`A = \{x \in \mathbb{N} \mid x \text{ is prime and } x < 10\}`$, read "the natural numbers $`x`$ such that…".
+
+- The **empty set** $`\varnothing = \{\}`$ has no elements.
+- The **universal set** $`U`$ is everything under discussion, like the domain of a quantifier in [lesson 3](/learn/boolean-algebra/implication-quantifiers-and-proof).
+- The **cardinality** $`|A|`$ counts the elements: $`|\{2, 3, 5, 7\}| = 4`$.
+- $`A`$ is a **subset** of $`B`$, $`A \subseteq B`$, if every element of $`A`$ is in $`B`$: $`\forall x\,(x \in A \to x \in B)`$. Sets are **equal** when each is a subset of the other.
+
+The empty set is a subset of every set. "Every element of $`\varnothing`$ is in $`B`$" is vacuously true.
+
+<Exercise id="membership" difficulty="easy">
+
+Let $`A = \{1, 2, 3\}`$. Which statement is **false**?
+
+<Choice why="1 is one of the three elements listed, so this is true.">$`1 \in A`$</Choice>
+<Choice why="Every element of the set containing just 1 is in $A$, so it is a subset: true.">$`\{1\} \subseteq A`$</Choice>
+<Choice why="The empty set has no elements to fail the test, so it is a subset of every set: true.">$`\varnothing \subseteq A`$</Choice>
+<Choice correct why="The elements of $A$ are numbers, not sets.">$`\{1\} \in A`$</Choice>
+
+<Hint>
+
+The elements of $`A`$ are numbers. Is the set $`\{1\}`$ one of them?
+
+</Hint>
+
+<Solution>
+
+$`A`$ contains 1, 2 and 3, not the set $`\{1\}`$. That set is a *subset* of $`A`$, but not an element.
+
+</Solution>
+
+</Exercise>
+
+## Operations on sets
+
+<Callout type="definition" title="Set operations">
+
+For sets $`A`$ and $`B`$ inside a universal set $`U`$:
+
+| Operation | Notation | Elements | Logic |
+| --- | --- | --- | --- |
+| Union | $`A \cup B`$ | in $`A`$ or in $`B`$ (or both) | $`x \in A \lor x \in B`$ |
+| Intersection | $`A \cap B`$ | in both $`A`$ and $`B`$ | $`x \in A \land x \in B`$ |
+| Complement | $`A^c`$ (also $`\overline{A}`$ or $`A'`$) | in $`U`$ but not in $`A`$ | $`\lnot(x \in A)`$ |
+| Difference | $`A \setminus B`$ | in $`A`$ but not in $`B`$ | $`x \in A \land \lnot(x \in B)`$ |
+| Symmetric difference | $`A \,\triangle\, B`$ | in exactly one of them | $`x \in A \oplus x \in B`$ |
+
+Sets with no common elements, $`A \cap B = \varnothing`$, are **disjoint**.
+
+</Callout>
+
+Look at the last column. Every set operation is a connective applied to "$`x \in A`$" and "$`x \in B`$". That's the whole lesson, really.
+
+<Callout type="example" title="Small numbers and even numbers">
+
+$`U = \{1, \ldots, 10\}`$, $`A = \{1, 2, 3, 4, 5\}`$, $`E = \{2, 4, 6, 8, 10\}`$.
+
+- $`A \cup E = \{1, 2, 3, 4, 5, 6, 8, 10\}`$
+- $`A \cap E = \{2, 4\}`$
+- $`A \setminus E = \{1, 3, 5\}`$ and $`E \setminus A = \{6, 8, 10\}`$
+- $`A \,\triangle\, E = \{1, 3, 5, 6, 8, 10\}`$
+- $`E^c = \{1, 3, 5, 7, 9\}`$, the odd numbers
+
+<VennCounts sets={[{ name: 'A' }, { name: 'E' }]} regions={{ '10': '1, 3, 5', '11': '2, 4', '01': '6, 8, 10', '00': '7, 9' }} alt="A rectangle U containing two overlapping circles A and E. A only holds 1, 3, 5; the overlap holds 2, 4; E only holds 6, 8, 10; outside both circles are 7 and 9." caption="Each number sits in exactly one region. Read every set in the list off the picture." width={360} />
+
+</Callout>
+
+Type sets as numbers separated by commas, like `4, 5`, without braces.
+
+<Exercise id="intersection" type="set" params={{ s: { min: 1, max: 20, value: 1 } }} answer={['s+3', 's+4']} placeholder="e.g. 1, 2, 3" difficulty="easy">
+
+Two friends planning a dinner number the days of next month. Ana is free on days <M t={String.raw`A = \{{s}, {s+1}, {s+2}, {s+3}, {s+4}\}`} /> and Ben on days <M t={String.raw`B = \{{s+3}, {s+4}, {s+5}, {s+6}\}`} />. Find $`A \cap B`$, the days they could meet.
+
+<Hint>
+
+Which days are in both?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\{{s+3}, {s+4}\}`} />. Every scheduling app that finds a common slot is computing an intersection.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="difference" type="set" params={{ s: { min: 1, max: 20, value: 1 } }} answer={['s', 's+1', 's+2']} placeholder="e.g. 1, 2, 3" difficulty="easy"
+	mistakes={[{ answer: ['s+5', 's+6'], why: 'Those are the days Ben is free and Ana isn’t: that is $B \\setminus A$.' }]}>
+
+Ana is free on days <M t={String.raw`A = \{{s}, {s+1}, {s+2}, {s+3}, {s+4}\}`} /> and Ben on days <M t={String.raw`B = \{{s+3}, {s+4}, {s+5}, {s+6}\}`} />. Find $`A \setminus B`$, the days Ana is free but Ben isn't.
+
+<Hint>
+
+Remove from $`A`$ everything that's also in $`B`$.
+
+</Hint>
+
+<Solution>
+
+Remove <P e="s+3" /> and <P e="s+4" />: <M t={String.raw`\{{s}, {s+1}, {s+2}\}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="symdiff" type="set" params={{ s: { min: 1, max: 20, value: 1 } }} answer={['s', 's+1', 's+2', 's+5', 's+6']} placeholder="e.g. 1, 2, 3" difficulty="easy">
+
+Ana is free on days <M t={String.raw`A = \{{s}, {s+1}, {s+2}, {s+3}, {s+4}\}`} /> and Ben on days <M t={String.raw`B = \{{s+3}, {s+4}, {s+5}, {s+6}\}`} />. Find the symmetric difference $`A \,\triangle\, B`$, the days exactly one of them is free.
+
+<Hint>
+
+The union with the overlap removed.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A \cup B = \{{s}, \ldots, {s+6}\}`} /> minus <M t={String.raw`\{{s+3}, {s+4}\}`} /> gives <M t={String.raw`\{{s}, {s+1}, {s+2}, {s+5}, {s+6}\}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Venn diagrams
+
+A **Venn diagram** draws $`U`$ as a rectangle and each set as a circle. Two circles make 4 regions, three make 8. Each region is a membership pattern (in $`A`$ or not, in $`B`$ or not, …), which is exactly a row of a truth table.
+
+Shade $`A \cup B`$, then $`A \cap B`$, then $`(A \cup B)^c`$. Or type an expression and press "Shade it". The demo reports the simplest expression it can find for your shading.
+
+<VennBuilder />
+
+<Callout type="key" title="Regions are rows of a truth table">
+
+Shading a region is putting a 1 in that row. A set expression in $`A`$, $`B`$, $`C`$ and a logic formula in $`A`$, $`B`$, $`C`$ describe the same thing.
+
+</Callout>
+
+<Exercise id="venn-region" type="bool" answer="(A + B) C'" vars={['A','B','C']} placeholder="e.g. (A + B)C'" difficulty="medium"
+	mistakes={[{ answer: "A + B C'", why: 'Intersection binds tighter than union, so this keeps all of $A$, including the part inside $C$.' }]}>
+
+Write an expression for the region "in $`A`$ or in $`B`$, but not in $`C`$". Use $`+`$ for union, juxtaposition for intersection and $`'`$ for complement.
+
+<Hint>
+
+Intersect $`A \cup B`$ with the complement of $`C`$; mind the parentheses.
+
+</Hint>
+
+<Solution>
+
+$`(A \cup B) \cap C^c`$, typed `(A + B)C'`: the two circles with $`C`$ cut away, regions 100, 010 and 110.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="venn-exactly-one" type="bool" answer="A B' + A' B" vars={['A','B']} placeholder="e.g. AB' + A'B" difficulty="medium"
+	mistakes={[{ answer: 'A + B', why: 'The union also contains the overlap, whose elements are in both sets.' }]}>
+
+Using only union, intersection and complement, write the set of elements in exactly one of $`A`$ and $`B`$.
+
+<Hint>
+
+Two regions: $`A`$ without $`B`$, and $`B`$ without $`A`$.
+
+</Hint>
+
+<Solution>
+
+$`(A \cap B^c) \cup (A^c \cap B)`$, typed `AB' + A'B`. That's $`A \,\triangle\, B`$, the set version of XOR.
+
+</Solution>
+
+</Exercise>
+
+## Set algebra is logic
+
+Every logical equivalence gives a set identity, and back again. The dictionary:
+
+| Logic | Sets |
+| --- | --- |
+| $`\lor`$ (OR) | $`\cup`$ (union) |
+| $`\land`$ (AND) | $`\cap`$ (intersection) |
+| $`\lnot`$ (NOT) | $`^c`$ (complement) |
+| T (true) | $`U`$ (universal set) |
+| F (false) | $`\varnothing`$ (empty set) |
+| $`\to`$ (implies) | $`\subseteq`$ (subset) |
+| $`\equiv`$ (equivalent) | $`=`$ (equal sets) |
+
+<Callout type="theorem" title="De Morgan's laws for sets">
+
+```math
+(A \cup B)^c = A^c \cap B^c \qquad\qquad (A \cap B)^c = A^c \cup B^c
+```
+
+</Callout>
+
+<Callout type="example" title="Proving a set identity with logic">
+
+Take any $`x`$ and translate:
+
+```math
+\begin{aligned}
+x \in (A \cup B)^c
+&\iff \lnot(x \in A \lor x \in B) \\
+&\iff \lnot(x \in A) \land \lnot(x \in B) && \text{De Morgan for logic} \\
+&\iff x \in A^c \land x \in B^c \\
+&\iff x \in A^c \cap B^c.
+\end{aligned}
+```
+
+Same elements, same set. ∎ Checking every region of the diagram works too.
+
+</Callout>
+
+<Exercise id="demorgan-sets" difficulty="easy">
+
+Which set equals $`(A \cap B)^c`$?
+
+<Choice why="You complemented each set but kept the intersection. De Morgan swaps it for a union.">$`A^c \cap B^c`$</Choice>
+<Choice correct>$`A^c \cup B^c`$</Choice>
+<Choice why="This leaves out everything outside both circles, which is certainly not in $A \cap B$.">$`A \cup B`$</Choice>
+<Choice why="That is only the outside of both circles; it misses the parts of $A$ outside $B$.">$`(A \cup B)^c`$</Choice>
+
+<Hint>
+
+"Not in both" means "missing from at least one".
+
+</Hint>
+
+<Solution>
+
+$`A^c \cup B^c`$: everything except the overlap. $`A^c \cap B^c`$ is only the outside of both circles.
+
+</Solution>
+
+</Exercise>
+
+## Counting: inclusion–exclusion
+
+Adding $`|A| + |B|`$ counts the overlap twice, so take it off once.
+
+<Callout type="theorem" title="Inclusion–exclusion">
+
+```math
+|A \cup B| = |A| + |B| - |A \cap B|
+```
+
+For three sets, subtract the pairwise overlaps and add back the triple one, which was added three times and taken off three times:
+
+```math
+|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|
+```
+
+</Callout>
+
+The survey: $`60 + 45 - 25 = 80`$ watch something, so 20 watch neither. Better still, fill the diagram from the inside out: 25 in the middle, 35 films only, 20 series only, 20 outside.
+
+<VennCounts sets={[{ name: 'films', note: '60' }, { name: 'series', note: '45' }]} regions={{ '10': '35', '11': '25', '01': '20', '00': '20' }} universe="100 customers" alt="A rectangle of 100 customers with two overlapping circles, films (60) and series (45). The overlap holds 25, films only 35, series only 20, and 20 are outside both circles." caption="Fill the middle first: 25. Then 60 − 25 and 45 − 25, and whatever is left of the 100 goes outside." width={360} />
+
+<Exercise id="incl-excl-2" params={{ n: { min: 40, max: 80, step: 5, value: 50 }, p: { min: 20, max: 40, value: 32 }, c: { min: 12, max: 30, value: 23 }, b: { min: 5, max: 25, value: 23 } }}
+	where="b <= c and b < p and p + c - b < n - 2 and n != 2*(p + c - b)" answer="n - (p + c - b)" difficulty="easy"
+	mistakes={[{ answer: 'p + c - b', why: 'That is how many know at least one language. The question asks about the rest.' }, { answer: 'n - p - c', why: 'The engineers who know both were subtracted twice, once with each language.' }]}>
+
+In a team of <P e="n" /> engineers, <P e="p" /> know Python, <P e="c" /> know C, and <P e="b" /> know both. How many know neither language?
+
+<Hint>
+
+Find $`|P \cup C|`$ first.
+
+</Hint>
+
+<Solution>
+
+<M t={'|P \\cup C| = {p} + {c} - {b} = {p + c - b}'} />, so <M t={'{n} - {p + c - b} = {n - (p + c - b)}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="incl-excl-3" params={{ f: { min: 30, max: 50, value: 40 }, s: { min: 22, max: 40, value: 30 }, g: { min: 16, max: 30, value: 20 }, fs: { min: 8, max: 14, value: 12 }, fg: { min: 5, max: 10, value: 8 }, sg: { min: 4, max: 8, value: 6 }, t: { min: 1, max: 4, value: 3 } }}
+	where="t < fg and t < sg and s - fs - sg + t > 0 and g - fg - sg + t > 0 and f - fs - fg + t > 0"
+	answer="f + s + g - fs - fg - sg + t" difficulty="medium"
+	mistakes={[{ answer: 'f + s + g - fs - fg - sg', why: 'Subtracting the pairs removes the students who take all three once too often.' }, { answer: 'f + s + g', why: 'Students who take two or three languages have been counted more than once.' }]}>
+
+At a language school, <P e="f" /> students take French, <P e="s" /> take Spanish and <P e="g" /> take German. <P e="fs" /> take French and Spanish, <P e="fg" /> take French and German, <P e="sg" /> take Spanish and German, and <P e="t" /> take all three. How many students take at least one of these languages?
+
+<Hint>
+
+Add singles, subtract pairs, add the triple.
+
+</Hint>
+
+<Solution>
+
+<M t={'|F \\cup S \\cup G| = {f} + {s} + {g} - {fs} - {fg} - {sg} + {t} = {f + s + g - fs - fg - sg + t}.'} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exactly-one-count" answer={47} difficulty="hard">
+
+At a language school, 40 students take French, 30 take Spanish and 20 take German. 12 take French and Spanish, 8 take French and German, 6 take Spanish and German, and 3 take all three. How many students take **exactly one** of the three languages?
+
+<Hint>
+
+Fill the diagram from the centre: 3 in the middle, so French-and-Spanish-only is $`12 - 3 = 9`$.
+
+</Hint>
+
+<Hint>
+
+French only is 40 minus the three French regions already filled.
+
+</Hint>
+
+<Steps>
+<Step answer={9}>How many take French and Spanish but not German?</Step>
+<Step answer={23}>How many take French only?</Step>
+<Step answer={15}>How many take Spanish only?</Step>
+</Steps>
+
+<Solution>
+
+Pairs only: F∩S $`= 9`$, F∩G $`= 5`$, S∩G $`= 3`$.
+
+Singles: French $`40 - 9 - 5 - 3 = 23`$, Spanish $`30 - 9 - 3 - 3 = 15`$, German $`20 - 5 - 3 - 3 = 9`$.
+
+<VennCounts sets={[{ name: 'F', note: '40' }, { name: 'S', note: '30' }, { name: 'G', note: '20' }]} regions={{ '111': '3', '110': '9', '101': '5', '011': '3', '100': '23', '010': '15', '001': '9' }} shade={['100', '010', '001']} universe="students" alt="Three overlapping circles F (40), S (30) and G (20). The centre holds 3; F and S only 9; F and G only 5; S and G only 3; F only 23, S only 15, G only 9. The three single regions are shaded." caption="Filled from the centre out. The shaded regions are the students taking exactly one language." width={380} />
+
+Exactly one: $`23 + 15 + 9 = 47`$. All seven regions sum to 67, the number taking at least one language.
+
+</Solution>
+
+</Exercise>
+
+## The power set
+
+<Callout type="definition" title="Power set">
+
+The **power set** $`\mathcal{P}(A)`$ is the set of all subsets of $`A`$. For $`A = \{a, b\}`$:
+
+```math
+\mathcal{P}(A) = \{\varnothing,\ \{a\},\ \{b\},\ \{a, b\}\}.
+```
+
+</Callout>
+
+To pick a subset of $`n`$ elements, decide in or out for each: a string of $`n`$ bits. So there are $`2^n`$ subsets, as many as truth-table rows. Programmers store sets of options this way and call it a *bitmask*.
+
+<Exercise id="power-set" answer={32} difficulty="easy">
+
+You're throwing a party and could invite any of 5 friends: Ana, Ben, Cleo, Dev and Eli. Each guest list is a subset of the friends, from nobody ($`\varnothing`$) to all five. How many different guest lists are possible?
+
+<Hint>
+
+Each friend is in or out.
+
+</Hint>
+
+<Solution>
+
+$`2^5 = 32`$. As a bitmask, `10010` is Ana and Dev.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="subset-intersection" difficulty="medium">
+
+Prove that $`A \subseteq B`$ if and only if $`A \cap B = A`$.
+
+<Hint>
+
+Prove both directions; $`A \cap B \subseteq A`$ is always true.
+
+</Hint>
+
+<Solution>
+
+**(⇒)** Suppose $`A \subseteq B`$. Always $`A \cap B \subseteq A`$. And if $`x \in A`$ then $`x \in B`$, so $`x \in A \cap B`$. Hence the sets are equal.
+
+**(⇐)** Suppose $`A \cap B = A`$. If $`x \in A`$ then $`x \in A \cap B`$, so $`x \in B`$. ∎
+
+In logic: $`(P \to Q) \equiv \big((P \land Q) \leftrightarrow P\big)`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Search is intersection">
+
+A search engine keeps, for each word, the set of documents containing it. The query `beach AND wifi` is the intersection of two of those sets. SQL's `UNION`, `INTERSECT` and `EXCEPT` are $`\cup`$, $`\cap`$ and $`\setminus`$ on sets of rows.
+
+</Callout>
+
+## What to remember
+
+- Union, intersection, complement and difference are OR, AND, NOT and "and not" on membership.
+- A Venn diagram of $`n`$ sets has $`2^n`$ regions, one per truth-table row.
+- Inclusion–exclusion fixes double counting; fill Venn diagrams from the middle out.
+
+Next: the 0s and 1s themselves, and how computers write numbers.

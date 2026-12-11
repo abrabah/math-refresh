@@ -1,0 +1,713 @@
+---
+title: Root Finding
+description: "Bisection, Newton and secant: three ways to solve f(x) = 0, and how fast each gets there."
+keywords: [root finding, bisection, Newton's method, Newton-Raphson, secant method, fixed-point iteration, order of convergence, quadratic convergence, square root]
+minutes: 45
+section: Foundations
+prerequisites: [calculus/continuity, calculus/linear-approximation, numerical-methods/floating-point-and-errors]
+warmup: ['calculus/continuity#bisection-step', 'calculus/linear-approximation#la-linearise-sqrt']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import RootFinder from '#lib/demos/numerical-methods/RootFinder.svelte';
+	import BisectionBrackets from '#lib/demos/numerical-methods/BisectionBrackets.svelte';
+	import NewtonTangentStep from '#lib/demos/numerical-methods/NewtonTangentStep.svelte';
+	import CobwebCos from '#lib/demos/numerical-methods/CobwebCos.svelte';
+</script>
+
+Quake III Arena (1999) needed $`1/\sqrt{x}`$ millions of times a second to light its 3D scenes. Its code made a crude first guess by fiddling with the bits of $`x`$, then improved it with one step of a formula. Here's the same guess-and-improve idea for $`\sqrt{2}`$: take any guess $`x`$ and replace it with the average of $`x`$ and $`2/x`$.
+
+| step | guess | correct digits |
+| --- | --- | --- |
+| 0 | 1 | 1 |
+| 1 | 1.5 | 1 |
+| 2 | 1.416666666666667 | 3 |
+| 3 | 1.414215686274510 | 6 |
+| 4 | 1.414213562374690 | 12 |
+| 5 | 1.414213562373095 | 16 (all of them) |
+
+The correct digits roughly double each step. Five averages and you have every digit a double can hold. That recipe is Newton's method in disguise.
+
+A *root* of $`f`$ is a number $`x^*`$ with $`f(x^*) = 0`$. Solving $`x^2 = 2`$ means finding a root of $`x^2 - 2`$. Most equations have no formula for their roots, so we *iterate*: build a sequence $`x_0, x_1, x_2, \ldots`$ that heads for $`x^*`$, and ask how reliably, how fast, and at what cost per step.
+
+## Bisection: slow but sure
+
+If $`f`$ is continuous and $`f(a)`$, $`f(b)`$ have opposite signs, the Intermediate Value Theorem promises a root between them. The interval $`[a, b]`$ is then a *bracket*. Halve it, keep the half where the sign still changes, repeat.
+
+<Callout type="definition" title="Bisection method">
+
+Given $`a < b`$ with $`f(a)f(b) < 0`$, repeat:
+
+1. $`m = (a + b)/2`$.
+2. If $`f(a)f(m) < 0`$, set $`b = m`$; otherwise set $`a = m`$.
+
+Stop when $`b - a`$ is smaller than the desired tolerance.
+
+</Callout>
+
+<BisectionBrackets />
+
+<Callout type="example" title="Bisection for √2">
+
+$`f(x) = x^2 - 2`$ on $`[1, 2]`$: $`f(1) = -1 < 0`$ and $`f(2) = 2 > 0`$.
+
+| n | a | b | m | f(m) |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 2 | 1.5 | 0.2500 |
+| 2 | 1 | 1.5 | 1.25 | −0.4375 |
+| 3 | 1.25 | 1.5 | 1.375 | −0.1094 |
+| 4 | 1.375 | 1.5 | 1.4375 | 0.0664 |
+| 5 | 1.375 | 1.4375 | 1.40625 | −0.0225 |
+| 6 | 1.40625 | 1.4375 | 1.421875 | 0.0217 |
+| 7 | 1.40625 | 1.421875 | 1.4140625 | −0.0004 |
+| 8 | 1.4140625 | 1.421875 | 1.41796875 | 0.0106 |
+
+Eight steps buy a bracket of width $`2^{-8} \approx 0.004`$. Two or three digits. Compare the averaging recipe at the top.
+
+</Callout>
+
+<FadedExample title="Bisection for √3 on [1, 2]">
+<Line>$`f(x) = x^2 - 3`$: $`f(1) = -2 < 0`$ and $`f(2) = 1 > 0`$.</Line>
+<Line>$`m_1 = 1.5`$, $`f(1.5) = -0.75 < 0`$, so keep $`[1.5, 2]`$.</Line>
+<Line answer="1.75" prompt="m2 =">$`m_2 = 1.75`$, $`f(1.75) = 0.0625 > 0`$, so keep $`[1.5, 1.75]`$.</Line>
+<Line answer="1.625" prompt="m3 =">$`m_3 = 1.625`$, and $`\sqrt{3} \approx 1.732`$ is in $`[1.625, 1.75]`$.</Line>
+</FadedExample>
+
+What bisection lacks in speed it makes up in certainty. After $`n`$ steps,
+
+```math
+\lvert m_n - x^* \rvert \le \frac{b - a}{2^{n}},
+```
+
+however nasty $`f`$ is, as long as it's continuous. One bit per step, about 3.3 steps per decimal digit.
+
+```python
+def bisect(f, a, b, tol=1e-12):
+    fa = f(a)
+    if fa * f(b) > 0:
+        raise ValueError("f(a) and f(b) must have opposite signs")
+    while b - a > tol:
+        m = (a + b) / 2
+        fm = f(m)
+        if fa * fm <= 0:
+            b = m
+        else:
+            a, fa = m, fm
+    return (a + b) / 2
+
+print(bisect(lambda x: x*x - 2, 1, 2))   # 1.4142135623733338
+```
+
+<Exercise id="bisect-midpoint" answer={1.625} difficulty="easy"
+	mistakes={[{ answer: '1.75', why: 'That is the second midpoint. Do one more halving.' }, { answer: '1.875', why: 'Check the sign of $f(1.75)$: it is positive, so the root is in the left half, not the right.' }]}>
+
+Apply bisection to $`f(x) = x^3 - x - 2`$ on $`[1, 2]`$. What is the **third** midpoint $`m_3`$?
+
+<Hint>
+
+$`f(1) = -2`$, $`f(2) = 4`$, and $`m_1 = 1.5`$; check the sign of $`f(1.5)`$.
+
+</Hint>
+
+<Hint>
+
+$`f(1.5) = -0.125 < 0`$, so keep $`[1.5, 2]`$ and $`m_2 = 1.75`$.
+
+</Hint>
+
+<Solution>
+
+- $`m_1 = 1.5`$, $`f(1.5) = 3.375 - 1.5 - 2 = -0.125 < 0`$, keep $`[1.5, 2]`$.
+- $`m_2 = 1.75`$, $`f(1.75) = 5.359 - 1.75 - 2 = 1.609 > 0`$, keep $`[1.5, 1.75]`$.
+- $`m_3 = 1.625`$.
+
+The root is $`x^* \approx 1.5214`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bisect-count" params={{ w: { list: [1, 2, 5, 10], value: 1 }, k: { list: [6, 3, 4, 5, 7, 8, 9], value: 6 } }} answer="ceil(log2(w*10^k))" difficulty="easy"
+	mistakes={[{ answer: 'floor(log2(w*10^k))', why: 'Rounding down leaves the bracket just wider than required. You need a whole extra step.' }]}>
+
+Starting from <M t={String.raw`[1, {1 + w}]`} />, how many bisection steps guarantee a bracket narrower than <M t={String.raw`10^{-{k}}`} />?
+
+<Hint>
+
+Solve <M t={String.raw`{w} \cdot 2^{-n} < 10^{-{k}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`n > \log_2 ({w} \times 10^{{k}}) \approx {log2(w*10^k)}`} digits={2} />, so $`n = `$ <P e="ceil(log2(w*10^k))" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="git-bisect" params={{ N: { list: [1000, 500, 2000, 300, 5000, 100], value: 1000 } }} answer="ceil(log2(N))" difficulty="easy"
+	mistakes={[{ answer: 'N/2', why: 'Each test halves the range of suspects, so the count grows like a logarithm, not like $N$.' }]}>
+
+A test passed at a release and fails <P e="N" /> commits later. `git bisect` checks out the middle commit, you report good or bad, and it halves the range. In the worst case, how many commits do you have to test to find the one that broke it?
+
+<Hint>
+
+Each test halves the number of suspects. How many halvings take <P e="N" /> down to 1?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2^{{ceil(log2(N)) - 1}} = {2^(ceil(log2(N)) - 1)} < {N} \le {2^ceil(log2(N))} = 2^{{ceil(log2(N))}}`} />, so <P e="ceil(log2(N))" /> tests. Bisection on commits instead of numbers: the sign change is "good" turning into "bad".
+
+</Solution>
+
+</Exercise>
+
+## Newton's method: follow the tangent
+
+Bisection only looks at the sign of $`f`$. Use the slope too and things speed up a lot. Near $`x_n`$ the graph looks like its tangent line,
+
+```math
+y = f(x_n) + f'(x_n)(x - x_n).
+```
+
+Solving $`f(x) = 0`$ is hard. Solving the tangent line for $`y = 0`$ is easy, so do that and call the answer $`x_{n+1}`$.
+
+<Callout type="definition" title="Newton's method (Newton–Raphson)">
+
+Starting from a guess $`x_0`$, iterate
+
+```math
+x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}.
+```
+
+Geometrically, $`x_{n+1}`$ is where the tangent line at $`(x_n, f(x_n))`$ crosses the x-axis.
+
+</Callout>
+
+<NewtonTangentStep />
+
+Pick **Newton**, drag the start $`A = x_0`$, and add steps. The other functions in the menu are there to make Newton fail; we'll get to them.
+
+<RootFinder />
+
+For $`f(x) = x^2 - 2`$, $`f'(x) = 2x`$, and the step is
+
+```math
+x_{n+1} = x_n - \frac{x_n^2 - 2}{2x_n} = \frac{1}{2}\left(x_n + \frac{2}{x_n}\right),
+```
+
+the averaging recipe from the top of the lesson.
+
+<Callout type="example" title="Newton's own example">
+
+Newton tried his method on $`f(x) = x^3 - 2x - 5`$, with $`f'(x) = 3x^2 - 2`$ and $`x_0 = 2`$:
+
+| n | $`x_n`$ | $`f(x_n)`$ |
+| --- | --- | --- |
+| 0 | 2 | −1 |
+| 1 | 2.1 | 0.061 |
+| 2 | 2.094568121104185 | 1.86e−4 |
+| 3 | 2.094551481698199 | 1.74e−9 |
+| 4 | 2.094551481542327 | ≈ 0 (rounding level) |
+
+Each residual is roughly the square of the one before.
+
+</Callout>
+
+```python
+def newton(f, df, x, tol=1e-14, max_iter=50):
+    for n in range(max_iter):
+        step = f(x) / df(x)
+        x -= step
+        if abs(step) <= tol * abs(x):
+            return x
+    raise RuntimeError("Newton did not converge")
+
+print(newton(lambda x: x**3 - 2*x - 5, lambda x: 3*x**2 - 2, 2.0))  # 2.0945514815423265
+```
+
+<Exercise id="newton-step" params={{ x0: { list: [3, 2.5, 2], value: 3 }, c: { min: 3, max: 9, value: 5 } }} where="x0^3 - 2*x0 - c != 0 and not (c == 5 and x0 == 2)" answer="x0 - (x0^3 - 2*x0 - c)/(3*x0^2 - 2)" difficulty="easy"
+	mistakes={[{ answer: 'x0 + (x0^3 - 2*x0 - c)/(3*x0^2 - 2)', why: 'Sign slip: Newton subtracts $f(x_0)/f\'(x_0)$.' }]}>
+
+Do one Newton step for <M t={String.raw`f(x) = x^3 - 2x - {c}`} /> from <M t={String.raw`x_0 = {x0}`} />. What is $`x_1`$?
+
+<Hint>
+
+<M t={String.raw`f({x0}) = {x0^3 - 2*x0 - c}`} /> and <M t={String.raw`f'({x0}) = {3*x0^2 - 2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_1 = {x0} - \dfrac{{x0^3 - 2*x0 - c}}{{3*x0^2 - 2}} \approx {x0 - (x0^3 - 2*x0 - c)/(3*x0^2 - 2)}`} digits={6} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="newton-step-2" params={{ s: { list: [2.2, 2.3, 2.15, 2.05, 1.95], value: 2.2 } }} answer="s - (s^3 - 2*s - 5)/(3*s^2 - 2)" tol={0.0000001} difficulty="medium"
+	mistakes={[{ answer: 's + (s^3 - 2*s - 5)/(3*s^2 - 2)', why: 'Sign slip: Newton subtracts $f(x_1)/f\'(x_1)$.' }]}>
+
+Newton's method for $`f(x) = x^3 - 2x - 5`$ has reached <M t={String.raw`x_1 = {s}`} />. Do the next step and give $`x_2`$ to at least 8 decimal places.
+
+<Hint>
+
+<M t={String.raw`{s}^3 = {s^3}`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`f'({s}) = 3({s^2}) - 2 = {3*s^2 - 2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f({s}) = {s^3 - 2*s - 5}`} />, <M t={String.raw`f'({s}) = {3*s^2 - 2}`} />, so
+
+<M t={String.raw`x_2 = {s} - \frac{{s^3 - 2*s - 5}}{{3*s^2 - 2}} = {s - (s^3 - 2*s - 5)/(3*s^2 - 2)}\ldots`} digits={10} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="newton-sqrt-map" answer="(x + a/x)/2" vars={['x', 'a']} difficulty="medium"
+	mistakes={[{ answer: 'a/x', why: "You divided by $x$; the derivative of $x^2 - a$ is $2x$." }]}>
+
+Find Newton's iteration for $`\sqrt{a}`$ from $`f(x) = x^2 - a`$. Simplify $`x - f(x)/f'(x)`$ in terms of $`x`$ and $`a`$.
+
+<Hint>
+
+$`f'(x) = 2x`$.
+
+</Hint>
+
+<Solution>
+
+```math
+x - \frac{x^2 - a}{2x} = \frac{2x^2 - x^2 + a}{2x} = \frac{x^2 + a}{2x} = \frac{1}{2}\left(x + \frac{a}{x}\right).
+```
+
+Heron's method, again.
+
+</Solution>
+
+</Exercise>
+
+## How fast is fast?
+
+Write $`e_n = x_n - x^*`$ for the error.
+
+<Callout type="definition" title="Order of convergence">
+
+A sequence $`x_n \to x^*`$ converges with *order* $`p \ge 1`$ if
+
+```math
+\lim_{n\to\infty} \frac{\lvert e_{n+1}\rvert}{\lvert e_n\rvert^{p}} = C
+```
+
+for some constant $`0 < C < \infty`$ (with $`C < 1`$ required when $`p = 1`$).
+
+- $`p = 1`$: *linear* convergence with rate $`C`$. A fixed number of digits per step.
+- $`p = 2`$: *quadratic*. Correct digits roughly double each step.
+- $`1 < p < 2`$: *superlinear*.
+
+</Callout>
+
+Bisection is linear with $`C = 1/2`$ (strictly, its error *bound* halves each step; the error itself can wobble). Newton is the quadratic one.
+
+<Callout type="theorem" title="Quadratic convergence of Newton's method">
+
+If $`f`$ is twice continuously differentiable, $`f(x^*) = 0`$ and $`f'(x^*) \neq 0`$, then for $`x_0`$ close enough to $`x^*`$, Newton's method converges and
+
+```math
+e_{n+1} \approx \frac{f''(x^*)}{2 f'(x^*)}\, e_n^{2}.
+```
+
+</Callout>
+
+The reason fits in two lines. Taylor-expand around $`x_n`$ and evaluate at the root:
+
+```math
+0 = f(x^*) = f(x_n) + f'(x_n)(x^* - x_n) + \tfrac{1}{2} f''(\xi)(x^* - x_n)^2
+```
+
+for some $`\xi`$ between $`x_n`$ and $`x^*`$. Divide by $`f'(x_n)`$ and rearrange:
+
+```math
+\underbrace{x_n - \frac{f(x_n)}{f'(x_n)}}_{x_{n+1}} - x^* = \frac{f''(\xi)}{2 f'(x_n)}(x_n - x^*)^2.
+```
+
+Newton keeps the linear part of the Taylor series, so all that's left over is quadratic. Check it against √2: the errors go $`4.1 \times 10^{-1}`$, $`8.6 \times 10^{-2}`$, $`2.5 \times 10^{-3}`$, $`2.1 \times 10^{-6}`$, $`1.6 \times 10^{-12}`$, and $`0.354 \times (2.1 \times 10^{-6})^2 \approx 1.6 \times 10^{-12}`$, with $`f''/(2f') = 2/(4\sqrt{2}) \approx 0.354`$.
+
+<Exercise id="newton-reciprocal" params={{ a: { list: [3, 4, 6, 7, 8, 9], value: 3 } }} answer="round(10/a)/10*(2 - a*round(10/a)/10)" difficulty="medium">
+
+Early computers had no divide circuit. They found $`1/a`$ by applying Newton to $`f(x) = \dfrac{1}{x} - a`$, which gives the division-free $`x_{n+1} = x_n(2 - a x_n)`$. Do one step for <M t={String.raw`a = {a}`} /> from <M t={String.raw`x_0 = {round(10/a)/10}`} />.
+
+<Hint>
+
+<M t={String.raw`2 - {a} \times {round(10/a)/10} = {2 - a*round(10/a)/10}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_1 = {round(10/a)/10} \times {2 - a*round(10/a)/10} = {round(10/a)/10*(2 - a*round(10/a)/10)}`} />, already closer to <M t={String.raw`1/{a} = {1/a}`} digits={6} />. Each further step squares the error.
+
+</Solution>
+
+</Exercise>
+
+## When Newton fails
+
+"Close enough" is doing a lot of work in that theorem. Far from the root, a tangent can be a terrible guide. Find each of these in the demo:
+
+- **Flat tangent.** If $`f'(x_n) \approx 0`$, the step is huge and flings you far away.
+- **Cycles.** For $`x^3 - 2x + 2`$ from $`x_0 = 0`$, the iterates go 0, 1, 0, 1 forever.
+- **Overshooting.** For $`\arctan x`$, $`x_0 = 1`$ converges, but $`x_0 = 1.5`$ goes $`1.5 \to -1.69 \to 2.32 \to -5.11 \to 32.3`$.
+- **Always diverging.** For $`\sqrt[3]{x}`$ the step is $`x_{n+1} = -2x_n`$. The derivative is infinite at the root, so the theorem never applied.
+- **Multiple roots** (where $`f'(x^*) = 0`$ too) still converge, but only linearly. See the double-root exercise below.
+
+<Callout type="tip" title="Safeguarding">
+
+Real root-finders keep a bracket and only accept a fast step if it lands inside. *Brent's method* (`scipy.optimize.brentq`, MATLAB's `fzero`) does this: bisection's guarantee at nearly Newton's speed. Use it.
+
+</Callout>
+
+<Exercise id="newton-cycle" difficulty="medium">
+
+Apply Newton's method to $`f(x) = x^3 - 2x + 2`$ with $`x_0 = 0`$. What happens?
+
+<Choice why="Quadratic convergence is only promised from close enough; 0 is far from −1.77. Work out two steps.">It converges quadratically to the root near −1.77</Choice>
+<Choice why="The iterates stay bounded. Compute x₁ and x₂ and compare with x₀.">It diverges to infinity</Choice>
+<Choice correct>It alternates 0, 1, 0, 1, … forever</Choice>
+<Choice why="f′(0) = −2, not 0. Check the derivative 3x² − 2.">It stops because f′(0) = 0</Choice>
+
+<Hint>
+
+$`f'(x) = 3x^2 - 2`$; compute two steps.
+
+</Hint>
+
+<Solution>
+
+$`x_1 = 0 - \dfrac{2}{-2} = 1`$. Then $`f(1) = 1`$, $`f'(1) = 1`$, so $`x_2 = 0`$. Back to the start. From $`x_0 = -2`$ it finds the root $`x^* \approx -1.769`$.
+
+</Solution>
+
+</Exercise>
+
+## The secant method
+
+Sometimes there's no $`f'`$, for instance when $`f`$ is a simulation. The *secant method* uses the line through the last two points instead of the tangent.
+
+<Callout type="definition" title="Secant method">
+
+Starting from two guesses $`x_0, x_1`$,
+
+```math
+x_{n+1} = x_n - f(x_n)\,\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}.
+```
+
+</Callout>
+
+<Callout type="example" title="Secant method for √2">
+
+$`f(x) = x^2 - 2`$, $`x_0 = 1`$, $`x_1 = 2`$:
+
+| n | $`x_n`$ | error |
+| --- | --- | --- |
+| 1 | 2 | 5.9e−1 |
+| 2 | 1.333333333333333 | 8.1e−2 |
+| 3 | 1.400000000000000 | 1.4e−2 |
+| 4 | 1.414634146341463 | 4.2e−4 |
+| 5 | 1.414211438474870 | 2.1e−6 |
+| 6 | 1.414213562057320 | 3.2e−10 |
+| 7 | 1.414213562373095 | 2.2e−16 |
+
+</Callout>
+
+Its order is the golden ratio, $`\varphi = (1 + \sqrt{5})/2 \approx 1.618`$. That sounds worse than Newton's 2, but each step needs one new evaluation instead of $`f`$ and $`f'`$. If those cost the same, two secant steps (order $`1.618^2 \approx 2.6`$) beat one Newton step. In practice secant often wins.
+
+```python
+def secant(f, x0, x1, tol=1e-14, max_iter=50):
+    f0, f1 = f(x0), f(x1)
+    for _ in range(max_iter):
+        x2 = x1 - f1 * (x1 - x0) / (f1 - f0)
+        if abs(x2 - x1) <= tol * abs(x2):
+            return x2
+        x0, f0, x1, f1 = x1, f1, x2, f(x2)
+    raise RuntimeError("secant did not converge")
+```
+
+<Exercise id="secant-step" params={{ c: { list: [3, 2, 5, 6, 7, 8], value: 3 }, q: { list: [2, 3], value: 2 } }} where="c < q^2 and not (c == 2 and q == 2)" answer="q - (q^2 - c)/(q + 1)" difficulty="easy">
+
+Do one secant step for <M t={String.raw`f(x) = x^2 - {c}`} /> with $`x_0 = 1`$, <M t={String.raw`x_1 = {q}`} />.
+
+<Hint>
+
+<M t={String.raw`f(1) = {1 - c}`} /> and <M t={String.raw`f({q}) = {q^2 - c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x_2 = {q} - {q^2 - c} \cdot \dfrac{{q} - 1}{{q^2 - c} - ({1 - c})} = {q} - \dfrac{{q^2 - c}}{{q + 1}} \approx {q - (q^2 - c)/(q + 1)}`} digits={4} />, on the way to <M t={String.raw`\sqrt{{c}} \approx {sqrt(c)}`} digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="which-order" difficulty="easy">
+
+Which statement about the orders of convergence (at a simple root) is correct?
+
+<Choice why="Backwards: bisection gains one bit per step, the slowest of the three.">Bisection: order 2; Newton: order 1</Choice>
+<Choice why="Swapped: the secant method replaces the tangent by a chord and pays for it with order 1.618.">Secant: order 2; Newton: order 1.618</Choice>
+<Choice correct>Bisection: linear (rate 1/2); secant: about 1.618; Newton: 2</Choice>
+<Choice why="Bisection ignores the size of f, so it can never do better than halving.">All three converge quadratically</Choice>
+
+<Hint>
+
+Bisection halves the bracket whatever the function does.
+
+</Hint>
+
+<Hint>
+
+The secant method's order is the golden ratio.
+
+</Hint>
+
+<Solution>
+
+Bisection is linear with rate 1/2, secant has order $`\varphi \approx 1.618`$, Newton is quadratic. Only bisection is guaranteed to converge.
+
+</Solution>
+
+</Exercise>
+
+## Fixed-point iteration
+
+Rewrite $`f(x) = 0`$ as $`x = g(x)`$ and iterate
+
+```math
+x_{n+1} = g(x_n).
+```
+
+A solution of $`x = g(x)`$ is a *fixed point* of $`g`$. Try it: put a calculator in radians and press cos over and over. You get $`1, 0.5403, 0.8576, 0.6543, 0.7935, \ldots`$, settling on $`0.739085\ldots`$, the solution of $`x = \cos x`$, known as the Dottie number.
+
+<CobwebCos />
+
+<Callout type="theorem" title="Convergence of fixed-point iteration">
+
+If $`g`$ is continuously differentiable near a fixed point $`x^*`$ and $`\lvert g'(x^*)\rvert < 1`$, then the iteration converges for $`x_0`$ close enough to $`x^*`$, linearly with rate $`\lvert g'(x^*)\rvert`$:
+
+```math
+e_{n+1} = g(x_n) - g(x^*) \approx g'(x^*)\, e_n.
+```
+
+If $`\lvert g'(x^*)\rvert > 1`$, the iteration moves *away* from $`x^*`$.
+
+</Callout>
+
+Newton is the case $`g(x) = x - f(x)/f'(x)`$, and at a simple root $`g'(x^*) = 0`$. No linear term, hence quadratic.
+
+<Exercise id="fixed-point-rate" answer={0.674} tol={0.01} difficulty="medium">
+
+$`x_{n+1} = \cos x_n`$ converges to $`x^* = 0.739085`$. By roughly what factor does the error shrink each step?
+
+<Hint>
+
+The rate is $`\lvert g'(x^*)\rvert`$ with $`g(x) = \cos x`$.
+
+</Hint>
+
+<Solution>
+
+$`\lvert -\sin(0.739085)\rvert \approx 0.674`$. About 0.17 digits per step, slow. The minus sign makes the iterates alternate around the root.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="double-root" answer={0.5} difficulty="hard"
+	mistakes={[{ answer: '0', why: 'Quadratic convergence needs $f\'(x^*) \\neq 0$. Here $f\'(1) = 0$, so expect a linear rate.' }]}>
+
+Apply Newton's method to $`f(x) = (x - 1)^2`$, with a **double** root at $`x^* = 1`$. Show that $`e_{n+1} = c\, e_n`$ and give $`c`$.
+
+<Steps>
+<Step answer="(x + 1)/2" vars={['x']}>Simplify the Newton map $`x - f(x)/f'(x)`$ for this $`f`$.</Step>
+<Step answer="e/2" vars={['e']}>With $`x_n = 1 + e`$, what is $`e_{n+1} = x_{n+1} - 1`$ in terms of $`e`$?</Step>
+</Steps>
+
+<Hint>
+
+$`f'(x) = 2(x - 1)`$; simplify $`x - f(x)/f'(x)`$.
+
+</Hint>
+
+<Hint>
+
+Write everything in terms of $`e_n = x_n - 1`$.
+
+</Hint>
+
+<Solution>
+
+```math
+x_{n+1} = x_n - \frac{(x_n - 1)^2}{2(x_n - 1)} = x_n - \frac{x_n - 1}{2}
+\quad\Rightarrow\quad e_{n+1} = e_n - \frac{e_n}{2} = \frac{1}{2} e_n.
+```
+
+So $`c = 1/2`$, no better than bisection. At a root of multiplicity $`m`$ the rate is $`1 - 1/m`$, and the step $`x_{n+1} = x_n - m f(x_n)/f'(x_n)`$ restores quadratic speed.
+
+</Solution>
+
+</Exercise>
+
+## When to stop
+
+Three tests, usually combined:
+
+- **Step size:** $`\lvert x_{n+1} - x_n\rvert \le \text{tol} \cdot \lvert x_{n+1}\rvert`$ (relative) or $`\le \text{tol}`$ (absolute, if the root may be 0).
+- **Residual:** $`\lvert f(x_n)\rvert \le \text{tol}`$. Careful: if $`f`$ is very flat near the root, a tiny residual can hide a large error.
+- **Iteration cap:** always. A cycling iteration should fail loudly, not hang.
+
+And don't ask for a relative tolerance below about $`10^{-15}`$. Doubles can't give it.
+
+<Callout type="engineering" title="Where is the satellite?">
+
+To place a satellite on its orbit, you solve Kepler's equation $`M = E - e \sin E`$ for $`E`$. There is no closed form, so orbit-propagation codes solve it with a few Newton steps.
+
+</Callout>
+
+<Exercise id="kepler-newton" answer={1.4987} tol={0.0005} difficulty="medium">
+
+Solve Kepler's equation $`E - 0.5\sin E = 1`$ (eccentricity 0.5, $`M = 1`$) with Newton from $`E_0 = 1`$, until stable to 4 decimals. What is $`E`$?
+
+<Hint>
+
+$`f(E) = E - 0.5\sin E - 1`$ and $`f'(E) = 1 - 0.5\cos E`$.
+
+</Hint>
+
+<Hint>
+
+$`E_1 = 1 + \dfrac{0.5 \sin 1}{1 - 0.5 \cos 1} \approx 1.5765`$.
+
+</Hint>
+
+<Solution>
+
+| n | $`E_n`$ |
+| --- | --- |
+| 0 | 1 |
+| 1 | 1.576469 |
+| 2 | 1.500208 |
+| 3 | 1.498702 |
+| 4 | 1.498701 |
+
+So $`E \approx 1.4987`$ radians.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="car-loan-rate" answer={0.422} tol={0.005} difficulty="hard"
+	mistakes={[{ answer: '0.00422', why: 'That is r as a decimal. The question asks for a percentage.' }]}>
+
+A dealer offers £10,000 of car finance repaid at £300 a month for 36 months. The monthly interest rate $`r`$ solves
+
+```math
+300 \cdot \frac{1 - (1 + r)^{-36}}{r} = 10\,000.
+```
+
+Find $`r`$ as a percentage, to 3 significant figures.
+
+<Steps>
+<Step answer={39.76} tol={0.01}>Let $`f(r)`$ be the left side minus 10,000. What is $`f(0.004)`$, to 1 decimal place?</Step>
+<Step answer={-138.7} tol={0.01}>And $`f(0.005)`$?</Step>
+<Step answer={0.004223} tol={0.002}>One secant step from $`0.004`$ and $`0.005`$ gives which $`r`$ (as a decimal)?</Step>
+</Steps>
+
+<Hint>
+
+Call the left side minus 10,000 $`f(r)`$. Check the signs of $`f(0.003)`$ and $`f(0.005)`$.
+
+</Hint>
+
+<Hint>
+
+Bisect or use the secant method; the derivative is messy, so skip Newton.
+
+</Hint>
+
+<Solution>
+
+$`f(0.003) \approx 222.7 > 0`$ and $`f(0.005) \approx -138.7 < 0`$, so there's a root in between. Narrowing: $`f(0.0042) \approx 3.7`$, $`f(0.0043) \approx -14.2`$, and secant between them gives $`r \approx 0.00422`$. That's 0.422% a month, about 5.1% a year. No formula exists for $`r`$, so every loan calculator solves this numerically.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="implement-safe-newton" difficulty="hard">
+
+Write a **safeguarded Newton** root-finder `safe_newton(f, df, a, b, tol)`: keep a bracket $`[a, b]`$ with a sign change, try a Newton step, and if it lands outside the bracket (or $`f'`$ is zero), bisect instead. Update the bracket by the sign of $`f`$ after each step. Test it on $`\arctan x`$ with bracket $`[-2, 10]`$ from $`10`$, where plain Newton diverges.
+
+<Hint>
+
+Track three numbers: the bracket ends $`a, b`$ and the current iterate $`x`$.
+
+</Hint>
+
+<Hint>
+
+Replace $`a`$ if $`f(x)`$ has the sign of $`f(a)`$, otherwise replace $`b`$.
+
+</Hint>
+
+<Solution>
+
+```python
+def safe_newton(f, df, a, b, tol=1e-12, max_iter=200):
+    fa, fb = f(a), f(b)
+    assert fa * fb < 0
+    x = b
+    for _ in range(max_iter):
+        fx, d = f(x), df(x)
+        x_new = x - fx / d if d != 0 else None
+        if x_new is None or not (min(a, b) < x_new < max(a, b)):
+            x_new = (a + b) / 2                 # fall back to bisection
+        fx_new = f(x_new)
+        if fx_new == 0:
+            return x_new                        # landed exactly on the root
+        if fx_new * fa > 0:
+            a, fa = x_new, fx_new
+        else:
+            b, fb = x_new, fx_new
+        if abs(x_new - x) <= tol * max(1, abs(x_new)):
+            return x_new
+        x = x_new
+    raise RuntimeError("no convergence")
+
+import math
+print(safe_newton(math.atan, lambda x: 1/(1+x*x), -2, 10))   # ~0.0
+```
+
+From 10, Newton would jump to about $`-139`$, so it bisects to 4, then to 1. From there Newton stays inside and converges quadratically: $`-0.571, 0.117, -0.0011, 8 \times 10^{-10}, 0`$.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Bisection is slow and never fails. Newton, $`x_{n+1} = x_n - f(x_n)/f'(x_n)`$, doubles the digits each step near a simple root, and can cycle or fly off from a bad start. Secant trades a little speed for not needing $`f'`$. In practice, use a bracketed hybrid like Brent's.
+
+Next, when you only know $`f`$ at a few points: [interpolation](/learn/numerical-methods/interpolation).

@@ -1,0 +1,377 @@
+---
+title: What Is Calculus?
+description: Two questions, how fast and how much, and why they turn out to be one.
+keywords: [calculus, rate of change, accumulation, area, slope, tangent, Newton, Leibniz, roadmap, overview]
+minutes: 20
+section: Limits & continuity
+prerequisites: [foundations/linear-functions, foundations/functions, foundations/sequences-and-summation]
+warmup: ['foundations/linear-functions#slope-two-points', 'foundations/functions#evaluate-quadratic', 'foundations/sequences-and-summation#sigma-evaluate']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M } from '#components';
+	import TwoQuestionsRateArea from '#lib/demos/calculus/TwoQuestionsRateArea.svelte';
+</script>
+
+A car dashboard has two dials. The speedometer says how fast you're going right now. The odometer says how far you've gone in total.
+
+Both are harder than they look. In one instant you cover no distance in no time, and speed × time only works if the speed stays put.
+
+*How fast?* and *how much in total?* are the two questions of calculus. The surprise is that each one undoes the other.
+
+## Why algebra isn't enough
+
+Algebra copes fine with constant rates. Drive at a steady 60 km/h for 2 hours and you've gone
+
+```math
+\text{distance} = \text{rate} \times \text{time} = 60 \times 2 = 120 \text{ km}.
+```
+
+Now let the rate change, as a Falcon 9's speed does every millisecond after lift-off. "Rate × time" breaks, and "slope" stops meaning anything obvious because the graph curves. Calculus is the maths of quantities that won't hold still.
+
+<Exercise id="rate-or-total" difficulty="easy">
+
+A hydrologist knows the rate (in m³ per second) at which water flows into a reservoir at every moment of a storm. She wants the total volume that came in. Which question is this?
+
+<Choice why="She already knows the rate at every moment; what she lacks is the total it adds up to.">A rate question: how fast is something changing?</Choice>
+<Choice correct>An accumulation question: how much has piled up?</Choice>
+<Choice why="Rate × time only works when the rate is constant, and in a storm it isn't.">Neither: plain algebra is enough</Choice>
+
+<Hint>
+
+She already has the rate. What does she want from it?
+
+</Hint>
+
+<Solution>
+
+Rate in, total out: accumulation, like the odometer.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="constant-rate" params={{ r1: { min: 4, max: 8, value: 5 }, t1: { min: 6, max: 12, value: 10 }, r2: { min: 1, max: 3, value: 2 }, t2: { min: 3, max: 8, value: 5 } }} where="t1 != t2" answer="r1*t1 + r2*t2" unit="L" difficulty="easy"
+	mistakes={[{ answer: '(r1 + r2)/2*(t1 + t2)', why: 'Averaging the two rates treats both as running equally long, but they did not.' }]}>
+
+You run a bath: the tap gives <P e="r1" /> litres per minute for <P e="t1" /> minutes, then you turn it down to <P e="r2" /> litres per minute for <P e="t2" /> more. How much water is in the bath?
+
+<Hint>
+
+The rate is constant on each piece, so do rate × time twice and add.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r1} \times {t1} + {r2} \times {t2} = {r1*t1} + {r2*t2} = {r1*t1 + r2*t2} \text{ L}.`} display />
+
+On a rate-against-time graph, that's the area of two rectangles. Hold on to that picture.
+
+</Solution>
+
+</Exercise>
+
+## Question 1: how fast, right now?
+
+A cyclist freewheels from rest down a hill and covers $`s(t) = t^2`$ metres in $`t`$ seconds. How fast is she going at exactly $`t = 3`$?
+
+We can't divide by zero time, but we can shrink the interval:
+
+| interval | distance covered | average speed |
+| --- | --- | --- |
+| 3 to 4 s | $`16 - 9 = 7`$ m | 7 m/s |
+| 3 to 3.1 s | $`9.61 - 9 = 0.61`$ m | 6.1 m/s |
+| 3 to 3.01 s | $`9.0601 - 9 = 0.0601`$ m | 6.01 m/s |
+| 3 to 3.001 s | $`0.006001`$ m | 6.001 m/s |
+
+The averages close in on 6 m/s. Each is the slope of a line through two points on the graph, and as the points merge that line becomes the tangent.
+
+<Callout type="key" title="Rates are slopes">
+
+The instantaneous rate of change is the slope of the tangent line. You get it as a *limit* of average rates over shrinking intervals, and it's called the *derivative*.
+
+</Callout>
+
+<Exercise id="avg-speed-short" params={{ a: { min: 2, max: 6, value: 3 } }} answer="2*a + 0.1" unit="m/s" difficulty="easy"
+	mistakes={[{ answer: '(a + 0.1)^2 - a^2', why: 'That is the distance covered in the interval; divide by its length, 0.1 s.' }]}>
+
+A cyclist freewheeling downhill from rest covers $`s(t) = t^2`$ metres in $`t`$ seconds. Find her average speed between <M t={'t = {a}'} /> and <M t={'t = {a + 0.1}'} />.
+
+<Hint>
+
+Work out <M t={String.raw`\dfrac{s({a + 0.1}) - s({a})}{{a + 0.1} - {a}}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{a + 0.1}^2 - {a}^2}{0.1} = \frac{{(a + 0.1)^2} - {a^2}}{0.1} = \frac{{(a + 0.1)^2 - a^2}}{0.1} = {2*a + 0.1} \text{ m/s}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="guess-instant-speed" params={{ a: { min: 2, max: 6, value: 2 } }} answer="2*a" unit="m/s" difficulty="medium">
+
+For $`s(t) = t^2`$, find the average speeds over <M t={'[{a}, {a + 0.1}]'} />, <M t={'[{a}, {a + 0.01}]'} /> and <M t={'[{a}, {a + 0.001}]'} />. What number are they approaching?
+
+<Hint>
+
+The averages are <M t={String.raw`\dfrac{({a}+h)^2 - {a^2}}{h}`} /> for $`h = 0.1, 0.01, 0.001`$.
+
+</Hint>
+
+<Hint>
+
+Expand: <M t={String.raw`({a}+h)^2 - {a^2} = {2*a}h + h^2`} />, so the average is <M t={'{2*a} + h'} />.
+
+</Hint>
+
+<Solution>
+
+<P e="2*a + 0.1" />, <P e="2*a + 0.01" /> and <P e="2*a + 0.001" /> m/s. In general
+
+<M t={String.raw`\frac{({a}+h)^2 - {a^2}}{h} = \frac{{2*a}h + h^2}{h} = {2*a} + h,`} display />
+
+which heads to <P e="2*a" /> m/s as $`h`$ shrinks.
+
+</Solution>
+
+</Exercise>
+
+## Question 2: how much, in total?
+
+Now run it backwards. You know the cyclist's speed, $`v(t) = 2t`$ m/s, and want how far she rolls in 3 seconds.
+
+Slice time into short pieces. On each piece the speed barely moves, so speed × time is nearly right. Each piece is a thin rectangle under the speed graph, so the distance is the *area under the graph*.
+
+Under $`v(t) = 2t`$ on $`[0, 3]`$ that area is a triangle, $`\tfrac12 \cdot 3 \cdot 6 = 9`$ m. And $`s(3) = 3^2 = 9`$. Not a coincidence.
+
+Curves have no triangle formula, so slice. Rectangles of width 1 under $`v(t) = t^2`$ on $`[0, 3]`$, with right-end heights:
+
+```math
+1 \cdot 1^2 + 1 \cdot 2^2 + 1 \cdot 3^2 = 1 + 4 + 9 = 14.
+```
+
+Six slices give $`11.375`$, a hundred about $`9.135`$, closing in on the exact 9. Another limit.
+
+<FunctionPlot
+	fns={[{ fn: 'x^2', label: 'v(t) = t²' }, { fn: '(ceil(x*n)/n)^2', label: 'right-endpoint rectangles', color: '#2a9d8f', domain: [0.0001, 3] }]}
+	params={{ n: { min: 1, max: 20, value: 1, step: 1, label: '\\text{slices per second}' } }}
+	bbox={[-0.5, 10, 3.6, -1]}
+	caption="The green staircase tops the rectangles. More slices, tighter fit."
+/>
+
+<Callout type="key" title="Totals are areas">
+
+The total built up from a changing rate is the area under the rate's graph. You get it as a limit of sums of thinner and thinner rectangles, and it's called the *integral*.
+
+</Callout>
+
+<Exercise id="triangle-area" params={{ k: { list: [2, 3], value: 2 }, T: { min: 5, max: 12, value: 5 } }} answer="k*T^2/2" unit="m" difficulty="easy"
+	mistakes={[
+		{ answer: 'k*T^2', why: 'That is the area of the whole rectangle; the region under a line through the origin is a triangle.' },
+		{ answer: 'k*T', why: 'That is its speed at that moment, not how far it has gone.' }
+	]}>
+
+An airliner starts its take-off roll from rest, and its speed is <M t={'v(t) = {k}t'} /> m/s. How far down the runway is it after <P e="T" /> seconds?
+
+<Hint>
+
+Find the area under <M t={'v(t) = {k}t'} /> from 0 to <P e="T" />. What shape is it?
+
+</Hint>
+
+<Solution>
+
+A triangle with base <P e="T" /> s and height <M t={'v({T}) = {k*T}'} /> m/s:
+
+<M t={String.raw`\tfrac12 \cdot {T} \cdot {k*T} = {k*T^2/2} \text{ m}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="left-sum" params={{ n: { list: [3, 4, 5], value: 3 } }} answer="(n-1)*n*(2*n-1)/6" difficulty="medium"
+	mistakes={[{ answer: 'n*(n+1)*(2*n+1)/6', why: 'Those are the heights at the right ends of the slices, not the left ends.' }]}>
+
+Estimate the area under $`v(t) = t^2`$ on <M t={'[0, {n}]'} /> with <P e="n" /> slices of width 1, this time using the height at the left end of each slice.
+
+<Hint>
+
+The left ends are $`t = 0, 1, \ldots,`$ <P e="n - 1" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1 \cdot 0^2 + 1 \cdot 1^2 + \cdots + 1 \cdot {n-1}^2 = {(n-1)*n*(2*n-1)/6}.`} display />
+
+Left gives <P e="(n-1)*n*(2*n-1)/6" />, right gives <P e="n*(n+1)*(2*n+1)/6" />, and the true <P e="n^3/3" digits={2} /> sits between, because $`t^2`$ is increasing.
+
+</Solution>
+
+</Exercise>
+
+## The two questions are linked
+
+Left: a cyclist's position $`s(t)`$. Right: her speed $`v(t)`$. Drag the time slider and compare the readouts.
+
+<TwoQuestionsRateArea />
+
+Two things hold at every $`t`$:
+
+1. The slope of the position graph equals the height of the speed graph.
+2. The area under the speed graph so far equals the height of the position graph.
+
+Slopes take you from position to speed, areas take you back. That's the *Fundamental Theorem of Calculus*, and it's why calculus is one subject, not two. You'll prove it in [the fundamental theorem](/learn/calculus/fundamental-theorem).
+
+<Exercise id="link-slope-height" difficulty="medium">
+
+A cyclist's speed is $`v(t) = t^2 - 4t + 5`$ m/s, which is lowest at $`t = 2`$ s, where $`v(2) = 1`$ m/s. What does her position graph $`s(t)`$ look like at $`t = 2`$?
+
+<Choice why="A peak in position needs the speed to be zero there; a small positive speed still moves her forward.">It has a peak, because the speed is smallest</Choice>
+<Choice correct>It is still rising, but at its gentlest slope: 1 m per second</Choice>
+<Choice why="The slope of position is the speed, and the speed is 1, not 0.">It is flat, with slope 0</Choice>
+<Choice why="A corner needs the speed to jump, and this speed changes smoothly.">It has a corner</Choice>
+
+<Hint>
+
+Slope of position equals height of speed. What's that height at $`t = 2`$?
+
+</Hint>
+
+<Solution>
+
+The slope of $`s`$ at 2 is $`v(2) = 1`$: positive, just the smallest it gets. Flat would need the speed to be 0.
+
+</Solution>
+
+</Exercise>
+
+## The secret ingredient: limits
+
+Both answers came from one move: approximate, then ask where the approximation goes as it gets infinitely fine. That move is a *limit*, and the rest of calculus stands on it.
+
+<Callout type="history" title="2,400 years in the making">
+
+The Zhuangzi, a Chinese book from around the 4th century BC, says: take a stick a foot long, remove half of it every day, and in ten thousand generations it will not be used up. True, and yet the pieces you remove add up to something finite:
+
+```math
+\tfrac12 + \tfrac14 + \tfrac18 + \tfrac1{16} + \cdots = 1.
+```
+
+Archimedes found areas of parabolic regions by slicing, around 250 BC. Newton and Leibniz each made a general method of it in the late 1600s. Cauchy and Weierstrass made limits rigorous in the 1800s.
+
+</Callout>
+
+<Exercise id="zeno-partial" params={{ n: { list: [4, 5, 6, 7], value: 5 } }} answer="1 - 1/2^n" difficulty="easy"
+	mistakes={[{ answer: '1/2^n', why: "That is the piece that's left, not the part you've removed." }]}>
+
+Each day you cut off half of what's left of a stick. After <P e="n" /> days, what fraction of the original stick have you removed? That's <M t={String.raw`\tfrac12 + \tfrac14 + \cdots + \tfrac1{{2^n}}`} />. (You may type a fraction.)
+
+<Hint>
+
+Put everything over <P e="2^n" />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{2^(n-1)} + {2^(n-2)} + \cdots + 2 + 1}{{2^n}} = \frac{{2^n - 1}}{{2^n}}.`} display />
+
+The gap is <M t={String.raw`\tfrac1{{2^n}}`} />. Each new term halves it, so the limit is 1.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="speedometer-limit" difficulty="medium">
+
+A friend says: "A speedometer can't measure instantaneous speed, since in an instant you don't move at all." Reply in two or three sentences using the idea of a limit.
+
+<Hint>
+
+What can you compute over a short interval, and what happens as it shrinks?
+
+</Hint>
+
+<Solution>
+
+Over a short interval you can compute an average speed. As the interval shrinks, the averages settle on one number, and that's what we *define* as the speed at the instant.
+
+</Solution>
+
+</Exercise>
+
+## Calculus in the wild
+
+<Callout type="engineering" title="Your electricity bill">
+
+Your house draws power in kW, which jumps whenever the kettle goes on. You pay for energy in kWh, the area under the power graph. The meter computes that integral all month.
+
+</Callout>
+
+<Exercise id="which-question-power" difficulty="easy">
+
+A household electricity meter logs the house's power draw $`P(t)`$ (in kW) every second for a day. The bill is for energy (in kWh). How is energy found from power?
+
+<Choice why="The slope says how fast the power draw changes, not how much energy was used.">As the slope of the graph of $`P(t)`$</Choice>
+<Choice correct>As the area under the graph of $`P(t)`$</Choice>
+<Choice why="The peak is one moment; the bill counts every moment of the day.">As the largest value of $`P(t)`$</Choice>
+<Choice why="Rate × time works only if the power stays constant all day, and it doesn't.">As $`P(t)`$ times 24</Choice>
+
+<Hint>
+
+Power is energy per unit time, and you want the total.
+
+</Hint>
+
+<Solution>
+
+Energy is the total: the area under the power graph. Times 24 assumes constant power, and the kettle disagrees.
+
+</Solution>
+
+</Exercise>
+
+## The road ahead
+
+| Part | Lessons | What you'll learn |
+| --- | --- | --- |
+| Limits & continuity | [limits intuitively](/learn/calculus/limits-intuitively), [computing limits](/learn/calculus/computing-limits), [limits at infinity](/learn/calculus/limits-at-infinity), [continuity](/learn/calculus/continuity) | the precise meaning of "approaches", the foundation of both questions |
+| Derivatives | [the derivative](/learn/calculus/the-derivative) to [higher derivatives](/learn/calculus/higher-derivatives) | question 1: rates of change, and fast rules to compute them |
+| Applications of derivatives | [related rates](/learn/calculus/related-rates) to [L'Hôpital's rule](/learn/calculus/lhopitals-rule) | optimisation, approximation, curve sketching |
+| Integrals | [antiderivatives](/learn/calculus/antiderivatives) to [substitution](/learn/calculus/substitution) | question 2: accumulation, and the Fundamental Theorem |
+| Techniques and applications of integrals | [integration by parts](/learn/calculus/integration-by-parts) to [physics and engineering applications](/learn/calculus/physics-and-engineering-applications) | areas, volumes, work, centres of mass |
+| Sequences and series | [sequences](/learn/calculus/sequences) to [Taylor series](/learn/calculus/taylor-series) | infinite sums and approximating functions by polynomials |
+
+No need to memorise the map. Speedometer and odometer, slope and area: that's the plot.
+
+<Exercise id="secant-slope-parabola" params={{ a: { min: 1, max: 5, value: 1 } }} answer="2*a + 0.01" tol={0.0005} difficulty="medium"
+	mistakes={[{ answer: '2*a', why: 'That is the tangent slope these secants approach; this secant is a little steeper.' }]}>
+
+On $`y = x^2`$, find the slope of the line through the points with <M t={'x = {a}'} /> and <M t={'x = {a + 0.01}'} />.
+
+<Hint>
+
+The points are <M t={'({a}, {a^2})'} /> and <M t={'({a + 0.01}, {(a + 0.01)^2})'} />. Rise over run.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{(a + 0.01)^2} - {a^2}}{{a + 0.01} - {a}} = \frac{{(a + 0.01)^2 - a^2}}{0.01} = {2*a + 0.01}.`} display />
+
+As the second point slides in, these slopes approach <P e="2*a" />: the slope of the tangent at <M t={'x = {a}'} />.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+How fast is a slope, a derivative. How much is an area, an integral. Both come from limits, and each undoes the other.
+
+Next, [limits intuitively](/learn/calculus/limits-intuitively): what it means to *approach* a value, and how to spot when a function won't.

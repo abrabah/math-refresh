@@ -1,0 +1,483 @@
+---
+title: SVD and PCA
+description: Every matrix is a rotation, a stretch and another rotation, and that's how you compress images and data.
+keywords: [singular value decomposition, SVD, singular values, singular vectors, low-rank approximation, Eckart-Young, image compression, principal component analysis, PCA, covariance matrix, explained variance, dimensionality reduction, pseudoinverse]
+minutes: 50
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/diagonalization, linear-algebra/orthogonality-and-gram-schmidt, linear-algebra/least-squares]
+warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-trdet', 'linear-algebra/orthogonality-and-gram-schmidt#og-length', 'linear-algebra/least-squares#ls-ata']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import SvdCircleToEllipse from '#lib/demos/linear-algebra/SvdCircleToEllipse.svelte';
+	import LowRankImage from '#lib/demos/linear-algebra/LowRankImage.svelte';
+	import PcaScatter from '#lib/demos/linear-algebra/PcaScatter.svelte';
+	import MatrixBlockProduct from '#lib/demos/linear-algebra/MatrixBlockProduct.svelte';
+</script>
+
+A 12-megapixel photo is a matrix with 12 million entries. Most of them are nearly predictable from their neighbours. How do you find the few numbers that actually matter?
+
+Eigenvectors can't help in general: they need a square matrix, and not every square matrix has enough of them. The *singular value decomposition* (SVD) works for every matrix of every shape. It says any linear map is a rotation, then a stretch along perpendicular axes, then another rotation, and it ranks the pieces by importance. Keep the big pieces and you've compressed the matrix. Do it to a data table and you've done *principal component analysis* (PCA).
+
+## Circles become ellipses
+
+Any $`2\times2`$ matrix turns the unit circle into an ellipse, possibly squashed flat. The SVD builds that ellipse in three steps. Press play:
+
+<SvdCircleToEllipse />
+
+1. $`V^{\mathsf T}`$ rotates (or reflects) two perpendicular unit vectors $`\mathbf{v}_1, \mathbf{v}_2`$ (red and green) onto the axes.
+2. $`\Sigma`$ stretches the axes by the *singular values* $`\sigma_1 \ge \sigma_2 \ge 0`$.
+3. $`U`$ rotates (or reflects) the ellipse into place, with axes along $`\mathbf{u}_1, \mathbf{u}_2`$ and half-lengths $`\sigma_1, \sigma_2`$.
+
+So $`A\mathbf{v}_1 = \sigma_1\mathbf{u}_1`$ and $`A\mathbf{v}_2 = \sigma_2\mathbf{u}_2`$: perpendicular in, perpendicular out. Eigenvectors must come back along their own direction. The SVD drops that demand, and in return it always exists.
+
+## The decomposition
+
+<Callout type="theorem" title="Singular value decomposition">
+
+Every $`m\times n`$ matrix $`A`$ can be written as
+
+```math
+A = U\Sigma V^{\mathsf T},
+```
+
+where
+
+- $`U`$ is an $`m\times m`$ orthogonal matrix. Its columns $`\mathbf{u}_i`$ are the *left singular vectors*.
+- $`V`$ is an $`n\times n`$ orthogonal matrix. Its columns $`\mathbf{v}_i`$ are the *right singular vectors*.
+- $`\Sigma`$ is $`m\times n`$, zero except for the *singular values* $`\sigma_1 \ge \sigma_2 \ge \cdots \ge 0`$ on its main diagonal.
+
+They satisfy $`A\mathbf{v}_i = \sigma_i\mathbf{u}_i`$. The number of nonzero singular values is the rank of $`A`$.
+
+</Callout>
+
+<MatrixBlockProduct
+	terms={[
+		{ name: 'A', dims: 'm × n', h: 132, w: 88 },
+		{ name: 'U', dims: 'm × m', h: 132, w: 132, color: 'blue' },
+		{ name: 'Σ', dims: 'm × n', h: 132, w: 88, color: 'gold', diag: 3 },
+		{ name: 'V', sup: 'T', dims: 'n × n', h: 88, w: 88, color: 'green' }
+	]}
+	alt="Block diagram of A = U Sigma V transpose for a tall matrix: A is m by n, U is a square m by m block, Sigma is m by n with singular values on its diagonal and zeros below, V transpose is a square n by n block."
+	caption="For a tall A, U is big and square, V is small and square, and Σ has A's shape with the σ's down its diagonal."
+/>
+
+### How to compute it
+
+Multiply by $`A^{\mathsf T}`$ to make $`U`$ vanish:
+
+```math
+A^{\mathsf T}A = V\Sigma^{\mathsf T}U^{\mathsf T}U\Sigma V^{\mathsf T} = V(\Sigma^{\mathsf T}\Sigma)V^{\mathsf T}.
+```
+
+That diagonalises the symmetric matrix $`A^{\mathsf T}A`$ ([diagonalisation](/learn/linear-algebra/diagonalization)). So the $`\mathbf{v}_i`$ are its orthonormal eigenvectors, and the $`\sigma_i`$ are the square roots of its eigenvalues. Those eigenvalues are never negative, since $`\mathbf{v}^{\mathsf T}A^{\mathsf T}A\mathbf{v} = \lVert A\mathbf{v}\rVert^2 \ge 0`$.
+
+Then $`\mathbf{u}_i = A\mathbf{v}_i/\sigma_i`$ for each $`\sigma_i > 0`$. These come out orthonormal on their own; extend to a full basis if you need more.
+
+<Callout type="example" title="SVD of a 2×2 matrix">
+
+Find the SVD of $`A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}`$ (the "Lesson example" preset).
+
+$`A^{\mathsf T}A = \begin{bmatrix} 3 & 4 \\ 0 & 5 \end{bmatrix}\begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix} = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix}`$.
+
+Trace 50, determinant 225, so $`(\lambda - 45)(\lambda - 5) = 0`$, with eigenvectors $`(1, 1)`$ and $`(1, -1)`$:
+
+```math
+\sigma_1 = \sqrt{45} = 3\sqrt5, \quad \sigma_2 = \sqrt5, \qquad \mathbf{v}_1 = \tfrac{1}{\sqrt2}(1, 1), \quad \mathbf{v}_2 = \tfrac{1}{\sqrt2}(1, -1).
+```
+
+Then
+
+```math
+\mathbf{u}_1 = \frac{A\mathbf{v}_1}{\sigma_1} = \frac{1}{3\sqrt5}\cdot\frac{1}{\sqrt2}\begin{bmatrix} 3 \\ 9 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 1 \\ 3 \end{bmatrix},
+\qquad
+\mathbf{u}_2 = \frac{A\mathbf{v}_2}{\sigma_2} = \frac{1}{\sqrt5}\cdot\frac{1}{\sqrt2}\begin{bmatrix} 3 \\ -1 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 3 \\ -1 \end{bmatrix}.
+```
+
+Check: $`\mathbf{u}_1\cdot\mathbf{u}_2 = 0`$ ✓ and $`\sigma_1\sigma_2 = 15 = \det A`$ ✓. So
+
+```math
+\begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}\begin{bmatrix} 3\sqrt5 & 0 \\ 0 & \sqrt5 \end{bmatrix}\frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}.
+```
+
+Here $`V`$ happens to be symmetric, so $`V^{\mathsf T} = V`$.
+
+</Callout>
+
+<FadedExample title="SVD of a symmetric 2×2 matrix">
+<Line>Take $`A = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}`$. Then $`A^{\mathsf T}A = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix}`$.</Line>
+<Line>Trace 10, determinant 9: eigenvalues 9 and 1, with eigenvectors $`(1, 1)`$ and $`(1, -1)`$.</Line>
+<Line answer="3" prompt="σ₁ =">So $`\sigma_1 = 3`$ and $`\sigma_2 = 1`$, with $`\mathbf{v}_1 = \tfrac{1}{\sqrt2}(1, 1)`$ and $`\mathbf{v}_2 = \tfrac{1}{\sqrt2}(1, -1)`$.</Line>
+<Line answer={[-1 / Math.sqrt(2), 1 / Math.sqrt(2)]} prompt="u₂ = A v₂ / σ₂ =">$`\mathbf{u}_1 = A\mathbf{v}_1/3 = \tfrac{1}{\sqrt2}(1, 1)`$ and $`\mathbf{u}_2 = A\mathbf{v}_2/1 = \tfrac{1}{\sqrt2}(-1, 1)`$. The eigenvalue $`-1`$ of $`A`$ shows up as a sign flip between $`\mathbf{v}_2`$ and $`\mathbf{u}_2`$, not as a negative $`\sigma`$.</Line>
+</FadedExample>
+
+<Exercise id="sv-diag" type="set" answer={['a', '-d']} difficulty="easy"
+	params={{ a: { min: 2, max: 6, value: 3 }, d: { min: -6, max: -1, value: -2 } }}
+	where="a != -d"
+	mistakes={[{ answer: ['a', 'd'], why: 'A singular value is a length scale, so it is never negative; the sign belongs in $U$.' }]}>
+
+What are the singular values of <M t={String.raw`\begin{bmatrix} {a} & 0 \\ 0 & {d} \end{bmatrix}`} />?
+
+<Hint>
+
+Singular values are never negative.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A^{\mathsf T}A = \begin{bmatrix} {a^2} & 0 \\ 0 & {d^2} \end{bmatrix}`} />, so <P e="a" /> and <P e="-d" />. The flip goes into $`U`$; singular values are pure stretch.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-ones" type="set" answer={[2, 0]} difficulty="easy"
+	mistakes={[{ answer: [4, 0], why: 'Those are the eigenvalues of $A^{\\mathsf T}A$; the singular values are their square roots.' }]}>
+
+What are the singular values of $`\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}`$?
+
+<Hint>
+
+$`A^{\mathsf T}A = \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}`$ has trace 4 and determinant 0.
+
+</Hint>
+
+<Solution>
+
+Eigenvalues 4 and 0, so $`\sigma = 2, 0`$. Rank 1: the circle is squashed to a segment of half-length 2 along $`(1, 1)`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-det" answer="s1*s2" difficulty="easy"
+	params={{ s1: { min: 2, max: 9, value: 6 }, s2: { list: [0.5, 0.25, 1.5], value: 0.5 } }}
+	mistakes={[{ answer: 's1 + s2', why: 'Area scales by the product of the stretches, not their sum.' }]}>
+
+A $`2\times2`$ matrix has singular values <P e="s1" /> and <P e="s2" />. What is $`\lvert\det A\rvert`$?
+
+<Hint>
+
+The rotations don't change area; only $`\Sigma`$ does.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1\cdot({s1}\cdot{s2})\cdot1 = {s1*s2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-norm" answer="sqrt((a^2 + b^2 + c^2 + sqrt((a^2 + b^2 + c^2)^2 - 4*a^2*c^2))/2)" difficulty="medium"
+	params={{ a: { min: 2, max: 6, value: 2 }, b: { min: 1, max: 6, value: 3 }, c: { min: 2, max: 6, value: 2 } }}
+	where="(a == 2 and b == 3 and c == 2) or (a == 3 and b == 1 and c == 4) or (a == 4 and b == 1 and c == 3) or (a == 4 and b == 3 and c == 5) or (a == 5 and b == 3 and c == 4) or (a == 4 and b == 6 and c == 4) or (a == 5 and b == 2 and c == 6) or (a == 6 and b == 2 and c == 5) or (a == 6 and b == 5 and c == 6)"
+	mistakes={[
+		{ answer: 'max(a, c)', why: 'That is the largest eigenvalue of $A$; eigenvectors keep their direction, but the most-stretched vector need not.' },
+		{ answer: '(a^2 + b^2 + c^2 + sqrt((a^2 + b^2 + c^2)^2 - 4*a^2*c^2))/2', why: 'That is an eigenvalue of $A^{\\mathsf T}A$, which is $\\sigma_1^2$; take its square root.' }
+	]}>
+
+By what factor does <M t={String.raw`A = \begin{bmatrix} {a} & 0 \\ {b} & {c} \end{bmatrix}`} /> stretch the vector it stretches the most? (Exact forms like `sqrt(45)` are fine.)
+
+<Hint>
+
+It's the longest half-axis of the ellipse: the largest singular value.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A^{\mathsf T}A = \begin{bmatrix} {a^2 + b^2} & {b*c} \\ {b*c} & {c^2} \end{bmatrix}`} /> has trace <P e="a^2 + b^2 + c^2" /> and determinant <P e="a^2*c^2" />, so its eigenvalues are <P e="(a^2 + b^2 + c^2 + sqrt((a^2 + b^2 + c^2)^2 - 4*a^2*c^2))/2" /> and <P e="(a^2 + b^2 + c^2 - sqrt((a^2 + b^2 + c^2)^2 - 4*a^2*c^2))/2" />. So <M t={String.raw`\sigma_1 = \sqrt{{(a^2 + b^2 + c^2 + sqrt((a^2 + b^2 + c^2)^2 - 4*a^2*c^2))/2}} \approx {sqrt((a^2 + b^2 + c^2 + sqrt((a^2 + b^2 + c^2)^2 - 4*a^2*c^2))/2)}`} digits={3} />, at $`\mathbf{x} = \mathbf{v}_1`$. Not the largest eigenvalue of $`A`$, which is <P e="max(a, c)" />. This is the *operator norm* of $`A`$, and $`\sigma_1/\sigma_{\min}`$ is its *condition number*.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-condition" answer="s1/s2*ee" unit="%" difficulty="medium"
+	params={{ s1: { list: [50, 20, 80, 100], value: 50 }, s2: { list: [0.5, 0.25, 2], value: 0.5 }, ee: { list: [0.1, 0.01, 0.02, 0.05], value: 0.1 } }}
+	mistakes={[{ answer: 's1*ee', why: 'The condition number is the ratio $\\sigma_1/\\sigma_2$, not $\\sigma_1$ alone.' }]}>
+
+A sensor rig recovers two forces $`\mathbf{x}`$ from two readings $`\mathbf{b}`$ by solving $`A\mathbf{x} = \mathbf{b}`$, where $`A`$ has singular values <P e="s1" /> and <P e="s2" />. The relative error in $`\mathbf{x}`$ can be up to the condition number $`\sigma_1/\sigma_2`$ times the relative error in $`\mathbf{b}`$. If the readings are accurate to <P e="ee" />%, how large can the error in the forces be, in percent?
+
+<Hint>
+
+The condition number is <M t={'{s1}/{s2}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sigma_1/\sigma_2 = {s1/s2}`} />, so <M t={String.raw`{s1/s2} \times {ee}\% = {s1/s2*ee}\%`} />. The bad case is a reading error along $`\mathbf{u}_2`$, which $`A^{-1}`$ magnifies by <M t={String.raw`1/\sigma_2 = {1/s2}`} /> while the true signal along $`\mathbf{u}_1`$ shrinks by <M t={'1/{s1}'} />.
+
+</Solution>
+
+</Exercise>
+
+## The SVD as a sum of layers
+
+Multiply out $`U\Sigma V^{\mathsf T}`$ column by row:
+
+```math
+A = \sigma_1\mathbf{u}_1\mathbf{v}_1^{\mathsf T} + \sigma_2\mathbf{u}_2\mathbf{v}_2^{\mathsf T} + \cdots + \sigma_r\mathbf{u}_r\mathbf{v}_r^{\mathsf T}.
+```
+
+Each $`\mathbf{u}_i\mathbf{v}_i^{\mathsf T}`$ is a column times a row, about the simplest matrix there is. The $`\sigma_i`$ rank the layers by importance. Keep the first $`k`$:
+
+```math
+A_k = \sigma_1\mathbf{u}_1\mathbf{v}_1^{\mathsf T} + \cdots + \sigma_k\mathbf{u}_k\mathbf{v}_k^{\mathsf T}.
+```
+
+<Callout type="theorem" title="Eckart–Young: the best low-rank approximation">
+
+Among all matrices of rank at most $`k`$, $`A_k`$ is the closest to $`A`$. The error is given by the discarded singular values:
+
+```math
+\lVert A - A_k\rVert_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}.
+```
+
+Here $`\lVert M\rVert_F = \sqrt{\sum_{ij} m_{ij}^2}`$ is the *Frobenius norm*, the matrix treated as one long vector. Also, $`\lVert A\rVert_F^2 = \sigma_1^2 + \cdots + \sigma_r^2`$.
+
+</Callout>
+
+$`A_k`$ costs $`k(m + n + 1)`$ numbers instead of $`mn`$. If the singular values fall fast, small $`k`$ is enough. Slide $`k`$ on this $`48\times48`$ picture:
+
+<LowRankImage />
+
+At $`k = 1`$ it's a blur of stripes. By $`k = 5`$ you can see the house, and at $`k = 10`$ the error is under 6% with less than half the numbers. Real photos behave much the same, because neighbouring rows of pixels look alike.
+
+<Exercise id="sv-rank1" answer={[[1.5, 1.5], [4.5, 4.5]]} difficulty="medium"
+	mistakes={[{ answer: [[1, 1], [3, 3]], why: 'That is $\\mathbf{u}_1\\mathbf{v}_1^{\\mathsf T}$ without its scale: keep $\\sigma_1$ and both normalising factors.' }]}>
+
+$`A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}`$ has largest singular value $`\sigma_1 = 3\sqrt5`$, with $`\mathbf{u}_1 = \tfrac{1}{\sqrt{10}}(1, 3)`$ and $`\mathbf{v}_1 = \tfrac{1}{\sqrt2}(1, 1)`$. Find its best rank-1 approximation $`\sigma_1\mathbf{u}_1\mathbf{v}_1^{\mathsf T}`$.
+
+<Hint>
+
+The constants combine to $`\tfrac{3\sqrt5}{\sqrt{20}} = \tfrac32`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\sigma_1\mathbf{u}_1\mathbf{v}_1^{\mathsf T} = \frac{3\sqrt5}{\sqrt{10}\sqrt2}\begin{bmatrix} 1 \\ 3 \end{bmatrix}\begin{bmatrix} 1 & 1 \end{bmatrix} = \frac32\begin{bmatrix} 1 & 1 \\ 3 & 3 \end{bmatrix} = \begin{bmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{bmatrix}.
+```
+
+The error $`\begin{bmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{bmatrix}`$ has Frobenius norm $`\sqrt5 = \sigma_2`$, as Eckart–Young promises.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-storage" answer="k*(m + n + 1)" tol={0.0001} difficulty="easy"
+	params={{ m: { list: [1000, 1200, 1920, 640], value: 1000 }, n: { list: [800, 900, 1080, 480], value: 800 }, k: { list: [50, 20, 100], value: 50 } }}
+	where="m > n"
+	mistakes={[{ answer: 'k*(m + n)', why: 'Each layer also stores its singular value: one number on top of the two vectors.' }]}>
+
+A <M t={String.raw`{m}\times{n}`} /> image is stored as its rank-<P e="k" /> SVD approximation. How many numbers are stored?
+
+<Hint>
+
+$`k(m + n + 1)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k}\cdot{m + n + 1} = {k*(m + n + 1)}`} />, about <P e="100*k*(m + n + 1)/(m*n)" digits={0} />% of the <P e="m*n" /> pixels.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-energy" answer="(a^2 + b^2)/(a^2 + b^2 + c^2 + 1)" difficulty="medium"
+	params={{ a: { min: 6, max: 12, value: 10 }, b: { min: 3, max: 5, value: 4 }, c: { min: 1, max: 2, value: 2 } }}
+	mistakes={[{ answer: '(a + b)/(a + b + c + 1)', why: 'Energy is the sum of the squared singular values, so square them first.' }]}>
+
+A streaming service's table of film ratings (users × films) has singular values <M t={'{a}, {b}, {c}, 1'} />. Keeping two layers is like describing every viewer by two "tastes". What fraction of $`\lVert A\rVert_F^2`$ (the "energy") does that best rank-2 approximation keep? Give a decimal or fraction.
+
+<Hint>
+
+$`\lVert A\rVert_F^2`$ is the sum of the squared singular values.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a^2} + {b^2})/({a^2} + {b^2} + {c^2} + 1) = {a^2 + b^2}/{a^2 + b^2 + c^2 + 1} \approx {(a^2 + b^2)/(a^2 + b^2 + c^2 + 1)}`} digits={3} />. Half the layers, nearly all the energy.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sv-error" answer="sqrt(c^2 + d^2)" difficulty="medium"
+	params={{ a: { min: 8, max: 12, value: 10 }, b: { min: 4, max: 6, value: 4 }, c: { min: 2, max: 3, value: 2 }, d: { min: 1, max: 2, value: 1 } }}
+	where="c > d"
+	mistakes={[
+		{ answer: 'c + d', why: 'The Frobenius error adds the squares of the discarded singular values, then takes a root.' },
+		{ answer: 'c^2 + d^2', why: 'That is the squared error; take the square root.' }
+	]}>
+
+A matrix has singular values <M t={'{a}, {b}, {c}, {d}'} />. What is $`\lVert A - A_2\rVert_F`$, where $`A_2`$ is its best rank-2 approximation? (Exact forms like `sqrt(5)` are fine.)
+
+<Hint>
+
+Use the discarded singular values.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt{{c}^2 + {d}^2} = \sqrt{{c^2 + d^2}} \approx {sqrt(c^2 + d^2)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+## Principal component analysis
+
+Now a data table: $`p`$ measurements (height, weight, …) for $`N`$ people, as an $`N\times p`$ matrix $`X`$ with one row per person. *Centre* it by subtracting each column's mean. PCA asks which directions the data spreads along most.
+
+The spread along a unit direction $`\mathbf{w}`$ is the variance of the projections $`\mathbf{x}_i\cdot\mathbf{w}`$:
+
+```math
+\operatorname{Var}(\mathbf{w}) = \frac{1}{N-1}\sum_{i}(\mathbf{x}_i\cdot\mathbf{w})^2 = \frac{1}{N-1}\lVert X\mathbf{w}\rVert^2 = \mathbf{w}^{\mathsf T}C\,\mathbf{w}, \qquad C = \frac{1}{N-1}X^{\mathsf T}X.
+```
+
+$`C`$ is the *covariance matrix*: variances on the diagonal, covariances between pairs of variables off it. Turn the line below and watch the variance.
+
+<PcaScatter />
+
+The variance peaks at the same angle where the squared distances to the line are smallest. That's Pythagoras: for each point, squared projection plus squared distance is a fixed squared length. The winning direction is the *first principal component*.
+
+<Callout type="theorem" title="Principal components">
+
+For centred data $`X`$ with covariance matrix $`C = \tfrac{1}{N-1}X^{\mathsf T}X`$:
+
+- The *principal components* are the eigenvectors $`\mathbf{w}_1, \mathbf{w}_2, \ldots`$ of $`C`$, in order of decreasing eigenvalue. They are mutually perpendicular, because $`C`$ is symmetric.
+- The variance along $`\mathbf{w}_i`$ is the eigenvalue $`\lambda_i`$, and $`\mathbf{w}_1`$ maximises the variance over all unit directions.
+- Equivalently, the $`\mathbf{w}_i`$ are the right singular vectors of $`X`$, and $`\lambda_i = \sigma_i^2/(N-1)`$.
+- The fraction of the total variance explained by the first $`k`$ components is $`\dfrac{\lambda_1 + \cdots + \lambda_k}{\lambda_1 + \cdots + \lambda_p}`$.
+
+</Callout>
+
+In practice: centre the data (and rescale if the units differ), take the SVD of $`X`$, keep enough components to explain most of the variance, and describe each point by its $`k`$ *scores* $`\mathbf{x}_i\cdot\mathbf{w}_1, \ldots, \mathbf{x}_i\cdot\mathbf{w}_k`$ instead of $`p`$ raw numbers.
+
+<Callout type="example" title="PCA by hand">
+
+Four centred points: $`(2, 2)`$, $`(-2, -2)`$, $`(1, -1)`$, $`(-1, 1)`$.
+
+$`\sum x^2 = 10`$, $`\sum y^2 = 10`$ and $`\sum xy = 4 + 4 - 1 - 1 = 6`$. With $`N - 1 = 3`$:
+
+```math
+C = \frac13\begin{bmatrix} 10 & 6 \\ 6 & 10 \end{bmatrix}.
+```
+
+$`\begin{bmatrix} 10 & 6 \\ 6 & 10 \end{bmatrix}`$ has eigenvectors $`(1, 1)`$ with eigenvalue 16 and $`(1, -1)`$ with eigenvalue 4. So
+
+```math
+\mathbf{w}_1 = \tfrac{1}{\sqrt2}(1, 1),\ \lambda_1 = \tfrac{16}{3}; \qquad \mathbf{w}_2 = \tfrac{1}{\sqrt2}(1, -1),\ \lambda_2 = \tfrac43.
+```
+
+The first component explains $`\tfrac{16}{20} = 80\%`$ of the variance. One score per point along $`(1, 1)`$ keeps 80% of the spread.
+
+</Callout>
+
+<Exercise id="pca-cov" answer={[['(2*p^2 + 2*q^2)/3', '(2*p^2 - 2*q^2)/3'], ['(2*p^2 - 2*q^2)/3', '(2*p^2 + 2*q^2)/3']]} difficulty="easy"
+	params={{ p: { min: 1, max: 4, value: 2 }, q: { min: 1, max: 3, value: 1 } }}
+	where="p != q"
+	mistakes={[{ answer: [['(2*p^2 + 2*q^2)/4', '(2*p^2 - 2*q^2)/4'], ['(2*p^2 - 2*q^2)/4', '(2*p^2 + 2*q^2)/4']], why: 'Sample covariance divides by $N - 1 = 3$, not by $N = 4$.' }]}>
+
+Find the covariance matrix $`C = \tfrac{1}{N-1}X^{\mathsf T}X`$ of the four centred points <M t={'({p}, {p})'} />, <M t={'({-p}, {-p})'} />, <M t={'({q}, {-q})'} />, <M t={'({-q}, {q})'} />. Fractions like `10/3` are fine.
+
+<Hint>
+
+You need $`\sum x^2`$, $`\sum y^2`$ and $`\sum xy`$, each divided by $`N - 1 = 3`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sum x^2 = \sum y^2 = {2*p^2 + 2*q^2}`} /> and <M t={String.raw`\sum xy = {2*p^2 - 2*q^2}`} />, so <M t={String.raw`C = \begin{bmatrix} {2*p^2 + 2*q^2}/3 & {2*p^2 - 2*q^2}/3 \\ {2*p^2 - 2*q^2}/3 & {2*p^2 + 2*q^2}/3 \end{bmatrix}`} />. The sign of the covariance says whether $`x`$ and $`y`$ rise together or move opposite ways.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pca-explained" answer="6/7" difficulty="medium"
+	mistakes={[{ answer: '5/7', why: "That is umbrella sales' own share; the first component mixes both variables, so use the largest eigenvalue of $C$." }]}>
+
+A shop records daily sales of umbrellas and of hot drinks (both in dozens). The centred data has covariance matrix $`C = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}`$. What fraction of the total variance does the first principal component explain?
+
+<Hint>
+
+The total variance is the trace, 7.
+
+</Hint>
+
+<Solution>
+
+Determinant 6, so $`(\lambda - 6)(\lambda - 1) = 0`$. The first component explains $`6/7 \approx 86\%`$. Its eigenvector $`(2, 1)`$ is a single "rainy, cold day" score that moves both sales together.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="pca-k" answer={2} difficulty="medium">
+
+A nutrition study records sugar, fat, protein and fibre (grams per serving) for hundreds of breakfast cereals. PCA gives eigenvalues $`5, 3, 1.5, 0.5`$. What is the smallest number of components that explains at least 80% of the variance?
+
+<Hint>
+
+The total is 10; add from the top until you reach 8.
+
+</Hint>
+
+<Solution>
+
+$`5/10 = 50\%`$, then $`(5 + 3)/10 = 80\%`$. So $`k = 2`$: every cereal fits on a flat scatter plot with little lost.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="A map of Europe in your genes">
+
+In a well-known 2008 study, a PCA of the DNA of Europeans was plotted on its first two components. The scatter looked like a map of Europe, with the components lining up roughly with north–south and east–west. Two numbers per person, distilled from a vast number of genetic markers.
+
+</Callout>
+
+The SVD also finishes off [least squares](/learn/linear-algebra/least-squares). The *pseudoinverse* $`A^+ = V\Sigma^+U^{\mathsf T}`$, which inverts only the nonzero $`\sigma_i`$, gives $`\hat{\mathbf{x}} = A^+\mathbf{b}`$ even with dependent columns, picking the shortest solution.
+
+<Exercise id="sv-ata-proof" difficulty="hard">
+
+Starting from $`A = U\Sigma V^{\mathsf T}`$, show that $`AA^{\mathsf T} = U(\Sigma\Sigma^{\mathsf T})U^{\mathsf T}`$. What does this say about the left singular vectors $`\mathbf{u}_i`$?
+
+<Hint>
+
+$`(U\Sigma V^{\mathsf T})^{\mathsf T} = V\Sigma^{\mathsf T}U^{\mathsf T}`$, and $`V^{\mathsf T}V = I`$.
+
+</Hint>
+
+<Solution>
+
+```math
+AA^{\mathsf T} = U\Sigma V^{\mathsf T}V\Sigma^{\mathsf T}U^{\mathsf T} = U(\Sigma\Sigma^{\mathsf T})U^{\mathsf T}.
+```
+
+$`\Sigma\Sigma^{\mathsf T}`$ is diagonal with entries $`\sigma_i^2`$, so the $`\mathbf{u}_i`$ are the eigenvectors of $`AA^{\mathsf T}`$, with the same nonzero eigenvalues as $`A^{\mathsf T}A`$. For a data matrix, the $`\mathbf{v}_i`$ are directions among the variables and the $`\mathbf{u}_i`$ are patterns across the data points.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Every matrix is $`U\Sigma V^{\mathsf T}`$: rotate, stretch by $`\sigma_1 \ge \sigma_2 \ge \cdots \ge 0`$, rotate. Circles go to ellipses.
+- The $`\mathbf{v}_i`$ and $`\sigma_i^2`$ come from $`A^{\mathsf T}A`$, then $`\mathbf{u}_i = A\mathbf{v}_i/\sigma_i`$. Nonzero $`\sigma_i`$ count the rank.
+- Truncating $`\sum\sigma_i\mathbf{u}_i\mathbf{v}_i^{\mathsf T}`$ after $`k`$ terms is the best rank-$`k`$ approximation.
+- PCA: principal components are the eigenvectors of the covariance matrix; the eigenvalues are the variances along them.
+
+That's the module. These ideas come back in [systems of differential equations](/learn/differential-equations/systems-of-linear-odes) and [numerical eigenvalue algorithms](/learn/numerical-methods/eigenvalue-algorithms).

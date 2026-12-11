@@ -1,0 +1,486 @@
+---
+title: Vector Fields and Line Integrals
+description: Arrows everywhere, the work they do along a path, and when only the endpoints matter.
+keywords: [vector field, line integral, work, arc length, ds, dr, circulation, conservative field, path independence, potential function, fundamental theorem for line integrals, gradient field, gravity, electric field]
+minutes: 45
+section: Vector calculus
+prerequisites: [multivariable/gradient-and-directional-derivatives, calculus/parametric-and-polar, linear-algebra/dot-product]
+warmup: ['linear-algebra/dot-product#dot-compute', 'calculus/parametric-and-polar#param-slope', 'multivariable/gradient-and-directional-derivatives#gradient-at-point']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import LineIntegralDemo from '#lib/demos/multivariable/LineIntegralDemo.svelte';
+	import WorkAlongPath from '#lib/demos/multivariable/WorkAlongPath.svelte';
+	import GravitySlide from '#lib/demos/multivariable/GravitySlide.svelte';
+</script>
+
+A weather app draws the wind as a sea of little arrows. A cyclist crossing town fights the wind on some stretches and gets pushed on others. Over the whole ride, does the wind take energy from her or give it?
+
+That depends on the wind along her route and on which way she's heading at each moment. The arrows are a *vector field*. Adding up the push along a path is a *line integral*.
+
+## Vector fields
+
+<Callout type="definition" title="Vector field">
+
+A **vector field** on a region of the plane assigns a vector to each point:
+
+```math
+\mathbf F(x, y) = \big(P(x, y),\ Q(x, y)\big).
+```
+
+In space, $`\mathbf F(x, y, z) = (P, Q, R)`$. We picture a vector field by drawing the arrow $`\mathbf F(x, y)`$ with its tail (or middle) at a selection of points $`(x, y)`$.
+
+</Callout>
+
+Five to keep in mind (the first three are in the demo below):
+
+| Field | Picture | Example |
+| --- | --- | --- |
+| $`\mathbf F = (-y, x)`$ | counter-clockwise swirl, faster further out | a rotating turntable, a whirlpool |
+| $`\mathbf F = (x, y)`$ | arrows pointing straight out from the origin | fluid flowing out of a source |
+| $`\mathbf F = (-y, 0)`$ | horizontal flow, rightward below the axis and leftward above | shear flow near a moving wall |
+| $`\mathbf F = -\dfrac{GMm}{\lvert\mathbf r\rvert^3}\,\mathbf r`$ | arrows pointing at the origin, shrinking with distance | gravity of a planet |
+| $`\mathbf F = \nabla f`$ | arrows crossing the contours of $`f`$, uphill | heat flow (with a minus sign), electric field |
+
+A field that's the gradient of some $`f`$ is a *gradient field*, or *conservative field*, and $`f`$ is its *potential function*. They are the easy ones, as you will see.
+
+<Exercise id="evaluate-field" params={{ a: { min: -2, max: 5, value: 2 }, b: { min: 1, max: 5, value: 3 } }} where="a != b and a != 0" type="vector" answer={['a - b', 'a*b']} difficulty="easy"
+	mistakes={[{ answer: ['b - a', 'a*b'], why: 'The first component is $x - y$, in that order.' }]}>
+
+Let $`\mathbf F(x, y) = (x - y,\ xy)`$. Which vector sits at <M t={'({a}, {b})'} />?
+
+<Hint>
+
+Plug in <M t={'x = {a}'} />, <M t={'y = {b}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a} - {b},\ {a}\cdot{b}) = ({a - b}, {a*b})`} />.
+
+</Solution>
+
+</Exercise>
+
+## Line integrals of scalar functions
+
+First, without direction. A wire follows a curve $`C`$ with density $`f(x, y)`$ per unit length. Chop it into pieces of length $`\Delta s`$, multiply by density, add, shrink: that's $`\int_C f\,ds`$, the *line integral with respect to arc length*.
+
+To compute it, parametrise: $`\mathbf r(t) = (x(t), y(t))`$, $`a \le t \le b`$. A step $`dt`$ moves you $`ds = \lvert\mathbf r'(t)\rvert\,dt`$ along the curve, so
+
+```math
+\int_C f\,ds = \int_a^b f\big(\mathbf r(t)\big)\,\lvert\mathbf r'(t)\rvert\,dt = \int_a^b f\big(x(t), y(t)\big)\sqrt{x'(t)^2 + y'(t)^2}\,dt.
+```
+
+With $`f = 1`$, it's the [arc length](/learn/calculus/arc-length-and-surface-area).
+
+<Callout type="example" title="A half-circle wire">
+
+$`\int_C (2 + x^2y)\,ds`$ along the upper unit semicircle. With $`x = \cos t`$, $`y = \sin t`$, $`0 \le t \le \pi`$, the speed $`\lvert\mathbf r'\rvert`$ is 1:
+
+```math
+\int_0^\pi\big(2 + \cos^2t\sin t\big)\,dt = 2\pi + \Big[-\tfrac13\cos^3t\Big]_0^\pi = 2\pi + \tfrac23.
+```
+
+</Callout>
+
+<Exercise id="wire-mass" params={{ s: { list: [1, 2, 3], value: 1 } }} answer="7.5*s^2" unit="kg" difficulty="easy"
+	mistakes={[{ answer: '1.5*s', why: 'You left out $ds = \\lvert\\mathbf r\'(t)\\rvert\\,dt$, the length of each step.' }]}>
+
+A tapered steel cable runs straight from $`(0, 0)`$ to <M t={'({3*s}, {4*s})'} />, in metres, getting thicker as it goes, with density $`f(x, y) = x`$ kg/m. Find its mass $`\int_C x\,ds`$.
+
+<Hint>
+
+Use <M t={String.raw`\mathbf r(t) = ({3*s}t, {4*s}t)`} />, so <M t={String.raw`\lvert\mathbf r'(t)\rvert = {5*s}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^1 {3*s}t\cdot{5*s}\,dt = {15*s^2}\cdot\tfrac12 = {7.5*s^2}.`} display />
+
+<P e="7.5*s^2" /> kg: length <P e="5*s" /> m times average density <P e="1.5*s" /> kg/m.
+
+</Solution>
+
+</Exercise>
+
+## Work: line integrals of vector fields
+
+Now a force $`\mathbf F`$ acts on something moving along $`C`$. Over a short step $`\Delta\mathbf r`$, only the part of the force along the motion does work: $`\Delta W \approx \mathbf F\cdot\Delta\mathbf r`$. Add up:
+
+<Callout type="definition" title="Line integral of a vector field">
+
+If $`C`$ is parametrised by $`\mathbf r(t)`$, $`a \le t \le b`$, then
+
+```math
+\int_C \mathbf F\cdot d\mathbf r = \int_a^b \mathbf F\big(\mathbf r(t)\big)\cdot\mathbf r'(t)\,dt.
+```
+
+In components, with $`\mathbf F = (P, Q)`$, it is written $`\int_C P\,dx + Q\,dy`$. Equivalently, $`\int_C\mathbf F\cdot\mathbf T\,ds`$, where $`\mathbf T`$ is the unit tangent: the integral of the **tangential component** of $`\mathbf F`$.
+
+</Callout>
+
+<WorkAlongPath />
+
+For a force, it's *work*. For a fluid's velocity around a closed loop, it's *circulation*: how hard the flow pushes things round.
+
+Three facts fall out of the definition:
+
+- Go backwards and the sign flips. ($`\int f\,ds`$ has no direction, so it doesn't.)
+- The parametrisation doesn't matter, only the path and its direction.
+- Forces perpendicular to the motion do no work, like the push of a rail on a train.
+
+<Callout type="example" title="Work around a circle">
+
+$`\oint_C\mathbf F\cdot d\mathbf r`$ for $`\mathbf F = (-y, x)`$ around the unit circle, counter-clockwise. (The circle on the integral sign means a closed curve.)
+
+With $`\mathbf r(t) = (\cos t, \sin t)`$, both $`\mathbf r'(t)`$ and $`\mathbf F(\mathbf r(t))`$ are $`(-\sin t, \cos t)`$:
+
+```math
+\oint_C\mathbf F\cdot d\mathbf r = \int_0^{2\pi}\left(\sin^2t + \cos^2t\right)dt = 2\pi.
+```
+
+The swirl pushes along the circle the whole way.
+
+</Callout>
+
+<FadedExample title="Work done by (xy, x) along r(t) = (t, 2t), 0 ≤ t ≤ 1">
+<Line>$`\mathbf F(\mathbf r(t)) = (2t^2,\ t)`$ and $`\mathbf r'(t) = (1, 2)`$.</Line>
+<Line answer="2t^2 + 2t" vars={['t']} prompt="F(r(t)) · r'(t) =">$`2t^2\cdot1 + t\cdot2 = 2t^2 + 2t`$.</Line>
+<Line answer="5/3" prompt="work =">$`\int_0^1 (2t^2 + 2t)\,dt = \tfrac23 + 1 = \tfrac53`$.</Line>
+</FadedExample>
+
+<Callout type="example" title="Same endpoints, different paths">
+
+Take $`\mathbf F = (y, x)`$ from $`(0, 0)`$ to $`(1, 1)`$.
+
+- Along the line $`\mathbf r(t) = (t, t)`$: $`\int_0^1 (t\cdot1 + t\cdot1)\,dt = 1`$.
+- Along the parabola $`\mathbf r(t) = (t, t^2)`$: $`\int_0^1 (t^2\cdot1 + t\cdot2t)\,dt = \int_0^1 3t^2\,dt = 1`$.
+
+Same answer. Now the shear $`\mathbf F = (-y, 0)`$: $`-\tfrac12`$ along the line, $`-\tfrac13`$ along the parabola. Different.
+
+</Callout>
+
+Bend the path by dragging the control points, with $`A`$ and $`B`$ fixed. For $`(y, x)`$ and $`(x, y)`$ the work never moves. For the swirl and the shear it does. Then close the loop and pull it open.
+
+<LineIntegralDemo />
+
+<Exercise id="work-parabola" params={{ n: { min: 2, max: 4, value: 2 } }} answer="1/3 + n/(2*n + 1)" difficulty="medium"
+	mistakes={[{ answer: '1/3 + 1/(n + 2)', why: 'Dot $\\mathbf F$ with $\\mathbf r\'(t)$, not with $(1, 1)$: the second component of $\\mathbf r\'$ is not 1.' }]}>
+
+Find the work done by $`\mathbf F = (x^2,\ xy)`$ along <M t={String.raw`\mathbf r(t) = (t, t^{n})`} />, $`0 \le t \le 1`$.
+
+<Hint>
+
+<M t={String.raw`\mathbf F(\mathbf r(t)) = (t^2,\ t^{n + 1})`} /> and <M t={String.raw`\mathbf r'(t) = (1, {n}t^{n - 1})`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^1 (t^2\cdot1 + t^{n + 1}\cdot{n}t^{n - 1})\,dt = \int_0^1(t^2 + {n}t^{2*n})\,dt = \frac13 + \frac{{n}}{{2*n + 1}} \approx {1/3 + n/(2*n + 1)}.`} digits={3} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="circulation-r2" params={{ R: { list: [1.5, 2, 2.5, 3, 4], value: 2 } }} answer="2*pi*R^2" unit="cm²/s" difficulty="medium"
+	mistakes={[{ answer: '2*pi*R', why: 'Both $x = R\\cos t$ and $dx = -R\\sin t\\,dt$ carry a factor $R$, so each term has $R^2$.' }]}>
+
+Stirred tea turns like a solid disc, with velocity $`(-y, x)`$ cm/s at $`(x, y)`$ (cm from the centre of the cup). Compute the circulation $`\oint_C(-y\,dx + x\,dy)`$ around the circle of radius <P e="R" /> cm, counter-clockwise.
+
+<Hint>
+
+<M t={String.raw`dx = -{R}\sin t\,dt`} /> and <M t={String.raw`dy = {R}\cos t\,dt`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{2\pi}\big[(-{R}\sin t)(-{R}\sin t) + ({R}\cos t)({R}\cos t)\big]dt = \int_0^{2\pi}{R^2}\,dt = {2*R^2}\pi.`} display />
+
+Twice the enclosed area, just like $`2\pi`$ for the unit circle. Next lesson says why.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="orientation" difficulty="easy">
+
+A force field does 12 J of work along a path from $`A`$ to $`B`$. How much along the same path from $`B`$ back to $`A`$?
+
+<Choice why="Reversing the path reverses every $d\mathbf r$, and the work changes sign.">12 J</Choice>
+<Choice correct>−12 J</Choice>
+<Choice why="0 is the total for the round trip, A to B and back. The return leg alone is not 0.">0 J</Choice>
+<Choice why="For the same path backwards you don't need the field: the work just changes sign.">It cannot be determined</Choice>
+
+<Hint>
+
+Same force, but every $`d\mathbf r`$ is reversed.
+
+</Hint>
+
+<Solution>
+
+$`-12`$ J. If it helped you there, it fights you back.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="headwind" params={{ a: { min: 3, max: 6, value: 5 }, b: { min: 1, max: 3, value: 2 }, X: { list: [2000, 3000, 4000], value: 3000 }, Y: { list: [2000, 3000, 4000, 5000], value: 4000 } }} where="b*Y < a*X" answer="-a*X + b*Y" unit="J" difficulty="medium"
+	mistakes={[{ answer: 'a*X - b*Y', why: 'Check the sign: the wind pushes against her overall, so it takes energy away.' }]}>
+
+A steady wind pushes on a cyclist with force <M t={String.raw`\mathbf F = (-{a}, {b})`} /> N ($`x`$ east, $`y`$ north). She rides a winding route through town from $`(0, 0)`$ to <M t={'({X}, {Y})'} />, in metres. How much work does the wind do on her?
+
+<Hint>
+
+A constant field is the gradient of <M t={'f = -{a}x + {b}y'} />, so the route doesn't matter.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`f({X}, {Y}) - f(0, 0) = -{a*X} + {b*Y} = {b*Y - a*X}`} /> J. The wind takes <P e="(a*X - b*Y)/1000" /> kJ from her, whichever streets she picks, about <P e="(a*X - b*Y)/100" digits={0} /> seconds of extra pedalling at a gentle 100 W.
+
+</Solution>
+
+</Exercise>
+
+## Conservative fields and the fundamental theorem
+
+Why didn't the path matter for $`(y, x)`$? Because $`(y, x) = \nabla(xy)`$. For gradient fields, line integrals are as easy as the [fundamental theorem of calculus](/learn/calculus/fundamental-theorem).
+
+<Callout type="theorem" title="Fundamental theorem for line integrals">
+
+If $`C`$ is a smooth curve from $`A`$ to $`B`$ and $`f`$ has continuous partial derivatives, then
+
+```math
+\int_C\nabla f\cdot d\mathbf r = f(B) - f(A).
+```
+
+</Callout>
+
+Proof in one line: $`\nabla f(\mathbf r(t))\cdot\mathbf r'(t) = \frac{d}{dt}f(\mathbf r(t))`$ by the chain rule, then use the ordinary fundamental theorem.
+
+<Callout type="key" title="Conservative fields">
+
+A vector field $`\mathbf F`$ is **conservative** if $`\mathbf F = \nabla f`$ for some function $`f`$, called a **potential**. For a conservative field (on a connected region):
+
+1. Line integrals are **path independent**: they depend only on the endpoints.
+2. The integral around **every closed curve is zero**.
+
+These three properties (gradient, path independence, zero around loops) are equivalent.
+
+</Callout>
+
+<Callout type="history" title="Why &quot;conservative&quot;?">
+
+Physicists write potential energy as $`U = -f`$, so $`\mathbf F = -\nabla U`$. The work from $`A`$ to $`B`$ is $`U(A) - U(B)`$, and that equals the gain in kinetic energy. So kinetic plus potential stays constant: energy is conserved. Gravity qualifies. Friction doesn't: drag a box round a loop and you pay every lap.
+
+</Callout>
+
+<Exercise id="ftli" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 2 } }} answer="a^2*b + b^3" difficulty="medium"
+	mistakes={[{ answer: '-(a^2*b + b^3)', why: 'It is $f(B) - f(A)$: end minus start.' }]}>
+
+$`\mathbf F = (2xy,\ x^2 + 3y^2)`$ equals $`\nabla(x^2y + y^3)`$. Find $`\int_C\mathbf F\cdot d\mathbf r`$ along any curve from $`(0, 0)`$ to <M t={'({a}, {b})'} />.
+
+<Hint>
+
+<M t={'f({a}, {b}) - f(0, 0)'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'({a^2*b} + {b^3}) - 0 = {a^2*b + b^3}'} />, whatever the path.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="gravity-work" answer={196.2} unit="J" difficulty="easy"
+	mistakes={[{ answer: -196.2, why: 'Gravity pulls the mass the way it moves, downhill, so its work is positive.' }, { answer: 137.34, why: 'The 7 m is sideways. Gravity only cares about the vertical drop.' }]}>
+
+Gravity on a 2 kg mass is $`\mathbf F = (0, -2g)`$ with $`g = 9.81`$ m/s², the gradient of $`f(x, y) = -2gy`$. How much work does gravity do as the mass goes down a winding slide from 10 m up to the ground ($`y = 0`$), ending 7 m to the side?
+
+<GravitySlide />
+
+<Hint>
+
+The slide's shape doesn't matter.
+
+</Hint>
+
+<Solution>
+
+$`f(7, 0) - f(0, 10) = 0 - (-2\cdot9.81\cdot10) = 196.2`$ J. Only the drop counts.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="closed-loop" answer={0} difficulty="easy">
+
+Compute $`\oint_C(y\,dx + x\,dy)`$ around the square with corners $`(0,0), (3,0), (3,3), (0,3)`$, counter-clockwise.
+
+<Hint>
+
+Is $`(y, x)`$ a gradient?
+
+</Hint>
+
+<Solution>
+
+$`(y, x) = \nabla(xy)`$, so any closed loop gives 0. No need for four edges.
+
+</Solution>
+
+</Exercise>
+
+## Testing for conservative fields and finding potentials
+
+If $`(P, Q) = \nabla f`$, then $`P_y = f_{xy} = f_{yx} = Q_x`$ by Clairaut. On regions without holes, that's also enough:
+
+<Callout type="theorem" title="Test for conservative fields (2D)">
+
+Let $`\mathbf F = (P, Q)`$ have continuous partial derivatives on an open **simply connected** region (one without holes). Then
+
+```math
+\mathbf F \text{ is conservative} \quad\Longleftrightarrow\quad \frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x} \text{ everywhere in the region}.
+```
+
+In 3D, the condition is $`\nabla\times\mathbf F = \mathbf 0`$ (the *curl*, which we'll meet in the next lessons).
+
+</Callout>
+
+The swirl $`(-y, x)`$ has $`P_y = -1`$ and $`Q_x = 1`$: not conservative, which fits its circulation of $`2\pi`$.
+
+To find a potential, integrate $`P`$ in $`x`$, with an unknown function of $`y`$ in place of the constant. Then differentiate in $`y`$ and match $`Q`$.
+
+<Callout type="example" title="Finding a potential function">
+
+$`\mathbf F = (3 + 2xy,\ x^2 - 3y^2)`$. Test: $`P_y = 2x = Q_x`$, so it's conservative.
+
+Integrate $`P`$: $`f = 3x + x^2y + g(y)`$.
+
+Match $`Q`$: $`x^2 + g'(y) = x^2 - 3y^2`$, so $`g = -y^3`$.
+
+$`f(x, y) = 3x + x^2y - y^3`$, plus any constant.
+
+</Callout>
+
+<Exercise id="which-conservative" difficulty="medium">
+
+Which of these vector fields is conservative on the whole plane?
+
+<Choice why="$P_y = 1$ but $Q_x = -1$. It is a clockwise swirl.">$`(y,\ -x)`$</Choice>
+<Choice why="$P_y = x^2$ and $Q_x = y^2$, which differ off the lines $y = \pm x$.">$`(x^2y,\ xy^2)`$</Choice>
+<Choice correct>$`(2xy + 1,\ x^2 + 3y^2)`$</Choice>
+<Choice why="$P_y = -2y$ and $Q_x = 2x$ are not equal.">$`(-y^2,\ x^2)`$</Choice>
+
+<Hint>
+
+Compare $`P_y`$ and $`Q_x`$ for each.
+
+</Hint>
+
+<Solution>
+
+- $`(y, -x)`$: $`1`$ vs $`-1`$.
+- $`(x^2y, xy^2)`$: $`x^2`$ vs $`y^2`$.
+- $`(2xy + 1, x^2 + 3y^2)`$: $`2x = 2x`$. Potential $`x^2y + x + y^3`$.
+- $`(-y^2, x^2)`$: $`-2y`$ vs $`2x`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="find-potential" type="antiderivative" answer="x^2 + x*y + y^2" vars={['x', 'y']} difficulty="medium"
+	mistakes={[{ answer: 'x^2 + 2*x*y + y^2', why: 'The $xy$ term from $P$ already produces the $x$ in $Q$. Count it once.' }]}>
+
+Find a potential function $`f`$ for $`\mathbf F = (2x + y,\ x + 2y)`$. (Any constant may be added.)
+
+<Hint>
+
+$`f = x^2 + xy + g(y)`$.
+
+</Hint>
+
+<Hint>
+
+Match $`f_y`$ with $`x + 2y`$.
+
+</Hint>
+
+<Solution>
+
+$`g'(y) = 2y`$, so $`f = x^2 + xy + y^2`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="potential-3d" type="antiderivative" answer="x*y*z + z^2" vars={['x', 'y', 'z']} difficulty="medium"
+	mistakes={[{ answer: '3*x*y*z + z^2', why: 'One $xyz$ term already gives all three $yz$, $xz$, $xy$. Count it once.' }]}>
+
+Find a potential for $`\mathbf F = (yz,\ xz,\ xy + 2z)`$.
+
+<Hint>
+
+Start from $`xyz + g(y, z)`$ and match the other two components.
+
+</Hint>
+
+<Solution>
+
+$`f_y = xz + g_y = xz`$, so $`g = g(z)`$. $`f_z = xy + g'(z) = xy + 2z`$, so $`g = z^2`$. $`f = xyz + z^2`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="warning" title="Holes matter">
+
+$`\mathbf F = \left(\dfrac{-y}{x^2 + y^2},\ \dfrac{x}{x^2 + y^2}\right)`$ passes $`P_y = Q_x`$ everywhere it's defined, which is everywhere but the origin. It still isn't conservative there. The test needs a region without holes, and this one has a hole at the origin.
+
+</Callout>
+
+<Exercise id="vortex" answer="2pi" difficulty="hard"
+	mistakes={[{ answer: 0, why: 'Equal $P_y$ and $Q_x$ only guarantee 0 on a region without holes, and this circle surrounds one.' }]}>
+
+For the field $`\mathbf F = \left(\dfrac{-y}{x^2 + y^2},\ \dfrac{x}{x^2 + y^2}\right)`$, compute $`\oint_C\mathbf F\cdot d\mathbf r`$ around the unit circle, counter-clockwise.
+
+<Steps>
+<Step answer={1}>With $`\mathbf r(t) = (\cos t, \sin t)`$, what is $`x^2 + y^2`$ on the circle?</Step>
+<Step answer={1}>So $`\mathbf F(\mathbf r(t)) = (-\sin t, \cos t)`$. What is $`\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)`$?</Step>
+</Steps>
+
+<Hint>
+
+On the unit circle the field is just $`(-y, x)`$.
+
+</Hint>
+
+<Solution>
+
+So it's $`2\pi`$, as before, not 0. Locally the field is the gradient of the polar angle $`\theta`$, but $`\theta`$ gains $`2\pi`$ every lap and can't be defined continuously around the origin. It's the velocity field of a vortex, and has the shape of the magnetic field round a straight wire.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Kirchhoff's voltage law">
+
+Voltage is a line integral, $`V_{AB} = -\int_A^B\mathbf E\cdot d\mathbf r`$. In a static circuit $`\mathbf E`$ is conservative, so round any closed loop the voltages add up to zero. That's Kirchhoff's voltage law.
+
+</Callout>
+
+## What to remember
+
+$`\int_C f\,ds`$ adds a scalar along a curve; $`\int_C\mathbf F\cdot d\mathbf r`$ adds the push along it, and flips sign if you reverse. For a gradient field, $`\int_C\nabla f\cdot d\mathbf r = f(B) - f(A)`$: path doesn't matter, loops give zero. On a region without holes, $`P_y = Q_x`$ is the test.
+
+The swirl's circulation was twice the enclosed area. Not a fluke: [Green's theorem](/learn/multivariable/greens-theorem) explains it.

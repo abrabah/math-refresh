@@ -1,0 +1,493 @@
+---
+title: L'Hôpital's Rule
+description: When top and bottom both vanish or both blow up, compare their derivatives.
+keywords: [L'Hopital, L'Hospital, indeterminate forms, 0/0, infinity over infinity, limits, growth rates, 1^infinity, continuous compounding]
+minutes: 35
+section: Applications of derivatives
+prerequisites: [calculus/computing-limits, calculus/derivatives-of-trig-exp-log, calculus/chain-rule]
+warmup: ['calculus/computing-limits#sin-kx', 'calculus/chain-rule#chain-sin', 'calculus/derivatives-of-trig-exp-log#x-ln-x']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import LhopitalZoom from '#lib/demos/calculus/LhopitalZoom.svelte';
+</script>
+
+Which wins in the long run, $`x^{100}`$ or $`e^x`$? At $`x = 10`$ the power is a 1 followed by 100 zeros, and $`e^{10}`$ is about 22 000. Looks like no contest. Yet $`e^x`$ wins, by a mile. Proving it means finding
+
+```math
+\lim_{x\to\infty} \frac{x^{100}}{e^x},
+```
+
+where top and bottom both run off to infinity. The limit laws from [computing limits](/learn/calculus/computing-limits) just shrug: $`\infty/\infty`$.
+
+L'Hôpital's rule settles it. If two things both vanish, or both blow up, compare how fast they do it. That means comparing derivatives.
+
+## Indeterminate forms
+
+If top and bottom both go to 0, the ratio can do anything:
+
+| limit | top and bottom | value |
+| --- | --- | --- |
+| $`\lim_{x\to 0} \dfrac{2x}{x}`$ | both $`\to 0`$ | $`2`$ |
+| $`\lim_{x\to 0} \dfrac{x^2}{x}`$ | both $`\to 0`$ | $`0`$ |
+| $`\lim_{x\to 0} \dfrac{x}{x^3}`$ | both $`\to 0`$ | does not exist (blows up) |
+
+That's why $`\tfrac00`$ is called an *indeterminate form*. So are $`\tfrac{\infty}{\infty}`$, $`0\cdot\infty`$, $`\infty - \infty`$, $`1^\infty`$, $`0^0`$ and $`\infty^0`$. Forms like $`\tfrac{1}{0^+} = +\infty`$ or $`\tfrac{0}{\infty} = 0`$ are not: they always come out the same.
+
+## Why derivatives?
+
+Say $`f(a) = g(a) = 0`$. Zoom in on $`a`$ and each graph looks like its tangent ([linear approximation](/learn/calculus/linear-approximation)):
+
+```math
+f(x) \approx f'(a)(x - a), \qquad g(x) \approx g'(a)(x - a).
+```
+
+Divide and the $`(x - a)`$ cancels:
+
+```math
+\frac{f(x)}{g(x)} \approx \frac{f'(a)(x - a)}{g'(a)(x - a)} = \frac{f'(a)}{g'(a)}.
+```
+
+Zoom in until each curve matches its dashed tangent, then shrink $`h`$ and compare the ratios.
+
+<LhopitalZoom />
+
+In the last example, $`\dfrac{1 - \cos x}{x^2}`$, both tangents are flat, so you get $`\tfrac00`$ again. Then you differentiate a second time.
+
+## The rule
+
+<Callout type="theorem" title="L'Hôpital's rule">
+
+Suppose $`f`$ and $`g`$ are differentiable near $`a`$ (except possibly at $`a`$), with $`g'(x) \neq 0`$ near $`a`$. If
+
+```math
+\lim_{x\to a} f(x) = 0 \ \text{ and } \ \lim_{x\to a} g(x) = 0, \qquad\text{or}\qquad \lim_{x\to a} f(x) = \pm\infty \ \text{ and } \ \lim_{x\to a} g(x) = \pm\infty,
+```
+
+then
+
+```math
+\lim_{x\to a} \frac{f(x)}{g(x)} = \lim_{x\to a} \frac{f'(x)}{g'(x)},
+```
+
+provided the limit on the right exists (or is $`\pm\infty`$). The same holds for one-sided limits and for $`x \to \pm\infty`$.
+
+</Callout>
+
+The full proof uses Cauchy's version of the Mean Value Theorem. The zoom picture is the idea.
+
+<Callout type="warning" title="Two classic mistakes">
+
+1. **Check the form first.** Only $`\tfrac00`$ and $`\tfrac{\infty}{\infty}`$ qualify.
+2. **It is not the quotient rule.** Differentiate top and bottom separately: $`\dfrac{f'}{g'}`$, not $`\left(\dfrac{f}{g}\right)'`$.
+
+</Callout>
+
+<Callout type="example" title="Three quick examples">
+
+**(a)** $`\displaystyle\lim_{x\to 0}\frac{\sin x}{x}`$ is $`\tfrac00`$, and becomes $`\displaystyle\lim_{x\to 0}\frac{\cos x}{1} = 1`$.
+
+**(b)** $`\displaystyle\lim_{x\to 1}\frac{\ln x}{x - 1}`$ is $`\tfrac00`$, and becomes $`\displaystyle\lim_{x\to 1}\frac{1/x}{1} = 1`$.
+
+**(c)** $`\displaystyle\lim_{x\to 0}\frac{1 - \cos x}{x^2}`$ becomes $`\displaystyle\lim_{x\to 0}\frac{\sin x}{2x}`$, still $`\tfrac00`$. Again: $`\displaystyle\lim_{x\to 0}\frac{\cos x}{2} = \frac12`$.
+
+</Callout>
+
+<FadedExample title="Find the limit of (e^(2x) − 1)/x as x → 0">
+<Line>At $`x = 0`$ the top is $`e^0 - 1 = 0`$ and the bottom is 0: a $`\tfrac00`$ form.</Line>
+<Line answer="2e^(2x)" prompt="Derivative of the top:">The top differentiates to $`2e^{2x}`$, the bottom to 1.</Line>
+<Line answer={2} prompt="Limit:">$`\displaystyle\lim_{x\to 0}\frac{2e^{2x}}{1} = 2`$.</Line>
+</FadedExample>
+
+<Exercise id="sin3x" params={{ k: { min: 2, max: 9, value: 3 } }} answer="k" difficulty="easy"
+	mistakes={[{ answer: 1, why: "Differentiating the top needs the chain rule's inner factor." }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to 0} \frac{\sin {k}x}{x}`} />.
+
+<Hint>
+
+It's $`\tfrac00`$; use the chain rule on top.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\displaystyle\lim_{x\to 0}\frac{{k}\cos {k}x}{1} = {k}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cubic-over-quadratic" params={{ n: { list: [3, 4, 5, 6], value: 3 }, m: { list: [2, 3, 4], value: 2 } }} where="n != m" answer="n/m" difficulty="easy"
+	mistakes={[{ answer: 'm/n', why: 'Top over bottom: the derivative of the numerator goes on top.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to 1} \frac{x^{n} - 1}{x^{m} - 1}`} />.
+
+<Hint>
+
+Both are 0 at $`x = 1`$, so differentiate top and bottom.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\displaystyle\lim_{x\to 1}\frac{{n}x^{n-1}}{{m}x^{m-1}} = \frac{{n}}{{m}}`} />. Factoring out $`x - 1`$ top and bottom agrees.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="exp-second-order" answer={0.5} difficulty="medium">
+
+Find $`\displaystyle\lim_{x\to 0} \frac{e^x - 1 - x}{x^2}`$.
+
+<Hint>
+
+One step gives $`\dfrac{e^x - 1}{2x}`$, which is still $`\tfrac00`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\lim_{x\to 0}\frac{e^x - 1 - x}{x^2} \overset{0/0}{=} \lim_{x\to 0}\frac{e^x - 1}{2x} \overset{0/0}{=} \lim_{x\to 0}\frac{e^x}{2} = \frac12.
+```
+
+So near 0, $`e^x \approx 1 + x + \tfrac12 x^2`$. That's a Taylor series waving at you.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="power-of-a" answer="ln(a)" vars={['a']} difficulty="medium">
+
+For a constant $`a > 0`$, find $`\displaystyle\lim_{x\to 0} \frac{a^x - 1}{x}`$ in terms of $`a`$.
+
+<Hint>
+
+$`\dfrac{d}{dx}a^x = a^x \ln a`$.
+
+</Hint>
+
+<Solution>
+
+$`\displaystyle\lim_{x\to 0}\frac{a^x\ln a}{1} = \ln a`$. For $`a = e`$ it's 1, which is exactly what makes $`e`$ natural.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="skydiver-no-drag" params={{ T: { list: [3, 2, 4, 5], value: 3 } }} answer="9.8*T" unit="m/s" difficulty="medium">
+
+An object of mass 70 kg, dropped from rest and slowed by linear air drag with coefficient $`k`$ (kg/s), falls at <M t={String.raw`v(k) = \dfrac{70 \cdot 9.8}{k}\left(1 - e^{-{T}k/70}\right)`} /> m/s after <P e="T" /> seconds. Find $`\displaystyle\lim_{k\to 0^+} v(k)`$, the speed with no air at all.
+
+<Hint>
+
+It's $`\tfrac00`$ in $`k`$. Differentiate top and bottom with respect to $`k`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lim_{k\to0^+}\frac{686\left(1 - e^{-{T}k/70}\right)}{k} = \lim_{k\to0^+}\frac{686 \cdot \frac{{T}}{70}e^{-{T}k/70}}{1} = 9.8 \cdot {T} = {9.8*T} \text{ m/s}.`} display />
+
+That's $`v = gt`$, plain free fall. Checking that a new model reduces to the old one in the limit is how physicists catch mistakes.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="misuse" difficulty="medium">
+
+A student writes $`\displaystyle\lim_{x\to 0}\frac{x + 1}{x + 2} = \lim_{x\to 0}\frac{1}{1} = 1`$. What is going on?
+
+<Choice why="Plug in $x = 0$: the top is 1 and the bottom is 2.">The student is right: the limit is 1</Choice>
+<Choice correct>The rule doesn't apply, because the form is not indeterminate. The limit is 1/2</Choice>
+<Choice why="Neither rule is needed: the function is continuous at 0, so just substitute.">The student should have used the quotient rule; the limit is 1/4</Choice>
+<Choice why="The bottom is 2 at $x = 0$, not 0, so nothing blows up.">The limit does not exist</Choice>
+
+<Hint>
+
+Plug in $`x = 0`$ first.
+
+</Hint>
+
+<Solution>
+
+Substituting gives $`\tfrac12`$, which isn't indeterminate. Using the rule anyway gave nonsense.
+
+</Solution>
+
+</Exercise>
+
+## Growth rates
+
+Back to the opening question. Each step knocks one off the power, and $`e^x`$ doesn't budge:
+
+```math
+\lim_{x\to\infty}\frac{x^{3}}{e^x} = \lim_{x\to\infty}\frac{3x^2}{e^x} = \lim_{x\to\infty}\frac{6x}{e^x} = \lim_{x\to\infty}\frac{6}{e^x} = 0.
+```
+
+$`x^{100}`$ takes 100 steps and ends the same way. Logarithms lose to every power:
+
+```math
+\lim_{x\to\infty}\frac{\ln x}{x^p} = \lim_{x\to\infty}\frac{1/x}{p x^{p-1}} = \lim_{x\to\infty}\frac{1}{p x^p} = 0.
+```
+
+<Callout type="key" title="The growth hierarchy">
+
+As $`x \to \infty`$, for any powers $`p > 0`$ and any base $`b > 1`$,
+
+```math
+\ln x \ \ll\ x^p \ \ll\ b^x \ \ll\ x!\ \ll\ x^x,
+```
+
+where $`A \ll B`$ means $`A/B \to 0`$. It's why an $`O(n \log n)`$ sort beats an $`O(n^2)`$ one, and why exponential-time algorithms are hopeless on big inputs.
+
+</Callout>
+
+<FunctionPlot
+	fns={[{ fn: '(x/n)^n * e^(n - x)', label: 'xⁿ / eˣ, rescaled so its peak has height 1' }]}
+	params={{ n: { min: 1, max: 12, value: 3, step: 1 } }}
+	bbox={[-0.5, 1.3, 40, -0.15]}
+	caption="xⁿ/eˣ peaks at x = n. Bigger n peaks later (and far higher before rescaling), but eˣ always wins."
+/>
+
+<Exercise id="x2-over-ex" answer={0} difficulty="easy">
+
+Find $`\displaystyle\lim_{x\to\infty} \frac{x^2}{e^x}`$.
+
+<Hint>
+
+Apply the rule twice.
+
+</Hint>
+
+<Solution>
+
+$`\displaystyle\lim_{x\to\infty}\frac{x^2}{e^x} = \lim_{x\to\infty}\frac{2x}{e^x} = \lim_{x\to\infty}\frac{2}{e^x} = 0.`$
+
+</Solution>
+
+</Exercise>
+
+## Other indeterminate forms
+
+The rule only eats quotients, so rewrite everything else as one.
+
+<Callout type="key" title="Converting indeterminate forms">
+
+| Form | Strategy |
+| --- | --- |
+| $`0 \cdot \infty`$ | Write $`fg = \dfrac{f}{1/g}`$ or $`\dfrac{g}{1/f}`$. |
+| $`\infty - \infty`$ | Combine into one fraction (common denominator) or factor. |
+| $`1^\infty,\ 0^0,\ \infty^0`$ | Take logarithms: if $`y = f^g`$, then $`\ln y = g \ln f`$ is a $`0\cdot\infty`$ form. Find $`\lim \ln y = L`$; the answer is $`e^L`$. |
+
+</Callout>
+
+<Callout type="example" title="The number e as a limit (a 1^∞ form)">
+
+Find $`\displaystyle\lim_{x\to\infty}\left(1 + \frac{1}{x}\right)^x`$. Base to 1, exponent to infinity. Take logs of $`y = \left(1 + \tfrac1x\right)^x`$:
+
+```math
+\ln y = x \ln\!\left(1 + \frac1x\right) = \frac{\ln(1 + 1/x)}{1/x} \quad (\text{form } \tfrac00).
+```
+
+Apply the rule:
+
+```math
+\lim_{x\to\infty} \frac{\dfrac{1}{1 + 1/x}\cdot\left(-\dfrac{1}{x^2}\right)}{-\dfrac{1}{x^2}} = \lim_{x\to\infty}\frac{1}{1 + 1/x} = 1.
+```
+
+So $`\ln y \to 1`$ and $`y \to e`$, the classic definition from [exponential functions](/learn/foundations/exponential-functions).
+
+</Callout>
+
+<Exercise id="xlnx" answer={0} difficulty="medium">
+
+Find $`\displaystyle\lim_{x\to 0^+} x\ln x`$.
+
+<Hint>
+
+Rewrite it as $`\dfrac{\ln x}{1/x}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\lim_{x\to 0^+}\frac{\ln x}{1/x} = \lim_{x\to 0^+}\frac{1/x}{-1/x^2} = \lim_{x\to 0^+}(-x) = 0.
+```
+
+The power beats the log. Writing it as $`\dfrac{x}{1/\ln x}`$ also works but gets ugly, so pick the rewrite with easy derivatives.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="e-cubed" params={{ r: { min: 2, max: 5, value: 3 } }} answer="e^r" difficulty="medium"
+	mistakes={[{ answer: 1, why: 'The base tends to 1 but the power grows without bound: $1^\\infty$ is indeterminate, not 1.' }]}>
+
+Find <M t={String.raw`\displaystyle\lim_{x\to\infty}\left(1 + \frac{{r}}{x}\right)^x`} />. Give an exact answer.
+
+<Hint>
+
+Take logs: <M t={String.raw`\ln y = \dfrac{\ln(1 + {r}/x)}{1/x}`} />.
+
+</Hint>
+
+<Hint>
+
+The derivative of <M t={String.raw`\ln(1 + {r}/x)`} /> is <M t={String.raw`\dfrac{1}{1 + {r}/x}\cdot\left(-\dfrac{{r}}{x^2}\right)`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lim_{x\to\infty}\ln y = \lim_{x\to\infty}\frac{\dfrac{-{r}/x^2}{1 + {r}/x}}{-1/x^2} = \lim_{x\to\infty}\frac{{r}}{1 + {r}/x} = {r},`} display />
+
+so <M t={String.raw`y \to e^{r} \approx {e^r}`} digits={2} />. In general $`\left(1 + \tfrac{r}{x}\right)^x \to e^r`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="x-to-x" answer={1} difficulty="hard"
+	mistakes={[{ answer: 0, why: '$0^0$ is an indeterminate form: the base shrinks, but so does the power.' }]}>
+
+Find $`\displaystyle\lim_{x\to 0^+} x^x`$ (a $`0^0`$ form).
+
+<Hint>
+
+$`\ln y = x\ln x`$, which you've just done.
+
+</Hint>
+
+<Solution>
+
+$`\ln y = x\ln x \to 0`$, so $`y \to e^0 = 1`$. Check: $`0.0001^{0.0001} \approx 0.9991`$.
+
+</Solution>
+
+<Steps>
+<Step answer="x*ln(x)" vars={['x']}>With $`y = x^x`$, what is $`\ln y`$?</Step>
+<Step answer={0}>What does $`\ln y`$ tend to as $`x \to 0^+`$?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="inf-minus-inf" answer={0} difficulty="hard">
+
+Find $`\displaystyle\lim_{x\to 0}\left(\frac{1}{x} - \frac{1}{\sin x}\right)`$ (an $`\infty - \infty`$ form).
+
+<Hint>
+
+Combine into $`\dfrac{\sin x - x}{x\sin x}`$.
+
+</Hint>
+
+<Hint>
+
+You'll need the rule twice.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{aligned}
+\lim_{x\to 0}\frac{\sin x - x}{x\sin x}
+&\overset{0/0}{=} \lim_{x\to 0}\frac{\cos x - 1}{\sin x + x\cos x} \\
+&\overset{0/0}{=} \lim_{x\to 0}\frac{-\sin x}{2\cos x - x\sin x} = \frac{0}{2} = 0.
+\end{aligned}
+```
+
+</Solution>
+
+<Steps>
+<Step answer="(sin(x) - x)/(x*sin(x))" vars={['x']}>Combine the two fractions into one.</Step>
+<Step answer="(cos(x) - 1)/(sin(x) + x*cos(x))" vars={['x']}>Apply the rule once: what is the new quotient?</Step>
+</Steps>
+
+</Exercise>
+
+<Exercise id="tan-minus-x" answer="1/3" difficulty="hard">
+
+Find $`\displaystyle\lim_{x\to 0}\frac{\tan x - x}{x^3}`$.
+
+<Hint>
+
+The top differentiates to $`\sec^2 x - 1 = \tan^2 x`$.
+
+</Hint>
+
+<Hint>
+
+Rewrite $`\dfrac{\tan^2 x}{3x^2}`$ as $`\dfrac13\left(\dfrac{\tan x}{x}\right)^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\lim_{x\to 0}\frac{\tan x - x}{x^3} \overset{0/0}{=} \lim_{x\to 0}\frac{\sec^2 x - 1}{3x^2} = \lim_{x\to 0}\frac{1}{3}\left(\frac{\tan x}{x}\right)^2 = \frac13 \cdot 1^2 = \frac13.
+```
+
+Simplifying between steps beats differentiating blindly three times.
+
+</Solution>
+
+<Steps>
+<Step answer="tan(x)^2" vars={['x']} domain={[0.1, 1.2]}>Differentiate the top, $`\tan x - x`$, and simplify.</Step>
+<Step answer={1}>What is $`\displaystyle\lim_{x\to 0}\frac{\tan x}{x}`$?</Step>
+</Steps>
+
+</Exercise>
+
+<Callout type="warning" title="When the rule gives no answer">
+
+The rule only works if $`\lim f'/g'`$ exists. $`\displaystyle\lim_{x\to\infty}\frac{x + \sin x}{x}`$ is $`\tfrac{\infty}{\infty}`$, but $`\dfrac{f'}{g'} = 1 + \cos x`$ wobbles forever. Divide through by $`x`$ instead: $`1 + \dfrac{\sin x}{x} \to 1`$. Sometimes algebra wins.
+
+</Callout>
+
+<Callout type="history" title="Whose rule?">
+
+The rule first appeared in print in L'Hôpital's 1696 calculus textbook. He had learned it from Johann Bernoulli, whom he paid for his mathematical discoveries.
+
+</Callout>
+
+## Continuous compounding
+
+<Callout type="key" title="The limit that defines eˣ">
+
+Grow by a fraction $`\tfrac{x}{n}`$, $`n`$ times over, and you multiply by $`\left(1 + \tfrac{x}{n}\right)^{n}`$. As $`n \to \infty`$, a $`1^\infty`$ form, this tends to $`e^x`$. So growth at rate $`r`$ for time $`t`$, compounded infinitely often, multiplies $`P`$ by $`e^{rt}`$.
+
+</Callout>
+
+<Exercise id="continuous-interest" params={{ C: { list: [1000, 500, 2000], value: 1000 }, p: { list: [5, 3, 4, 6], value: 5 }, y: { list: [10, 5, 20], value: 10 } }} answer="C*e^(p*y/100)" tol={0.0002} unit="€" difficulty="medium"
+	mistakes={[{ answer: 'C*(1 + p/100)^y', why: 'That compounds once a year. Continuous compounding is the limit as $n \\to \\infty$.' }]}>
+
+A vintage guitar bought for €<P e="C" money /> gains value at <P e="p" />% a year, compounded continuously. Using $`\displaystyle\lim_{n\to\infty} P\left(1 + \tfrac{r}{n}\right)^{nt} = Pe^{rt}`$, what is it worth after <P e="y" /> years? Give the answer to the nearest cent.
+
+<Hint>
+
+<M t={String.raw`rt = {p/100} \cdot {y} = {p*y/100}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{C}\,e^{{p*y/100}} \approx {C*e^(p*y/100)}`} digits={2} /> euros. Compounding monthly instead gives about <P e="C*(1 + p/1200)^(12*y)" digits={2} />, already close.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+For $`\tfrac00`$ and $`\tfrac{\infty}{\infty}`$, $`\lim \dfrac{f}{g} = \lim \dfrac{f'}{g'}`$ if the right side exists. Differentiate top and bottom separately, and check the form before every step.
+
+Turn $`0\cdot\infty`$ and $`\infty - \infty`$ into a fraction. Take logs for $`1^\infty`$, $`0^0`$ and $`\infty^0`$. And $`\ln x \ll x^p \ll e^x`$.
+
+That wraps up derivatives. Next we run them backwards: given a rate, recover the function. That's [antiderivatives](/learn/calculus/antiderivatives).

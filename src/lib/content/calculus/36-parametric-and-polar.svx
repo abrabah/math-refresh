@@ -1,0 +1,608 @@
+---
+title: Parametric Equations and Polar Coordinates
+description: Curves as motion and as angle-and-distance, and how to do calculus on them.
+keywords: [parametric equations, parametric curve, cycloid, polar coordinates, polar curve, rose, cardioid, limacon, spiral, arc length, area in polar coordinates, velocity vector]
+minutes: 45
+section: Parametric & polar
+prerequisites: [calculus/arc-length-and-surface-area, calculus/chain-rule, foundations/unit-circle-and-trig-functions]
+warmup: ['calculus/chain-rule#chain-sin', 'foundations/unit-circle-and-trig-functions#cos-2pi-3', 'calculus/arc-length-and-surface-area#arc-line']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ParametricCurveTracer from '#lib/demos/calculus/ParametricCurveTracer.svelte';
+	import PolarRoseExplorer from '#lib/demos/calculus/PolarRoseExplorer.svelte';
+	import CycloidRollingWheel from '#lib/demos/calculus/CycloidRollingWheel.svelte';
+	import PolarCoordinatesPoint from '#lib/demos/calculus/PolarCoordinatesPoint.svelte';
+	import PolarAreaWedge from '#lib/demos/calculus/PolarAreaWedge.svelte';
+</script>
+
+Put a reflector on the rim of a bicycle wheel and photograph it at night, riding past. It draws a row of arches with sharp points where it meets the road: a *cycloid*. Try writing that as $`y = f(x)`$ and you'll get stuck.
+
+What's easy to write down is where the reflector is at each moment. That's a parametric curve. Later we'll also describe curves by direction and distance from a centre, which is polar coordinates.
+
+## Parametric curves
+
+<Callout type="definition" title="Parametric curve">
+
+A *parametric curve* is given by two functions of a third variable $`t`$, the *parameter*:
+
+```math
+x = x(t), \qquad y = y(t), \qquad t \text{ in some interval}.
+```
+
+As $`t`$ runs through the interval, the point $`(x(t), y(t))`$ traces the curve. The direction of travel is the curve's *orientation*.
+
+</Callout>
+
+Think of $`t`$ as time. The parametrisation holds more than the shape: it says when the point is where, and how fast it's going.
+
+<Callout type="example" title="Circles, ellipses and lines">
+
+- $`x = \cos t,\ y = \sin t`$, $`0 \le t \le 2\pi`$: the unit circle, traced once anticlockwise from $`(1, 0)`$, since $`x^2 + y^2 = \cos^2 t + \sin^2 t = 1`$.
+- $`x = \cos 2t,\ y = \sin 2t`$, $`0 \le t \le 2\pi`$: the same circle, traced twice, twice as fast. Same shape, different motion.
+- $`x = a\cos t,\ y = b\sin t`$: the ellipse $`\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1`$.
+- $`x = x_0 + t\,(x_1 - x_0),\ y = y_0 + t\,(y_1 - y_0)`$, $`0 \le t \le 1`$: the straight segment from $`(x_0, y_0)`$ to $`(x_1, y_1)`$.
+
+</Callout>
+
+To recognise a shape, *eliminate the parameter*: solve one equation for $`t`$ and substitute, or use $`\cos^2 t + \sin^2 t = 1`$. So $`x = t + 1,\ y = t^2 - 2`$ gives $`t = x - 1`$ and $`y = (x - 1)^2 - 2`$, a parabola.
+
+<Callout type="example" title="The cycloid">
+
+A wheel of radius $`r`$ rolls along the $`x`$-axis, with a rim point starting at the origin. After turning through $`t`$ radians it has rolled $`rt`$, so the centre is at $`(rt, r)`$ and the point sits at offset $`(-r\sin t, -r\cos t)`$ from it. Adding:
+
+```math
+x = r(t - \sin t), \qquad y = r(1 - \cos t).
+```
+
+One turn, $`0 \le t \le 2\pi`$, makes one arch. You can eliminate $`t`$, but you won't enjoy it.
+
+</Callout>
+
+<CycloidRollingWheel />
+
+The green arrow is the velocity, coming shortly. On the cycloid, watch it where the point touches the ground.
+
+<ParametricCurveTracer />
+
+<Exercise id="eliminate-parameter" params={{ c: { min: 1, max: 5, value: 1 } }} answer="(x-c)^2" difficulty="easy"
+	mistakes={[{ answer: '(x+c)^2', why: 'Check the sign when you solve $x = t + {c}$ for $t$.' }]}>
+
+Eliminate the parameter: <M t={String.raw`x = t + {c}`} />, $`y = t^2`$. Write $`y`$ as a function of $`x`$.
+
+<Hint>
+
+Solve the first equation for $`t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`t = x - {c}`} />, so <M t={String.raw`y = (x - {c})^2`} />: a parabola with vertex <M t={String.raw`({c}, 0)`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="identify-ellipse" difficulty="easy">
+
+Which curve is traced by $`x = 3\cos t`$, $`y = 2\sin t`$, $`0 \le t \le 2\pi`$?
+
+<Choice why="Different coefficients on cos and sin stretch the two directions differently, so it can't be a circle.">The circle $`x^2 + y^2 = 6`$</Choice>
+<Choice correct>The ellipse $`\dfrac{x^2}{9} + \dfrac{y^2}{4} = 1`$</Choice>
+<Choice why="The axes are swapped: at t = 0 the point is (3, 0), so the 3 belongs to x.">The ellipse $`\dfrac{x^2}{4} + \dfrac{y^2}{9} = 1`$</Choice>
+<Choice why="Dividing y by x gives (2/3) tan t, which isn't constant, so the points don't lie on one line.">The line $`y = \frac23 x`$</Choice>
+
+<Hint>
+
+Compute $`\left(\frac x3\right)^2 + \left(\frac y2\right)^2`$.
+
+</Hint>
+
+<Solution>
+
+$`\left(\frac x3\right)^2 + \left(\frac y2\right)^2 = \cos^2 t + \sin^2 t = 1`$: semi-axes 3 along $`x`$ and 2 along $`y`$.
+
+</Solution>
+
+</Exercise>
+
+## Calculus with parametric curves
+
+### Slopes and tangent lines
+
+Nudge $`t`$ by $`dt`$: $`x`$ moves about $`x'(t)\,dt`$ and $`y`$ about $`y'(t)\,dt`$. The slope is the ratio, and $`dt`$ cancels. Formally it's the [chain rule](/learn/calculus/chain-rule), $`\frac{dy}{dt} = \frac{dy}{dx}\frac{dx}{dt}`$.
+
+<Callout type="theorem" title="Slope of a parametric curve">
+
+```math
+\frac{dy}{dx} = \frac{dy/dt}{dx/dt}, \qquad \text{provided } \frac{dx}{dt} \ne 0.
+```
+
+- Horizontal tangent where $`\frac{dy}{dt} = 0`$ and $`\frac{dx}{dt} \ne 0`$.
+- Vertical tangent where $`\frac{dx}{dt} = 0`$ and $`\frac{dy}{dt} \ne 0`$.
+- If both are 0, look more closely: there may be a cusp.
+
+</Callout>
+
+For the second derivative, apply the same rule to $`\frac{dy}{dx}`$, itself a function of $`t`$:
+
+```math
+\frac{d^2y}{dx^2} = \frac{\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)}{dx/dt}.
+```
+
+Everyone tries $`\frac{y''(t)}{x''(t)}`$ once. It isn't the second derivative.
+
+<Callout type="example" title="Slope of the cycloid">
+
+For $`x = t - \sin t,\ y = 1 - \cos t`$ (with $`r = 1`$):
+
+```math
+\frac{dy}{dx} = \frac{\sin t}{1 - \cos t}.
+```
+
+At $`t = \frac\pi2`$ the slope is $`\frac{1}{1} = 1`$, and at the top, $`t = \pi`$, it's 0. At $`t = 0`$ both derivatives vanish. [Taylor series](/learn/calculus/taylor-series) give $`\frac{\sin t}{1-\cos t} \approx \frac{t}{t^2/2} = \frac{2}{t}`$, which blows up: the curve arrives and leaves vertically, a *cusp*.
+
+The demo's arrow shrinks to nothing there. The rim point touching the road is, for an instant, standing still.
+
+</Callout>
+
+<FadedExample title="Slope of x = t² + 1, y = t³ − t at t = 1">
+<Line answer="2" prompt="dx/dt at t = 1:">$`\frac{dx}{dt} = 2t = 2`$.</Line>
+<Line answer="2" prompt="dy/dt at t = 1:">$`\frac{dy}{dt} = 3t^2 - 1 = 2`$.</Line>
+<Line answer="1" prompt="dy/dx =">$`\frac{dy}{dx} = \frac{2}{2} = 1`$, at the point $`(2, 0)`$.</Line>
+</FadedExample>
+
+<Exercise id="param-slope" params={{ k: { min: 1, max: 6, value: 2 } }} answer="3*k/2" difficulty="easy"
+	mistakes={[{ answer: '2/(3*k)', why: 'That is $dx/dy$: the ratio is upside down. Divide $dy/dt$ by $dx/dt$.' }]}>
+
+For the curve $`x = t^2`$, $`y = t^3`$, find $`\frac{dy}{dx}`$ at <M t={String.raw`t = {k}`} />.
+
+<Hint>
+
+$`\frac{dy}{dt} = 3t^2`$ and $`\frac{dx}{dt} = 2t`$.
+
+</Hint>
+
+<Solution>
+
+$`\dfrac{dy}{dx} = \dfrac{3t^2}{2t} = \dfrac{3t}{2}`$. At <M t={String.raw`t = {k}`} />: <M t={String.raw`{3*k/2}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="horizontal-tangents" type="set" params={{ c: { min: 1, max: 4, value: 1 } }} answer={['-c', 'c']} difficulty="medium"
+	mistakes={[{ answer: ['0'], why: 'At $t = 0$ it is $dx/dt$ that vanishes: that gives a vertical tangent.' }]}>
+
+The curve $`x = t^2 - 4`$, <M t={String.raw`y = t^3 - {3*c^2}t`} /> has horizontal tangents at which values of $`t`$? Enter all of them, separated by commas.
+
+<Hint>
+
+Solve <M t={String.raw`\frac{dy}{dt} = 3t^2 - {3*c^2} = 0`} />, then check that $`\frac{dx}{dt} \ne 0`$ there.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`3t^2 - {3*c^2} = 0 \iff t = \pm {c}`} />, where <M t={String.raw`\frac{dx}{dt} = 2t = \pm {2*c} \ne 0`} />. The points are <M t={String.raw`({c^2-4}, {-2*c^3})`} /> and <M t={String.raw`({c^2-4}, {2*c^3})`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="param-second-deriv" answer="3/(4t)" vars={['t']} difficulty="medium"
+	mistakes={[
+		{ answer: '3t', why: "That is $y''(t)/x''(t)$, which isn't the second derivative. Differentiate $dy/dx$ in $t$, then divide by $dx/dt$." },
+		{ answer: '3/2', why: 'That is $\\frac{d}{dt}(dy/dx)$. You still need to divide by $dx/dt$.' }
+	]}>
+
+For $`x = t^2`$, $`y = t^3`$ (with $`t > 0`$), find $`\dfrac{d^2y}{dx^2}`$ as a function of $`t`$.
+
+<Hint>
+
+Differentiate $`\frac{dy}{dx} = \frac{3t}{2}`$ in $`t`$, then divide by $`\frac{dx}{dt}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{d^2y}{dx^2} = \frac{\frac{d}{dt}\left(\frac{3t}{2}\right)}{2t} = \frac{3/2}{2t} = \frac{3}{4t}.
+```
+
+Check: for $`t > 0`$, $`y = x^{3/2}`$, and $`\frac{d^2}{dx^2}x^{3/2} = \frac34 x^{-1/2} = \frac{3}{4t}`$.
+
+</Solution>
+
+</Exercise>
+
+### Velocity, speed and arc length
+
+The vector $`\big(x'(t),\ y'(t)\big)`$ is the *velocity*. It's tangent to the curve, and its length is the *speed*:
+
+```math
+\text{speed} = \sqrt{x'(t)^2 + y'(t)^2}.
+```
+
+Integrate speed over time and you get distance travelled, which is the length if the curve is traced once.
+
+<Callout type="theorem" title="Arc length of a parametric curve">
+
+If the curve is traced exactly once for $`a \le t \le b`$, its length is
+
+```math
+L = \int_a^b \sqrt{\left(\frac{dx}{dt}\right)^2 + \left(\frac{dy}{dt}\right)^2}\,dt.
+```
+
+</Callout>
+
+With $`x = t`$, $`y = f(t)`$ it's the old [arc length](/learn/calculus/arc-length-and-surface-area) formula $`\int \sqrt{1 + f'(x)^2}\,dx`$.
+
+<Callout type="example" title="Length of a cycloid arch">
+
+For $`x = r(t - \sin t),\ y = r(1 - \cos t)`$:
+
+```math
+x'^2 + y'^2 = r^2\left[(1 - \cos t)^2 + \sin^2 t\right] = r^2(2 - 2\cos t) = 4r^2\sin^2\tfrac{t}{2},
+```
+
+using $`1 - \cos t = 2\sin^2\frac t2`$. On $`[0, 2\pi]`$, $`\sin\frac t2 \ge 0`$, so
+
+```math
+L = \int_0^{2\pi} 2r\sin\tfrac t2\,dt = \Big[-4r\cos\tfrac t2\Big]_0^{2\pi} = 4r + 4r = 8r.
+```
+
+One arch is exactly eight times the radius. Christopher Wren, later the architect of St Paul's, proved it in 1658.
+
+</Callout>
+
+Area works too. $`A = \int y\,dx`$ with $`dx = x'(t)\,dt`$ gives $`\int y(t)\,x'(t)\,dt`$, with $`t`$-limits that make $`x`$ run left to right. Under one cycloid arch: $`\int_0^{2\pi} r^2(1 - \cos t)^2\,dt = 3\pi r^2`$, three wheels' worth.
+
+<Exercise id="param-arc-length" answer="7/3" difficulty="medium">
+
+Find the length of the curve $`x = \frac{t^2}{2}`$, $`y = \frac{t^3}{3}`$ for $`0 \le t \le \sqrt3`$.
+
+<Hint>
+
+The speed is $`\sqrt{t^2 + t^4} = t\sqrt{1 + t^2}`$ for $`t \ge 0`$.
+
+</Hint>
+
+<Hint>
+
+Substitute $`u = 1 + t^2`$.
+
+</Hint>
+
+<Solution>
+
+```math
+L = \int_0^{\sqrt3} t\sqrt{1 + t^2}\,dt = \left[\frac13(1 + t^2)^{3/2}\right]_0^{\sqrt3} = \frac13\left(4^{3/2} - 1\right) = \frac{8 - 1}{3} = \frac73.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="reflector-distance" params={{ r: { min: 0.25, max: 0.4, step: 0.01, value: 0.35 } }} answer="8*r" unit="m" difficulty="easy"
+	mistakes={[{ answer: '2*pi*r', why: "That's how far the bike moves. The reflector's path is the cycloid arch, which is longer." }]}>
+
+A reflector is clipped to the rim of a bicycle wheel of radius <P e="r" /> m. During one full turn of the wheel the bike moves <M t={String.raw`2\pi r \approx {2*pi*r}`} digits={1} /> m. How far does the reflector itself travel along its cycloid in that turn?
+
+<Hint>
+
+One arch of the cycloid $`x = r(t - \sin t)`$, $`y = r(1 - \cos t)`$ has length $`8r`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`8r = 8 \times {r} = {8*r}`} /> m, about 27 % further than the bike. The reflector stops dead at the road and races at twice the bike's speed at the top, so it covers more ground.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ellipse-area" params={{ a: { min: 2, max: 6, value: 3 }, b: { min: 2, max: 5, value: 2 } }} where="a != b" answer="a*b*pi" difficulty="hard"
+	mistakes={[
+		{ answer: 'a*b*pi/2', why: 'That is the upper half only. The lower half adds the same again.' },
+		{ answer: '-a*b*pi', why: 'An area is positive. With $t$ running from 0 to $\\pi$, $x$ moves right to left, so the limits need swapping.' }
+	]}>
+
+Use $`A = \int y\,dx`$ to find the area enclosed by the ellipse <M t={String.raw`x = {a}\cos t`} />, <M t={String.raw`y = {b}\sin t`} />. Give an exact answer.
+
+<Hint>
+
+On the upper half, $`0 \le t \le \pi`$, $`x`$ runs right to left, so integrate from $`t = \pi`$ to $`t = 0`$ and double.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`y\,x'(t) = {b}\sin t \cdot (-{a}\sin t) = -{a*b}\sin^2 t`} />, and $`\int_0^\pi \sin^2 t\,dt = \frac\pi2`$.
+
+</Hint>
+
+<Steps>
+<Step answer="-a*b*sin(t)^2" vars={['t']}>What is $`y(t)\,x'(t)`$?</Step>
+<Step answer="a*b*pi/2">What is the area of the upper half, $`\int_\pi^0 y\,x'(t)\,dt`$?</Step>
+</Steps>
+
+<Solution>
+
+Area of the upper half:
+
+<M t={String.raw`\int_{\pi}^{0} {b}\sin t\,(-{a}\sin t)\,dt = {a*b}\int_0^{\pi}\sin^2 t\,dt = {a*b}\cdot\frac{\pi}{2} = \frac{{a*b}\pi}{2}.`} display />
+
+The whole ellipse is <M t={String.raw`{a*b}\pi`} />. In general it's $`\pi ab`$, and a circle is $`a = b`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="The letters on this page">
+
+Font outlines are built from Bézier curves: parametric pieces $`\big(x(t), y(t)\big)`$, $`0 \le t \le 1`$, where $`x`$ and $`y`$ are polynomials (quadratic or cubic) steered by a few control points. Drag a handle in a drawing program and you're editing those coefficients.
+
+</Callout>
+
+## Polar coordinates
+
+Cartesian coordinates say across and up. *Polar coordinates* say turn and walk: from the origin (the *pole*), face angle $`\theta`$ from the positive $`x`$-axis and walk $`r`$.
+
+<PolarCoordinatesPoint />
+
+<Callout type="definition" title="Polar coordinates">
+
+The point with polar coordinates $`(r, \theta)`$ has Cartesian coordinates
+
+```math
+x = r\cos\theta, \qquad y = r\sin\theta.
+```
+
+Conversely, $`r^2 = x^2 + y^2`$ and $`\tan\theta = \dfrac yx`$ (choose $`\theta`$ in the correct quadrant).
+
+</Callout>
+
+Every point has many polar names. Adding $`2\pi`$ to $`\theta`$ changes nothing, and negative $`r`$ means walk backwards, so $`(-r, \theta)`$ is $`(r, \theta + \pi)`$. The pole is $`(0, \theta)`$ for any $`\theta`$.
+
+<Callout type="example" title="Converting">
+
+- Polar to Cartesian: $`\left(2, \frac{\pi}{6}\right)`$ is $`\left(2\cos\frac\pi6, 2\sin\frac\pi6\right) = (\sqrt3, 1)`$.
+- Cartesian to polar: $`(-1, 1)`$ has $`r = \sqrt2`$ and $`\tan\theta = -1`$. It's in the second quadrant, so $`\theta = \frac{3\pi}{4}`$, not $`-\frac\pi4`$.
+- Equations: $`x^2 + y^2 = 4x`$ becomes $`r^2 = 4r\cos\theta`$, i.e. $`r = 4\cos\theta`$, a circle of radius 2 centred at $`(2, 0)`$.
+
+</Callout>
+
+<Exercise id="polar-to-cart" type="vector" params={{ d: { min: 2, max: 12, value: 4 } }} answer={['-d/2', 'd*sqrt(3)/2']} difficulty="easy"
+	mistakes={[
+		{ answer: ['-d*sqrt(3)/2', 'd/2'], why: 'Cosine and sine are swapped: $x = r\\cos\\theta$ and $y = r\\sin\\theta$.' },
+		{ answer: ['d/2', 'd*sqrt(3)/2'], why: 'The angle is in the second quadrant, where the cosine is negative.' }
+	]}>
+
+A radar screen shows an aircraft at polar position <M t={String.raw`\left({d}, \frac{2\pi}{3}\right)`} />: <P e="d" /> km from the station, at angle $`\frac{2\pi}{3}`$ (120°) anticlockwise from due east. Convert to Cartesian coordinates: how far east ($`x`$) and north ($`y`$) of the station is it, in km? Enter it as `x, y`.
+
+<Hint>
+
+$`\cos\frac{2\pi}{3} = -\frac12`$ and $`\sin\frac{2\pi}{3} = \frac{\sqrt3}{2}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x = {d}\cdot\left(-\frac12\right) = {-d/2}`} /> and <M t={String.raw`y = {d}\cdot\frac{\sqrt3}{2} \approx {d*sqrt(3)/2}`} digits={3} />: <P e="d/2" /> km west and about <P e="d*sqrt(3)/2" digits={2} /> km north.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cart-to-polar-eq" params={{ c: { min: 2, max: 12, step: 2, value: 6 } }} answer="c*sin(theta)" vars={['theta']} difficulty="medium"
+	mistakes={[{ answer: 'c*cos(theta)', why: 'The right-hand side has $y$, and $y = r\\sin\\theta$. Cosine goes with $x$.' }]}>
+
+Write the circle <M t={String.raw`x^2 + y^2 = {c}y`} /> as a polar equation $`r = \ldots`$ Type θ as `theta`.
+
+<Hint>
+
+Replace $`x^2 + y^2`$ by $`r^2`$ and $`y`$ by $`r\sin\theta`$, then divide by $`r`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`r^2 = {c}r\sin\theta`} />, so <M t={String.raw`r = {c}\sin\theta`} />, a circle of radius <P e="c/2" /> centred at <M t={String.raw`(0, {c/2})`} />. Dividing by $`r`$ only risks losing the pole, and $`\theta = 0`$ puts it back.
+
+</Solution>
+
+</Exercise>
+
+## Polar curves
+
+A *polar curve* is the graph of $`r = f(\theta)`$. Tiny polar equations draw shapes that would be horrible in $`x`$ and $`y`$.
+
+| Equation | Shape |
+| --- | --- |
+| $`r = a`$ | circle of radius $`a`$ about the pole |
+| $`\theta = \alpha`$ | line through the pole |
+| $`r = 2a\cos\theta`$, $`r = 2a\sin\theta`$ | circles of radius $`a`$ through the pole |
+| $`r = a(1 + \cos\theta)`$ | cardioid (heart shape) |
+| $`r = a + b\cos\theta`$ | limaçon, with an inner loop if $`\lvert b\rvert > \lvert a\rvert`$ |
+| $`r = a\cos(k\theta)`$ | rose: $`k`$ petals if $`k`$ is odd, $`2k`$ if $`k`$ is even |
+| $`r = a\theta`$ | Archimedean spiral |
+
+Sweep $`\theta`$ below. On the rose, the red stretches are where $`r < 0`$, drawn on the far side of the pole. For odd $`k`$ the second half-turn just retraces the first, hence only $`k`$ petals; for even $`k`$ it draws new ones.
+
+<PolarRoseExplorer />
+
+<Exercise id="rose-petals" params={{ k: { list: [2, 4, 6, 8], value: 4 } }} answer="2*k" difficulty="easy"
+	mistakes={[{ answer: 'k', why: 'That count is for odd $k$. For even $k$ the negative-$r$ stretches draw new petals.' }]}>
+
+How many petals does the rose <M t={String.raw`r = \cos({k}\theta)`} /> have?
+
+<Hint>
+
+<M t={String.raw`k = {k}`} /> is even; check in the demo.
+
+</Hint>
+
+<Solution>
+
+Even $`k`$ gives <M t={String.raw`2k = {2*k}`} /> petals: negative $`r`$ draws new ones instead of retracing.
+
+</Solution>
+
+</Exercise>
+
+## Calculus in polar coordinates
+
+### Slopes
+
+A polar curve $`r = f(\theta)`$ is a parametric curve with parameter $`\theta`$:
+
+```math
+x = f(\theta)\cos\theta, \qquad y = f(\theta)\sin\theta.
+```
+
+So the parametric slope formula applies, with the product rule:
+
+<Callout type="theorem" title="Slope of a polar curve">
+
+```math
+\frac{dy}{dx} = \frac{dy/d\theta}{dx/d\theta} = \frac{f'(\theta)\sin\theta + f(\theta)\cos\theta}{f'(\theta)\cos\theta - f(\theta)\sin\theta}.
+```
+
+</Callout>
+
+Don't memorise it. Do remember one case: through the pole ($`f(\theta_0) = 0`$, $`f'(\theta_0) \ne 0`$) the slope is $`\tan\theta_0`$, so the curve leaves along the ray $`\theta = \theta_0`$. The petals of $`r = \cos 3\theta`$ meet the pole along $`\theta = \pm\frac\pi6, \pm\frac\pi2, \ldots`$
+
+<Exercise id="cardioid-slope" answer={1} difficulty="medium"
+	mistakes={[{ answer: -1, why: "That is $dr/d\\theta$, how fast the distance from the pole changes, not the slope $dy/dx$." }]}>
+
+Find the slope $`\frac{dy}{dx}`$ of the cardioid $`r = 1 + \cos\theta`$ at $`\theta = \frac{\pi}{2}`$.
+
+<Hint>
+
+At $`\theta = \frac\pi2`$: $`r = 1`$, $`r' = -\sin\theta = -1`$, $`\sin\theta = 1`$, $`\cos\theta = 0`$.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{dy}{dx} = \frac{r'\sin\theta + r\cos\theta}{r'\cos\theta - r\sin\theta} = \frac{(-1)(1) + (1)(0)}{(-1)(0) - (1)(1)} = \frac{-1}{-1} = 1.
+```
+
+At $`(0, 1)`$ the cardioid rises at 45°.
+
+</Solution>
+
+</Exercise>
+
+### Area
+
+In polar, slice areas into thin pizza slices from the pole, not rectangles. A slice of radius $`r`$ and angle $`d\theta`$ has area $`\frac12 r^2\,d\theta`$; a whole turn gives $`\pi r^2`$, as it should. Add them up:
+
+<PolarAreaWedge />
+
+<Callout type="theorem" title="Area in polar coordinates">
+
+The area of the region bounded by $`r = f(\theta)`$ and the rays $`\theta = \alpha`$ and $`\theta = \beta`$ is
+
+```math
+A = \int_\alpha^\beta \frac12 r^2\,d\theta = \frac12\int_\alpha^\beta f(\theta)^2\,d\theta.
+```
+
+</Callout>
+
+<Callout type="example" title="Area of a cardioid">
+
+The cardioid $`r = 1 + \cos\theta`$ is traced once for $`0 \le \theta \le 2\pi`$:
+
+```math
+\begin{aligned}
+A &= \frac12\int_0^{2\pi} (1 + \cos\theta)^2\,d\theta = \frac12\int_0^{2\pi}\left(1 + 2\cos\theta + \cos^2\theta\right)d\theta \\
+  &= \frac12\left(2\pi + 0 + \pi\right) = \frac{3\pi}{2},
+\end{aligned}
+```
+
+using $`\int_0^{2\pi}\cos\theta\,d\theta = 0`$ and $`\int_0^{2\pi}\cos^2\theta\,d\theta = \pi`$.
+
+</Callout>
+
+The trap is the limits. Trace the curve exactly once: $`\frac12\cos^2 3\theta`$ from 0 to $`2\pi`$ goes round the three-petal rose twice and doubles the area. Double integrals use the same slices, in [polar coordinates in integrals](/learn/multivariable/polar-coordinates-in-integrals).
+
+Arc length comes from the parametric formula, since $`x'^2 + y'^2 = r^2 + r'^2`$:
+
+```math
+L = \int_\alpha^\beta \sqrt{r^2 + \left(\frac{dr}{d\theta}\right)^2}\,d\theta.
+```
+
+For the cardioid, $`r^2 + r'^2 = 2 + 2\cos\theta = 4\cos^2\frac\theta2`$, so the length is $`\int_0^{2\pi} 2\left\lvert\cos\frac\theta2\right\rvert d\theta = 8`$. Keep the absolute value: $`\cos\frac\theta2`$ turns negative past $`\theta = \pi`$, and without it you'd get 0.
+
+<Exercise id="petal-area" answer="pi/12" difficulty="hard"
+	mistakes={[{ answer: 'pi/6', why: 'Each slice has area $\\frac12 r^2\\,d\\theta$: the factor one half is missing.' }]}>
+
+Find the area of one petal of the rose $`r = \cos 3\theta`$. Give an exact answer.
+
+<Steps>
+<Step answer="pi/6">One petal runs from $`\theta = -\alpha`$ to $`\theta = \alpha`$, the nearest angles either side of 0 where $`r = 0`$. What is $`\alpha`$?</Step>
+<Step answer="pi/6">What is $`\displaystyle\int_{-\alpha}^{\alpha}\cos^2 3\theta\,d\theta`$?</Step>
+</Steps>
+
+<Hint>
+
+One petal runs from $`\theta = -\frac\pi6`$ to $`\frac\pi6`$, where $`\cos 3\theta`$ goes 0, 1, 0.
+
+</Hint>
+
+<Hint>
+
+Use $`\cos^2 u = \frac{1 + \cos 2u}{2}`$.
+
+</Hint>
+
+<Solution>
+
+```math
+A = \frac12\int_{-\pi/6}^{\pi/6}\cos^2 3\theta\,d\theta = \frac14\int_{-\pi/6}^{\pi/6}\left(1 + \cos 6\theta\right)d\theta = \frac14\left[\theta + \frac{\sin 6\theta}{6}\right]_{-\pi/6}^{\pi/6} = \frac14\cdot\frac{\pi}{3} = \frac{\pi}{12}.
+```
+
+All three petals cover $`\frac{\pi}{4}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cardioid-area-scaled" params={{ a: { min: 2, max: 5, value: 2 } }} answer="3*pi*a^2/2" difficulty="medium"
+	mistakes={[{ answer: '3*pi*a/2', why: 'Area scales with the square of the size: $r^2$ appears in the integral.' }]}>
+
+A microphone's sensitivity pattern is the cardioid <M t={String.raw`r = {a}(1 + \cos\theta)`} />. Find the area it encloses.
+
+<Hint>
+
+Multiplying $`r`$ by <P e="a" /> multiplies the area by <M t={String.raw`{a}^2 = {a^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`A = \frac12\int_0^{2\pi} {a^2}(1 + \cos\theta)^2\,d\theta = {a^2}\cdot\frac{3\pi}{2} = {3*a^2/2}\pi.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Why it's called a cardioid mic">
+
+A cardioid microphone's pickup pattern is $`r \propto 1 + \cos\theta`$: full sensitivity in front, none directly behind. Point it at the singer and the speakers behind it barely register, which is why so many stage vocal mics are built this way.
+
+</Callout>
+
+## What to remember
+
+A parametric curve is a path in time. Its slope is $`\frac{y'(t)}{x'(t)}`$, its speed $`\sqrt{x'^2 + y'^2}`$, and its length the integral of the speed. The cycloid arch: length $`8r`$, area $`3\pi r^2`$.
+
+Polar coordinates use $`x = r\cos\theta`$, $`y = r\sin\theta`$. A polar curve is a parametric curve in $`\theta`$, and its area is $`\frac12\int r^2\,d\theta`$, traced exactly once.
+
+That's single-variable calculus done. Next, [multivariable calculus](/learn/multivariable/functions-of-several-variables) takes it into more dimensions, and [differential equations](/learn/differential-equations/what-is-a-differential-equation) put derivatives to work.

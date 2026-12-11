@@ -1,0 +1,396 @@
+---
+title: Modelling with First-Order Equations
+description: Populations, cooling bodies and falling skydivers, and when to trust the model.
+keywords: [mathematical modelling, exponential growth, doubling time, logistic equation, carrying capacity, Newton's law of cooling, time of death, air resistance, drag, terminal velocity, SI epidemic]
+minutes: 45
+section: First-order equations
+prerequisites: [differential-equations/first-order-linear-equations, differential-equations/separable-equations, calculus/partial-fractions]
+warmup: ['differential-equations/separable-equations#carbon-dating', 'differential-equations/first-order-linear-equations#if-const', 'calculus/partial-fractions#pf-coverup']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M } from '#components';
+	import PopulationFit from '#lib/demos/differential-equations/PopulationFit.svelte';
+	import FallingDrag from '#lib/demos/differential-equations/FallingDrag.svelte';
+	import FallingForces from '#lib/demos/differential-equations/FallingForces.svelte';
+</script>
+
+In 1920 Raymond Pearl and Lowell Reed fitted one differential equation to the US census and predicted the population would level off at about 197 million. For thirty years they looked brilliant. The US now has over 330 million people.
+
+Building models is the easy half. Knowing when to stop trusting one is the other.
+
+## The modelling cycle
+
+<Callout type="key" title="How models are built">
+
+1. **Variables.** What changes, and with respect to what (usually time)?
+2. **Assumptions,** in words: "the rate of growth is proportional to…".
+3. **Equation.** Usually a balance: rate of change = rate in − rate out.
+4. **Solve,** exactly or numerically.
+5. **Compare with data.** Estimate parameters, test predictions.
+6. **Refine.** If predictions are poor, question the assumptions, not just the parameters.
+
+</Callout>
+
+George Box's line is worth keeping: "All models are wrong, but some are useful." Two parameters you understand beat twenty you don't.
+
+## Exponential growth
+
+If every individual reproduces at the same rate $`r`$, regardless of crowding,
+
+```math
+\frac{dP}{dt} = rP \quad\Longrightarrow\quad P(t) = P_0e^{rt}.
+```
+
+$`r`$ is the *per-capita growth rate*, and the population doubles every
+
+```math
+t_d = \frac{\ln 2}{r} \approx \frac{0.693}{r}.
+```
+
+Hence the economists' "rule of 70": an economy growing 7% a year doubles its GDP in about 10 years.
+
+<Exercise id="doubling-time" params={{ r: { list: [1.5, 2, 2.5, 3, 3.5, 4, 5, 6], value: 3.5 } }} answer="ln(2)/(r/100)" tol={0.003} unit="years" difficulty="easy"
+	mistakes={[{ answer: 'ln(2)/r', why: 'Write the percentage as a decimal before dividing.' }]}>
+
+A country's GDP grows continuously at <P e="r" />% per year, <M t={String.raw`P' = {r/100}\,P`} />. What is its doubling time?
+
+<Hint>
+
+$`t_d = \ln 2 / r`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\ln 2 / {r/100} \approx {round(ln(2)/(r/100), 1)}`} /> years.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bacteria-fit" params={{ N0: { list: [500, 1000, 2000], value: 1000 }, f: { list: [2, 3, 4], value: 3 } }} answer="N0*f^(5/2)" tol={0.003} difficulty="medium"
+	mistakes={[{ answer: 'N0 + (f - 1)*N0*5/2', why: 'That is linear growth. Exponential growth multiplies by the same factor in equal times.' }]}>
+
+A newsletter grows exponentially from <P e="N0" /> to <P e="N0*f" /> subscribers in 2 months. How many subscribers after 5 months?
+
+<Hint>
+
+<M t={String.raw`e^{2r} = {f}`} />, and $`e^{5r} = (e^{2r})^{5/2}`$, so you never need $`r`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{N0} \cdot {f}^{5/2} \approx {round(N0*f^(5/2))}`} /> subscribers.
+
+</Solution>
+
+</Exercise>
+
+## Logistic growth
+
+Nothing grows exponentially for long. The simplest fix lets the per-capita rate fall in a straight line, from $`r`$ at tiny $`P`$ to zero at a *carrying capacity* $`K`$:
+
+```math
+\frac{1}{P}\frac{dP}{dt} = r\left(1 - \frac{P}{K}\right) \quad\Longleftrightarrow\quad \frac{dP}{dt} = rP\left(1 - \frac{P}{K}\right).
+```
+
+That's Verhulst's *logistic equation* (1838). You can read most of it without solving:
+
+- Small $`P`$: nearly exponential.
+- $`P = 0`$ and $`P = K`$ are equilibria.
+- Below $`K`$ the population grows; above $`K`$ it shrinks back.
+- $`P'`$ is a downward parabola in $`P`$, peaking at $`P = K/2`$ with $`P' = rK/4`$. That's the inflection point of the S-curve.
+
+<Callout type="example" title="Solving the logistic equation">
+
+Separate and use partial fractions, $`\dfrac{1}{P(1 - P/K)} = \dfrac{1}{P} + \dfrac{1}{K - P}`$:
+
+```math
+\begin{aligned}
+\int\left(\frac{1}{P} + \frac{1}{K - P}\right)dP &= \int r\,dt \\
+\ln\lvert P\rvert - \ln\lvert K - P\rvert &= rt + C \\
+\frac{P}{K - P} &= Ae^{rt}.
+\end{aligned}
+```
+
+With $`P(0) = P_0`$:
+
+```math
+P(t) = \frac{K}{1 + \left(\dfrac{K - P_0}{P_0}\right)e^{-rt}}.
+```
+
+Any positive start ends at $`K`$.
+
+</Callout>
+
+Now be Pearl and Reed. Fit $`r`$ and $`K`$ to the census from 1790 to 1950, then reveal what happened next.
+
+<PopulationFit />
+
+A good fit has $`r \approx 0.03`$ per year and $`K`$ around 190 to 200 million. It nails 160 years and then fails. The baby boom, immigration and better farming changed the "constants"; a model fitted to the past is only as good as its assumptions about the future.
+
+<Exercise id="logistic-solve" params={{ P0: { list: [50, 100, 200, 250], value: 100 } }} answer="1000/(1 + (1000 - P0)/P0*e^(-0.5t))" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: '1000/(1 + P0/(1000 - P0)*e^(-0.5t))', why: 'Check $t = 0$: your formula doesn\'t give back the starting population.' }]}>
+
+Deer on an island obey $`P' = 0.5\,P\left(1 - \dfrac{P}{1000}\right)`$ ($`t`$ in years) with <M t={String.raw`P(0) = {P0}`} />. Find $`P(t)`$.
+
+<Hint>
+
+Use the formula with $`K = 1000`$, $`r = 0.5`$, <M t={String.raw`P_0 = {P0}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(K - P_0)/P_0 = {(1000 - P0)/P0}`} />, so
+
+<M t={String.raw`P(t) = \frac{1000}{1 + {(1000 - P0)/P0}e^{-0.5t}}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="logistic-half" params={{ P0: { list: [50, 100, 200, 250], value: 100 } }} answer="2*ln((1000 - P0)/P0)" unit="years" difficulty="medium"
+	mistakes={[{ answer: 'ln((1000 - P0)/P0)', why: 'You still have to divide by the rate $r = 0.5$ when you solve for $t$.' }]}>
+
+Deer on an island obey $`P' = 0.5\,P\left(1 - \dfrac{P}{1000}\right)`$ with <M t={String.raw`P(0) = {P0}`} />, so <M t={String.raw`P(t) = \dfrac{1000}{1 + {(1000 - P0)/P0}e^{-0.5t}}`} /> ($`t`$ in years). When does the population reach 500?
+
+<Hint>
+
+Set <M t={String.raw`\dfrac{1000}{1 + {(1000 - P0)/P0}e^{-0.5t}} = 500`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{(1000 - P0)/P0}e^{-0.5t} = 1`} />, so <M t={String.raw`t = 2\ln {(1000 - P0)/P0} \approx {2*ln((1000 - P0)/P0)}`} digits={2} /> years, the moment of fastest growth.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="logistic-max-rate" params={{ r: { list: [0.2, 0.3, 0.4, 0.5, 0.6], value: 0.5 }, K: { list: [400, 600, 800, 1000, 1200], value: 1000 } }} answer="r*K/4" unit="deer/year" difficulty="medium"
+	mistakes={[{ answer: 'r*K/2', why: 'At the vertex the factor $1 - P/K$ is a half too, not 1.' }]}>
+
+Deer on an island obey <M t={String.raw`P' = {r}\,P\left(1 - \dfrac{P}{{K}}\right)`} /> ($`t`$ in years). What is the largest growth rate $`P'`$ this herd ever has? It is also the largest hunting quota the herd can sustain year after year.
+
+<Hint>
+
+<M t={String.raw`{r}P(1 - P/{K})`} /> is a parabola in $`P`$. Where is its vertex?
+
+</Hint>
+
+<Solution>
+
+At <M t={String.raw`P = {K/2}`} />: <M t={String.raw`P' = rK/4 = {r*K/4}`} /> deer per year.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="which-model" difficulty="easy">
+
+A yeast culture's per-capita growth rate $`\frac{1}{P}\frac{dP}{dt}`$ falls in a straight line as $`P`$ grows, hitting zero at $`P = 650`$. Which model fits?
+
+<Choice why="Here $P'/P = r$ stays constant instead of falling.">$`P' = rP`$</Choice>
+<Choice correct>$`P' = rP(1 - P/650)`$</Choice>
+<Choice why="It is the total rate $P'$ that falls linearly here; the per-capita rate $r(650 - P)/P$ does not.">$`P' = r(650 - P)`$</Choice>
+<Choice why="Here $P'/P = rP$ rises as $P$ grows.">$`P' = rP^2`$</Choice>
+
+<Hint>
+
+Work out $`P'/P`$ for each option.
+
+</Hint>
+
+<Solution>
+
+$`P'/P = r(1 - P/650)`$ falls linearly to zero at 650. That's logistic with $`K = 650`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="The S-curve elsewhere">
+
+If $`A`$ farmers who have adopted a new seed meet $`N - A`$ who haven't, and each meeting can convert one, $`A' = \beta A(N - A)/N`$: logistic again, with $`K = N`$. Ryan and Gross saw this S-curve in 1943, tracking how Iowa farmers took up hybrid corn.
+
+</Callout>
+
+## Cooling, run backwards
+
+With $`T(t) = T_a + (T_0 - T_a)e^{-kt}`$, two measurements fix $`k`$, and then the clock runs either way.
+
+<Callout type="example" title="Forensics: the time of death">
+
+A body is found at 10 pm at 30 °C in a 20 °C room. At 11 pm it is 25 °C. Assuming 37 °C at death, when did it happen?
+
+With $`t`$ in hours from 10 pm, $`T - 20 = 10e^{-kt}`$, and $`T(1) = 25`$ gives $`k = \ln 2`$. At death $`T - 20 = 17`$:
+
+```math
+10e^{-kt_d} = 17 \;\Rightarrow\; t_d = -\frac{\ln 1.7}{\ln 2} \approx -0.766 \text{ h}.
+```
+
+Around 9:14 pm. Real forensic models are fussier, since a body's outer layers insulate it at first.
+
+</Callout>
+
+<Exercise id="forensic-hours" params={{ T0: { min: 28, max: 34, value: 32 }, T1: { min: 23, max: 30, value: 26 } }} where="T1 < T0 - 2" answer="ln(17/(T0 - 20))/ln((T0 - 20)/(T1 - 20))" tol={0.003} unit="hours" difficulty="medium"
+	mistakes={[
+		{ answer: 'ln(17/(T0 - 20))', why: 'You still need to divide by $k$, which comes from the two readings.' },
+		{ answer: 'ln(37/T0)/ln(T0/T1)', why: 'Newton\'s law is about the gap to room temperature, $T - 20$, not $T$ itself.' }
+	]}>
+
+A body is found at 10 pm at <P e="T0" /> °C in a 20 °C room, and at 11 pm it is <P e="T1" /> °C. Assuming Newton's law of cooling and 37 °C at death, how many hours before 10 pm did death occur? Give a decimal.
+
+<Hint>
+
+With $`t`$ in hours after 10 pm, <M t={String.raw`T - 20 = {T0 - 20}e^{-kt}`} />, and <M t={String.raw`T(1) = {T1}`} /> gives <M t={String.raw`e^{-k} = \tfrac{{T1 - 20}}{{T0 - 20}}`} />.
+
+</Hint>
+
+<Hint>
+
+Solve <M t={String.raw`17 = {T0 - 20}e^{-kt}`} />; the answer is $`-t`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k = \ln\tfrac{{T0 - 20}}{{T1 - 20}} \approx {ln((T0 - 20)/(T1 - 20))}`} digits={4} /> per hour, and <M t={String.raw`t = -\frac{\ln(17/{T0 - 20})}{k} \approx -{ln(17/(T0 - 20))/ln((T0 - 20)/(T1 - 20))}`} digits={4} />, so <P e="ln(17/(T0 - 20))/ln((T0 - 20)/(T1 - 20))" digits={3} /> hours (<P e="60*ln(17/(T0 - 20))/ln((T0 - 20)/(T1 - 20))" digits={0} /> minutes) before.
+
+</Solution>
+
+</Exercise>
+
+## Falling with air resistance
+
+Down positive, Newton's second law reads $`m v' = mg - F_{\text{drag}}`$. Two drag laws cover most cases:
+
+- *Linear drag*, $`F = bv`$, for small slow things in thick fluids, like a ball bearing in oil.
+- *Quadratic drag*, $`F = kv^2`$ with $`k = \tfrac12\rho C_d A`$, for everyday objects in air.
+
+<FallingForces />
+
+<Callout type="example" title="Linear drag">
+
+$`v' + \frac{b}{m}v = g`$ is linear. With $`v(0) = 0`$ and integrating factor $`e^{bt/m}`$,
+
+```math
+v(t) = \frac{mg}{b}\left(1 - e^{-bt/m}\right).
+```
+
+It approaches the *terminal velocity* $`v_T = mg/b`$. You get that without solving: set $`v' = 0`$.
+
+</Callout>
+
+<Callout type="example" title="Quadratic drag">
+
+$`mv' = mg - kv^2`$ is nonlinear but separable. With $`v_T = \sqrt{mg/k}`$, it reads $`v' = g\left(1 - v^2/v_T^2\right)`$, and partial fractions give
+
+```math
+v(t) = v_T\tanh\!\left(\frac{g t}{v_T}\right).
+```
+
+Check: $`v' = v_T\cdot\frac{g}{v_T}\,\text{sech}^2\!\left(\frac{gt}{v_T}\right) = g\left(1 - \tanh^2\right) = g\left(1 - \frac{v^2}{v_T^2}\right)`$. ✓
+
+</Callout>
+
+<FallingDrag />
+
+Double the mass: linear drag doubles $`v_T`$, quadratic only multiplies it by $`\sqrt2`$. At the start all curves agree on $`v \approx gt`$, because drag hasn't kicked in.
+
+<Exercise id="terminal-linear" params={{ m: { min: 60, max: 100, step: 5, value: 80 }, b: { min: 10, max: 20, step: 2, value: 16 } }} answer="m*9.81/b" unit="m/s" difficulty="easy"
+	mistakes={[{ answer: 'm/b', why: 'The driving force is the weight $mg$, not the mass.' }]}>
+
+An <P e="m" /> kg crash-test dummy, dropped to test a parachute that fails to open, falls with linear drag <M t={String.raw`b = {b}`} /> kg/s. With $`g = 9.81`$ m/s², what is its terminal velocity?
+
+<Hint>
+
+At terminal velocity $`bv = mg`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`v_T = {m} \cdot 9.81/{b} \approx {m*9.81/b}`} digits={2} /> m/s.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="drag-ivp" params={{ a: { list: [6, 8, 9.8, 12], value: 9.8 }, p: { list: [10, 20, 25, 40], value: 20 } }} answer="a/(p/100)*(1 - e^(-p/100*t))" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'a*(1 - e^(-p/100*t))', why: 'The level where $v\' = 0$ is the arrival rate divided by the fraction answered.' }]}>
+
+Back from holiday with an empty inbox, you get <P e="a" /> emails an hour and answer <P e="p" />% of your unread ones each hour, so the unread count obeys <M t={String.raw`v' = {a} - {p/100}v`} /> ($`t`$ in hours) with $`v(0) = 0`$. Find $`v(t)`$.
+
+<Hint>
+
+Integrating factor <M t={String.raw`e^{{p/100}t}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`v = {a/(p/100)} + Ce^{-{p/100}t}`} /> with <M t={String.raw`C = -{a/(p/100)}`} />:
+
+<M t={String.raw`v(t) = {a/(p/100)}\left(1 - e^{-{p/100}t}\right).`} display />
+
+After 10 hours you already have about <P e="a/(p/100)*(1 - e^(-p/10))" digits={0} /> unread, <P e="100*(1 - e^(-p/10))" digits={0} />% of the <P e="a/(p/100)" /> where the inbox levels off.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="terminal-skydiver" params={{ m: { min: 60, max: 100, step: 5, value: 75 }, k: { list: [0.2, 0.25, 0.3], value: 0.25 } }} answer="sqrt(m*9.81/k)" unit="m/s" difficulty="medium"
+	mistakes={[{ answer: 'm*9.81/k', why: 'Drag grows like $v^2$, so solving $mg = kv^2$ needs a square root.' }]}>
+
+A <P e="m" /> kg skydiver, belly down, has quadratic drag constant <M t={String.raw`k = {k}`} /> kg/m. What is the terminal velocity, with $`g = 9.81`$ m/s²?
+
+<Hint>
+
+At terminal velocity $`mg = kv^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt{{m} \cdot 9.81/{k}} \approx {sqrt(m*9.81/k)}`} digits={2} /> m/s, about <P e="3.6*sqrt(m*9.81/k)" digits={0} /> km/h.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="critique-model" difficulty="hard">
+
+A logistic model is used for the rabbits that spread across Australia after a few were released in 1859. Name three assumptions that may fail in reality, and suggest how to change the equation for one of them.
+
+<Hint>
+
+Think about culling, droughts, disease, breeding seasons and very small populations.
+
+</Hint>
+
+<Solution>
+
+Some possible answers:
+
+- **No culling.** Add $`- H`$ (fixed cull) or $`- EP`$ (fixed effort). Next lesson shows a harvest above $`rK/4`$ wipes a population out.
+- **Constant environment.** Let $`K = K(t)`$ vary with season or drought.
+- **No delay.** Rabbits take months to mature, so births depend on the population some time ago.
+- **No Allee effect.** Below some threshold $`A`$ mates are hard to find: $`P' = rP(1 - P/K)(P/A - 1)`$.
+- **No randomness,** which matters most when numbers are small.
+
+Disease broke the model in practice: myxomatosis, released in 1950, killed most of Australia's rabbits within a few years.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Exponential growth doubles every $`\ln 2/r`$. Logistic growth makes an S-curve that peaks in speed at $`K/2`$. Two readings pin down a cooling law, and setting $`v' = 0`$ gives terminal velocity without solving anything.
+
+That last trick, asking where the rate is zero, is the whole of the next lesson.

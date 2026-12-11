@@ -1,0 +1,480 @@
+---
+title: Transfer Functions and Stability
+description: One function H(s) describes a whole system; its poles tell you if it's stable.
+keywords: [transfer function, poles, zeros, s-plane, BIBO stability, impulse response, damping ratio, natural frequency, overshoot, frequency response, bode plot, decibel, feedback, cruise control]
+minutes: 45
+section: Laplace & z-transforms
+prerequisites: [complex-transforms/solving-odes-with-laplace, complex-transforms/laplace-transform, complex-transforms/phasors-and-ac-circuits]
+warmup: ['complex-transforms/solving-odes-with-laplace#inv-basic', 'complex-transforms/laplace-transform#lt-fvt', 'complex-transforms/phasors-and-ac-circuits#rc-gain']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, P, M, Steps, Step } from '#components';
+	import PoleZeroExplorer from '#lib/demos/complex-transforms/PoleZeroExplorer.svelte';
+	import PoleModesMap from '#lib/demos/complex-transforms/PoleModesMap.svelte';
+	import DampingRatioGeometry from '#lib/demos/complex-transforms/DampingRatioGeometry.svelte';
+	import FeedbackLoop from '#lib/demos/complex-transforms/FeedbackLoop.svelte';
+</script>
+
+A cruise control that reacts gently lets the car slow on every hill. One that reacts hard overshoots and oscillates, and pushed further, swings wider and wider. Where exactly is the line between sluggish, snappy and unstable?
+
+[Last lesson](/learn/complex-transforms/solving-odes-with-laplace) solved one equation for one input. Engineers want a description of the system itself that predicts its response to any input. That's the **transfer function**, and its poles answer the cruise-control question at a glance.
+
+## The transfer function
+
+Take a system with input $`x(t)`$ and output $`y(t)`$:
+
+```math
+y'' + 3y' + 2y = x.
+```
+
+Transform with all initial conditions zero, the system at rest: $`(s^2 + 3s + 2)Y(s) = X(s)`$. The ratio of output to input no longer mentions the input:
+
+```math
+H(s) = \frac{Y(s)}{X(s)} = \frac{1}{s^2 + 3s + 2}.
+```
+
+<Callout type="definition" title="Transfer function">
+
+The **transfer function** of a linear time-invariant (LTI) system is
+
+```math
+H(s) = \frac{Y(s)}{X(s)} \qquad \text{(zero initial conditions)},
+```
+
+so that $`Y(s) = H(s)X(s)`$. For systems described by ODEs it is a ratio of polynomials,
+
+```math
+H(s) = \frac{N(s)}{D(s)} = \frac{b_m s^m + \cdots + b_1 s + b_0}{s^n + a_{n-1}s^{n-1} + \cdots + a_0}.
+```
+
+</Callout>
+
+Every $`\frac{d^k}{dt^k}`$ becomes $`s^k`$; output terms go downstairs, input terms upstairs.
+
+Feed in an impulse, $`X = 1`$, and $`Y = H`$. So $`H(s)`$ is the Laplace transform of the impulse response $`h(t)`$, and $`Y = HX`$ is $`y = h * x`$ from [signals and systems](/learn/complex-transforms/signals-and-systems) in new clothes.
+
+<Callout type="example" title="From ODE to transfer function">
+
+$`y'' + 4y' + 3y = 2x' + x`$ gives $`(s^2 + 4s + 3)Y = (2s + 1)X`$, so
+
+```math
+H(s) = \frac{2s + 1}{s^2 + 4s + 3} = \frac{2s+1}{(s+1)(s+3)}.
+```
+
+</Callout>
+
+<Exercise id="tf-from-ode" params={{ p: { min: 2, max: 6, value: 3 }, q: { min: 2, max: 9, value: 2 }, r: { min: 2, max: 9, value: 5 } }} answer="(s+r)/(s^2+p*s+q)" difficulty="easy"
+	mistakes={[{ answer: '(s^2+p*s+q)/(s+r)', why: 'Upside down: the output terms go in the denominator, the input terms on top.' }]}>
+
+Find the transfer function $`H(s) = Y(s)/X(s)`$ of the system <M t={String.raw`y'' + {p}y' + {q}y = x' + {r}x`} />.
+
+<Hint>
+
+$`y'' \to s^2Y`$, $`x' \to sX`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(s^2 + {p}s + {q})Y = (s + {r})X`} />, so <M t={String.raw`H(s) = \dfrac{s+{r}}{s^2+{p}s+{q}}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tf-impulse" params={{ k: { min: 2, max: 9, value: 4 } }} answer="e^(-k*t)" vars={['t']} difficulty="easy"
+	mistakes={[{ answer: 'e^(k*t)', why: 'Check the sign: the pole of $1/(s+{k})$ is at $s = -{k}$.' }]}>
+
+A system has <M t={String.raw`H(s) = \dfrac{1}{s+{k}}`} />. What is its impulse response $`h(t)`$?
+
+<Hint>
+
+Invert $`H(s)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`h(t) = e^{-{k}t}`} />. The system remembers a kick for about <M t={String.raw`\tfrac{1}{{k}}`} /> of a second.
+
+</Solution>
+
+</Exercise>
+
+## Poles and zeros
+
+Factor top and bottom:
+
+```math
+H(s) = K\,\frac{(s - z_1)(s - z_2)\cdots(s - z_m)}{(s - p_1)(s - p_2)\cdots(s - p_n)}.
+```
+
+<Callout type="definition" title="Poles and zeros">
+
+The **zeros** $`z_k`$ are the roots of the numerator, where $`H = 0`$. The **poles** $`p_k`$ are the roots of the denominator, where $`H`$ blows up. A *pole-zero plot* marks poles with × and zeros with ○ in the $`s`$-plane. With real coefficients, complex ones come in conjugate pairs.
+
+</Callout>
+
+Partial fractions turn each pole $`p`$ into a term $`e^{pt}`$ in the impulse response. So the poles are the system's natural behaviours, its *modes*:
+
+| Pole location | Mode in $`h(t)`$ | Behaviour |
+| --- | --- | --- |
+| real, negative ($`p = -a`$, $`a > 0`$) | $`e^{-at}`$ | decays without oscillating |
+| complex pair, $`\operatorname{Re} < 0`$ | $`e^{\alpha t}\cos\beta t`$ with $`\alpha < 0`$ | decaying oscillation |
+| on the imaginary axis, $`\pm i\beta`$ | $`\cos \beta t`$ | oscillates forever |
+| at the origin | constant (or $`t`$ if double) | does not return to rest |
+| right half-plane | $`e^{at}`$ with $`a > 0`$ | grows without bound |
+
+Distance left of the imaginary axis is speed: a pole at $`-5`$ dies five times faster than one at $`-1`$. Height is oscillation frequency. Zeros add no modes; they change how much of each one you see.
+
+<PoleModesMap />
+
+<Exercise id="tf-poles" type="set" params={{ m: { min: 1, max: 5, value: 1 }, k: { min: 2, max: 6, value: 2 }, r: { min: 1, max: 9, value: 5 } }} where="m < k and r != m and r != k" answer={['-m', '-k']} difficulty="easy"
+	mistakes={[{ answer: ['m', 'k'], why: 'A factor $(s + a)$ is zero at $s = -a$, not $s = a$.' }, { answer: ['-r'], why: 'That is the zero, a root of the numerator. Poles are roots of the denominator.' }]}>
+
+What are the poles of <M t={String.raw`H(s) = \dfrac{s+{r}}{s^2+{m+k}s+{m*k}}`} />? Enter them separated by commas.
+
+<Hint>
+
+Factor the denominator.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`(s+{m})(s+{k})`} />: poles at <P e="-m" /> and <P e="-k" />, and a zero at <P e="-r" />.
+
+</Solution>
+
+</Exercise>
+
+## Stability
+
+<Callout type="definition" title="BIBO stability">
+
+A system is **stable** (bounded-input, bounded-output, or BIBO) if every bounded input gives a bounded output. For a rational transfer function (numerator degree at most the denominator's, common factors cancelled) that happens exactly when
+
+```math
+\text{every pole satisfies } \operatorname{Re}(p_k) < 0,
+```
+
+all poles in the **open left half-plane**. Simple (non-repeated) poles on the imaginary axis, and none to the right, make it *marginally stable*: it rings forever, and an input at that frequency resonates.
+
+</Callout>
+
+Why: $`h(t)`$ is a sum of modes $`e^{p_k t}`$, which all die out exactly when every $`\operatorname{Re}(p_k) < 0`$, and a decaying $`h`$ keeps $`h * x`$ bounded.
+
+Drag the poles. On the left the step response settles; near the axis it rings; across into the shaded region it runs away. Then drag a zero into the right half-plane: the response first heads the wrong way. That's *non-minimum-phase* behaviour, the reason some aircraft dip briefly before climbing.
+
+<PoleZeroExplorer />
+
+<Exercise id="tf-stable" difficulty="medium">
+
+Which system is stable?
+
+<Choice why="A negative coefficient in the denominator: the poles have real part $+\frac12$, in the right half-plane.">$`H(s) = \dfrac{1}{s^2 - s + 4}`$</Choice>
+<Choice why="Poles at $\pm 3i$ sit on the imaginary axis, not strictly left of it: it rings forever.">$`H(s) = \dfrac{s - 3}{s^2 + 9}`$</Choice>
+<Choice correct why="Poles at $-1$ and $-1 \pm 2i$ are all on the left; a right-half-plane zero doesn't affect stability.">$`H(s) = \dfrac{s - 3}{(s+1)(s^2+2s+5)}`$</Choice>
+<Choice why="A pole at the origin is not strictly left of the axis: a step input gives an ever-growing ramp.">$`H(s) = \dfrac{1}{s(s+2)}`$</Choice>
+
+<Hint>
+
+Only poles matter; right-half-plane zeros are fine.
+
+</Hint>
+
+<Solution>
+
+- $`s^2 - s + 4`$: poles at real part $`+\frac12`$, unstable.
+- $`s^2 + 9`$: poles $`\pm 3i`$, only marginally stable.
+- $`(s+1)(s^2+2s+5)`$: poles $`-1`$ and $`-1 \pm 2i`$. Stable; the zero at $`+3`$ is irrelevant.
+- $`s(s+2)`$: a pole at 0 turns a step into a ramp.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="tip" title="Quick stability tests without finding roots">
+
+$`s^2 + a_1 s + a_0`$ is stable exactly when $`a_1, a_0 > 0`$. $`s^3 + a_2 s^2 + a_1 s + a_0`$ is stable exactly when all coefficients are positive **and** $`a_2 a_1 > a_0`$. These are the smallest cases of the *Routh–Hurwitz criterion*. A negative or missing coefficient always means trouble.
+
+</Callout>
+
+## Second-order systems: ωn and ζ
+
+A suspension, an RLC circuit, a motor with inertia: an enormous number of systems fit
+
+```math
+H(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}.
+```
+
+$`\omega_n`$ is the **natural frequency**, the poles' distance from the origin. $`\zeta`$ is the **damping ratio**, $`\cos\theta`$ where $`\theta`$ is the angle between a pole and the negative real axis.
+
+<DampingRatioGeometry />
+
+| Damping | Poles | Step response |
+| --- | --- | --- |
+| $`\zeta > 1`$, overdamped | two distinct negative real poles | slow, no overshoot |
+| $`\zeta = 1`$, critically damped | double pole at $`-\omega_n`$ | fastest without overshoot |
+| $`0 < \zeta < 1`$, underdamped | $`-\zeta\omega_n \pm i\omega_n\sqrt{1-\zeta^2}`$ | overshoot and ringing |
+| $`\zeta = 0`$, undamped | $`\pm i\omega_n`$ | oscillates forever |
+
+When underdamped, the step response's overshoot depends on $`\zeta`$ alone:
+
+```math
+\text{overshoot} = 100\, e^{-\pi\zeta/\sqrt{1-\zeta^2}}\ \%.
+```
+
+$`\zeta \approx 0.7`$ is a popular target: about 5% overshoot and quick settling.
+
+<Exercise id="tf-wn-zeta" params={{ w: { min: 2, max: 8, value: 4 }, c: { min: 1, max: 12, value: 4 } }} where="c < 2*w" answer={['w', 'c/(2*w)']} difficulty="medium"
+	mistakes={[{ answer: ['w', 'c/2'], why: 'The middle coefficient is $2\\zeta\\omega_n$, so divide it by $2\\omega_n$, not just by 2.' }, { answer: ['w^2', 'c/(2*w^2)'], why: 'The constant term is $\\omega_n^2$, so take its square root.' }]}>
+
+A quadcopter's altitude-hold loop has <M t={String.raw`H(s) = \dfrac{{w^2}}{s^2 + {c}s + {w^2}}`} /> from commanded to actual height. Enter $`\omega_n, \zeta`$.
+
+<Hint>
+
+<M t={String.raw`\omega_n^2 = {w^2}`} /> and <M t={String.raw`2\zeta\omega_n = {c}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega_n = {w}`} /> rad/s and <M t={String.raw`\zeta = \frac{{c}}{2 \cdot {w}} = {c/(2*w)}`} digits={4} />: underdamped, so the drone overshoots a little.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tf-overshoot" answer={16.3} unit="%" tol={0.01} difficulty="medium"
+	mistakes={[{ answer: 12.31, why: 'Divide by $\\sqrt{1-\\zeta^2}$, not by $1-\\zeta^2$.' }]}>
+
+A quadcopter's altitude loop is $`H(s) = \dfrac{16}{s^2 + 4s + 16}`$, with damping ratio $`\zeta = 0.5`$. Told to climb a step, by what percentage of the climb does it overshoot? (To check in the lesson's pole-zero demo, put the poles at $`-2 \pm 2\sqrt{3}\,i \approx -2 \pm 3.46i`$.)
+
+<Hint>
+
+$`100\,e^{-\pi\zeta/\sqrt{1-\zeta^2}}`$ with $`\zeta = 0.5`$.
+
+</Hint>
+
+<Solution>
+
+The exponent is $`-\pi(0.5)/0.866 = -1.814`$, so about 16.3%: asked to climb 10 m, it pops up about 1.6 m too high before settling.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tf-dc-gain" params={{ g: { min: 2, max: 30, value: 10 }, b: { min: 2, max: 6, value: 4 }, c: { min: 2, max: 9, value: 5 } }} where="g != c" answer="g/c" difficulty="easy"
+	mistakes={[{ answer: 'g', why: 'Setting $s = 0$ leaves the whole fraction, not only its numerator.' }]}>
+
+The **DC gain** of a stable system is its steady-state output for a unit step input, $`H(0)`$ by the final value theorem. A DC motor turns supply voltage into shaft speed (in thousands of rpm) with <M t={String.raw`H(s) = \dfrac{{g}}{s^2 + {b}s + {c}}`} />. What steady speed, in thousands of rpm, does a 1 V step give?
+
+<Hint>
+
+Set $`s = 0`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`H(0) = \frac{{g}}{{c}} = {g/c}`} digits={3} />: about <P e="1000*g/c" digits={0} /> rpm per volt.
+
+</Solution>
+
+</Exercise>
+
+## Frequency response
+
+Drive a stable system with $`\cos\omega t`$. Once the modes have died away, out comes the same frequency, scaled and shifted:
+
+```math
+y_{ss}(t) = \lvert H(i\omega)\rvert\,\cos\big(\omega t + \angle H(i\omega)\big).
+```
+
+That's [phasors](/learn/complex-transforms/phasors-and-ac-circuits) again: evaluate $`H`$ on the imaginary axis. $`H(i\omega)`$ is the **frequency response**, its modulus the gain and its argument the phase shift. It's also the Fourier transform of $`h`$.
+
+<Callout type="example" title="A low-pass filter">
+
+An RC low-pass has $`H(s) = \dfrac{1}{1 + s\tau}`$ with $`\tau = RC`$:
+
+```math
+H(i\omega) = \frac{1}{1 + i\omega\tau}, \qquad \lvert H(i\omega)\rvert = \frac{1}{\sqrt{1 + \omega^2\tau^2}}, \qquad \angle H(i\omega) = -\arctan(\omega\tau).
+```
+
+Gain 1 at low frequency, about $`\frac{1}{\omega\tau}`$ at high. At the *corner frequency* $`\omega_c = \frac{1}{\tau}`$: gain $`\frac{1}{\sqrt{2}}`$, phase $`-45^\circ`$.
+
+</Callout>
+
+<Exercise id="tf-sine-amp" params={{ a: { list: [2, 0.5, 1, 4, 5], value: 2 }, w: { min: 1, max: 6, value: 2 } }} answer="a/sqrt(a^2+w^2)" difficulty="medium"
+	mistakes={[{ answer: 'a/(a+w)', why: 'The modulus of $a + i\\omega$ is $\\sqrt{a^2+\\omega^2}$, not $a + \\omega$.' }]}>
+
+A temperature probe with time constant <P e="1/a" /> s has <M t={String.raw`H(s) = \dfrac{{a}}{s+{a}}`} />. It sits in a pipe where the water temperature swings as <M t={String.raw`\cos {w}t`} /> °C about its mean. What amplitude, in °C, does the probe report?
+
+<Hint>
+
+<M t={String.raw`\lvert H({w}i)\rvert = \frac{{a}}{\lvert {a} + {w}i\rvert}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{{a}}{\sqrt{{a^2} + {w^2}}} \approx {a/sqrt(a^2+w^2)}`} digits={3} /> °C, lagging by about <P e="atan(w/a)*180/pi" digits={1} />°. The probe hides part of the real swing.
+
+</Solution>
+
+</Exercise>
+
+## Bode plots
+
+A **Bode plot** draws the frequency response on log scales: magnitude in decibels, $`20\log_{10}\lvert H(i\omega)\rvert`$, and phase in degrees, both against $`\log_{10}\omega`$. A factor 10 in gain is $`+20`$ dB; $`\frac{1}{\sqrt{2}}`$ is about $`-3`$ dB.
+
+Logs turn products into sums, so the plot of $`H_1H_2`$ is the sum of the two plots. Each pole and zero adds its own simple shape.
+
+<Callout type="key" title="Asymptote rules">
+
+- A real pole at $`-\frac{1}{\tau}`$: flat below $`\omega = \frac{1}{\tau}`$, then **−20 dB/decade**. Phase 0° to −90°.
+- A real zero: **+20 dB/decade** above its corner, phase 0° to +90°.
+- A complex pole pair: **−40 dB/decade** above $`\omega_n`$, with a resonant peak if $`\zeta`$ is small.
+
+</Callout>
+
+Here's $`\frac{1}{1+s\tau}`$ against $`\log_{10}\omega`$. Slide $`\tau`$: the corner moves, the 3 dB gap to the asymptotes stays.
+
+<FunctionPlot
+	fns={[
+		{ fn: '-10*log10(1 + (10^x*T)^2)', label: '|H| in dB' },
+		{ fn: 'x < -log10(T) ? 0 : -20*(x + log10(T))', label: 'asymptotes', dash: true }
+	]}
+	params={{ T: { min: 0.1, max: 10, value: 1, step: 0.1, label: '\\tau' } }}
+	bbox={[-2.2, 6, 2.2, -45]}
+	caption="Bode magnitude of 1/(1 + sτ). Horizontal axis: log10(ω). Vertical: dB."
+/>
+
+<Exercise id="tf-db-corner" params={{ w: { list: [1, 2, 3, 5, 10], value: 1 } }} answer="-10*log10(1+w^2)" unit="dB" tol={0.005} difficulty="medium"
+	mistakes={[{ answer: '-20*log10(1+w^2)', why: 'You dropped the square root: $\\lvert 1 + i\\omega\\rvert = \\sqrt{1+\\omega^2}$.' }, { answer: '1/sqrt(1+w^2)', why: 'That is the gain as a ratio; convert it with $20\\log_{10}$.' }]}>
+
+What is the gain of $`H(s) = \dfrac{1}{s+1}`$ at $`\omega = `$ <P e="w" /> rad/s, in decibels?
+
+<Hint>
+
+<M t={String.raw`\lvert H({w}i)\rvert = \frac{1}{\lvert 1 + {w}i\rvert}`} />, then $`20\log_{10}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`20\log_{10}\frac{1}{\sqrt{1 + {w^2}}} \approx {-10*log10(1+w^2)}`} digits={2} /> dB. At the corner, $`\omega = 1`$, this is the "−3 dB point" that defines a filter's bandwidth.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tf-slope" answer={-40} unit="dB/decade" difficulty="medium"
+	mistakes={[{ answer: -20, why: 'The squared factor is two poles at $-10$, and each bends the line down by its own 20 dB/decade.' }]}>
+
+What is the slope of the Bode magnitude plot of $`H(s) = \dfrac{100}{(s+10)^2}`$ at frequencies far above 10 rad/s?
+
+<Hint>
+
+Count the poles.
+
+</Hint>
+
+<Solution>
+
+Two poles, −20 each: −40 dB/decade. For large $`\omega`$, $`\lvert H\rvert \approx 100/\omega^2`$.
+
+</Solution>
+
+</Exercise>
+
+## Feedback: back to cruise control
+
+<FeedbackLoop />
+
+A controller measures the error $`e = r - y`$ and drives the plant with $`u = Ke`$. With plant $`G(s)`$, $`Y = GK(R - Y)`$, so the **closed-loop transfer function** is
+
+```math
+T(s) = \frac{Y(s)}{R(s)} = \frac{K G(s)}{1 + K G(s)}.
+```
+
+The poles are now the roots of $`1 + KG(s) = 0`$. Choosing $`K`$ means choosing where the poles go, and that's control design in one sentence.
+
+<Callout type="example" title="A simple car model">
+
+Say $`v' = -0.1v + u`$: drag slows the car, throttle $`u`$ speeds it up. Then $`G(s) = \frac{1}{s + 0.1}`$, a pole at $`-0.1`$ and a sluggish 10 s time constant. With proportional control,
+
+```math
+T(s) = \frac{K/(s+0.1)}{1 + K/(s+0.1)} = \frac{K}{s + 0.1 + K}.
+```
+
+The pole moves to $`-(0.1 + K)`$. More gain, faster car.
+
+</Callout>
+
+<Exercise id="tf-cruise" params={{ K: { min: 0.1, max: 2, step: 0.1, value: 0.4 } }} answer="K/(0.1+K)" difficulty="medium"
+	mistakes={[{ answer: '1', why: 'Proportional control alone leaves a steady-state error: work out $T(0)$.' }]}>
+
+A car modelled by $`v' = -0.1v + u`$ is under proportional cruise control with gain $`K = `$ <P e="K" />, giving the closed loop <M t={String.raw`T(s) = \dfrac{K}{s + 0.1 + K} = \dfrac{{K}}{s + {0.1+K}}`} /> (time constant <P e="1/(0.1+K)" digits={2} /> s). If the driver sets 100 km/h, the car settles at what *fraction* of the set speed? (This is why real cruise controls add integral action.)
+
+<Hint>
+
+The steady-state gain is $`T(0)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T(0) = \frac{{K}}{{0.1+K}} \approx {K/(0.1+K)}`} digits={3} />: about <P e="100*K/(0.1+K)" digits={1} /> km/h, a <P e="100 - 100*K/(0.1+K)" digits={1} />% *steady-state error*. An integrator $`\frac{K_i}{s}`$ in the controller (the I in PID) removes it.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tf-routh" params={{ a: { min: 1, max: 3, value: 1 } }} answer="8*a^3" difficulty="hard"
+	mistakes={[{ answer: '9*a^3', why: 'The cubic test compares $a_2 a_1$ with the whole constant term, which includes the plant\'s own part as well as $K$.' }]}>
+
+A plant <M t={String.raw`G(s) = \dfrac{1}{(s+{a})^3}`} /> (three lags, like a heating system with several thermal stages) is controlled with gain $`K > 0`$. The closed-loop poles are the roots of <M t={String.raw`(s+{a})^3 + K = 0`} />. Above what value of $`K`$ does the closed loop become unstable?
+
+<Steps>
+<Step answer="9*a^3">Expanded, the polynomial is $`s^3 + a_2 s^2 + a_1 s + a_0`$. What is $`a_2 a_1`$?</Step>
+<Step answer="a^3 + K" vars={['K']}>What is $`a_0`$, in terms of $`K`$?</Step>
+</Steps>
+
+<Hint>
+
+Expand to <M t={String.raw`s^3 + {3*a}s^2 + {3*a^2}s + ({a^3} + K)`} /> and use the cubic test.
+
+</Hint>
+
+<Hint>
+
+You need <M t={String.raw`{3*a} \cdot {3*a^2} > {a^3} + K`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`K < {8*a^3}`} />. At that gain the polynomial is <M t={String.raw`(s + {3*a})(s^2 + {3*a^2})`} />, with poles at <M t={String.raw`\pm i\sqrt{{3*a^2}}`} />: the loop oscillates. More gain pushes them right. Too much gain is how a microphone too close to its speaker starts to howl.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Sensor bandwidth">
+
+A meat thermometer with a 5 s time constant is a low-pass filter with its corner at 0.2 rad/s. It tracks a roast warming over an hour perfectly, but dip it in and out of boiling water every few seconds and it reports a swing far smaller than the real one. Its −3 dB frequency is the fastest change it can honestly follow.
+
+</Callout>
+
+## What to remember
+
+- $`H(s) = Y/X`$ with zero initial conditions, the transform of the impulse response.
+- Poles are the modes. Stable means every pole strictly left of the imaginary axis.
+- Second-order systems come down to $`\omega_n`$ and $`\zeta`$; small $`\zeta`$ means overshoot.
+- $`H(i\omega)`$ is the frequency response; on a Bode plot each pole bends the line down 20 dB/decade.
+- Feedback moves poles to the roots of $`1 + KG`$, and too much gain pushes them over the line.
+
+All of this was continuous time. Digital systems work with samples, and [the z-transform](/learn/complex-transforms/z-transform-and-discrete-systems) is the Laplace transform's discrete twin.

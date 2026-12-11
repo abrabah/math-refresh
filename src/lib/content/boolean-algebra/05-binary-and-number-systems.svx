@@ -1,0 +1,617 @@
+---
+title: Binary and Number Systems
+description: Numbers written with only 0 and 1, the hex shorthand, and how computers handle negatives.
+keywords: [binary, base 2, octal, hexadecimal, hex, bit, byte, nibble, place value, conversion, binary addition, carry, overflow, two's complement, signed, unsigned, sign bit, ASCII, colour code]
+minutes: 40
+section: Boolean algebra
+prerequisites: [foundations/exponents-and-roots, boolean-algebra/propositional-logic]
+warmup: ['foundations/exponents-and-roots#product-law', 'boolean-algebra/propositional-logic#rows-count']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, FadedExample, Line } from '#components';
+	import BinaryConverter from '#lib/demos/boolean-algebra/BinaryConverter.svelte';
+	import TwosComplementWheel from '#lib/demos/boolean-algebra/TwosComplementWheel.svelte';
+	import BitLayout from '#lib/demos/boolean-algebra/BitLayout.svelte';
+</script>
+
+Open any web page's style sheet and you'll find colours like `#2A9D8F`, a teal. The code means red 42, green 157, blue 143, written in *hexadecimal*, which is shorthand for the 0s and 1s the computer actually stores.
+
+Those 0s and 1s are truth values, and in lesson 10 we'll add them with AND, OR and XOR. First we need to know what numbers look like when every digit is a bit.
+
+## Place value, in any base
+
+In base ten, each digit is worth ten times the one to its right:
+
+```math
+4071 = 4 \cdot 10^3 + 0 \cdot 10^2 + 7 \cdot 10^1 + 1 \cdot 10^0.
+```
+
+Ten is only special because of our fingers. Any whole number $`b \ge 2`$ works as a base.
+
+<Callout type="definition" title="Base-b numerals">
+
+The numeral $`d_{k}d_{k-1}\ldots d_1 d_0`$ in base $`b`$ stands for
+
+```math
+d_k b^k + d_{k-1} b^{k-1} + \cdots + d_1 b + d_0 .
+```
+
+When the base isn't obvious, write it as a subscript: $`1011_2`$, $`563_8`$, $`2F_{16}`$, $`47_{10}`$. Programmers write `0b1011` for binary and `0x2F` for hexadecimal.
+
+</Callout>
+
+**Binary** (base 2) uses only 0 and 1, called **bits**. The place values are powers of two:
+
+| position | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| place value | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+Eight bits make a **byte**, four a **nibble**. The rightmost bit is the **least significant bit** (LSB), the leftmost the **most significant** (MSB).
+
+<Callout type="key" title="Why binary?">
+
+A transistor can tell two voltage levels apart cheaply and reliably, even with noise. Ten levels would be slow and error-prone. And a bit with two states is a truth value, so all of logic comes for free.
+
+</Callout>
+
+Click the bits. Can you make 100? 255? What does a single 1 followed by zeros give?
+
+<BinaryConverter />
+
+## Binary to decimal
+
+Add the place values under the 1s.
+
+<Callout type="example" title="Binary to decimal">
+
+```math
+\begin{aligned}
+1001\,1101_2 &= 128 + 16 + 8 + 4 + 1 \\
+&= 157.
+\end{aligned}
+```
+
+The spaces are only for reading, like commas in 1,000,000.
+
+</Callout>
+
+<Exercise id="bin-to-dec" params={{ a7: { list: [0, 1], value: 1 }, a6: { list: [0, 1], value: 0 }, a5: { list: [0, 1], value: 1 }, a4: { list: [0, 1], value: 1 }, a3: { list: [0, 1], value: 0 }, a2: { list: [0, 1], value: 1 }, a1: { list: [0, 1], value: 1 }, a0: { list: [0, 1], value: 0 } }}
+	where="a7 + a6 + a5 + a4 + a3 + a2 + a1 + a0 >= 3 and (a7 != a0 or a6 != a1 or a5 != a2 or a4 != a3)"
+	answer="128*a7 + 64*a6 + 32*a5 + 16*a4 + 8*a3 + 4*a2 + 2*a1 + a0" difficulty="easy"
+	mistakes={[{ answer: '128*a0 + 64*a1 + 32*a2 + 16*a3 + 8*a4 + 4*a5 + 2*a6 + a7', why: 'You read the bits from the wrong end. The leftmost bit is the most significant.' }]}>
+
+An old garage-door remote sets its code with 8 tiny switches. With on as 1 and off as 0, yours read <M t={String.raw`{a7}{a6}{a5}{a4}\,{a3}{a2}{a1}{a0}_2`} />. Which number from 0 to 255 is that, in decimal?
+
+<Hint>
+
+Which of 128, 64, 32, 16, 8, 4, 2, 1 have a 1 under them?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a7}{a6}{a5}{a4}\,{a3}{a2}{a1}{a0}_2 = {128*a7} + {64*a6} + {32*a5} + {16*a4} + {8*a3} + {4*a2} + {2*a1} + {a0} = {128*a7 + 64*a6 + 32*a5 + 16*a4 + 8*a3 + 4*a2 + 2*a1 + a0}`} display />
+
+</Solution>
+
+</Exercise>
+
+## Decimal to binary
+
+For small numbers, subtract the largest power of two that fits and repeat. For anything, divide by 2 over and over, write down the remainders, and read them **from the last to the first**.
+
+<Callout type="example" title="157 by repeated division">
+
+| division | quotient | remainder |
+| --- | :-: | :-: |
+| 157 ÷ 2 | 78 | **1** (LSB) |
+| 78 ÷ 2 | 39 | **0** |
+| 39 ÷ 2 | 19 | **1** |
+| 19 ÷ 2 | 9 | **1** |
+| 9 ÷ 2 | 4 | **1** |
+| 4 ÷ 2 | 2 | **0** |
+| 2 ÷ 2 | 1 | **0** |
+| 1 ÷ 2 | 0 | **1** (MSB) |
+
+Bottom up: $`157 = 1001\,1101_2`$.
+
+Each remainder says whether the number is odd, which is its last bit. Halving shifts every bit one place right, so the next remainder is the next bit.
+
+</Callout>
+
+<FadedExample title="37 in binary by repeated division">
+<Line>37 ÷ 2 = 18, remainder **1** (LSB).</Line>
+<Line answer="0" prompt="18 ÷ 2 = 9, remainder">18 ÷ 2 = 9, remainder **0**.</Line>
+<Line answer="1" prompt="9 ÷ 2 = 4, remainder">9 ÷ 2 = 4, remainder **1**.</Line>
+<Line>4 ÷ 2 = 2 remainder **0**, 2 ÷ 2 = 1 remainder **0**, 1 ÷ 2 = 0 remainder **1** (MSB).</Line>
+<Line type="text" answer={['100101']} prompt="Reading the remainders, 37 in binary is">Bottom up: $`37 = 100101_2`$. Check: $`32 + 4 + 1 = 37`$.</Line>
+</FadedExample>
+
+Divide by 8 for octal, by 16 for hex.
+
+<Exercise id="dec-to-bin" type="text" answer={['101101', '00101101', '0010 1101', '0b101101']} placeholder="e.g. 1101" difficulty="easy">
+
+Write 45 in binary.
+
+<Hint>
+
+32 fits, leaving 13. Keep going.
+
+</Hint>
+
+<Hint>
+
+Or divide by 2: 45 → 22 remainder 1, 22 → 11 remainder 0, …
+
+</Hint>
+
+<Solution>
+
+$`45 = 32 + 8 + 4 + 1`$:
+
+| 32 | 16 | 8 | 4 | 2 | 1 |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| 1 | 0 | 1 | 1 | 0 | 1 |
+
+$`45 = 101101_2`$.
+
+</Solution>
+
+</Exercise>
+
+## Octal and hexadecimal
+
+Was that `1101101110` or `1101110110`? Long bit strings are miserable to read. Since $`8 = 2^3`$ and $`16 = 2^4`$, octal and hex compress binary with almost no effort.
+
+**Hexadecimal** needs sixteen digits, so after 9 it borrows A–F:
+
+| hex | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| decimal | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+| binary | 0000 | 0001 | 0010 | 0011 | 0100 | 0101 | 0110 | 0111 | 1000 | 1001 | 1010 | 1011 | 1100 | 1101 | 1110 | 1111 |
+
+<Callout type="key" title="Grouping bits">
+
+- **Binary → hex:** split into groups of **4** from the right (pad with zeros), and swap each group for one hex digit.
+- **Binary → octal:** the same with groups of **3**.
+- **Back again:** replace each digit by its 4 (or 3) bits.
+
+</Callout>
+
+<Callout type="example" title="157 in hex and octal">
+
+```math
+\begin{aligned}
+1001\,1101_2 &\to \underbrace{1001}_{9}\;\underbrace{1101}_{D} = 9D_{16}, \\
+10\,011\,101_2 &\to \underbrace{010}_{2}\;\underbrace{011}_{3}\;\underbrace{101}_{5} = 235_8 .
+\end{aligned}
+```
+
+<BitLayout rows={[{ bits: '10011101' }]} pad={1} above={{ size: 4, labels: ['9', 'D'], name: 'hex' }} below={{ size: 3, labels: ['2', '3', '5'], name: 'octal' }} alt="The eight bits 1001 1101. Above, brackets group them in fours from the right: 1001 is 9 and 1101 is D. Below, brackets group them in threes from the right, after a dashed padding 0 on the left: 010 is 2, 011 is 3, 101 is 5." caption="Same bits, grouped from the right: fours for hex, threes for octal. The dashed 0 pads the last group." />
+
+Check: $`9 \cdot 16 + 13 = 157`$ and $`2 \cdot 64 + 3 \cdot 8 + 5 = 157`$.
+
+</Callout>
+
+A byte is always two hex digits, `00` to `FF`. That's why memory addresses and colour codes are written in hex.
+
+<Exercise id="bin-to-hex" type="text" answer={['D7A', '0xD7A', '0D7A']} placeholder="e.g. 3F" difficulty="easy">
+
+Convert $`1101\,0111\,1010_2`$ to hexadecimal.
+
+<Hint>
+
+Convert each group of 4 on its own.
+
+</Hint>
+
+<Solution>
+
+$`1101 = D`$, $`0111 = 7`$, $`1010 = A`$: $`D7A_{16}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="hex-to-dec" answer={47} difficulty="easy"
+	mistakes={[{ answer: '35', why: 'You counted the left digit as tens. In hex it counts sixteens.' }]}>
+
+In a web address, a slash that must not split the path is written `%2F`: the two hex digits are the character's ASCII code. What is $`2F_{16}`$ in decimal?
+
+<Hint>
+
+The left digit counts sixteens; $`F = 15`$.
+
+</Hint>
+
+<Solution>
+
+$`2 \cdot 16 + 15 = 47`$, the ASCII code for `/`. A space becomes `%20`, which is 32.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="bin-to-oct" type="text" answer={['563', '0563', '0o563']} placeholder="e.g. 17" difficulty="medium">
+
+Convert $`101\,110\,011_2`$ to octal.
+
+<Hint>
+
+Each group of 3 bits is one digit from 0 to 7.
+
+</Hint>
+
+<Solution>
+
+$`101 = 5`$, $`110 = 6`$, $`011 = 3`$: $`563_8`$. Both are 371 in decimal.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="colour-green" answer={157} difficulty="medium"
+	mistakes={[{ answer: '42', why: 'That is the first pair, which is red.' }, { answer: '103', why: 'The left hex digit counts sixteens, not tens.' }]}>
+
+A web colour `#RRGGBB` gives red, green and blue as two hex digits each, from 0 to 255. How much green is in `#2A9D8F`? Give a decimal number.
+
+<Hint>
+
+Green is the middle pair, `9D`.
+
+</Hint>
+
+<Solution>
+
+$`9D_{16} = 9 \cdot 16 + 13 = 157`$. Red is 42 and blue 143: mostly green and blue, so teal.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Text is numbers too">
+
+In ASCII, `A` is 65 = `0100 0001` and `a` is 97 = `0110 0001`. Upper and lower case differ in one bit, worth 32, so flipping that bit changes case.
+
+<BitLayout places rows={[{ label: 'A = 65', bits: '01000001' }, { label: 'a = 97', bits: '01100001' }]} highlight={[2]} alt="Two rows of eight bits under the place values 128 down to 1. A = 65 is 0100 0001 and a = 97 is 0110 0001. The column worth 32 is highlighted: 0 for A, 1 for a. Every other column is the same." caption="The only difference is the 32 column." width={400} />
+
+</Callout>
+
+## Binary addition
+
+School column addition, except you carry as soon as a column reaches 2:
+
+- $`0 + 0 = 0`$ and $`0 + 1 = 1 + 0 = 1`$,
+- $`1 + 1 = 10_2`$: write 0, carry 1,
+- $`1 + 1 + 1 = 11_2`$: write 1, carry 1 (this happens when a column already has a carry coming in).
+
+<Callout type="example" title="13 + 21">
+
+```
+carries         1 1 1   1
+            0 0 0 0 1 1 0 1     (13)
+          + 0 0 0 1 0 1 0 1     (21)
+          -----------------
+            0 0 1 0 0 0 1 0     (34)
+```
+
+Right to left: $`1 + 1`$ gives 0 carry 1, then 1, then three more columns of 0 carry 1, then the last carry lands as a 1. $`0010\,0010_2 = 34`$.
+
+</Callout>
+
+Now look at one column with inputs $`a`$ and $`b`$:
+
+| $`a`$ | $`b`$ | carry | sum |
+| :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 0 |
+
+Sum is $`a \oplus b`$, carry is $`a \land b`$. Binary addition is logic, and lesson 10 turns this table into a circuit.
+
+<Exercise id="add-bits" type="text" answer={['10001', '00010001']} placeholder="binary result" difficulty="easy"
+	mistakes={[{ answer: ['1101', '01101'], why: 'You added each column on its own and dropped the carries.' }]}>
+
+Add $`1011_2 + 0110_2`$. Give the full binary result (it needs 5 bits).
+
+<Hint>
+
+Second column from the right: $`1 + 1 = 10_2`$, so carry.
+
+</Hint>
+
+<Solution>
+
+```
+carry   1 1 1
+          1 0 1 1     (11)
+        + 0 1 1 0     (6)
+        ---------
+        1 0 0 0 1     (17)
+```
+
+$`10001_2 = 17`$.
+
+</Solution>
+
+</Exercise>
+
+### Fixed width and overflow
+
+Hardware uses a fixed number of bits. With $`n`$ bits, **unsigned** numbers run from 0 to $`2^n - 1`$, so 0 to 255 for a byte. A carry out of the top bit is simply lost and the result wraps round, like an odometer going from 999999 to 000000. That's **overflow**: $`n`$-bit arithmetic is arithmetic modulo $`2^n`$.
+
+<Exercise id="unsigned-overflow" params={{ a: { min: 150, max: 250, step: 10, value: 200 }, d: { min: 60, max: 150, step: 10, value: 100 } }} where="a + d >= 270" difficulty="medium">
+
+An 8-bit unsigned counter holds <P e="a" />. A program adds <P e="d" /> to it. What does the counter hold now?
+
+<Choice why="8 bits can't hold anything above 255.">The sum, <P e="a + d" /></Choice>
+<Choice why="Unsigned arithmetic doesn't stop at the top; it wraps round like an odometer.">255</Choice>
+<Choice correct><P e="a + d - 256" /></Choice>
+<Choice why="Only the part that doesn't fit, 256, is lost, not the whole sum.">0</Choice>
+
+<Hint>
+
+What happens to the part beyond 256?
+
+</Hint>
+
+<Solution>
+
+<M t={'{a + d} = 256 + {a + d - 256}'} />. The 256 bit doesn't fit, leaving <P e="a + d - 256" />.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="history" title="Overflow in the wild">
+
+In 1996 the first Ariane 5 rocket broke up 37 seconds after launch. A 64-bit floating-point value was converted to a 16-bit signed integer that couldn't hold it, and the guidance system failed.
+
+</Callout>
+
+## Negative numbers: two's complement
+
+The obvious way to store $`-5`$ is a sign bit plus a size. It gives two zeros, $`+0`$ and $`-0`$, and needs separate circuits for subtraction. Computers do something smarter.
+
+Roll a 4-digit odometer back one step from 0000 and it reads 9999. Add 1 to 9999 and you're back at 0000, so 9999 behaves like $`-1`$. Two's complement does this with bits.
+
+<Callout type="definition" title="Two's complement">
+
+In **$`n`$-bit two's complement**, the leftmost bit is worth $`-2^{n-1}`$ instead of $`+2^{n-1}`$. For 8 bits:
+
+| position | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| place value | **−128** | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+- The leftmost bit is the **sign bit**: 1 means negative.
+- The range is $`-2^{n-1}`$ to $`2^{n-1} - 1`$: $`-128`$ to $`127`$ for 8 bits, $`-8`$ to $`7`$ for 4.
+- Equivalently, a pattern with sign bit 1 means its unsigned value minus $`2^n`$.
+
+</Callout>
+
+So $`1111\,1111_2 = -128 + 127 = -1`$, $`1000\,0000_2 = -128`$, and there's only one zero.
+
+The wheel shows all sixteen 4-bit patterns: unsigned values outside, two's complement inside. Same bits, two readings. Adding 1 always steps clockwise.
+
+<TwosComplementWheel />
+
+### Negating: invert and add one
+
+<Callout type="key" title="How to negate">
+
+To get $`-x`$: **invert every bit, then add 1**.
+
+</Callout>
+
+$`x`$ plus its inversion is all 1s, which is $`-1`$. So the inversion is $`-1 - x`$, and adding 1 gives $`-x`$.
+
+<Callout type="example" title="−20 in 8 bits">
+
+```math
+\begin{aligned}
++20 &= 0001\,0100 \\
+\text{invert} &= 1110\,1011 \\
+\text{add } 1 &= 1110\,1100 = -20.
+\end{aligned}
+```
+
+Check: $`-128 + 64 + 32 + 8 + 4 = -20`$.
+
+</Callout>
+
+<Exercise id="read-negative" params={{ b4: { list: [0, 1], value: 1 }, b3: { list: [0, 1], value: 1 }, b2: { list: [0, 1], value: 0 }, b1: { list: [0, 1], value: 1 }, b0: { list: [0, 1], value: 0 } }}
+	where="16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 >= 2 and 16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 <= 30"
+	answer="16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32" unit="°C" difficulty="easy"
+	mistakes={[{ answer: '256 + 16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32', why: 'That reads the byte as unsigned. In two’s complement the leftmost bit is the sign.' }, { answer: '16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32 + 1', why: 'You inverted the bits but forgot the last step of negating.' }]}>
+
+A digital thermometer chip sends the temperature in whole °C as an 8-bit two's-complement pattern. On a winter morning it sends <M t={String.raw`111{b4}\,{b3}{b2}{b1}{b0}`} />. What is the temperature, in °C?
+
+<Hint>
+
+Use $`-128`$ for the leftmost bit, or invert and add 1.
+
+</Hint>
+
+<Solution>
+
+<M t={'-128 + 64 + 32 + {16*b4} + {8*b3} + {4*b2} + {2*b1} + {b0} = {16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32}'} />, so <P e="16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32" /> °C. Or invert to <M t={String.raw`000{1-b4}\,{1-b3}{1-b2}{1-b1}{1-b0}`} /> = <P e="-(16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32) - 1" />, add 1 to get <P e="-(16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32)" />. Read as unsigned, the same byte would claim a scorching <P e="256 + 16*b4 + 8*b3 + 4*b2 + 2*b1 + b0 - 32" /> °C.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="write-negative" type="text" answer={['11101100', '1110 1100']} placeholder="8 bits" difficulty="medium"
+	mistakes={[{ answer: ['11101011', '1110 1011'], why: 'You inverted the bits but stopped there.' }, { answer: ['10010100', '1001 0100'], why: 'Setting the sign bit on +20 is sign-and-size, not two’s complement.' }]}>
+
+Write $`-20`$ as an 8-bit two's-complement pattern.
+
+<Hint>
+
+Start from $`20 = 0001\,0100_2`$.
+
+</Hint>
+
+<Hint>
+
+Invert all 8 bits, then add 1.
+
+</Hint>
+
+<Solution>
+
+$`0001\,0100 \to 1110\,1011 \to 1110\,1100`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="range-8bit" answer={-128} difficulty="easy"
+	mistakes={[{ answer: '-127', why: 'The range is not symmetric: zero takes one of the non-negative patterns.' }, { answer: '-255', why: 'Two’s complement splits the 256 patterns between negatives and non-negatives.' }]}>
+
+What is the most negative number an 8-bit two's-complement pattern can represent?
+
+<Hint>
+
+Only the sign bit set.
+
+</Hint>
+
+<Solution>
+
+$`1000\,0000_2 = -128`$. There's one more negative than positive because zero takes a non-negative slot. Negate $`-128`$ and you get $`-128`$ back, since $`+128`$ doesn't fit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="youtube-counter" answer={2147483647} difficulty="medium"
+	mistakes={[{ answer: '4294967295', why: 'That is the largest unsigned 32-bit value. A signed counter gives one bit to the sign.' }]}>
+
+In 2014 Psy's *Gangnam Style* neared the limit of YouTube's view counter, a 32-bit signed integer, and YouTube moved the counter to 64 bits. What is the largest value a 32-bit two's-complement integer can hold?
+
+<Hint>
+
+For $`n`$ bits the range is $`-2^{n-1}`$ to $`2^{n-1} - 1`$.
+
+</Hint>
+
+<Solution>
+
+$`2^{31} - 1 = 2\,147\,483\,647`$. One more view would have wrapped round to $`-2^{31}`$.
+
+</Solution>
+
+</Exercise>
+
+### Subtraction is addition
+
+Here's the payoff. To compute $`a - b`$, add $`a`$ to the negative of $`b`$ and throw away any carry out of the top. One adder handles signed and unsigned, plus and minus.
+
+<Callout type="example" title="13 − 6 with an adder">
+
+$`-6 = 1111\,1001 + 1 = 1111\,1010`$. Add:
+
+```
+            0 0 0 0 1 1 0 1     (13)
+          + 1 1 1 1 1 0 1 0     (−6)
+          -----------------
+          1 0 0 0 0 0 1 1 1
+```
+
+Drop the 9th bit: $`0000\,0111 = 7`$.
+
+</Callout>
+
+<Exercise id="subtract" type="text" answer={['11111011', '1111 1011']} placeholder="8 bits" difficulty="medium"
+	mistakes={[{ answer: ['00000101', '0000 0101', '101'], why: 'That is $+5$. Seven minus twelve is negative, so the sign bit must be 1.' }]}>
+
+Compute $`7 - 12`$ in 8-bit two's complement by adding $`7`$ and $`-12`$. Give the 8-bit result.
+
+<Hint>
+
+$`-12 = 1111\,0011 + 1 = 1111\,0100`$.
+
+</Hint>
+
+<Hint>
+
+Now add $`0000\,0111 + 1111\,0100`$.
+
+</Hint>
+
+<Solution>
+
+```
+            0 0 0 0 0 1 1 1     (7)
+          + 1 1 1 1 0 1 0 0     (−12)
+          -----------------
+            1 1 1 1 1 0 1 1
+```
+
+Invert and add 1 to read it: $`0000\,0101 = 5`$, so this is $`-5`$.
+
+</Solution>
+
+</Exercise>
+
+### Signed overflow
+
+Add two big positives and the sum can spill into the sign bit, coming out "negative". On the wheel, that's crossing from 0111 to 1000.
+
+<Callout type="key" title="Detecting signed overflow">
+
+Overflow happens exactly when **both inputs have the same sign and the result has the other sign**. Numbers of opposite sign can never overflow.
+
+</Callout>
+
+<Exercise id="signed-overflow" difficulty="medium">
+
+In 8-bit two's complement, compute $`0110\,0100 + 0100\,0000`$ (that is, $`100 + 64`$). What does the hardware produce?
+
+<Choice why="164 doesn't fit in 8-bit two's complement, whose top is 127.">$`164`$, correctly</Choice>
+<Choice correct>$`-92`$, because of signed overflow</Choice>
+<Choice why="There is no carry out of the top bit here; the sum spills into the sign bit instead.">$`36`$, because the carry is lost</Choice>
+<Choice why="Ordinary adders don't clamp at the limit; they wrap round.">$`127`$, the largest value that fits</Choice>
+
+<Hint>
+
+164 is more than 127. What's the sign bit of the sum?
+
+</Hint>
+
+<Solution>
+
+$`1010\,0100 = -128 + 32 + 4 = -92`$. Two positives gave a negative. Read as unsigned, the same bits are a correct 164: overflow depends on how you read them.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-invert-add-one" difficulty="hard">
+
+Explain why, for any 8-bit pattern $`x`$, the pattern "invert all bits of $`x`$, then add 1" represents $`-x`$ in two's complement. (Hint: what is $`x + \text{invert}(x)`$?)
+
+<Hint>
+
+In each column exactly one of the two bits is 1. Any carries?
+
+</Hint>
+
+<Solution>
+
+Every column sums to 1 with no carry, so $`x + \text{invert}(x) = 1111\,1111 = -1`$. Hence $`\text{invert}(x) = -1 - x`$, and adding 1 gives $`-x`$. ∎
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Binary to decimal: add the place values of the 1s. Back: divide by 2, read remainders bottom-up.
+- Hex is binary in groups of four; one byte is two hex digits.
+- Per column, sum is XOR and carry is AND. Fixed width wraps round.
+- Two's complement: top bit worth $`-2^{n-1}`$, negate by invert-and-add-1, subtract by adding.
+
+Next: the laws of Boolean algebra, for simplifying logic the way you simplify $`3x + 2x`$.

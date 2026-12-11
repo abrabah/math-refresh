@@ -1,0 +1,384 @@
+---
+title: Lagrange Multipliers
+description: Optimising on a constraint, where the best point is where two gradients line up.
+keywords: [Lagrange multiplier, constrained optimization, constrained optimisation, lambda, constraint, level curve, tangent, shadow price, Cobb-Douglas, two constraints]
+minutes: 40
+section: Differential calculus
+prerequisites: [multivariable/gradient-and-directional-derivatives, multivariable/multivariable-optimization, calculus/optimization]
+warmup: ['multivariable/gradient-and-directional-derivatives#gradient-at-point', 'multivariable/multivariable-optimization#find-critical', 'calculus/optimization#rect-perimeter']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import LagrangeDemo from '#lib/demos/multivariable/LagrangeDemo.svelte';
+	import CylinderPlaneCut from '#lib/demos/multivariable/CylinderPlaneCut.svelte';
+</script>
+
+A road winds across a mountainside. Where is the highest point *on the road*? Not the summit, which the road never reaches.
+
+That's *constrained optimisation*: the best value of $`f(x, y)`$ among points with $`g(x, y) = k`$. Last lesson we solved the constraint for one variable and substituted. That's often messy and sometimes impossible. Lagrange's method skips it.
+
+## The geometric idea
+
+Draw the contour map of $`f`$ and lay the constraint curve over it. Walk along the curve. Each time you cross a contour, $`f`$ is still changing, so keep going. At the best point you must touch a contour without crossing it: the two curves are tangent.
+
+Tangent curves share a normal direction. The normals are $`\nabla f`$ and $`\nabla g`$ (the [gradient is perpendicular to level curves](/learn/multivariable/gradient-and-directional-derivatives)), so at the optimum they're parallel.
+
+Drag $`P`$ along the blue constraint. The red level curve crosses it almost everywhere, and only touches where $`f(P)`$ is largest or smallest, exactly where the arrows line up.
+
+<LagrangeDemo />
+
+## The method
+
+<Callout type="theorem" title="Lagrange multipliers">
+
+Suppose $`f`$ and $`g`$ have continuous partial derivatives, and $`f`$ has a maximum or minimum on the curve $`g(x, y) = k`$ at a point $`P`$ where $`\nabla g(P) \ne \mathbf 0`$. Then there is a number $`\lambda`$ (the **Lagrange multiplier**) with
+
+```math
+\nabla f(P) = \lambda\,\nabla g(P).
+```
+
+</Callout>
+
+The recipe for extremes of $`f`$ on $`g = k`$:
+
+1. Solve three equations in $`x, y, \lambda`$:
+```math
+f_x = \lambda g_x, \qquad f_y = \lambda g_y, \qquad g(x, y) = k.
+```
+2. Evaluate $`f`$ at every solution. On a closed, bounded curve like a circle, the biggest is the maximum and the smallest the minimum.
+
+In three variables it's four equations, $`\nabla f = \lambda\nabla g`$ and $`g = k`$, in four unknowns.
+
+<Callout type="tip" title="Solving the system">
+
+There's no algorithm, just tricks. Solve each equation for $`\lambda`$ and set them equal, or divide one by another. Before cancelling a variable, deal with the case where it's zero. That's where lost solutions hide.
+
+</Callout>
+
+<Callout type="example" title="The largest rectangle with a given perimeter">
+
+Maximise $`A = xy`$ with perimeter $`2x + 2y = 40`$.
+
+```math
+\nabla A = (y, x), \qquad \nabla g = (2, 2).
+```
+
+$`y = 2\lambda`$ and $`x = 2\lambda`$ give $`x = y`$, so $`x = y = 10`$: a square of area 100, with $`\lambda = 5`$. Lengths can't be negative, so the constraint is the segment from $`(20, 0)`$ to $`(0, 20)`$. At its endpoints the area is 0, so 100 is the maximum.
+
+</Callout>
+
+<FadedExample title="Largest rectangle with perimeter 24">
+<Line>Maximise $`A = xy`$ with $`2x + 2y = 24`$: $`\nabla A = (y, x)`$, $`\nabla g = (2, 2)`$.</Line>
+<Line answer="6" prompt="x = y =">$`y = 2\lambda`$ and $`x = 2\lambda`$ give $`x = y`$, and $`4x = 24`$, so $`x = y = 6`$.</Line>
+<Line answer="3" prompt="λ =">From $`x = 2\lambda`$, $`\lambda = 3`$.</Line>
+<Line>A 6 by 6 square, area 36.</Line>
+</FadedExample>
+
+<Callout type="example" title="Extremes on a circle, and on a disc">
+
+Extremes of $`f(x, y) = x^2 + 2y^2`$ on $`x^2 + y^2 = 1`$. With $`\nabla f = (2x, 4y)`$ and $`\nabla g = (2x, 2y)`$:
+
+```math
+2x = 2\lambda x, \qquad 4y = 2\lambda y, \qquad x^2 + y^2 = 1.
+```
+
+The first says $`x = 0`$ or $`\lambda = 1`$.
+
+- $`x = 0`$: $`y = \pm 1`$, $`f = 2`$.
+- $`\lambda = 1`$: then $`4y = 2y`$, so $`y = 0`$, $`x = \pm1`$, $`f = 1`$.
+
+Maximum 2, minimum 1. On the whole disc, add the interior critical point $`(0, 0)`$ with $`f = 0`$: that's the new minimum. Lagrange handles the boundary step of the closed-region method neatly.
+
+</Callout>
+
+<Exercise id="xy-line" params={{ s: { list: [6, 8, 10, 12, 14], value: 10 } }} answer="s^2/4" difficulty="easy"
+	mistakes={[{ answer: 's/2', why: 'That is the side of the best rug. The question asks for its area.' }]}>
+
+You have <P e="2*s" /> m of fringe to sew all round a large rectangular rug, $`x`$ by $`y`$ metres, so <M t={'x + y = {s}'} />. Use Lagrange multipliers to find the largest rug area $`xy`$ the fringe can go round, in m².
+
+<Hint>
+
+$`y = \lambda`$ and $`x = \lambda`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'x = y = {s/2}'} />: a <P e="s/2" /> m square rug, <P e="s^2/4" /> m².
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tangency" difficulty="easy">
+
+At a point where $`f`$ reaches its maximum on the constraint curve $`g = k`$, which picture is correct?
+
+<Choice why="If the contour crosses the road, $f$ is still rising one way along the road, so you are not at the top yet.">The level curve of $`f`$ crosses the constraint curve at a right angle</Choice>
+<Choice correct>The level curve of $`f`$ through the point is tangent to the constraint curve</Choice>
+<Choice why="Tangent curves share their normals, so the gradients are parallel, not perpendicular.">$`\nabla f`$ is perpendicular to $`\nabla g`$</Choice>
+<Choice why="That is an unconstrained critical point. On a constraint, $f$ may still improve if you could leave the curve.">$`\nabla f`$ must be the zero vector</Choice>
+
+<Hint>
+
+Look at the red curve in the demo at the highest $`f(P)`$.
+
+</Hint>
+
+<Solution>
+
+The curves touch, so their normals are parallel. $`\nabla f`$ needn't be zero: $`f`$ could still improve if you left the road.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="linear-on-circle" params={{ t: { min: 1, max: 4, value: 1 } }} answer="5*t" difficulty="medium"
+	mistakes={[{ answer: '-5*t', why: 'That is the minimum, at the opposite end of the diameter.' }]}>
+
+Find the maximum of $`f(x, y) = x + 2y`$ on the circle <M t={'x^2 + y^2 = {5*t^2}'} />.
+
+<Hint>
+
+Divide $`1 = 2\lambda x`$ by $`2 = 2\lambda y`$.
+
+</Hint>
+
+<Hint>
+
+You should get $`y = 2x`$.
+
+</Hint>
+
+<Solution>
+
+$`y = 2x`$ and <M t={'5x^2 = {5*t^2}'} />, so <M t={'({t}, {2*t})'} /> with <M t={'f = {5*t}'} /> or <M t={'(-{t}, -{2*t})'} /> with <M t={'f = -{5*t}'} />. Maximum <P e="5*t" />. Try "x + 2y on a circle" in the demo.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="xy-circle-point" params={{ a: { min: 1, max: 5, value: 2 } }} type="vector" answer={['a', 'a']} difficulty="medium">
+
+Where in the first quadrant does $`f(x, y) = xy`$ reach its maximum on the circle <M t={'x^2 + y^2 = {2*a^2}'} />?
+
+<Hint>
+
+From $`y = 2\lambda x`$ and $`x = 2\lambda y`$, compare $`x^2`$ and $`y^2`$.
+
+</Hint>
+
+<Solution>
+
+$`\frac{y}{x} = 2\lambda = \frac{x}{y}`$, so $`x^2 = y^2`$ and <M t={'2x^2 = {2*a^2}'} />. In the first quadrant, <M t={'({a}, {a})'} />, with <M t={'f = {a^2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="ellipse-far" params={{ a: { min: 2, max: 5, value: 2 } }} answer="a" difficulty="medium"
+	mistakes={[{ answer: 'a^2', why: 'That is the largest value of $x^2 + y^2$, the squared distance.' }, { answer: '1', why: 'That is the nearest distance, at the ends of the short axis.' }]}>
+
+What is the greatest distance from the origin to the ellipse <M t={String.raw`\tfrac{1}{{a^2}} x^2 + y^2 = 1`} />? (Maximise $`x^2 + y^2`$.)
+
+<Hint>
+
+<M t={String.raw`2x = \lambda\,\tfrac{2x}{{a^2}}`} /> and $`2y = \lambda\cdot 2y`$ each split into two cases.
+
+</Hint>
+
+<Solution>
+
+$`x = 0`$ or <M t={String.raw`\lambda = {a^2}`} />; $`y = 0`$ or $`\lambda = 1`$. Both $`\lambda`$ values at once is impossible, so:
+
+- $`x = 0`$: $`y = \pm 1`$, squared distance 1.
+- $`y = 0`$: <M t={String.raw`x = \pm {a}`} />, squared distance <P e="a^2" />.
+
+Greatest distance <P e="a" />, at the ends of the long axis.
+
+</Solution>
+
+</Exercise>
+
+## What does λ mean?
+
+The multiplier isn't scrap paper. If $`M(k)`$ is the best value of $`f`$ on $`g = k`$, then
+
+```math
+\frac{dM}{dk} = \lambda.
+```
+
+So $`\lambda`$ says how much the optimum improves per unit of loosened constraint. Economists call it the *shadow price*: what one more euro of budget is worth to you.
+
+Check with the rectangle: perimeter $`P`$ gives best area $`P^2/16`$, with derivative $`40/8 = 5`$ at $`P = 40`$. That's our $`\lambda`$.
+
+<Exercise id="lambda-estimate" params={{ s: { list: [8, 10, 12], value: 10 }, cm: { list: [20, 40, 60], value: 40 } }} answer="s^2/4 + (s/2)*(cm/200)" difficulty="medium"
+	mistakes={[{ answer: 's^2/4 + (s/2)*(cm/100)', why: 'The extra fringe goes all the way round, so $x + y$ grows by only half of it.' }]}>
+
+A rectangular rug edged with <P e="2*s" /> m of fringe (<M t={'x + y = {s}'} /> m) has a largest area of <P e="s^2/4" /> m². Find $`\lambda`$ and use it to estimate the largest area if you buy <P e="cm" /> cm more fringe, so that <M t={'x + y = {s + cm/200}'} />.
+
+<Hint>
+
+At the optimum $`x = y = \lambda`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\lambda = {s/2}`} /> m² per metre of $`x + y`$, so <M t={String.raw`{s^2/4} + {s/2}\cdot {cm/200} = {s^2/4 + s*cm/400}`} /> m². (Exactly <M t={'{s/2 + cm/400}^2 = {(s/2 + cm/400)^2}'} digits={4} />.) That's the shadow price: what the extra fringe is worth in square metres of rug.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cobb-douglas" params={{ B: { list: [30000, 40000, 50000, 60000], value: 50000 } }} type="vector" answer={['B/200', 'B/1000']} difficulty="hard"
+	mistakes={[{ answer: ['B/1000', 'B/200'], why: 'Check the order: labour $L$ first, then capital $K$.' }]}>
+
+A factory's output is $`P(L, K) = 100\,L^{0.75}K^{0.25}`$, with labour $`L`$ at €150 a unit and capital $`K`$ at €250. The budget is <M t={'150L + 250K = {B}'} />. Which $`(L, K)`$ maximises output?
+
+<Steps>
+<Step answer="5K" type="expr" vars={['K']}>Divide the equations $`P_L = 150\lambda`$ and $`P_K = 250\lambda`$. Write $`L`$ in terms of $`K`$.</Step>
+<Step answer="B/1000">Put that into the budget. What is $`K`$?</Step>
+</Steps>
+
+<Hint>
+
+Set $`P_L = 75L^{-0.25}K^{0.25}`$ to $`150\lambda`$ and $`P_K = 25L^{0.75}K^{-0.75}`$ to $`250\lambda`$.
+
+</Hint>
+
+<Hint>
+
+Divide the two equations.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac{75L^{-0.25}K^{0.25}}{25L^{0.75}K^{-0.75}} = \frac{3K}{L} = \frac{150}{250} = \frac35 \quad\Longrightarrow\quad L = 5K.
+```
+
+Budget: <M t={'1000K = {B}'} />, so <M t={'K = {B/1000}'} />, <M t={'L = {B/200}'} />. Labour gets €<P e="0.75*B" money />, exactly 75 % of the budget, matching its exponent.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="can-shape" answer={2} difficulty="medium"
+	mistakes={[{ answer: 0.5, why: 'Upside down: the ratio asked for is height over radius.' }]}>
+
+A hot-water cylinder is a closed cylinder of radius $`r`$ and height $`h`$, and it loses heat through its whole surface. For a fixed volume $`\pi r^2 h = V`$, which ratio $`h/r`$ gives the least surface, $`2\pi r^2 + 2\pi r h`$?
+
+<Hint>
+
+$`\nabla f = (4\pi r + 2\pi h,\ 2\pi r)`$ and $`\nabla g = (2\pi r h,\ \pi r^2)`$.
+
+</Hint>
+
+<Hint>
+
+From the second equation $`\lambda = 2/r`$; put that into the first.
+
+</Hint>
+
+<Solution>
+
+$`4\pi r + 2\pi h = \tfrac2r \cdot 2\pi r h = 4\pi h`$, so $`4\pi r = 2\pi h`$ and $`h = 2r`$: height equal to the diameter.
+
+</Solution>
+
+</Exercise>
+
+## Three variables
+
+<Callout type="example" title="The largest box with a given surface area">
+
+Maximise $`V = xyz`$ with surface area $`2xy + 2xz + 2yz = 24`$:
+
+```math
+yz = \lambda(2y + 2z), \qquad xz = \lambda(2x + 2z), \qquad xy = \lambda(2x + 2y).
+```
+
+Multiply the first by $`x`$ and the second by $`y`$: both left sides are $`xyz`$, so $`\lambda(2xy + 2xz) = \lambda(2xy + 2yz)`$. $`\lambda \ne 0`$ (else the volume is 0), so $`x = y`$, and likewise $`y = z`$. A cube: $`6x^2 = 24`$, $`x = 2`$, $`V = 8`$.
+
+</Callout>
+
+<Exercise id="sum-of-squares" params={{ c: { list: [-6, -3, 3, 6, 9], value: 3 } }} answer="c^2/3" difficulty="medium"
+	mistakes={[{ answer: 'c/3', why: 'That is each coordinate of the best point. Evaluate $f$ there.' }]}>
+
+Find the minimum of $`f(x, y, z) = x^2 + y^2 + z^2`$ subject to <M t={'x + y + z = {c}'} />.
+
+<Hint>
+
+$`2x = 2y = 2z = \lambda`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'x = y = z = {c/3}'} />, so the minimum is <P e="c^2/3" />: the point on the plane closest to the origin.
+
+</Solution>
+
+</Exercise>
+
+### Two constraints
+
+Two constraints $`g = k`$ and $`h = c`$ in three variables usually leave a curve. At an extremum, $`\nabla f`$ lies in the plane of the two normals:
+
+```math
+\nabla f = \lambda\,\nabla g + \mu\,\nabla h, \qquad g = k, \qquad h = c.
+```
+
+Five equations, five unknowns.
+
+<Exercise id="two-constraints" answer={6} difficulty="hard"
+	mistakes={[{ answer: 2, why: 'That is the lowest point of the ellipse. Check both solutions.' }]}>
+
+The plane $`x + y + z = 4`$ cuts the cylinder $`x^2 + y^2 = 2`$ in an ellipse. What is the greatest height $`z`$ on it?
+
+<CylinderPlaneCut R={1.414} a={1} b={1} c={4} plane="x + y + z = 4" cylinder="x² + y² = 2" arrows={false} caption="The plane slices the cylinder in a tilted ellipse C. Two constraints, one curve: find its highest point." />
+
+<Steps>
+<Step answer={1}>With $`f = z`$, compare third components in $`(0, 0, 1) = \lambda(1, 1, 1) + \mu(2x, 2y, 0)`$. What is $`\lambda`$?</Step>
+<Step answer={-1}>That forces $`x = y`$. Which value of $`x`$ gives the higher point?</Step>
+</Steps>
+
+<Hint>
+
+With $`f = z`$, the third component of $`(0, 0, 1) = \lambda(1, 1, 1) + \mu(2x, 2y, 0)`$ gives $`\lambda`$.
+
+</Hint>
+
+<Hint>
+
+$`\lambda = 1`$ forces $`x = y`$.
+
+</Hint>
+
+<Solution>
+
+$`x = y`$ and $`2x^2 = 2`$, so $`x = y = \pm1`$.
+
+- $`x = y = 1`$: $`z = 4 - 2 = 2`$.
+- $`x = y = -1`$: $`z = 4 + 2 = 6`$.
+
+Highest point $`(-1, -1, 6)`$.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="A bead on a wire">
+
+In Lagrangian mechanics, a wire that a bead slides along is a constraint: the bead must stay on the curve. The multiplier attached to that constraint, times $`\nabla g`$, is the force with which the wire pushes back, so solving for $`\lambda`$ gives you that force.
+
+</Callout>
+
+## What to remember
+
+At the best point on a constraint, the contour of $`f`$ just touches it, so $`\nabla f = \lambda\nabla g`$. Solve with $`g = k`$, check every solution, and don't divide away the zero cases. $`\lambda`$ is the price of the constraint: how much the optimum moves per unit of $`k`$.
+
+That ends differential calculus. Next, adding things up over regions: [double integrals](/learn/multivariable/double-integrals).

@@ -1,0 +1,512 @@
+---
+title: Surface Integrals, the Divergence Theorem and Stokes' Theorem
+description: Flow through surfaces, and the two theorems that tie the inside of a region to its boundary.
+keywords: [surface integral, parametric surface, surface area, normal vector, flux, orientation, divergence, curl, divergence theorem, Gauss's theorem, Stokes' theorem, Gauss's law, Maxwell's equations, continuity equation, del operator]
+minutes: 50
+section: Vector calculus
+prerequisites: [multivariable/greens-theorem, multivariable/triple-integrals, linear-algebra/cross-product]
+warmup: ['linear-algebra/cross-product#cross-compute', 'multivariable/greens-theorem#green-circle', 'multivariable/triple-integrals#ball-r2']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import FluxDome from '#lib/demos/multivariable/FluxDome.svelte';
+	import ParameterPatch from '#lib/demos/multivariable/ParameterPatch.svelte';
+	import StokesOrientation from '#lib/demos/multivariable/StokesOrientation.svelte';
+	import CylinderPlaneCut from '#lib/demos/multivariable/CylinderPlaneCut.svelte';
+</script>
+
+Wrap any closed shape around an electric charge: a sphere, a cube, a potato. The total electric field passing out through it is always the same, the charge divided by a constant. That's Gauss's law, and it falls straight out of the *divergence theorem*.
+
+The divergence theorem and *Stokes' theorem* are the 3D versions of [Green's theorem](/learn/multivariable/greens-theorem). First we need one more integral: flow through a surface.
+
+## Divergence and curl in three dimensions
+
+Treat "del" as a vector of derivatives, $`\nabla = \left(\frac{\partial}{\partial x}, \frac{\partial}{\partial y}, \frac{\partial}{\partial z}\right)`$. On a function it gives the gradient. Dot or cross it with $`\mathbf F = (P, Q, R)`$:
+
+<Callout type="definition" title="Divergence and curl">
+
+```math
+\operatorname{div}\mathbf F = \nabla\cdot\mathbf F = \frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y} + \frac{\partial R}{\partial z},
+```
+
+```math
+\operatorname{curl}\mathbf F = \nabla\times\mathbf F = \begin{vmatrix}\mathbf i & \mathbf j & \mathbf k\\ \partial_x & \partial_y & \partial_z\\ P & Q & R\end{vmatrix} = \big(R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\big).
+```
+
+</Callout>
+
+Divergence is still outflow per unit volume. Curl is now a vector: it points along the axis a tiny paddle wheel would spin fastest about (right-hand rule), with length twice the wheel's spin rate. Its third component, $`Q_x - P_y`$, is the old 2D curl.
+
+Clairaut's theorem gives two identities:
+
+```math
+\nabla\times(\nabla f) = \mathbf 0 \qquad\text{and}\qquad \nabla\cdot(\nabla\times\mathbf F) = 0.
+```
+
+Gradients don't swirl. Curls have no sources.
+
+<Exercise id="div-3d" answer="2x*y + z + 2x*z" vars={['x', 'y', 'z']} difficulty="easy">
+
+Compute $`\nabla\cdot\mathbf F`$ for $`\mathbf F = (x^2y,\ yz,\ xz^2)`$.
+
+<Hint>
+
+Differentiate each component in its own variable and add.
+
+</Hint>
+
+<Solution>
+
+$`2xy + z + 2xz`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="curl-3d" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 1, max: 3, value: 2 }, c: { min: 1, max: 4, value: 3 } }} type="vector" answer={['-2*b - a*b', 'a', 'b*c']} difficulty="medium"
+	mistakes={[{ answer: ['2*b + a*b', '-a', '-b*c'], why: 'Every sign is flipped: the components are $R_y - Q_z$, $P_z - R_x$, $Q_x - P_y$, in that order.' }]}>
+
+Let $`\mathbf F = (xz,\ xyz,\ -y^2)`$. Compute $`\nabla\times\mathbf F`$ at <M t={'({a}, {b}, {c})'} />.
+
+<Hint>
+
+Compute $`R_y - Q_z`$, $`P_z - R_x`$ and $`Q_x - P_y`$.
+
+</Hint>
+
+<Hint>
+
+You should get $`(-2y - xy,\ x,\ yz)`$.
+
+</Hint>
+
+<Solution>
+
+At <M t={'({a}, {b}, {c})'} />: <M t={String.raw`(-{2*b} - {a*b},\ {a},\ {b*c}) = ({-2*b - a*b}, {a}, {b*c})`} />.
+
+</Solution>
+
+</Exercise>
+
+## Parametric surfaces and surface area
+
+A curve needs one parameter; a surface needs two. A *parametric surface* is
+
+```math
+\mathbf r(u, v) = \big(x(u, v),\ y(u, v),\ z(u, v)\big), \qquad (u, v) \in D.
+```
+
+The three you'll use most:
+
+| Surface | Parametrisation | Parameter domain |
+| --- | --- | --- |
+| graph $`z = g(x, y)`$ | $`(x,\ y,\ g(x, y))`$ | the shadow $`D`$ |
+| sphere of radius $`R`$ | $`(R\sin\varphi\cos\theta,\ R\sin\varphi\sin\theta,\ R\cos\varphi)`$ | $`0 \le \varphi \le \pi,\ 0 \le \theta \le 2\pi`$ |
+| cylinder of radius $`R`$ | $`(R\cos\theta,\ R\sin\theta,\ z)`$ | $`0 \le \theta \le 2\pi,\ a \le z \le b`$ |
+
+Vary $`u`$ alone and you trace a curve with tangent $`\mathbf r_u`$; likewise $`\mathbf r_v`$. A tiny parameter rectangle maps to a near-parallelogram with sides $`\mathbf r_u\Delta u`$ and $`\mathbf r_v\Delta v`$. Its area is $`\lvert\mathbf r_u\times\mathbf r_v\rvert\,\Delta u\,\Delta v`$ by the [cross product](/learn/linear-algebra/cross-product), and $`\mathbf r_u\times\mathbf r_v`$ is normal to the surface.
+
+<ParameterPatch />
+
+<Callout type="key" title="Surface area element">
+
+```math
+dS = \lvert\mathbf r_u\times\mathbf r_v\rvert\,du\,dv, \qquad \text{Area}(S) = \iint_D\lvert\mathbf r_u\times\mathbf r_v\rvert\,du\,dv.
+```
+
+For a graph $`z = g(x, y)`$: $`\mathbf r_x\times\mathbf r_y = (-g_x, -g_y, 1)`$, so $`dS = \sqrt{1 + g_x^2 + g_y^2}\,dA`$.
+
+For a sphere of radius $`R`$: $`dS = R^2\sin\varphi\,d\varphi\,d\theta`$, which gives $`\text{Area} = 4\pi R^2`$.
+
+</Callout>
+
+The *surface integral* of a scalar, $`\iint_S f\,dS = \iint_D f(\mathbf r(u, v))\,\lvert\mathbf r_u\times\mathbf r_v\rvert\,du\,dv`$, adds $`f`$ over the surface, like the mass of a curved metal sheet.
+
+<Exercise id="plane-area" params={{ p: { min: 1, max: 4, value: 2 }, q: { min: 1, max: 4, value: 2 } }} answer="sqrt(1 + p^2 + q^2)" difficulty="easy"
+	mistakes={[{ answer: 'sqrt(p^2 + q^2)', why: 'The normal is $(-g_x, -g_y, 1)$: the 1 counts too.' }]}>
+
+Find the area of the part of the plane <M t={'z = 1 + {p}x + {q}y'} /> above the unit square $`[0, 1]\times[0, 1]`$.
+
+<Hint>
+
+<M t={'g_x = {p}'} />, <M t={'g_y = {q}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt{1 + {p^2} + {q^2}} \approx {sqrt(1 + p^2 + q^2)}`} digits={3} /> everywhere, so that is the area: a tilted plane is its shadow stretched by a constant factor.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="paraboloid-area" params={{ H: { list: [2, 6, 12], value: 2 } }} answer="pi*((1 + 4*H)^(3/2) - 1)/6" difficulty="hard"
+	mistakes={[{ answer: 'pi*((1 + 4*H)^(3/2) - 1)/3', why: 'With $u = 1 + 4r^2$, $du = 8r\\,dr$: check the constant in front.' }]}>
+
+Find the area of the part of the paraboloid $`z = x^2 + y^2`$ below the plane <M t={'z = {H}'} />.
+
+<Steps>
+<Step answer="sqrt(H)">The shadow is a disc. What is its radius?</Step>
+<Step answer="((1 + 4*H)^(3/2) - 1)/12">What is the inner integral, <M t={String.raw`\int_0^{\sqrt{{H}}}\sqrt{1 + 4r^2}\,r\,dr`} />?</Step>
+</Steps>
+
+<Hint>
+
+$`dS = \sqrt{1 + 4r^2}\,r\,dr\,d\theta`$ over <M t={String.raw`r \le \sqrt{{H}}`} />.
+
+</Hint>
+
+<Hint>
+
+Substitute $`u = 1 + 4r^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{2\pi}\!\!\int_0^{\sqrt{{H}}}\sqrt{1 + 4r^2}\,r\,dr\,d\theta = 2\pi\cdot\frac1{12}\Big[(1 + 4r^2)^{3/2}\Big]_0^{\sqrt{{H}}} = \frac\pi6({(1 + 4*H)^(3/2)} - 1) \approx {pi*((1 + 4*H)^(3/2) - 1)/6}.`} digits={1} display />
+
+</Solution>
+
+</Exercise>
+
+## Flux through a surface
+
+How much water passes through a fishing net in a river each second? Only the velocity component perpendicular to the net counts. So we need a unit normal $`\mathbf n`$ and a choice of which side is "through": an *orientation*. Closed surfaces usually point outward, graphs upward.
+
+<Callout type="definition" title="Flux">
+
+The **flux** of $`\mathbf F`$ through the oriented surface $`S`$ with unit normal $`\mathbf n`$ is
+
+```math
+\iint_S\mathbf F\cdot d\mathbf S = \iint_S\mathbf F\cdot\mathbf n\,dS = \iint_D\mathbf F\big(\mathbf r(u, v)\big)\cdot(\mathbf r_u\times\mathbf r_v)\,du\,dv,
+```
+
+where the parametrisation is chosen so that $`\mathbf r_u\times\mathbf r_v`$ points in the direction of the orientation. For an upward-oriented graph $`z = g(x, y)`$:
+
+```math
+\iint_S\mathbf F\cdot d\mathbf S = \iint_D\big(-P\,g_x - Q\,g_y + R\big)\,dA.
+```
+
+</Callout>
+
+For a fluid velocity, flux is volume per second through $`S`$. The cross product carries both the area factor and the normal direction, so you never normalise.
+
+<Callout type="example" title="Flux through a sphere">
+
+Outward flux of $`\mathbf F = (x, y, z)`$ through the sphere of radius $`R`$. On the sphere $`\mathbf n = \frac{(x, y, z)}{R}`$, so $`\mathbf F\cdot\mathbf n = R`$, and
+
+```math
+\iint_S\mathbf F\cdot\mathbf n\,dS = R\cdot4\pi R^2 = 4\pi R^3.
+```
+
+</Callout>
+
+<Exercise id="sphere-flux" params={{ R: { min: 2, max: 5, value: 2 } }} answer="4*pi*R^3" difficulty="medium"
+	mistakes={[{ answer: '4*pi*R^2', why: 'That is the area. On the sphere $\\mathbf F\\cdot\\mathbf n = R$, not 1.' }]}>
+
+Find the outward flux of $`\mathbf F = (x, y, z)`$ through the sphere of radius <P e="R" />.
+
+<Hint>
+
+On the sphere, $`\mathbf F\cdot\mathbf n = R`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`4\pi\cdot{R^3} = {4*R^3}\pi \approx {4*pi*R^3}`} digits={1} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="river-net" params={{ a: { list: [3, 4, 5, 6], value: 5 }, d: { list: [1, 1.5, 2, 3], value: 2 }, v: { list: [0.5, 0.8, 1.2], value: 0.8 } }} answer="v*d*4*a/3" unit="m³/s" difficulty="medium"
+	mistakes={[{ answer: 'v*d*2*a', why: 'That assumes the mid-stream speed everywhere. The water slows towards the banks.' }]}>
+
+A river <P e="2*a" /> m wide and <P e="d" /> m deep flows in the $`x`$-direction, fastest mid-stream: <M t={String.raw`\mathbf F = \big({v}(1 - y^2/{a^2}),\ 0,\ 0\big)`} /> m/s for <M t={String.raw`-{a} \le y \le {a}`} />, <M t={String.raw`0 \le z \le {d}`} />. A net is stretched straight across, filling the cross-section $`x = 0`$. How many cubic metres of water pass through it each second?
+
+<Hint>
+
+The net's normal is $`(1, 0, 0)`$, so the flux is <M t={String.raw`\int_0^{d}\int_{-{a}}^{a} {v}(1 - y^2/{a^2})\,dy\,dz`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_{-{a}}^{a} \left(1 - \frac{y^2}{{a^2}}\right)dy = {2*a} - \frac{{2*a}}{3} = {4*a/3}, \qquad {v}\cdot {d}\cdot{4*a/3} \approx {v*d*4*a/3} \text{ m}^3/\text{s}.`} digits={2} display />
+
+The average speed is $`\tfrac23`$ of the mid-stream speed.
+
+</Solution>
+
+</Exercise>
+
+## The divergence theorem
+
+Same argument as Green's flux form, one dimension up. Chop a solid $`E`$ into tiny boxes, each leaking about $`(\nabla\cdot\mathbf F)\,\Delta V`$. Where boxes touch, one's outflow is the other's inflow. Only the outer surface is left.
+
+<Callout type="theorem" title="Divergence theorem (Gauss's theorem)">
+
+Let $`E`$ be a solid region whose boundary surface $`S`$ is closed and oriented **outward**, and let $`\mathbf F`$ have continuous partial derivatives. Then
+
+```math
+\iint_S\mathbf F\cdot d\mathbf S = \iiint_E\nabla\cdot\mathbf F\,dV.
+```
+
+**Outward flux through the boundary = total divergence inside.**
+
+</Callout>
+
+Check with the sphere: $`\nabla\cdot(x, y, z) = 3`$, and $`3\cdot\frac43\pi R^3 = 4\pi R^3`$.
+
+The demo's dome $`z = h(1 - x^2 - y^2)`$ sits on the unit disc. With $`\mathbf F = (x, y, z)`$ nothing passes through the flat base, so the dome's flux must be 3 times the volume, $`\frac{3\pi h}{2}`$. Raise it and watch both numbers move together. (The second field is for Stokes, below.)
+
+<FluxDome />
+
+<Callout type="example" title="Letting the theorem do the work">
+
+Outward flux of $`\mathbf F = (x^3, y^3, z^3)`$ through the unit sphere. As a surface integral, messy. With the theorem, $`\nabla\cdot\mathbf F = 3\rho^2`$:
+
+```math
+\iiint_E 3\rho^2\,dV = \int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^1 3\rho^2\cdot\rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta = 3\cdot4\pi\cdot\frac15 = \frac{12\pi}{5}.
+```
+
+</Callout>
+
+<FadedExample title="Outward flux of (x, 2y, 3z) through the sphere of radius 2">
+<Line answer="6" prompt="∇·F =">$`\nabla\cdot\mathbf F = 1 + 2 + 3 = 6`$.</Line>
+<Line>The ball has volume $`\tfrac43\pi\cdot2^3 = \tfrac{32\pi}{3}`$.</Line>
+<Line answer="64pi" prompt="flux =">$`6\cdot\tfrac{32\pi}{3} = 64\pi`$.</Line>
+</FadedExample>
+
+<Exercise id="cube-flux" params={{ a: { min: 1, max: 4, value: 1 } }} answer="a^3" difficulty="easy">
+
+Use the divergence theorem to find the outward flux of $`\mathbf F = (x + y,\ z^2,\ x^2)`$ through the surface of the cube <M t={'[0, {a}]^3'} />.
+
+<Hint>
+
+$`\nabla\cdot\mathbf F = 1 + 0 + 0`$.
+
+</Hint>
+
+<Solution>
+
+Divergence 1 times volume <P e="a^3" />: flux <P e="a^3" />. Much quicker than six faces.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="cubes-sphere" params={{ R: { list: [1, 2], value: 1 } }} answer="12*pi*R^5/5" difficulty="medium"
+	mistakes={[{ answer: '4*pi*R^5/5', why: 'The divergence is $3x^2 + 3y^2 + 3z^2 = 3\\rho^2$: keep the 3.' }]}>
+
+Find the outward flux of $`\mathbf F = (x^3, y^3, z^3)`$ through the sphere of radius <P e="R" /> about the origin.
+
+<Hint>
+
+$`\nabla\cdot\mathbf F = 3\rho^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\int_0^{2\pi}\int_0^\pi\int_0^{R} 3\rho^4\sin\varphi\,d\rho\,d\varphi\,d\theta = 3\cdot\frac{{R^5}}{5}\cdot2\cdot2\pi = \frac{{12*R^5}\pi}{5} \approx {12*pi*R^5/5}`} digits={2} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tent-rain" difficulty="medium">
+
+Rain falls straight down at a steady rate. Which catches more of it each minute: a dome tent shaped like a hemisphere of radius 2 m, or a flat groundsheet covering the same 2 m-radius circle?
+
+<Choice why="Flux counts only the part of the rain crossing the surface. The dome's extra area is tilted and meets the rain at a slant.">The dome, because its surface area is twice as large</Choice>
+<Choice correct>They catch the same amount</Choice>
+<Choice why="Head-on helps per square metre, but the dome makes up for its slant with extra area, exactly.">The groundsheet, because rain hits it head-on</Choice>
+<Choice why="The rate scales both catches by the same factor, so their comparison doesn't change.">It depends on how hard it is raining</Choice>
+
+<Hint>
+
+The rain's velocity field is constant, so its divergence is 0. Apply the divergence theorem to the half-ball between dome and groundsheet.
+
+</Hint>
+
+<Solution>
+
+Zero divergence means whatever rain enters the half-ball through the dome leaves through the flat base. The dome's extra area is all tilted, so it meets the rain at a slant: both catch the rain falling on a $`4\pi`$ m² circle.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Gauss's law">
+
+A point charge $`q`$ has field $`\mathbf E = \frac{q}{4\pi\varepsilon_0}\frac{\mathbf r}{\lvert\mathbf r\rvert^3}`$, with zero divergence everywhere but the origin and flux $`q/\varepsilon_0`$ through any sphere around it. Apply the divergence theorem between that sphere and any other closed surface around the charge, and the flux through every such surface is $`q/\varepsilon_0`$: $`\iint_S\mathbf E\cdot d\mathbf S = Q_{\text{enclosed}}/\varepsilon_0`$.
+
+The same move turns any conservation law into a differential equation. "Loss inside equals flux out", for every small region, becomes the *continuity equation* $`\frac{\partial\rho}{\partial t} + \nabla\cdot\mathbf J = 0`$. Add Fourier's law $`\mathbf J = -k\nabla T`$ and out comes the heat equation.
+
+</Callout>
+
+<Exercise id="gauss-law" params={{ q: { list: [0.5, 1, 2, 5], value: 1 } }} answer="q*1e-6/8.854e-12" unit="N·m²/C" difficulty="medium"
+	mistakes={[{ answer: 'q*1e-6*8.854e-12', why: 'Gauss: the flux is the charge divided by $\\varepsilon_0$.' }]}>
+
+A charge of <P e="q" /> μC (<M t={String.raw`q = {q}\times10^{-6}`} /> C) sits somewhere inside a closed cardboard box. With $`\varepsilon_0 = 8.854\times10^{-12}`$ C²/(N·m²), what is the total electric flux out of the box?
+
+<Hint>
+
+Only the enclosed charge matters.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{q}{\varepsilon_0} = \frac{{q}\times10^{-6}}{8.854\times10^{-12}} \approx {q/8.854}\times10^6`} digits={3} /> N·m²/C, whatever the box's shape or the charge's position.
+
+</Solution>
+
+</Exercise>
+
+## Stokes' theorem
+
+Green's circulation form, but now the region is a curved surface $`S`$ with a closed boundary curve $`C`$, like a soap film on a bent wire loop. Chop $`S`$ into patches, each with circulation about $`(\nabla\times\mathbf F)\cdot\mathbf n\,\Delta S`$. Shared edges cancel.
+
+<Callout type="theorem" title="Stokes' theorem">
+
+Let $`S`$ be an oriented surface with boundary curve $`C`$, oriented compatibly by the **right-hand rule**: with your thumb along $`\mathbf n`$, your fingers curl in the direction of $`C`$ (equivalently, walking along $`C`$ with your head pointing along $`\mathbf n`$, the surface is on your left). Then
+
+```math
+\oint_C\mathbf F\cdot d\mathbf r = \iint_S(\nabla\times\mathbf F)\cdot d\mathbf S.
+```
+
+**Circulation around the boundary = flux of the curl through the surface.**
+
+</Callout>
+
+<StokesOrientation />
+
+The left side only knows about $`C`$. So every surface with the same rim has the same flux of $`\nabla\times\mathbf F`$. Switch the demo to $`\mathbf G = (0, 0, 2)`$, the curl of $`(-y, x, 0)`$: its flux through the dome is $`2\pi`$ at every height, the circulation of $`(-y, x, 0)`$ round the unit circle.
+
+<Callout type="example" title="Circulation around a tilted ellipse">
+
+$`\oint_C\mathbf F\cdot d\mathbf r`$ for $`\mathbf F = (-y^2,\ x,\ z^2)`$, where $`C`$ is where the plane $`y + z = 2`$ cuts the cylinder $`x^2 + y^2 = 1`$, counter-clockwise from above.
+
+<CylinderPlaneCut R={1} a={0} b={1} c={2} plane="y + z = 2" cylinder="x² + y² = 1" normal caption="C is where the plane meets the cylinder. The shaded piece of plane has C as its edge, and its upward normal n fits C's direction by the right-hand rule." />
+
+Parametrising that tilted ellipse is a chore. Use the flat piece of plane $`z = 2 - y`$ inside the cylinder instead, oriented upward:
+
+- Curl: $`\nabla\times\mathbf F = (0 - 0,\ 0 - 0,\ 1 + 2y) = (0, 0, 1 + 2y)`$.
+- For the graph $`z = g(x, y) = 2 - y`$: $`d\mathbf S = (-g_x, -g_y, 1)\,dA = (0, 1, 1)\,dA`$.
+
+```math
+\oint_C\mathbf F\cdot d\mathbf r = \iint_D(1 + 2y)\,dA = \int_0^{2\pi}\!\!\int_0^1(1 + 2r\sin\theta)\,r\,dr\,d\theta = \pi + 0 = \pi.
+```
+
+</Callout>
+
+<Exercise id="stokes-hemisphere" params={{ R: { min: 2, max: 5, value: 3 } }} answer="2*pi*R^2" difficulty="medium"
+	mistakes={[{ answer: 'pi*R^2', why: 'The curl of $(-y, x, z)$ is $(0, 0, 2)$, not $(0, 0, 1)$.' }]}>
+
+Let $`\mathbf F = (-y, x, z)`$ and $`S`$ the upper hemisphere <M t={'x^2 + y^2 + z^2 = {R^2}'} />, $`z \ge 0`$, oriented upward. Find $`\iint_S(\nabla\times\mathbf F)\cdot d\mathbf S`$.
+
+<Hint>
+
+Swap it for the circulation round the rim, the circle of radius <P e="R" /> in the $`xy`$-plane.
+
+</Hint>
+
+<Hint>
+
+On that circle, $`\mathbf F = (-y, x, 0)`$.
+
+</Hint>
+
+<Solution>
+
+With <M t={String.raw`\mathbf r(t) = ({R}\cos t, {R}\sin t, 0)`} />,
+
+<M t={String.raw`\oint_C\mathbf F\cdot d\mathbf r = \int_0^{2\pi}\big({R^2}\sin^2t + {R^2}\cos^2t\big)\,dt = {2*R^2}\pi.`} display />
+
+Or: $`\nabla\times\mathbf F = (0, 0, 2)`$ through the flat disc gives <M t={String.raw`2\cdot{R^2}\pi`} />. Same rim, same answer.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="closed-curl-flux" difficulty="medium">
+
+What is the outward flux of $`\nabla\times\mathbf F`$ through a closed surface, such as a sphere, for any smooth $`\mathbf F`$?
+
+<Choice why="That would need $\nabla\cdot(\nabla\times\mathbf F) = 1$. In fact it is always 0.">It equals the volume enclosed</Choice>
+<Choice correct>It is always zero</Choice>
+<Choice why="Each half of the sphere gives that circulation, but in opposite directions, so they cancel.">It equals the circulation of $`\mathbf F`$ around the equator</Choice>
+<Choice why="The divergence of any curl is 0, whatever $\mathbf F$ is.">It depends on $`\mathbf F`$</Choice>
+
+<Hint>
+
+$`\nabla\cdot(\nabla\times\mathbf F) = 0`$.
+
+</Hint>
+
+<Solution>
+
+The divergence theorem gives $`\iiint 0\,dV = 0`$. Stokes agrees: a closed surface has no rim. Cut the sphere at the equator and the two halves' circulations cancel.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="why-same-flux" difficulty="hard">
+
+The dome $`z = h(1 - x^2 - y^2)`$, $`z \ge 0`$, sits on the unit disc. Explain, using both theorems, why the upward flux of $`\mathbf G = (0, 0, 2)`$ through the dome doesn't depend on its height $`h`$.
+
+<Hint>
+
+What is the dome's rim? And what is $`\nabla\cdot\mathbf G`$?
+
+</Hint>
+
+<Solution>
+
+Stokes: $`\mathbf G`$ is the curl of $`(-y, x, 0)`$, so its flux equals that field's circulation round the rim. Every dome has the same rim, the unit circle, so every flux is $`2\pi`$.
+
+Divergence: $`\nabla\cdot\mathbf G = 0`$, so dome plus floor enclose zero net outflow. Whatever comes up through the floor ($`2\pi`$) leaves through the roof, whatever its shape.
+
+</Solution>
+
+</Exercise>
+
+## The big picture
+
+Every theorem in this part of the course says the same thing: integrate a derivative over a region, and you get the original function on the boundary.
+
+| Theorem | Formula | Region → boundary |
+| --- | --- | --- |
+| Fundamental theorem of calculus | $`\int_a^b F'(x)\,dx = F(b) - F(a)`$ | interval → two endpoints |
+| Fundamental theorem for line integrals | $`\int_C\nabla f\cdot d\mathbf r = f(B) - f(A)`$ | curve → two endpoints |
+| Green's theorem | $`\iint_D(Q_x - P_y)\,dA = \oint_C P\,dx + Q\,dy`$ | plane region → closed curve |
+| Stokes' theorem | $`\iint_S(\nabla\times\mathbf F)\cdot d\mathbf S = \oint_C\mathbf F\cdot d\mathbf r`$ | surface → closed curve |
+| Divergence theorem | $`\iiint_E\nabla\cdot\mathbf F\,dV = \oiint_S\mathbf F\cdot d\mathbf S`$ | solid → closed surface |
+
+In more advanced mathematics they're all one result, the *generalised Stokes theorem*.
+
+<Callout type="engineering" title="Maxwell's equations">
+
+The laws of electromagnetism, in integral form, are these theorems at work:
+
+- **Gauss's law:** $`\oiint_S\mathbf E\cdot d\mathbf S = Q_{\text{inside}}/\varepsilon_0`$. Charges are where electric field lines start.
+- **No magnetic monopoles:** $`\oiint_S\mathbf B\cdot d\mathbf S = 0`$. Magnetic field lines never start or end.
+- **Faraday's law:** $`\oint_C\mathbf E\cdot d\mathbf r = -\frac{d}{dt}\iint_S\mathbf B\cdot d\mathbf S`$. Change the magnetic flux through a loop and you get a voltage round it. Every generator and transformer runs on this.
+- **Ampère–Maxwell law:** $`\oint_C\mathbf B\cdot d\mathbf r = \mu_0 I_{\text{through}} + \mu_0\varepsilon_0\frac{d}{dt}\iint_S\mathbf E\cdot d\mathbf S`$. Currents and changing electric fields make magnetic fields circulate.
+
+The two theorems turn them into differential form, $`\nabla\cdot\mathbf E = \rho/\varepsilon_0`$, $`\nabla\times\mathbf E = -\partial\mathbf B/\partial t`$, and so on. From those, Maxwell predicted electromagnetic waves travelling at the speed of light.
+
+</Callout>
+
+## What to remember
+
+Divergence is outflow per volume, curl is rotation, and $`d\mathbf S = (\mathbf r_u\times\mathbf r_v)\,du\,dv`$ gives you flux through a surface. Outward flux through a closed surface is total divergence inside. Circulation round a curve is the flux of the curl through any surface it bounds.
+
+That's multivariable calculus done. The heat and wave equations you met along the way get solved in [differential equations](/learn/differential-equations/partial-differential-equations-intro).

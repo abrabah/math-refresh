@@ -1,0 +1,498 @@
+---
+title: Mixed Problems
+description: Harder problems that make you pick and combine tools from the whole module.
+keywords: [mixed problems, review, practice, interleaving, alarm, adder, overflow, comparator, multiplexer, state machine, Karnaugh map, set identity]
+minutes: 60
+section: Mixed problems
+prerequisites: [boolean-algebra/sequential-logic, boolean-algebra/karnaugh-maps, boolean-algebra/combinational-circuits]
+warmup: ['boolean-algebra/karnaugh-maps#kmap-three', 'boolean-algebra/combinational-circuits#majority', 'boolean-algebra/binary-and-number-systems#read-negative']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Steps, Step } from '#components';
+	import KMapLoops from '#lib/demos/boolean-algebra/KMapLoops.svelte';
+	import StateDiagram from '#lib/demos/boolean-algebra/StateDiagram.svelte';
+	import MuxBlock from '#lib/demos/boolean-algebra/MuxBlock.svelte';
+	import CircuitDiagram from '#lib/demos/boolean-algebra/CircuitDiagram.svelte';
+	import { fiveNands } from '#lib/demos/boolean-algebra/circuitFigures.js';
+</script>
+
+Each problem here needs ideas from at least two lessons, and nobody tells you which. That's the point: in real work the hard part is choosing the tool.
+
+Have a real go before opening a hint. The hints talk strategy, not answers.
+
+## Warming up
+
+<Exercise id="mix-1" type="bool" answer="P + A D E' + A W" vars={['A','D','W','E','P']} placeholder="e.g. P + AW" difficulty="medium" builds={['boolean-algebra/propositional-logic', 'boolean-algebra/boolean-algebra-laws']}
+	mistakes={[{ answer: 'P + A W + A D', why: 'The door is ignored while the entry delay runs.' }, { answer: "P + A W + D E'", why: 'An open door only matters when the system is armed.' }]}>
+
+A house alarm has inputs $`A`$ (armed), $`D`$ (front door open), $`W`$ (a window open), $`E`$ (entry delay running) and $`P`$ (panic button). The spec says:
+
+"The siren sounds if the panic button is pressed, whatever else is going on. Otherwise it sounds only when the system is armed and either a window or the door is open, except that the door is ignored while the entry delay runs."
+
+Write the siren $`S`$ as a simplified sum of products.
+
+<Hint>
+
+Translate one clause at a time, then join them with OR. "Whatever else" means one term stands alone.
+
+</Hint>
+
+<Hint>
+
+Once the panic term is OR-ed in, the word "otherwise" adds nothing: $`P + \overline{P}X = P + X`$.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="D E'" vars={['A','D','W','E','P']} placeholder="e.g. D E'">Which expression says "the door counts": open, and no entry delay?</Step>
+<Step type="bool" answer="A (W + D E')" vars={['A','D','W','E','P']} placeholder="e.g. A(W + ...)">Ignoring the panic button, when does the siren sound?</Step>
+</Steps>
+
+<Solution>
+
+Door counts only without the delay: $`D\overline{E}`$. Armed and (window or counted door): $`A(W + D\overline{E})`$. Panic overrides everything:
+
+```math
+S = P + \overline{P}\,A(W + D\overline{E}) = P + AW + AD\overline{E}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" type="text" answer={['28', '0x28', '00101000', '0010 1000', '101000']} placeholder="hex, e.g. 3F" difficulty="medium" builds={['boolean-algebra/binary-and-number-systems', 'boolean-algebra/combinational-circuits']}
+	mistakes={[{ answer: ['00', '0', '0x00', '00000000'], why: '0xEC has its sign bit set, so the reading is negative, not +20.' }]}>
+
+A thermostat stores temperatures as 8-bit two's complement. Its controller computes error = setpoint − reading with an adder, as setpoint + (inverted reading) + 1. The setpoint is `0x14` and the sensor reads `0xEC`. What does the result register hold, in hex?
+
+<Hint>
+
+Decode both bytes to signed decimal first, so you know what answer to expect.
+
+</Hint>
+
+<Hint>
+
+Then do it the hardware way and check the two agree. Is overflow possible here?
+
+</Hint>
+
+<Steps>
+<Step answer={-20}>What is `0xEC` as a signed 8-bit number, in decimal?</Step>
+<Step answer={40}>So what should the error, setpoint minus reading, be in decimal?</Step>
+</Steps>
+
+<Solution>
+
+`0x14` = 20. `0xEC` = 1110 1100, sign bit set: $`-128 + 108 = -20`$. So the error should be $`20 - (-20) = 40`$.
+
+Hardware: invert `1110 1100` to `0001 0011`, add 1 to get `0001 0100` (= 20). Then `0001 0100 + 0001 0100 = 0010 1000` = `0x28` = 40. Both inputs positive, result positive: no overflow.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" type="bool" answer="AB + BC' + A'B'C" vars={['A','B','C']} placeholder="e.g. AB + A'C" difficulty="medium" builds={['boolean-algebra/combinational-circuits', 'boolean-algebra/canonical-forms', 'boolean-algebra/boolean-algebra-laws']}>
+
+A 4-to-1 multiplexer has select lines $`S_1 = A`$ and $`S_0 = B`$. Its data inputs are wired as $`D_0 = C`$, $`D_1 = \overline{C}`$, $`D_2 = 0`$, $`D_3 = 1`$. Write the output $`F(A, B, C)`$ as a simplified sum of products.
+
+<MuxBlock data={['C', '~C', '0', '1']} selects={['A', 'B']} out="F" alt="A 4:1 multiplexer. Its data inputs D0 to D3 are wired to C, not-C, 0 and 1; select line S1 is driven by A and S0 by B; the output is F." width={300} />
+
+<Hint>
+
+Write the mux equation with one term per data input, then substitute.
+
+</Hint>
+
+<Hint>
+
+Look for two terms that share a factor and can be merged with $`X + \overline{X}Y = X + Y`$.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[1, 2, 6, 7]} placeholder="row numbers, e.g. 0, 5">Read the mux row by row. For which minterms (rows $`ABC`$ in binary) is $`F = 1`$?</Step>
+<Step type="bool" answer="B C'" vars={['A','B','C']} placeholder="e.g. AB">Minterms 2 and 6 are neighbours. Which term covers both?</Step>
+</Steps>
+
+<Solution>
+
+```math
+\begin{aligned}
+F &= \overline{A}\,\overline{B}\,D_0 + \overline{A}B\,D_1 + A\overline{B}\,D_2 + AB\,D_3 \\
+&= \overline{A}\,\overline{B}C + \overline{A}B\overline{C} + AB \\
+&= \overline{A}\,\overline{B}C + B(A + \overline{A}\,\overline{C}) = \overline{A}\,\overline{B}C + AB + B\overline{C}.
+\end{aligned}
+```
+
+Minterms 1, 2, 6, 7. A K-map gives the same three terms.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" difficulty="medium" builds={['boolean-algebra/logic-gates', 'boolean-algebra/boolean-algebra-laws', 'boolean-algebra/combinational-circuits']}>
+
+A circuit has inputs $`A, B`$ and five NAND gates: $`G_1 = \text{NAND}(A, B)`$, $`G_2 = \text{NAND}(A, G_1)`$, $`G_3 = \text{NAND}(B, G_1)`$, $`X = \text{NAND}(G_2, G_3)`$ and $`Y = \text{NAND}(G_1, G_1)`$. What is the pair $`(X, Y)`$?
+
+<CircuitDiagram circuit={fiveNands} alt="Inputs A and B feed NAND gate G1. G2 is a NAND of A and G1, G3 a NAND of G1 and B. X is a NAND of G2 and G3. Y is a NAND gate with both inputs tied to G1." width={460} />
+
+<Choice why="Try $A = 1, B = 0$: $G_1 = 1$, so $Y$, a NOT of $G_1$, is 0.">$`X = AB`$, $`Y = A + B`$</Choice>
+<Choice correct>A half adder: $`X`$ is the sum, $`Y`$ is the carry</Choice>
+<Choice why="Try $A = B = 0$: equal inputs, but $X$ comes out 0.">A 2-input comparator: $`X`$ is "equal", $`Y`$ is "A greater"</Choice>
+<Choice why={'$Y$ is a NAND of $G_1$ with itself, which is a NOT of $\\overline{AB}$.'}>$`X = A \oplus B`$ and $`Y = \overline{A \oplus B}`$</Choice>
+
+<Hint>
+
+Work gate by gate, writing each output as an expression and applying De Morgan as you go.
+
+</Hint>
+
+<Hint>
+
+A NAND with both inputs tied together is a NOT gate.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="A' + B" vars={['A','B']} placeholder="e.g. A + B'">Write $`G_2`$ as simply as possible.</Step>
+<Step type="bool" answer="A ^ B" vars={['A','B']} placeholder="e.g. A ^ B">Using $`G_3 = \overline{\overline{A}B}`$ as well, what is $`X`$?</Step>
+<Step type="bool" answer="A B" vars={['A','B']} placeholder="e.g. A + B">What is $`Y`$?</Step>
+</Steps>
+
+<Solution>
+
+$`G_1 = \overline{AB}`$. $`G_2 = \overline{A\,\overline{AB}}`$, and $`A\,\overline{AB} = A(\overline{A} + \overline{B}) = A\overline{B}`$, so $`G_2 = \overline{A\overline{B}}`$. Likewise $`G_3 = \overline{\overline{A}B}`$.
+
+$`X = \overline{G_2 G_3} = A\overline{B} + \overline{A}B = A \oplus B`$, and $`Y = \overline{G_1} = AB`$. Sum and carry: a half adder from five NANDs.
+
+</Solution>
+
+</Exercise>
+
+## Sets, rules and counting
+
+<Exercise id="mix-5" type="bool" answer="AB + A'C" vars={['A','B','C']} placeholder="e.g. AB + A'C" difficulty="hard" builds={['boolean-algebra/sets-and-venn-diagrams', 'boolean-algebra/boolean-algebra-laws']}>
+
+A parts database has three sets of records: $`A`$ (in stock), $`B`$ (on sale), $`C`$ (back-ordered). A report lists
+
+```math
+(A \cap B) \cup (A^c \cap C) \cup (B \cap C).
+```
+
+Simplify the set expression as far as possible, and type it in Boolean notation (read $`\cap`$ as AND, $`\cup`$ as OR, $`^c`$ as NOT).
+
+<Hint>
+
+Translate to Boolean algebra first. Then ask whether one of the three terms is already covered by the other two.
+
+</Hint>
+
+<Hint>
+
+Split the suspicious term on $`A`$: multiply it by $`A + \overline{A}`$.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="A B C" vars={['A','B','C']} placeholder="e.g. AB'C">Split $`BC`$ on $`A`$. Which half of it lies inside $`AB`$?</Step>
+<Step type="bool" answer="A' B C" vars={['A','B','C']} placeholder="e.g. AB'C">Which half lies inside $`\overline{A}C`$?</Step>
+</Steps>
+
+<Solution>
+
+In Boolean form: $`AB + \overline{A}C + BC`$. Split the last term:
+
+```math
+BC = ABC + \overline{A}BC,
+```
+
+and $`ABC`$ is inside $`AB`$, $`\overline{A}BC`$ is inside $`\overline{A}C`$. So $`BC`$ is redundant (the consensus theorem), and the report is $`(A \cap B) \cup (A^c \cap C)`$, that is $`AB + \overline{A}C`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-6" type="bool" answer="M G' + M E + B M'" vars={['M','G','E','B']} placeholder="e.g. MG' + BM'" difficulty="hard" builds={['boolean-algebra/implication-quantifiers-and-proof', 'boolean-algebra/truth-tables-and-equivalence', 'boolean-algebra/boolean-algebra-laws']}
+	mistakes={[{ answer: "M G' + M E + M B'", why: 'Rule 2 says brake released implies motor running, not the other way round.' }]}>
+
+A press controller has inputs $`M`$ (motor running), $`G`$ (guard closed), $`E`$ (emergency stop pressed) and $`B`$ (brake released). Two safety rules:
+
+1. If the motor is running, the guard is closed and the emergency stop is not pressed.
+2. The brake is released only if the motor is running.
+
+A fault light $`F`$ must be 1 exactly when at least one rule is broken. Write $`F`$ as a sum of products.
+
+<Hint>
+
+Write each rule as an implication. Be careful which way round "only if" goes.
+
+</Hint>
+
+<Hint>
+
+A rule $`P \to Q`$ is broken exactly when $`P\overline{Q}`$. Then apply De Morgan.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="M (G' + E)" vars={['M','G','E','B']} placeholder="e.g. M(G' + E)">When is rule 1 broken?</Step>
+<Step type="bool" answer="B M'" vars={['M','G','E','B']} placeholder="e.g. BM'">When is rule 2 broken?</Step>
+</Steps>
+
+<Solution>
+
+Rule 1: $`M \to G\overline{E}`$, broken when $`M\,\overline{G\overline{E}} = M(\overline{G} + E)`$.
+
+Rule 2: "$`B`$ only if $`M`$" is $`B \to M`$, broken when $`B\overline{M}`$.
+
+```math
+F = M\overline{G} + ME + B\overline{M}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-7" answer={8} difficulty="hard" builds={['boolean-algebra/sets-and-venn-diagrams', 'boolean-algebra/canonical-forms', 'boolean-algebra/truth-tables-and-equivalence']}
+	mistakes={[{ answer: '12', why: 'Rows where two neighbouring pairs are blocked at once were counted more than once.' }, { answer: '7', why: 'After subtracting the pairs, the row with all four blocked has been removed once too often.' }]}>
+
+Four light sensors $`A, B, C, D`$ sit in a row over a conveyor belt. A jam alarm fires when any two neighbouring sensors are both blocked: $`J = AB + BC + CD`$. For how many of the 16 input combinations does the alarm fire? Count without writing out the truth table.
+
+<Hint>
+
+Each product term is a set of rows. You want the size of a union of three sets.
+
+</Hint>
+
+<Hint>
+
+A product of $`k`$ literals in 4 variables is true in $`2^{4-k}`$ rows. Intersections of terms are products too.
+
+</Hint>
+
+<Steps>
+<Step answer={12}>Add the sizes of the three terms $`AB`$, $`BC`$, $`CD`$ (rows where each is 1).</Step>
+<Step answer={5}>Add the sizes of the three pairwise intersections.</Step>
+</Steps>
+
+<Solution>
+
+Inclusion–exclusion, with each count $`2^{4 - \text{literals}}`$:
+
+- singles: $`|AB| = |BC| = |CD| = 4`$, total 12,
+- pairs: $`AB \cdot BC = ABC`$ (2), $`AB \cdot CD = ABCD`$ (1), $`BC \cdot CD = BCD`$ (2), total 5,
+- triple: $`ABCD`$ (1).
+
+$`12 - 5 + 1 = 8`$ minterms.
+
+</Solution>
+
+</Exercise>
+
+## Arithmetic hardware
+
+<Exercise id="mix-8" type="bool" answer="R1 T1' + R0 T1' T0' + R1 R0 T0'" vars={['R1','R0','T1','T0']} placeholder="e.g. R1 T1' + ..." difficulty="hard" builds={['boolean-algebra/binary-and-number-systems', 'boolean-algebra/combinational-circuits', 'boolean-algebra/karnaugh-maps']}>
+
+A basement sump pump switches on when the 2-bit water-level reading $`R = R_1R_0`$ is strictly greater than the 2-bit threshold $`T = T_1T_0`$ (both unsigned). Find a minimal sum of products for the pump signal. (Type full names, e.g. `R1 T1'`.)
+
+<Hint>
+
+Compare like you compare decimal numbers: the high bits decide, unless they are equal.
+
+</Hint>
+
+<Hint>
+
+That gives a correct but long expression. Put it on a 4-variable K-map to shrink it.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[4, 8, 9, 12, 13, 14]} placeholder="row numbers, e.g. 1, 5">List the minterms of $`R > T`$, numbering rows as $`R_1R_0T_1T_0`$ in binary.</Step>
+<Step type="bool" answer="R1 T1'" vars={['R1','R0','T1','T0']} placeholder="e.g. R1 T1'">Cells 8, 9, 12, 13 form a square. Which term is it?</Step>
+</Steps>
+
+<Solution>
+
+$`R > T`$ when $`R_1\overline{T_1}`$, or when $`R_1 = T_1`$ and $`R_0\overline{T_0}`$. The minterms (as $`R_1R_0T_1T_0`$) are 4, 8, 9, 12, 13, 14. On a K-map with rows $`R_1R_0`$ and columns $`T_1T_0`$:
+
+<KMapLoops rowVars="R₁R₀" colVars="T₁T₀" ones={[4, 8, 9, 12, 13, 14]} loops={[{ cells: [8, 9, 12, 13], term: 'R₁~T₁' }, { cells: [4, 12], term: 'R₀~T₁~T₀' }, { cells: [12, 14], term: 'R₁R₀~T₀' }]} alt="Four-variable Karnaugh map, rows R1 R0, columns T1 T0, with 1s in cells 4, 8, 9, 12, 13 and 14. Loops: the square of cells 8, 9, 12, 13; the pair 4 and 12 in column 00; the pair 12 and 14 in row 11, wrapping across the left and right edges." caption="A square and two pairs. The pair 12, 14 wraps round the side edges." />
+
+- Quad 8, 9, 12, 13: $`R_1\overline{T_1}`$.
+- Pair 4, 12: $`R_0\overline{T_1}\,\overline{T_0}`$.
+- Pair 12, 14: $`R_1R_0\overline{T_0}`$.
+
+```math
+R_1\overline{T_1} + R_0\overline{T_1}\,\overline{T_0} + R_1R_0\overline{T_0}.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-9" type="number" answer={12} placeholder="number of literals" difficulty="hard" builds={['boolean-algebra/binary-and-number-systems', 'boolean-algebra/canonical-forms', 'boolean-algebra/karnaugh-maps']}
+	mistakes={[{ answer: '16', why: 'That ignores the don’t-cares. Codes 10 to 15 never occur, so they can join groups.' }]}>
+
+A keypad sends a decimal digit in BCD as $`ABCD`$ ($`A`$ is the most significant bit). Codes 10 to 15 never occur. A lock's checker outputs 1 when the digit is a multiple of 3 (counting 0). Find the minimal sum of products, using the impossible codes as don't-cares. How many literals does it have? (Count every appearance of a variable, barred or not.)
+
+<Hint>
+
+List the digits, convert them to 4-bit binary, and mark 10 to 15 as X on a K-map.
+
+</Hint>
+
+<Hint>
+
+Some 1s have no neighbour that is a 1 or an X. They stay as they are.
+
+</Hint>
+
+<Steps>
+<Step type="set" answer={[0, 3, 6, 9]} placeholder="cell numbers, e.g. 1, 5">Which cells of the K-map hold a 1?</Step>
+<Step type="bool" answer="A D" vars={['A','B','C','D']} placeholder="e.g. BC">Cell 9 can join three don't-cares in a group of four. Which term?</Step>
+<Step answer=4>Cell 0 has no 1 or X neighbour. How many literals does its term need?</Step>
+</Steps>
+
+<Solution>
+
+Multiples of 3: 0, 3, 6, 9 = `0000`, `0011`, `0110`, `1001`. Don't-cares 10 to 15.
+
+<KMapLoops ones={[0, 3, 6, 9]} dc={[10, 11, 12, 13, 14, 15]} loops={[{ cells: [9, 11, 13, 15], term: 'AD' }, { cells: [3, 11], term: '~BCD' }, { cells: [6, 14], term: 'BC~D' }, { cells: [0], term: '~A~B~C~D' }]} alt="Four-variable Karnaugh map with 1s in cells 0, 3, 6 and 9 and X in cells 10 to 15. Loops: cells 9, 11, 13, 15 (A D); cells 3 and 11 (B-bar C D); cells 6 and 14 (B C D-bar); and cell 0 alone." caption="Each loop uses X cells to grow, except cell 0, which has no 1 or X neighbour." />
+
+- 9 with X at 11, 13, 15: $`AD`$.
+- 3 with X at 11: $`\overline{B}CD`$.
+- 6 with X at 14: $`BC\overline{D}`$.
+- 0 has no 1 or X neighbour: $`\overline{A}\,\overline{B}\,\overline{C}\,\overline{D}`$.
+
+```math
+F = \overline{A}\,\overline{B}\,\overline{C}\,\overline{D} + \overline{B}CD + BC\overline{D} + AD.
+```
+
+$`4 + 3 + 3 + 2 = 12`$ literals. Treating 10 to 15 as 0 instead would need 16, one full minterm per digit.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-10" type="bool" answer="A'B'C + ABC'" vars={['A','B','C']} placeholder="e.g. A'B'C + ..." difficulty="hard" builds={['boolean-algebra/binary-and-number-systems', 'boolean-algebra/combinational-circuits', 'boolean-algebra/boolean-algebra-laws']}
+	mistakes={[{ answer: "A'B'C + ABC", why: 'Two negatives overflow when the sum bit comes out 0, not 1.' }]}>
+
+In a ripple-carry adder for two's complement numbers, the top full adder has sign bits $`A`$, $`B`$ and carry-in $`C`$. Write the signed overflow flag $`V`$ as a function of $`A`$, $`B`$ and $`C`$ only (not the sum bit).
+
+<Hint>
+
+Start from the overflow rule in terms of the signs of the inputs and of the sum bit.
+
+</Hint>
+
+<Hint>
+
+The sum bit is $`A \oplus B \oplus C`$. Substitute it in each case.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="C" vars={['C']} placeholder="e.g. C">If $`A = B = 0`$, what is the sum bit $`S`$, as a function of $`C`$?</Step>
+<Step type="bool" answer="C" vars={['C']} placeholder="e.g. C">If $`A = B = 1`$, what is $`S`$?</Step>
+</Steps>
+
+<Solution>
+
+Overflow when both signs agree and the sum bit $`S`$ differs: $`V = \overline{A}\,\overline{B}S + AB\overline{S}`$.
+
+If $`A = B = 0`$, then $`S = C`$. If $`A = B = 1`$, then $`S = 1 \oplus 1 \oplus C = C`$ too. So
+
+```math
+V = \overline{A}\,\overline{B}C + AB\overline{C}.
+```
+
+Two positives overflow when a carry comes in; two negatives overflow when none does.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-11" difficulty="hard" builds={['boolean-algebra/combinational-circuits', 'boolean-algebra/truth-tables-and-equivalence', 'boolean-algebra/boolean-algebra-laws']}>
+
+In a ripple-carry adder for two's complement numbers, the top full adder has sign bits $`A`$, $`B`$ and carry-in $`C`$. The signed overflow flag is $`V = \overline{A}\,\overline{B}C + AB\overline{C}`$, and the carry-out is $`C_{\text{out}} = AB + AC + BC`$. Prove that $`V = C \oplus C_{\text{out}}`$, which is how real ALUs compute the flag with a single XOR gate.
+
+<Hint>
+
+Split into the cases $`C = 0`$ and $`C = 1`$ and simplify $`C_{\text{out}}`$ in each.
+
+</Hint>
+
+<Hint>
+
+$`X \oplus 0 = X`$ and $`X \oplus 1 = \overline{X}`$.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="A B" vars={['A','B']} placeholder="e.g. A + B">With $`C = 0`$, what does $`C_{\text{out}}`$ simplify to?</Step>
+<Step type="bool" answer="A + B" vars={['A','B']} placeholder="e.g. AB">With $`C = 1`$, what does $`C_{\text{out}}`$ simplify to?</Step>
+</Steps>
+
+<Solution>
+
+- $`C = 0`$: $`C_{\text{out}} = AB`$, so $`C \oplus C_{\text{out}} = AB`$.
+- $`C = 1`$: $`C_{\text{out}} = AB + A + B = A + B`$, so $`C \oplus C_{\text{out}} = \overline{A + B} = \overline{A}\,\overline{B}`$.
+
+Together: $`C \oplus C_{\text{out}} = AB\overline{C} + \overline{A}\,\overline{B}C`$, which is $`V`$. ∎
+
+</Solution>
+
+</Exercise>
+
+## Memory
+
+<Exercise id="mix-12" type="bool" answer="Q1 ^ Q0 ^ U'" vars={['Q1','Q0','U']} placeholder="e.g. Q1 ^ Q0" difficulty="hard" builds={['boolean-algebra/sequential-logic', 'boolean-algebra/binary-and-number-systems', 'boolean-algebra/karnaugh-maps']}
+	mistakes={[{ answer: 'Q1 ^ Q0 ^ U', why: 'Check one row: from 01 counting up, the next state is 10.' }]}>
+
+A stepper motor driver steps through four coil phases, stored as a 2-bit count $`Q_1Q_0`$ in D flip-flops. Each clock it moves one phase forward ($`U = 1`$, count up) or back ($`U = 0`$, count down), wrapping from 3 to 0 and from 0 to 3. Find $`Q_1^{\text{next}}`$ as a function of $`Q_1, Q_0, U`$, in its simplest form. (Type full names, e.g. `Q1 ^ Q0`.)
+
+<Hint>
+
+Write the state table for all eight combinations of $`Q_1, Q_0, U`$.
+
+</Hint>
+
+<Hint>
+
+Put $`Q_1^{\text{next}}`$ on a K-map. If no two 1s are neighbours, think XOR.
+
+</Hint>
+
+<Steps>
+<Step type="bool" answer="Q1 ^ Q0" vars={['Q1','Q0']} placeholder="e.g. Q1 ^ Q0">Counting up ($`U = 1`$), what is $`Q_1^{\text{next}}`$?</Step>
+<Step type="bool" answer="Q1 ^ Q0'" vars={['Q1','Q0']} placeholder="e.g. Q1 ^ Q0">Counting down ($`U = 0`$), what is $`Q_1^{\text{next}}`$?</Step>
+</Steps>
+
+<Solution>
+
+| $`Q_1Q_0`$ | up ($`U = 1`$) | down ($`U = 0`$) |
+| :-: | :-: | :-: |
+| 00 | 01 | 11 |
+| 01 | 10 | 00 |
+| 10 | 11 | 01 |
+| 11 | 00 | 10 |
+
+<StateDiagram width={360} height={250}
+	states={[{ id: '00', x: 100, y: 65 }, { id: '01', x: 260, y: 65 }, { id: '10', x: 260, y: 185 }, { id: '11', x: 100, y: 185 }]}
+	edges={[{ from: '00', to: '01', label: 'U = 1', bend: 16 }, { from: '01', to: '10', label: 'U = 1', bend: 16, labelOffset: 30 }, { from: '10', to: '11', label: 'U = 1', bend: 16 }, { from: '11', to: '00', label: 'U = 1', bend: 16, labelOffset: 30 }, { from: '01', to: '00', label: 'U = 0', bend: 16 }, { from: '10', to: '01', label: 'U = 0', bend: 16, labelOffset: 30 }, { from: '11', to: '10', label: 'U = 0', bend: 16 }, { from: '00', to: '11', label: 'U = 0', bend: 16, labelOffset: 30 }]}
+	alt="Four states 00, 01, 10, 11 arranged in a square. With U = 1 the arrows run clockwise, 00 to 01 to 10 to 11 and back to 00; with U = 0 they run anticlockwise."
+	caption="The four phases as a ring: clockwise to count up, anticlockwise to count down." />
+
+Counting up, $`Q_1`$ flips when $`Q_0 = 1`$: $`Q_1 \oplus Q_0`$. Counting down, it flips when $`Q_0 = 0`$: $`Q_1 \oplus \overline{Q_0}`$. The 1s form a checkerboard, so
+
+```math
+Q_1^{\text{next}} = Q_1 \oplus Q_0 \oplus \overline{U}.
+```
+
+</Solution>
+
+</Exercise>
+
+If one of these stumped you, go back to a lesson it builds on. Knowing which lesson to revisit is half the skill.

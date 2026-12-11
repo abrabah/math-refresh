@@ -1,0 +1,486 @@
+---
+title: Linear Equations and Inequalities
+description: Keep the balance, change the subject, and watch the sign when you divide by a negative.
+keywords: [equation, linear equation, solve, solution, balance, rearrange, change the subject, formula, inequality, interval notation, absolute value equation, absolute value inequality, tolerance]
+minutes: 40
+section: Numbers & algebra
+prerequisites: [foundations/algebraic-expressions, foundations/fractions-decimals-percentages]
+warmup: ['foundations/algebraic-expressions#expand-single', 'foundations/fractions-decimals-percentages#add-fractions']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, FunctionPlot, FadedExample, Line, Steps, Step, P, M } from '#components';
+	import BalanceScaleEquation from '#lib/demos/foundations/BalanceScaleEquation.svelte';
+	import IntervalLines from '#lib/demos/foundations/IntervalLines.svelte';
+</script>
+
+Plan A costs 15 € a month plus 10 cents a minute. Plan B costs 25 € plus 5 cents a minute. At some number of minutes they cost the same, and finding it takes three lines once you write it down.
+
+This lesson is about *linear* equations, where the unknown appears only to the first power: no $`x^2`$, no $`\sqrt x`$, no $`1/x`$. They're the simplest kind, and the moves you learn here work on all the others.
+
+## Equations as balances
+
+An *equation* says two expressions are equal, like $`3x + 2 = 14`$. A *solution* is a value that makes it true. Here that's $`x = 4`$, since $`3 \cdot 4 + 2 = 14`$.
+
+Think of a balance scale. Do the same thing to both pans and it stays level. Solve each equation below by removing ones and boxes until a single box is alone, then press "one side only" and watch it tip.
+
+<BalanceScaleEquation />
+
+<Callout type="key" title="The balance principle">
+
+You get an equivalent equation, with the same solutions, by
+
+- adding or subtracting the same thing on both sides, or
+- multiplying or dividing both sides by the same non-zero number.
+
+The goal is $`x = \text{number}`$.
+
+</Callout>
+
+## Solving linear equations
+
+Undo what was done to $`x`$, in reverse order. In $`3x + 2 = 14`$, $`x`$ was multiplied by 3 and then had 2 added. So take off 2, then divide by 3:
+
+```math
+\begin{aligned}
+3x + 2 &= 14 \\
+3x &= 12 &&\text{subtract 2 from both sides} \\
+x &= 4 &&\text{divide both sides by 3}
+\end{aligned}
+```
+
+Then check in the original: $`3 \cdot 4 + 2 = 14`$. ✓ It takes five seconds and catches most slips.
+
+With $`x`$ on both sides, gather the $`x`$ terms on one side and the numbers on the other.
+
+<Callout type="example" title="Unknown on both sides, with brackets">
+
+Solve $`5(x - 1) = 2x + 7`$.
+
+```math
+\begin{aligned}
+5x - 5 &= 2x + 7 &&\text{expand} \\
+3x - 5 &= 7 &&\text{subtract } 2x \\
+3x &= 12 &&\text{add 5} \\
+x &= 4 &&\text{divide by 3}
+\end{aligned}
+```
+
+Check: $`5(4 - 1) = 15`$ and $`2\cdot4 + 7 = 15`$. ✓
+
+</Callout>
+
+<FadedExample title="Solve 4(x + 2) = x + 17">
+<Line>Expand: $`4x + 8 = x + 17`$.</Line>
+<Line answer="9" prompt="Subtract x and 8 from both sides: 3x =">$`3x = 9`$.</Line>
+<Line answer="3" prompt="x =">Divide by 3: $`x = 3`$. Check: $`4 \cdot 5 = 20 = 3 + 17`$. ✓</Line>
+</FadedExample>
+
+Fractions? Multiply everything by the least common denominator and they vanish.
+
+<Callout type="example" title="Clearing fractions">
+
+Solve $`\dfrac{x}{2} - \dfrac{x - 1}{3} = 2`$. The LCD is 6:
+
+```math
+\begin{aligned}
+6\cdot\frac{x}{2} - 6\cdot\frac{x - 1}{3} &= 6 \cdot 2 \\
+3x - 2(x - 1) &= 12 &&\text{keep the bracket!} \\
+3x - 2x + 2 &= 12 \\
+x &= 10
+\end{aligned}
+```
+
+</Callout>
+
+<Exercise id="solve-basic" params={{ a: { min: 2, max: 6, value: 3 }, b: { min: 5, max: 15, value: 7 }, n: { min: 2, max: 8, value: 5 } }} answer="n" difficulty="easy"
+	mistakes={[{ answer: '(a*n + 2*b)/a', why: 'To undo the added fee, subtract it from both sides.' }]}>
+
+A bike mechanic charges <P e="b" money /> € to look at your bike plus <P e="a" money /> € per part replaced, and your bill is <P e="a*n + b" money /> €. Solve <M t={'{a}x + {b} = {a*n + b}'} /> to find the number of parts $`x`$.
+
+<Hint>
+
+Subtract <P e="b" /> from both sides first.
+
+</Hint>
+
+<Solution>
+
+<M t={'{a}x = {a*n}'} />, so <M t={'x = {n}'} /> parts.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solve-both-sides" params={{ r: { min: 1, max: 4, value: 2 }, q: { min: 3, max: 8, value: 5 }, w: { min: 3, max: 10, value: 6 }, d: { min: 2, max: 10, value: 4 } }} where="q - r >= 2 and (q - r)*w - d > 0" answer="w" difficulty="easy"
+	mistakes={[{ answer: '((q - r)*w - 2*d)/(q - r)', why: 'To undo the minus, add the debt to both sides.' }]}>
+
+Ana has <P e="(q - r)*w - d" money /> € and saves <P e="r" money /> € a week. Ben is <P e="d" money /> € in debt but saves <P e="q" money /> € a week. Solve <M t={'{q}x - {d} = {r}x + {(q - r)*w - d}'} /> to find after how many weeks $`x`$ they have the same amount.
+
+<Hint>
+
+Subtract <M t={'{r}x'} />, then add <P e="d" />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{q - r}x - {d} = {(q - r)*w - d}'} />, <M t={'{q - r}x = {(q - r)*w}'} />, <M t={'x = {w}'} /> weeks. Check: both have <P e="q*w - d" money /> €. ✓
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solve-brackets" params={{ r: { min: 2, max: 5, value: 3 }, q: { min: 1, max: 5, value: 2 }, t: { min: 1, max: 4, value: 1 }, c: { min: 1, max: 9, value: 2 } }} answer="c + (r + 1)*q + r*t" difficulty="medium"
+	mistakes={[{ answer: 'c + (r + 1)*q - r*t', why: 'The minus in front of the second bracket multiplies both of its terms.' }]}>
+
+Solve <M t={'{r + 1}(x - {q}) - {r}(x + {t}) = {c}'} />.
+
+<Hint>
+
+Careful: <M t={'-{r}(x + {t}) = -{r}x - {r*t}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{r + 1}x - {(r + 1)*q} - {r}x - {r*t} = {c}'} />, so <M t={'x - {(r + 1)*q + r*t} = {c}'} /> and <M t={'x = {c + (r + 1)*q + r*t}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solve-fractions" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 3, max: 7, value: 4 }, c: { min: 1, max: 4, value: 2 } }} where="a < b and gcd(a, b) == 1" answer="(a*b*c + a)/(a + b)" difficulty="medium"
+	mistakes={[{ answer: '(a*b*c + 1)/(a + b)', why: 'When you clear the fractions, the whole of $x - 1$ gets multiplied: keep the bracket.' }]}>
+
+Solve <M t={String.raw`\dfrac{x}{a} + \dfrac{x - 1}{b} = {c}`} />. Give an exact answer.
+
+<Hint>
+
+Multiply both sides by <P e="a*b" />.
+
+</Hint>
+
+<Solution>
+
+<M t={'{b}x + {a}(x - 1) = {a*b*c}'} />, so <M t={'{a + b}x = {a*b*c + a}'} /> and <M t={String.raw`x = \tfrac{a*b*c + a}{a + b}`} />.
+
+</Solution>
+
+</Exercise>
+
+### No solution, or all of them
+
+Sometimes the $`x`$ terms cancel out entirely, and what's left decides:
+
+- $`2x + 3 = 2x + 5`$ becomes $`3 = 5`$. False, so there's no solution.
+- $`2(x + 3) = 2x + 6`$ becomes $`6 = 6`$. Always true, so every number works. That's an *identity*.
+
+<Exercise id="no-solution" difficulty="medium">
+
+How many solutions does $`3(x + 2) - x = 2x + 5`$ have?
+
+<Choice why="The x terms cancel, so there's no x left to solve for.">exactly one</Choice>
+<Choice correct why="It reduces to 6 = 5, false for every x.">none</Choice>
+<Choice why="That needs a true statement such as 6 = 6 once x cancels; here the numbers differ.">infinitely many</Choice>
+
+<Hint>
+
+Simplify the left side and compare.
+
+</Hint>
+
+<Solution>
+
+The left side is $`2x + 6`$, so you get $`6 = 5`$. False for every $`x`$: no solution.
+
+</Solution>
+
+</Exercise>
+
+## Rearranging formulas
+
+A formula is an equation with several letters, like $`v = u + at`$: final speed equals starting speed plus acceleration times time. *Changing the subject* means solving for a different letter. Same moves as before; pretend the other letters are numbers.
+
+<Callout type="example" title="Miles from kilometres">
+
+A distance of $`M`$ miles is $`K = 1.609M`$ kilometres. A 70 mph speed limit is $`1.609 \cdot 70 \approx 113`$ km/h. Going back, make $`M`$ the subject:
+
+```math
+\begin{aligned}
+K &= 1.609M \\
+\frac{K}{1.609} &= M &&\text{divide by } 1.609
+\end{aligned}
+```
+
+So 100 km/h is $`100/1.609 \approx 62`$ mph.
+
+</Callout>
+
+<Exercise id="rearrange-t" answer="(v - u)/a" difficulty="easy"
+	mistakes={[{ answer: 'v/a - u', why: 'Undo in reverse order: the $u$ was added last, so remove it first.' }]}>
+
+Make $`t`$ the subject of $`v = u + at`$. (Type your answer in terms of `v`, `u` and `a`.)
+
+<Hint>
+
+Subtract $`u`$, then divide by $`a`$.
+
+</Hint>
+
+<Solution>
+
+$`v - u = at`$, so $`t = \dfrac{v - u}{a}`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rearrange-lens" answer="u*f/(u - f)" difficulty="hard"
+	mistakes={[{ answer: 'f - u', why: "You can't flip a sum term by term. Make the right side one fraction first." }]}>
+
+The thin-lens formula is $`\dfrac{1}{f} = \dfrac{1}{u} + \dfrac{1}{v}`$. Make $`v`$ the subject. (Type your answer in terms of `u` and `f`.)
+
+<Steps>
+<Step answer="1/f - 1/u" vars={['u', 'f']}>Isolate $`\dfrac1v`$. What is it equal to?</Step>
+<Step answer="(u - f)/(u*f)" vars={['u', 'f']}>Write that as a single fraction.</Step>
+</Steps>
+
+<Hint>
+
+Isolate $`\dfrac1v = \dfrac1f - \dfrac1u`$ first.
+
+</Hint>
+
+<Hint>
+
+Make the right side one fraction, then flip both sides.
+
+</Hint>
+
+<Solution>
+
+```math
+\frac1v = \frac1f - \frac1u = \frac{u - f}{uf} \quad\Rightarrow\quad v = \frac{uf}{u - f}.
+```
+
+</Solution>
+
+</Exercise>
+
+## Inequalities
+
+An *inequality* compares two expressions with $`\lt`$, $`\gt`$, $`\le`$ or $`\ge`$, and its solutions are usually a whole range. You solve it like an equation, with one extra rule.
+
+<Callout type="warning" title="Multiplying or dividing by a negative flips the sign">
+
+$`2 \lt 5`$, but multiply both by $`-1`$ and you get $`-2 \gt -5`$. Multiplying by $`-1`$ mirrors the number line, so the order reverses. Whenever you multiply or divide by a negative, flip the sign.
+
+</Callout>
+
+<Callout type="example" title="Solving an inequality">
+
+Solve $`7 - 2x \ge 1`$.
+
+```math
+\begin{aligned}
+-2x &\ge -6 &&\text{subtract 7} \\
+x &\le 3 &&\text{divide by } -2 \text{ and flip}
+\end{aligned}
+```
+
+Test both sides of the boundary: $`x = 0`$ gives $`7 \ge 1`$ ✓, $`x = 5`$ gives $`-3 \ge 1`$ ✗.
+
+</Callout>
+
+*Interval notation* is the compact way to write the answer. Square brackets include an endpoint, round ones exclude it, and $`\infty`$ always gets a round one.
+
+<IntervalLines
+	min={-5}
+	max={6}
+	rows={[
+		{ lo: -Infinity, hi: 3, hiIn: true, label: 'x ≤ 3', interval: '(−∞, 3]' },
+		{ lo: -1, hi: Infinity, label: 'x > −1', interval: '(−1, ∞)' },
+		{ lo: -2, hi: 4, loIn: true, label: '−2 ≤ x < 4', interval: '[−2, 4)' }
+	]}
+	alt="Three number lines from −5 to 6. First: x ≤ 3, shaded from 3 leftwards with an arrow, filled dot at 3, interval (−∞, 3]. Second: x > −1, shaded from −1 rightwards with an arrow, open dot at −1, interval (−1, ∞). Third: −2 ≤ x < 4, shaded between a filled dot at −2 and an open dot at 4, interval [−2, 4)."
+	caption="Filled dot: the endpoint is in (square bracket). Open dot: it's out (round bracket)."
+/>
+
+A *compound inequality* has three parts; do the same to all of them:
+
+```math
+-3 \le 2x + 1 \lt 9 \;\Rightarrow\; -4 \le 2x \lt 8 \;\Rightarrow\; -2 \le x \lt 4.
+```
+
+<Exercise id="inequality-largest-int" params={{ a: { min: 2, max: 5, value: 3 }, b: { min: 1, max: 9, value: 5 }, k: { min: 2, max: 6, value: 4 } }} answer="-k - 1" difficulty="medium"
+	mistakes={[{ answer: '-k', why: 'The inequality is strict, so the boundary itself is not a solution.' }]}>
+
+Solve <M t={'-{a}x + {b} \\gt {b + a*k}'} />. What is the largest integer that satisfies it?
+
+<Hint>
+
+You'll divide by <M t={'-{a}'} />. What happens to the sign?
+
+</Hint>
+
+<Solution>
+
+<M t={'-{a}x \\gt {a*k}'} />, so <M t={'x \\lt -{k}'} /> after flipping. <M t={'-{k}'} /> itself is out, so the largest integer is <M t={'{-k - 1}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lift-boxes" params={{ L: { list: [630, 700, 750, 800, 900], value: 630 }, D: { list: [80, 75, 90], value: 80 }, w: { list: [25, 20, 30, 35, 40], value: 25 } }} answer="floor((L - D)/w)" unit="boxes" difficulty="easy"
+	mistakes={[{ answer: 'floor(L/w)', why: "The driver's weight counts towards the limit too." }]}>
+
+A delivery van can carry <P e="L" /> kg, driver included. The driver weighs <P e="D" /> kg and the boxes weigh <P e="w" /> kg each. What is the largest number of boxes that keeps the load within the limit?
+
+<Hint>
+
+Solve <M t={String.raw`{D} + {w}n \le {L}`} />, then round down.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{w}n \le {L - D}`} />, so <M t={String.raw`n \le {(L - D)/w}`} digits={2} />. A box count is a whole number, so the most is <P e="floor((L - D)/w)" /> boxes, for a load of <P e="D + w*floor((L - D)/w)" /> kg.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="compound-count" params={{ L: { min: -4, max: 0, value: -2 }, U: { min: 2, max: 6, value: 4 } }} answer="U - L" difficulty="medium"
+	mistakes={[{ answer: 'U - L + 1', why: 'The right-hand inequality is strict, so its endpoint is not included.' }]}>
+
+How many integers satisfy <M t={String.raw`{2*L - 1} \le 2x - 1 \lt {2*U - 1}`} />?
+
+<Hint>
+
+Add 1 to all three parts, then halve them.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{L} \le x \lt {U}`} />: the integers from <P e="L" /> to <P e="U - 1" />, which makes <P e="U - L" />.
+
+</Solution>
+
+</Exercise>
+
+## Absolute value equations and inequalities
+
+$`|x - a|`$ is the distance from $`x`$ to $`a`$. Read every absolute value problem as a question about distance:
+
+- $`|x - a| = b`$ with $`b \gt 0`$: distance exactly $`b`$ from $`a`$. Two answers, $`a - b`$ and $`a + b`$.
+- $`|x - a| \lt b`$: closer than $`b`$. The interval $`a - b \lt x \lt a + b`$.
+- $`|x - a| \gt b`$: further than $`b`$. Two pieces, $`x \lt a - b`$ or $`x \gt a + b`$.
+- $`b \lt 0`$: distances aren't negative, so $`|x - a| = b`$ and $`|x - a| \lt b`$ have no solution, while $`|x - a| \gt b`$ holds for every $`x`$.
+
+The two crossings solve the equation; the V sits below the line between them.
+
+<FunctionPlot
+	fns={[{ fn: 'abs(x - a)', label: 'y = |x − a|' }, { fn: 'b + 0*x', label: 'y = b', dash: true }]}
+	params={{ a: { min: -3, max: 3, value: 1, step: 0.5 }, b: { min: 0, max: 4, value: 2, step: 0.5 } }}
+	points={[{ x: 'a - b', y: 'b', label: 'a − b' }, { x: 'a + b', y: 'b', label: 'a + b' }]}
+	bbox={[-7, 6, 7, -1.5]}
+	caption="|x − a| = b at a − b and a + b. Between them, |x − a| < b."
+/>
+
+With a general expression inside, split into "inside $`= b`$" and "inside $`= -b`$".
+
+<Callout type="example" title="An absolute value equation">
+
+Solve $`|2x - 3| = 7`$.
+
+```math
+\begin{aligned}
+2x - 3 &= 7 & &\text{or} & 2x - 3 &= -7 \\
+2x &= 10 & && 2x &= -4 \\
+x &= 5 & && x &= -2
+\end{aligned}
+```
+
+Check: $`|7| = 7`$ ✓ and $`|-7| = 7`$ ✓.
+
+</Callout>
+
+<Exercise id="abs-equation" type="set" params={{ c: { min: 1, max: 7, value: 3 }, d: { min: 1, max: 9, value: 5 } }} where="mod(c + d, 2) == 0 and c != d" answer={['(c - d)/2', '(c + d)/2']} difficulty="medium">
+
+Solve <M t={'|2x - {c}| = {d}'} />. Enter both solutions, separated by a comma.
+
+<Hint>
+
+Either <M t={'2x - {c} = {d}'} /> or <M t={'2x - {c} = -{d}'} />.
+
+</Hint>
+
+<Solution>
+
+<M t={'x = {(c + d)/2}'} /> or <M t={'x = {(c - d)/2}'} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="tolerance-interval" difficulty="medium">
+
+Which values of $`L`$ satisfy $`|L - 20| \le 0.5`$?
+
+<Choice why="That allows L = 0, which is 20 away from 20. The distance limit works on both sides.">$`L \le 20.5`$</Choice>
+<Choice correct>$`19.5 \le L \le 20.5`$</Choice>
+<Choice why="That is the set where the distance is at least 0.5, the opposite of what's asked.">$`L \le 19.5`$ or $`L \ge 20.5`$</Choice>
+<Choice why="The ≤ allows a distance of exactly 0.5, so the endpoints belong.">$`19.5 \lt L \lt 20.5`$</Choice>
+
+<Hint>
+
+The distance from 20 is at most 0.5.
+
+</Hint>
+
+<Solution>
+
+$`-0.5 \le L - 20 \le 0.5`$, so $`19.5 \le L \le 20.5`$. The $`\le`$ keeps the endpoints.
+
+</Solution>
+
+</Exercise>
+
+## Equations at work
+
+<Callout type="engineering">
+
+A small firm has costs $`C = 2000 + 4q`$ and revenue $`R = 9q`$ for $`q`$ units sold. Setting $`R = C`$ gives $`5q = 2000`$, so $`q = 400`$. That's the break-even point; every unit after it is profit.
+
+</Callout>
+
+<Exercise id="phone-plans" params={{ a: { min: 10, max: 20, value: 15 }, g: { list: [10, 5, 8, 12, 15], value: 10 }, p: { list: [10, 12, 8], value: 10 }, q: { list: [5, 4, 6], value: 5 } }} where="mod(100*g, p - q) == 0" answer="100*g/(p - q)" unit="minutes" difficulty="medium"
+	mistakes={[{ answer: 'g/(p - q)', why: 'The per-minute prices are in cents and the monthly fees in euros. Use one unit throughout.' }]}>
+
+Plan A costs <P e="a" money /> € a month plus <P e="p" /> cents per minute. Plan B costs <P e="a + g" money /> € a month plus <P e="q" /> cents per minute. For how many minutes a month do they cost the same?
+
+<Hint>
+
+Write each cost in euros in terms of minutes $`m`$ and set them equal.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{a} + {p/100}m = {a + g} + {q/100}m \;\Rightarrow\; {(p - q)/100}m = {g} \;\Rightarrow\; m = {100*g/(p - q)}.`} display />
+
+Above <P e="100*g/(p - q)" /> minutes, plan B wins.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Do the same to both sides, undo operations in reverse order, and check your answer in the original. If $`x`$ cancels, you have no solution or infinitely many.
+
+Inequalities work the same way, except that multiplying or dividing by a negative flips the sign. $`|x - a| = b`$ is a distance question with two answers.
+
+Next: [quadratic equations](/learn/foundations/quadratic-equations).

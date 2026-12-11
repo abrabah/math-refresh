@@ -1,0 +1,500 @@
+---
+title: Polar Form and Euler's Formula
+description: A length and an angle, why multiplying rotates, and e^{iθ} = cos θ + i sin θ.
+keywords: [polar form, modulus, argument, Euler's formula, exponential form, rotation, unit circle, cis, atan2, Euler's identity]
+minutes: 40
+section: Complex numbers
+prerequisites: [complex-transforms/complex-numbers, foundations/unit-circle-and-trig-functions, foundations/trig-identities-and-equations]
+warmup: ['complex-transforms/complex-numbers#distance', 'foundations/unit-circle-and-trig-functions#cos-2pi-3', 'complex-transforms/complex-numbers#multiply-complex']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import EulerCircle from '#lib/demos/complex-transforms/EulerCircle.svelte';
+	import ComplexPlaneArithmetic from '#lib/demos/complex-transforms/ComplexPlaneArithmetic.svelte';
+	import ModulusArgument from '#lib/demos/complex-transforms/ModulusArgument.svelte';
+	import SecondQuadrantArgument from '#lib/demos/complex-transforms/SecondQuadrantArgument.svelte';
+	import RobotArmRotation from '#lib/demos/complex-transforms/RobotArmRotation.svelte';
+</script>
+
+In a car engine at 3000 rpm, each piston slides up and down 50 times a second, its position close to a cosine wave $`x = A\cos(\omega t + \varphi)`$. Engineers write that whole motion, size and timing, as one complex number $`A\angle\varphi`$, and then work out how the pistons shake the engine with plain multiplication and addition. The formula that lets them do it is this:
+
+```math
+e^{i\theta} = \cos\theta + i\sin\theta.
+```
+
+By the end of the lesson you'll know why it's true and why it turns rotation into algebra.
+
+## Length and angle
+
+So far $`z = a + bi`$ has been described by its *rectangular* coordinates. You can just as well say how far it is from the origin and in which direction.
+
+<Callout type="definition" title="Modulus and argument">
+
+For a non-zero complex number $`z = a + bi`$:
+
+- the **modulus** $`r = \lvert z\rvert = \sqrt{a^2 + b^2}`$ is its distance from the origin;
+- an **argument** $`\theta = \arg z`$ is the angle from the positive real axis to the arrow $`z`$, measured anticlockwise.
+
+The argument is only defined up to multiples of $`2\pi`$. The **principal argument** $`\operatorname{Arg} z`$ is the one in $`(-\pi, \pi]`$.
+
+</Callout>
+
+<ModulusArgument polar />
+
+Trigonometry on the right triangle gives
+
+```math
+a = r\cos\theta, \qquad b = r\sin\theta, \qquad\text{so}\qquad z = r(\cos\theta + i\sin\theta).
+```
+
+That's the **polar form**. Engineers write $`r\angle\theta`$, usually in degrees.
+
+### Watch the quadrant
+
+The tempting $`\theta = \arctan(b/a)`$ is wrong half the time. Arctan only returns angles between $`-90^\circ`$ and $`90^\circ`$, so it can't tell $`1 + i`$ from $`-1 - i`$. Sketch the point first, then fix the angle:
+
+| Where is $`z`$? | Principal argument |
+| --- | --- |
+| right half, $`a > 0`$ | $`\arctan(b/a)`$ |
+| top-left, $`a < 0,\ b \ge 0`$ | $`\arctan(b/a) + \pi`$ |
+| bottom-left, $`a < 0,\ b < 0`$ | $`\arctan(b/a) - \pi`$ |
+| on the imaginary axis, $`a = 0`$ | $`\pi/2`$ if $`b > 0`$, $`-\pi/2`$ if $`b < 0`$ |
+
+In code, use `atan2(b, a)`, which does this for you.
+
+<Callout type="example" title="Converting to polar form">
+
+Write $`z = -\sqrt 3 + i`$ in polar form.
+
+Modulus: $`r = \sqrt{3 + 1} = 2`$.
+
+Argument: the point is top-left. The reference angle is $`\arctan\left(\frac{1}{\sqrt 3}\right) = \frac{\pi}{6}`$ back from the negative real axis, so $`\theta = \pi - \frac{\pi}{6} = \frac{5\pi}{6}`$.
+
+<SecondQuadrantArgument />
+
+```math
+-\sqrt 3 + i = 2\left(\cos\tfrac{5\pi}{6} + i\sin\tfrac{5\pi}{6}\right) = 2\angle 150^\circ.
+```
+
+Plain $`\arctan(1/(-\sqrt3)) = -\frac{\pi}{6}`$ points bottom-right: off by $`\pi`$.
+
+</Callout>
+
+<FadedExample title="Write 1 − √3 i in polar form">
+<Line answer={2} prompt="r =">Modulus: $`r = \sqrt{1 + 3} = 2`$.</Line>
+<Line answer="-pi/3" prompt="principal argument θ (radians) =">The point is bottom-right, so plain arctan is safe: $`\theta = \arctan(-\sqrt3) = -\frac{\pi}{3}`$.</Line>
+<Line>So $`1 - \sqrt3\,i = 2\left(\cos(-\tfrac{\pi}{3}) + i\sin(-\tfrac{\pi}{3})\right) = 2\angle{-60^\circ}`$.</Line>
+</FadedExample>
+
+<Exercise id="modulus" params={{ a: { min: 1, max: 12, value: 5 }, b: { min: 2, max: 12, value: 12 } }} answer="sqrt(a^2 + b^2)" difficulty="easy"
+	mistakes={[{ answer: 'a^2 + b^2', why: 'That is the squared modulus: take the square root.' }]}>
+
+Find <M t={String.raw`\lvert {a} - {b}i\rvert`} />.
+
+<Hint>
+
+$`\lvert a + bi\rvert = \sqrt{a^2 + b^2}`$, and the minus sign disappears when squared.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\sqrt{{a}^2 + {b}^2} = \sqrt{{a^2 + b^2}} \approx {sqrt(a^2 + b^2)}`} digits={3} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arg-q2" answer="3pi/4" difficulty="easy"
+	mistakes={[{ answer: '-pi/4', why: 'That is bare arctan, which points south-east. Check which quadrant the buoy is in.' }]}>
+
+A ship's radar puts a buoy 1 km west and 1 km north of the ship, so with east as the real axis the buoy is at $`z = -1 + i`$. Find its principal argument (the direction, anticlockwise from east), in radians. (You can type `3pi/4`.)
+
+<Hint>
+
+It's top-left, $`45^\circ`$ from the negative real axis.
+
+</Hint>
+
+<Solution>
+
+$`\theta = 180^\circ - 45^\circ = 135^\circ = \frac{3\pi}{4}`$, north-west. Bare $`\arctan(1/(-1)) = -\frac{\pi}{4}`$ would point the ship south-east, at nothing.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="arg-q3" answer="-5pi/6" difficulty="medium"
+	mistakes={[{ answer: 'pi/6', why: 'That is bare arctan, which points top-right. The point is bottom-left.' }, { answer: '7pi/6', why: 'Right direction, but the principal argument must lie in $(-\\pi, \\pi]$.' }]}>
+
+Find the principal argument $`\operatorname{Arg} z \in (-\pi, \pi]`$ of $`z = -\sqrt 3 - i`$, in radians.
+
+<Hint>
+
+It's bottom-left, with reference angle $`\arctan(1/\sqrt3) = \pi/6`$.
+
+</Hint>
+
+<Hint>
+
+Go clockwise from the positive real axis, past $`-\pi/2`$ towards $`-\pi`$.
+
+</Hint>
+
+<Solution>
+
+The point lies $`\frac{\pi}{6}`$ below the negative real axis, so $`\theta = -\left(\pi - \frac{\pi}{6}\right) = -\frac{5\pi}{6}`$. The angle $`\frac{7\pi}{6}`$ is the same direction but outside $`(-\pi, \pi]`$.
+
+</Solution>
+
+</Exercise>
+
+## Multiplication rotates and scales
+
+Here's where polar form pays. Take $`z = r(\cos\alpha + i\sin\alpha)`$ and $`w = s(\cos\beta + i\sin\beta)`$:
+
+```math
+\begin{aligned}
+zw &= rs\,\big[(\cos\alpha\cos\beta - \sin\alpha\sin\beta) + i(\sin\alpha\cos\beta + \cos\alpha\sin\beta)\big] \\
+&= rs\,\big[\cos(\alpha + \beta) + i\sin(\alpha + \beta)\big],
+\end{aligned}
+```
+
+by the angle-addition formulas.
+
+<Callout type="key" title="Multiplying in polar form">
+
+```math
+|zw| = |z|\,|w|, \qquad \arg(zw) = \arg z + \arg w.
+```
+
+Moduli multiply, arguments add. Multiplying by $`w`$ scales by $`\lvert w\rvert`$ and rotates by $`\arg w`$. Dividing divides moduli and subtracts arguments.
+
+</Callout>
+
+Pick "z · w" and check: the red arrow's length is the product of the lengths, its angle the sum of the angles.
+
+<ComplexPlaneArithmetic start="product" />
+
+A few cases you'll meet constantly:
+
+- Multiplying by $`i`$ is a quarter turn anticlockwise. Four of them make a full turn, hence $`1, i, -1, -i`$.
+- Multiplying by $`-1`$ is a half turn. Two half turns: minus times minus is plus.
+- Multiplying by a positive real only scales.
+- $`\bar z`$ has the same modulus and the opposite argument.
+
+<Exercise id="polar-product" params={{ r: { min: 2, max: 5, value: 2 }, al: { min: 10, max: 80, step: 5, value: 30 }, s: { min: 2, max: 5, value: 3 }, be: { min: 10, max: 90, step: 5, value: 45 } }} answer={['r*s', 'al + be']} difficulty="easy"
+	mistakes={[{ answer: ['r + s', 'al + be'], why: 'Moduli multiply, they do not add.' }, { answer: ['r*s', 'al*be'], why: 'Arguments add when you multiply, like exponents.' }]}>
+
+An audio filter treats a 1 kHz tone by multiplying its complex amplitude by the filter's response <M t={String.raw`w = {s}\angle {be}^\circ`} />. The tone going in is <M t={String.raw`z = {r}\angle {al}^\circ`} />. Find the modulus and the argument (in degrees) of the output $`zw`$. Type `modulus, degrees`.
+
+<Hint>
+
+Moduli multiply, arguments add.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`zw = ({r} \cdot {s})\angle({al}^\circ + {be}^\circ) = {r*s}\angle {al + be}^\circ`} />. The filter multiplies the amplitude by <P e="s" /> and shifts the phase by <P e="be" />°.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rotate-90" params={{ a: { min: 2, max: 9, value: 3 } }} answer={['-1', 'a']} difficulty="easy"
+	mistakes={[{ answer: ['1', '-a'], why: 'That is a clockwise quarter turn, multiplication by $-i$.' }]}>
+
+Rotate the point <M t={String.raw`{a} + i`} /> by $`90^\circ`$ anticlockwise about the origin. Where does it end up? (Type `re, im`.)
+
+<Hint>
+
+A quarter turn anticlockwise is multiplication by $`i`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`i({a} + i) = {a}i + i^2 = -1 + {a}i`} />.
+
+</Solution>
+
+</Exercise>
+
+## Euler's formula
+
+Write $`\operatorname{cis}\theta = \cos\theta + i\sin\theta`$ for the point on the unit circle at angle $`\theta`$. The rule above says
+
+```math
+\operatorname{cis}\alpha \cdot \operatorname{cis}\beta = \operatorname{cis}(\alpha + \beta).
+```
+
+Multiply the outputs, add the inputs. You know one function that does that: $`e^\alpha e^\beta = e^{\alpha + \beta}`$. Euler's discovery is that $`\operatorname{cis}\theta`$ is exactly $`e^{i\theta}`$.
+
+<Callout type="theorem" title="Euler's formula">
+
+For every real $`\theta`$,
+
+```math
+e^{i\theta} = \cos\theta + i\sin\theta.
+```
+
+As $`\theta`$ increases, $`e^{i\theta}`$ runs anticlockwise round the **unit circle**, one turn every $`2\pi`$.
+
+</Callout>
+
+Press Play. The real part (red) is $`\cos\theta`$, the imaginary part (green) is $`\sin\theta`$, and unrolling the height gives a sine wave. A sinusoid is the shadow of circular motion; the rest of this module builds on that picture.
+
+<EulerCircle />
+
+### Why it's true
+
+**Power series.** The series $`e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots`$ converges for every number, so use it to define $`e^{i\theta}`$. Put $`x = i\theta`$ and cycle through the powers of $`i`$:
+
+```math
+\begin{aligned}
+e^{i\theta} &= 1 + i\theta - \frac{\theta^2}{2!} - i\frac{\theta^3}{3!} + \frac{\theta^4}{4!} + i\frac{\theta^5}{5!} - \cdots \\
+&= \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta}.
+\end{aligned}
+```
+
+Even powers make cosine, odd powers make sine.
+
+**Motion.** Let $`z(t) = e^{it}`$ be a particle's position. Its velocity is $`z'(t) = i\,z(t)`$: the position turned $`90^\circ`$, same length. Velocity always perpendicular to position at unit speed is uniform circular motion, starting from $`z(0) = 1`$. After time $`\theta`$ it sits at $`\cos\theta + i\sin\theta`$.
+
+<Callout type="history" title="Euler's identity">
+
+Put $`\theta = \pi`$ and you get $`e^{i\pi} = -1`$, usually written
+
+```math
+e^{i\pi} + 1 = 0.
+```
+
+Five famous constants, $`0, 1, e, i, \pi`$, in one line. Euler published the general formula in 1748.
+
+</Callout>
+
+<Exercise id="euler-half-pi" answer={[0, 1]} difficulty="easy"
+	mistakes={[{ answer: [1, 0], why: 'That is $e^0$. A quarter turn round the circle from 1 lands on the imaginary axis.' }]}>
+
+Compute $`e^{i\pi/2}`$. (Type `re, im`.)
+
+<Hint>
+
+Picture a quarter turn round the unit circle.
+
+</Hint>
+
+<Solution>
+
+$`e^{i\pi/2} = \cos\frac{\pi}{2} + i\sin\frac{\pi}{2} = i`$. So $`i`$ is literally a quarter turn.
+
+</Solution>
+
+</Exercise>
+
+## Exponential form
+
+<Callout type="definition" title="Exponential form">
+
+```math
+z = r(\cos\theta + i\sin\theta) = r e^{i\theta}, \qquad r = |z|,\ \theta = \arg z.
+```
+
+All the rules become laws of exponents:
+
+```math
+z w = r s\, e^{i(\alpha + \beta)}, \qquad \frac{z}{w} = \frac{r}{s} e^{i(\alpha - \beta)}, \qquad \bar z = r e^{-i\theta}, \qquad \frac{1}{z} = \frac{1}{r}e^{-i\theta}.
+```
+
+</Callout>
+
+Rectangular form for adding, exponential form for multiplying, dividing and powers. Fluency mostly means switching to whichever makes the next step easy.
+
+<Callout type="example" title="Dividing in exponential form">
+
+Compute $`\dfrac{1 + i}{1 - i}`$.
+
+$`1 + i = \sqrt2\,e^{i\pi/4}`$ and $`1 - i = \sqrt2\,e^{-i\pi/4}`$, so
+
+```math
+\frac{1 + i}{1 - i} = \frac{\sqrt 2}{\sqrt 2}\, e^{i(\pi/4 - (-\pi/4))} = e^{i\pi/2} = i.
+```
+
+The rectangular route, $`\frac{(1+i)(1+i)}{(1-i)(1+i)} = \frac{2i}{2} = i`$, agrees. The polar route also says why: dividing by something at $`-45^\circ`$ rotates by $`+45^\circ`$.
+
+</Callout>
+
+<Exercise id="exp-to-rect" params={{ r: { min: 2, max: 8, value: 2 } }} answer={['r/2', 'r*sqrt(3)/2']} difficulty="easy"
+	mistakes={[{ answer: ['r*sqrt(3)/2', 'r/2'], why: 'Cosine and sine are swapped: the real part is $r\\cos\\theta$.' }]}>
+
+Write <M t={String.raw`{r}e^{i\pi/3}`} /> in rectangular form $`a + bi`$. Type `a, b` (you can type `sqrt(3)`).
+
+<Hint>
+
+$`re^{i\theta} = r(\cos\theta + i\sin\theta)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{r}\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right) = {r}\left(\frac12 + i\frac{\sqrt3}{2}\right) = {r/2} + {r/2}\sqrt 3\, i`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rotate-60" answer={[0.2679491924311228, 4.464101615137754]} difficulty="medium">
+
+A robot arm's gripper is at $`z = 4 + 2i`$ (in metres) relative to its base. The arm rotates $`60^\circ`$ anticlockwise about the base. Where is the gripper now? Type `re, im` (exact forms like `2 - sqrt(3)` are fine).
+
+<RobotArmRotation />
+
+<Hint>
+
+Multiply by $`e^{i\pi/3} = \frac12 + \frac{\sqrt3}{2}i`$.
+
+</Hint>
+
+<Solution>
+
+```math
+(4 + 2i)\left(\tfrac12 + \tfrac{\sqrt3}{2}i\right) = 2 + 2\sqrt3\,i + i + \sqrt3\,i^2 = (2 - \sqrt3) + (2\sqrt3 + 1)i \approx 0.268 + 4.464i.
+```
+
+The distance from the base is still $`\sqrt{20}`$, as a rotation should leave it.
+
+</Solution>
+
+</Exercise>
+
+## Cosine and sine as exponentials
+
+With $`-\theta`$, Euler gives $`e^{-i\theta} = \cos\theta - i\sin\theta`$, the same point running clockwise. Add and subtract:
+
+<Callout type="key" title="Cosine and sine from exponentials">
+
+```math
+\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \qquad \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}.
+```
+
+A real cosine is two arrows spinning opposite ways. Their imaginary parts cancel.
+
+</Callout>
+
+That's why a cosine's Fourier transform has two spikes, at a positive and a "negative" frequency ([the Fourier transform](/learn/complex-transforms/fourier-transform)). It also makes trig identities nearly automatic:
+
+```math
+\cos^2\theta = \left(\frac{e^{i\theta} + e^{-i\theta}}{2}\right)^2 = \frac{e^{2i\theta} + 2 + e^{-2i\theta}}{4} = \frac{1}{2} + \frac{1}{2}\cos 2\theta.
+```
+
+<Exercise id="cos-as-exp" difficulty="easy">
+
+Which expression equals $`\cos 3t`$?
+
+<Choice why="Subtracting cancels the cosines and leaves $2i\sin 3t$; this one is $i\sin 3t$.">$`\dfrac{e^{3it} - e^{-3it}}{2}`$</Choice>
+<Choice correct why="The two arrows spin opposite ways, so their imaginary parts cancel.">$`\dfrac{e^{3it} + e^{-3it}}{2}`$</Choice>
+<Choice why="The $2i$ belongs in the sine formula, with a minus on top; this one equals $-i\cos 3t$.">$`\dfrac{e^{3it} + e^{-3it}}{2i}`$</Choice>
+<Choice why="Its real part is $\cos 3t$, but it also carries $i\sin 3t$.">$`e^{3it}`$</Choice>
+
+<Hint>
+
+Add $`e^{i\theta}`$ and $`e^{-i\theta}`$: which part cancels?
+
+</Hint>
+
+<Solution>
+
+$`\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}`$ with $`\theta = 3t`$. Plain $`e^{3it}`$ also carries $`i\sin 3t`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="damped-real-part" params={{ w: { min: 2, max: 9, value: 2 } }} answer="e^(-t)*cos(w*t)" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(-t)*sin(w*t)', why: 'That is the imaginary part. The real part of $e^{i\\theta}$ is the cosine.' }]}>
+
+Hold a ruler over the edge of a desk and twang it: the tip's motion dies away like the real part of a complex exponential. Find <M t={String.raw`\operatorname{Re}\left(e^{(-1 + {w}i)t}\right)`} /> for real $`t`$ (in scaled time units), as a function of $`t`$.
+
+<Hint>
+
+Split it as <M t={String.raw`e^{-t}\,e^{{w}it}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`e^{(-1 + {w}i)t} = e^{-t} e^{{w}it} = e^{-t}(\cos {w}t + i\sin {w}t),`} display />
+
+so the real part is <M t={String.raw`e^{-t}\cos {w}t`} />: a wobble that shrinks by a factor $`e`$ every time unit. Real part of the exponent sets the decay, imaginary part the frequency; you'll see this again with [poles](/learn/complex-transforms/transfer-functions-and-stability).
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="angle-addition-proof" difficulty="hard">
+
+Use $`e^{i(\alpha + \beta)} = e^{i\alpha} e^{i\beta}`$ to derive the angle-addition formulas for $`\cos(\alpha + \beta)`$ and $`\sin(\alpha + \beta)`$. You'll never need to memorise them again.
+
+<Hint>
+
+Expand both sides with Euler's formula and compare real and imaginary parts.
+
+</Hint>
+
+<Solution>
+
+The left side is $`\cos(\alpha + \beta) + i\sin(\alpha + \beta)`$. The right side is
+
+```math
+(\cos\alpha + i\sin\alpha)(\cos\beta + i\sin\beta) = (\cos\alpha\cos\beta - \sin\alpha\sin\beta) + i(\sin\alpha\cos\beta + \cos\alpha\sin\beta).
+```
+
+Matching parts:
+
+```math
+\cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta, \qquad \sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta.
+```
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="sum-of-sinusoids" params={{ a: { min: 2, max: 9, value: 3 }, b: { min: 2, max: 9, value: 4 } }} where="a != b" answer={['sqrt(a^2 + b^2)', 'atan(b/a)*180/pi']} tol={0.003} difficulty="hard"
+	mistakes={[{ answer: ['sqrt(a^2 + b^2)', 'atan(b/a)'], why: 'The angle is in radians; the question asks for degrees.' }, { answer: ['a + b', 'atan(b/a)*180/pi'], why: 'Amplitudes add like arrows, not like numbers: the two waves are out of step.' }]}>
+
+A car radio picks up the same digital (DAB) station from two transmitters at once, arriving a quarter cycle out of step: <M t={String.raw`{a}\cos\omega t + {b}\sin\omega t`} /> microvolts at the aerial, with $`\omega`$ the carrier's angular frequency. Write the total as a single sinusoid $`A\cos(\omega t - \varphi)`$. Find $`A`$ (in µV) and $`\varphi`$ in degrees. Type `A, degrees`.
+
+<Steps>
+<Step answer={['a', 'b']}>Write $`A e^{i\varphi}`$ as a complex number. Type `re, im`.</Step>
+<Step answer="sqrt(a^2 + b^2)">What is $`A`$?</Step>
+<Step answer="atan(b/a)*180/pi" tol={0.003}>And $`\varphi`$, in degrees?</Step>
+</Steps>
+
+<Hint>
+
+Expanding $`A\cos(\omega t - \varphi)`$ gives <M t={String.raw`A\cos\varphi = {a}`} /> and <M t={String.raw`A\sin\varphi = {b}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`Ae^{i\varphi} = {a} + {b}i`} />, so
+
+<M t={String.raw`A = |{a} + {b}i| = \sqrt{{a^2 + b^2}} \approx {sqrt(a^2 + b^2)}, \qquad \varphi = \arctan\tfrac{{b}}{{a}} \approx {atan(b/a)*180/pi}^\circ.`} digits={2} display />
+
+The signal peaks at <P e="sqrt(a^2 + b^2)" digits={2} /> µV, not <P e="a + b" />, because the two arrivals are a quarter cycle out of step. Adding same-frequency sinusoids is adding complex numbers: that's [phasors](/learn/complex-transforms/phasors-and-ac-circuits).
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`z = re^{i\theta}`$: modulus and argument. Find $`\theta`$ with `atan2` or a sketch, never bare arctan.
+- Multiplying multiplies lengths and adds angles. Multiplying by $`i`$ is a quarter turn.
+- $`e^{i\theta} = \cos\theta + i\sin\theta`$, and a cosine is two counter-rotating exponentials.
+- $`e^{(\sigma + i\omega)t}`$ spirals: its real part $`e^{\sigma t}\cos\omega t`$ grows or decays with the sign of $`\sigma`$.
+
+Next, [powers and roots](/learn/complex-transforms/powers-and-roots-of-complex-numbers): any power, all $`n`$ of the $`n`$th roots, and logarithms of negative numbers.

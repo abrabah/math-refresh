@@ -1,0 +1,553 @@
+---
+title: Linear Transformations
+description: A matrix is a machine that moves the whole plane at once.
+keywords: [linear transformation, linear map, rotation matrix, shear, reflection, projection, composition, computer graphics, homogeneous coordinates]
+minutes: 40
+section: Spaces, eigenvalues & applications
+prerequisites: [linear-algebra/matrices-and-operations, linear-algebra/determinants]
+warmup: ['linear-algebra/matrices-and-operations#mat-vec-column', 'linear-algebra/matrices-and-operations#mat-mult-ab', 'linear-algebra/determinants#det-2x2']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step } from '#components';
+	import TransformationExplorer from '#lib/demos/linear-algebra/TransformationExplorer.svelte';
+	import CompositionOrder from '#lib/demos/linear-algebra/CompositionOrder.svelte';
+	import RotationOfBasis from '#lib/demos/linear-algebra/RotationOfBasis.svelte';
+	import ReflectionInLine from '#lib/demos/linear-algebra/ReflectionInLine.svelte';
+</script>
+
+Rotate a photo on your phone and every pixel's position gets multiplied by the same small matrix. Graphics cards are built to do little else, very fast.
+
+Until now a matrix was a table you multiply ([matrices and operations](/learn/linear-algebra/matrices-and-operations)). Here it becomes a function that moves space: every vector $`\mathbf{x}`$ goes to $`A\mathbf{x}`$. Once you see it that way, determinants and eigenvalues become pictures.
+
+## Functions that move vectors
+
+A *transformation* (or *map*) $`T : \mathbb{R}^n \to \mathbb{R}^m`$ takes each vector $`\mathbf{x}`$ in $`\mathbb{R}^n`$ to a vector $`T(\mathbf{x})`$ in $`\mathbb{R}^m`$. The input space is the *domain*, the output space the *codomain*.
+
+Most maps are a mess. The linear ones respect addition and scaling.
+
+<Callout type="definition" title="Linear transformation">
+
+A transformation $`T : \mathbb{R}^n \to \mathbb{R}^m`$ is *linear* if, for all vectors $`\mathbf{u}, \mathbf{v}`$ and all scalars $`c`$,
+
+```math
+T(\mathbf{u} + \mathbf{v}) = T(\mathbf{u}) + T(\mathbf{v}) \qquad\text{and}\qquad T(c\,\mathbf{u}) = c\,T(\mathbf{u}).
+```
+
+Equivalently, $`T`$ preserves linear combinations: $`T(c_1\mathbf{v}_1 + c_2\mathbf{v}_2) = c_1T(\mathbf{v}_1) + c_2T(\mathbf{v}_2)`$.
+
+</Callout>
+
+In the plane, that means:
+
+- the origin stays put, since $`T(\mathbf{0}) = T(0\cdot\mathbf{0}) = 0\cdot T(\mathbf{0}) = \mathbf{0}`$;
+- straight lines go to straight lines (or collapse to a point);
+- grid lines stay parallel and evenly spaced.
+
+Picture a sheet of graph paper pinned at the origin and pulled about. Squares become parallelograms, never curves.
+
+Every matrix gives a linear map, because $`A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v}`$ and $`A(c\mathbf{u}) = cA\mathbf{u}`$. The surprise is the converse.
+
+## The columns tell you everything
+
+Take any linear $`T : \mathbb{R}^2 \to \mathbb{R}^2`$. Every vector is a combination of $`\mathbf{e}_1 = (1, 0)`$ and $`\mathbf{e}_2 = (0, 1)`$:
+
+```math
+\begin{bmatrix} x \\ y \end{bmatrix} = x\,\mathbf{e}_1 + y\,\mathbf{e}_2
+\quad\Longrightarrow\quad
+T\!\begin{bmatrix} x \\ y \end{bmatrix} = x\,T(\mathbf{e}_1) + y\,T(\mathbf{e}_2).
+```
+
+Know where two vectors land and you know where all of them land. Stand those two images up as columns and you have the matrix.
+
+<Callout type="theorem" title="The standard matrix">
+
+Every linear transformation $`T : \mathbb{R}^n \to \mathbb{R}^m`$ is multiplication by a unique $`m \times n`$ matrix,
+
+```math
+A = \begin{bmatrix} | & | & & | \\ T(\mathbf{e}_1) & T(\mathbf{e}_2) & \cdots & T(\mathbf{e}_n) \\ | & | & & | \end{bmatrix},
+\qquad T(\mathbf{x}) = A\mathbf{x}.
+```
+
+Column $`j`$ of $`A`$ is where $`\mathbf{e}_j`$ goes.
+
+</Callout>
+
+If you remember one sentence about matrices, make it that one. It works both ways: to build a matrix, ask where the basis vectors go; to read one, look at its columns.
+
+In the demo, the red and green arrows are the columns of $`A`$.
+
+<TransformationExplorer initial={[1, 1, 0, 1]} />
+
+Try $`b = c = 0`$ (a diagonal matrix just stretches along the axes), the "Squash to a line" preset (the plane collapses and $`\det A = 0`$), and a negative determinant (the smiley comes out mirrored).
+
+<Callout type="example" title="Reading off a matrix">
+
+$`T(x, y) = (x + 2y,\; 3x - y)`$. Where do the basis vectors go?
+
+```math
+T(\mathbf{e}_1) = T(1, 0) = (1, 3), \qquad T(\mathbf{e}_2) = T(0, 1) = (2, -1).
+```
+
+So
+
+```math
+A = \begin{bmatrix} 1 & 2 \\ 3 & -1 \end{bmatrix}, \qquad
+A\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} x + 2y \\ 3x - y \end{bmatrix}. \checkmark
+```
+
+The coefficients of $`x`$ make the first column, those of $`y`$ the second.
+
+</Callout>
+
+<Exercise id="lt-read-matrix" answer={[['a', 1], [1, 'd']]} difficulty="easy"
+	params={{ a: { min: 2, max: 6, value: 2 }, d: { min: -5, max: -2, value: -3 } }}>
+
+Find the standard matrix of <M t={String.raw`T(x, y) = ({a}x + y,\; x + {d}y)`} />. Type it row by row, like `[2,1;1,-3]`.
+
+<Hint>
+
+The columns are $`T(1, 0)`$ and $`T(0, 1)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={'T(1,0) = ({a}, 1)'} /> and <M t={'T(0,1) = (1, {d})'} />, so
+
+<M t={String.raw`A = \begin{bmatrix} {a} & 1 \\ 1 & {d} \end{bmatrix}.`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-is-linear" difficulty="easy">
+
+Which of these maps $`\mathbb{R}^2 \to \mathbb{R}^2`$ is linear?
+
+<Choice why="Adding a constant moves the origin, and a linear map must keep $(0, 0)$ fixed.">$`T(x, y) = (x + 1,\; y)`$</Choice>
+<Choice why="Squaring doesn't respect scaling: doubling the input quadruples the first output.">$`T(x, y) = (x^2,\; y)`$</Choice>
+<Choice correct why="Each output is a constant times $x$ plus a constant times $y$, so it is a matrix times $(x, y)$.">$`T(x, y) = (y,\; -4x)`$</Choice>
+<Choice why="A product of two variables isn't linear: doubling both inputs quadruples $xy$.">$`T(x, y) = (xy,\; 0)`$</Choice>
+
+<Hint>
+
+Check that $`(0,0)`$ goes to $`(0,0)`$, then whether $`T(2\mathbf{x}) = 2T(\mathbf{x})`$.
+
+</Hint>
+
+<Solution>
+
+- $`(x + 1, y)`$ sends the origin to $`(1, 0)`$. A translation, not linear.
+- $`(x^2, y)`$: $`T(2, 0) = (4, 0)`$ but $`2T(1, 0) = (2, 0)`$. Not linear.
+- $`(xy, 0)`$: $`T(2, 2) = (4, 0)`$ but $`2T(1,1) = (2, 0)`$. Not linear.
+- $`(y, -4x)`$ is $`\begin{bmatrix} 0 & 1 \\ -4 & 0 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}`$, so it is linear.
+
+Linear means constant coefficients only: no added constants, no powers, no products of variables.
+
+</Solution>
+
+</Exercise>
+
+## A gallery of transformations
+
+These are the building blocks of 2D graphics. Each one comes from the same question: where do $`\mathbf{e}_1`$ and $`\mathbf{e}_2`$ go?
+
+### Rotation
+
+Turning by $`\theta`$ anticlockwise sends $`\mathbf{e}_1`$ to $`(\cos\theta, \sin\theta)`$ on the unit circle. $`\mathbf{e}_2`$ starts at $`90°`$ and ends at $`\theta + 90°`$, which is $`(-\sin\theta, \cos\theta)`$.
+
+<RotationOfBasis />
+
+Hence
+
+```math
+R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}.
+```
+
+### The full gallery
+
+| Transformation | Matrix | Where $`\mathbf{e}_1, \mathbf{e}_2`$ go | $`\det`$ |
+| --- | --- | --- | --- |
+| Rotation by $`\theta`$ | $`\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}`$ | turned by $`\theta`$ | $`1`$ |
+| Scaling by $`s_1, s_2`$ | $`\begin{bmatrix} s_1 & 0 \\ 0 & s_2 \end{bmatrix}`$ | stretched along the axes | $`s_1 s_2`$ |
+| Horizontal shear by $`k`$ | $`\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}`$ | $`\mathbf{e}_1`$ stays, $`\mathbf{e}_2 \to (k, 1)`$ | $`1`$ |
+| Reflection in the $`x`$-axis | $`\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}`$ | $`\mathbf{e}_2`$ flips | $`-1`$ |
+| Reflection in $`y = x`$ | $`\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}`$ | the two swap | $`-1`$ |
+| Projection onto the $`x`$-axis | $`\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}`$ | $`\mathbf{e}_2`$ is crushed to $`\mathbf{0}`$ | $`0`$ |
+| Projection onto the line along unit $`\mathbf{u}`$ | $`\mathbf{u}\mathbf{u}^{\mathsf T}`$ | each vector dropped onto the line | $`0`$ |
+
+A *shear* slides each horizontal line sideways in proportion to its height, like pushing the top of a deck of cards. A *projection* drops each vector straight onto a line, like a shadow under the midday sun.
+
+The last row comes from [the dot product lesson](/learn/linear-algebra/dot-product): projecting onto unit $`\mathbf{u}`$ gives $`(\mathbf{u}\cdot\mathbf{x})\,\mathbf{u} = \mathbf{u}(\mathbf{u}^{\mathsf T}\mathbf{x}) = (\mathbf{u}\mathbf{u}^{\mathsf T})\mathbf{x}`$.
+
+<Callout type="example" title="Projection onto a line">
+
+Project onto the line $`y = 2x`$. A unit vector along it is $`\mathbf{u} = \tfrac{1}{\sqrt 5}(1, 2)`$, so
+
+```math
+P = \mathbf{u}\mathbf{u}^{\mathsf T} = \frac{1}{5}\begin{bmatrix} 1 \\ 2 \end{bmatrix}\begin{bmatrix} 1 & 2 \end{bmatrix} = \frac{1}{5}\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}.
+```
+
+Check: $`P(1, 2) = \tfrac15(5, 10) = (1, 2)`$ stays put, and $`P(2, -1) = \tfrac15(0, 0) = \mathbf{0}`$ is crushed. Just what a projection should do.
+
+</Callout>
+
+<Exercise id="lt-rot90" answer={['-q', 'p']} difficulty="easy"
+	params={{ p: { min: 1, max: 5, value: 3 }, q: { min: 1, max: 5, value: 1 } }}
+	where="p != q"
+	mistakes={[{ answer: ['q', '-p'], why: 'That turns the vane clockwise; anticlockwise takes the positive $x$-axis towards the positive $y$-axis.' }]}>
+
+Seen from above, the tip of a weathervane's tail sits at <M t={'({p}, {q})'} /> relative to its pivot. The wind backs, and the vane swings $`90°`$ anticlockwise. Where is the tail tip now, relative to the pivot?
+
+<Hint>
+
+$`R_{90°} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} {p} \\ {q} \end{bmatrix} = \begin{bmatrix} {-q} \\ {p} \end{bmatrix}.`} display />
+
+A quarter turn sends $`(x, y)`$ to $`(-y, x)`$, and a zero dot product with the start confirms the right angle.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-robot-frame" answer={['r*sqrt(3)/2', 'r/2']} difficulty="medium"
+	params={{ r: { list: [2, 3, 4, 5, 6], value: 2 } }}
+	mistakes={[{ answer: ['r/2', 'r*sqrt(3)/2'], why: 'You swapped sine and cosine: at a small angle like $30°$ most of the distance is still along $x$.' }]}>
+
+A robot vacuum faces $`30°`$ anticlockwise from the room's $`x`$-axis. Its bump sensor reports an obstacle <P e="r" /> m straight ahead, which is <M t={'({r}, 0)'} /> in the robot's own frame. Where is the obstacle relative to the robot in room coordinates? Type `x, y` (you may use `sqrt(3)`).
+
+<Hint>
+
+Converting robot coordinates to room coordinates is the rotation $`R_{30°}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R_{30°}\begin{bmatrix} {r} \\ 0 \end{bmatrix} = \begin{bmatrix} \sqrt3/2 & -1/2 \\ 1/2 & \sqrt3/2 \end{bmatrix}\begin{bmatrix} {r} \\ 0 \end{bmatrix} = {r}\begin{bmatrix} \sqrt3/2 \\ 1/2 \end{bmatrix} \approx ({r*sqrt(3)/2}, {r/2}) \text{ m}.`} digits={2} display />
+
+Only the first column is used, because the obstacle is along the robot's own $`x`$-axis.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-proj-diag" answer={[[0.5, 0.5], [0.5, 0.5]]} difficulty="medium"
+	mistakes={[{ answer: [[1, 1], [1, 1]], why: 'The formula $P = \\mathbf u\\mathbf u^{\\mathsf T}$ needs a unit vector; $(1, 1)$ has length $\\sqrt2$.' }]}>
+
+Find the matrix of the projection onto the line $`y = x`$.
+
+<Hint>
+
+Use $`P = \mathbf{u}\mathbf{u}^{\mathsf T}`$ with $`\mathbf{u} = \tfrac{1}{\sqrt2}(1, 1)`$.
+
+</Hint>
+
+<Hint>
+
+Or ask where $`(1, 0)`$ lands when dropped onto the diagonal.
+
+</Hint>
+
+<Solution>
+
+```math
+P = \frac12\begin{bmatrix} 1 \\ 1 \end{bmatrix}\begin{bmatrix} 1 & 1 \end{bmatrix} = \begin{bmatrix} 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix}.
+```
+
+Both $`(1, 0)`$ and $`(0, 1)`$ land on $`(\tfrac12, \tfrac12)`$, which gives the two columns.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-reflect-30" answer={[[0.5, Math.sqrt(3) / 2], [Math.sqrt(3) / 2, -0.5]]} difficulty="hard"
+	mistakes={[{ answer: [[0.5, -Math.sqrt(3) / 2], [Math.sqrt(3) / 2, 0.5]], why: 'That is the rotation by $60°$. It moves $\\mathbf e_1$ correctly, but a reflection sends $\\mathbf e_2$ somewhere else.' }]}>
+
+Find the matrix of the reflection in the line through the origin at $`30°`$ to the $`x`$-axis. You may type `sqrt(3)`.
+
+<Hint>
+
+Reflecting in a line at angle $`\alpha`$ sends a vector at angle $`\beta`$ to angle $`2\alpha - \beta`$.
+
+</Hint>
+
+<Hint>
+
+$`\mathbf{e}_1`$ goes to $`60°`$ and $`\mathbf{e}_2`$ goes to $`60° - 90° = -30°`$.
+
+</Hint>
+
+<Steps>
+<Step answer={[0.5, Math.sqrt(3) / 2]}>Where does $`\mathbf{e}_1`$ (at $`0°`$) land? Type `x, y`.</Step>
+<Step answer={[Math.sqrt(3) / 2, -0.5]}>Where does $`\mathbf{e}_2`$ (at $`90°`$) land?</Step>
+</Steps>
+
+<Solution>
+
+<ReflectionInLine />
+
+The images are $`(\cos 60°, \sin 60°) = (\tfrac12, \tfrac{\sqrt3}{2})`$ and $`(\cos(-30°), \sin(-30°)) = (\tfrac{\sqrt3}{2}, -\tfrac12)`$. So
+
+```math
+F = \begin{bmatrix} 1/2 & \sqrt3/2 \\ \sqrt3/2 & -1/2 \end{bmatrix}.
+```
+
+In general it's $`\begin{bmatrix} \cos 2\alpha & \sin 2\alpha \\ \sin 2\alpha & -\cos 2\alpha \end{bmatrix}`$, with determinant $`-\cos^2 2\alpha - \sin^2 2\alpha = -1`$.
+
+</Solution>
+
+</Exercise>
+
+## Area and orientation
+
+The demo also showed the determinant at work ([determinants](/learn/linear-algebra/determinants)). The unit square becomes the parallelogram spanned by the columns, with area $`\lvert\det A\rvert`$. Since the grid stays even, every region scales by the same factor.
+
+<Callout type="key" title="What the determinant measures">
+
+For a linear transformation $`T(\mathbf{x}) = A\mathbf{x}`$:
+
+- $`\lvert\det A\rvert`$ is the factor by which all areas (volumes in 3D) are scaled;
+- $`\det A < 0`$ means orientation is reversed, as in a mirror;
+- $`\det A = 0`$ means space is flattened into a lower dimension, and the transformation can't be undone.
+
+</Callout>
+
+<Exercise id="lt-area" answer="S*(a*d - b*c)" difficulty="easy"
+	params={{ S: { min: 2, max: 5, value: 2 }, a: { min: 2, max: 4, value: 3 }, b: { min: 0, max: 2, value: 1 }, c: { min: 0, max: 2, value: 1 }, d: { min: 1, max: 4, value: 2 } }}
+	where="a*d - b*c > 1"
+	mistakes={[{ answer: 'a*d - b*c', why: 'That is the scale factor; the triangle did not start with area 1.' }]}>
+
+A hot steel plate is forged so that each point of it moves by <M t={String.raw`A = \begin{bmatrix} {a} & {b} \\ {c} & {d} \end{bmatrix}`} />. A triangle of area <P e="S" /> cm² was scribed on the plate. What is its area afterwards, in cm²?
+
+<Hint>
+
+Every area gets multiplied by $`\lvert\det A\rvert`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\det A = {a}\cdot {d} - {b}\cdot {c} = {a*d - b*c}`} />, so the new area is <M t={String.raw`{a*d - b*c} \times {S} = {S*(a*d - b*c)}`} /> cm². You never need the triangle's corners.
+
+</Solution>
+
+</Exercise>
+
+## Composition: doing one thing after another
+
+Apply $`S`$ (matrix $`B`$), then $`T`$ (matrix $`A`$). The vector $`\mathbf{x}`$ goes to $`B\mathbf{x}`$, then to $`A(B\mathbf{x}) = (AB)\mathbf{x}`$.
+
+<Callout type="theorem" title="Composition is multiplication">
+
+If $`S(\mathbf{x}) = B\mathbf{x}`$ and $`T(\mathbf{x}) = A\mathbf{x}`$, then "first $`S`$, then $`T`$" is
+
+```math
+(T \circ S)(\mathbf{x}) = T(S(\mathbf{x})) = AB\,\mathbf{x}.
+```
+
+The first step's matrix sits on the right, next to $`\mathbf{x}`$, just as $`f(g(x))`$ applies $`g`$ first.
+
+</Callout>
+
+This is why matrix multiplication has its odd row-times-column rule: it's the rule that makes $`AB`$ mean "do $`B`$, then $`A`$". And since $`AB \ne BA`$ in general, order matters.
+
+<CompositionOrder />
+
+<Callout type="example" title="Rotate, then reflect (or the other way round)">
+
+Let $`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`$ (rotate $`90°`$) and $`F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}`$ (reflect in the $`x`$-axis).
+
+Rotate first, then reflect:
+
+```math
+FR = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix},
+```
+
+the reflection in $`y = -x`$. Reflect first, then rotate:
+
+```math
+RF = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},
+```
+
+the reflection in $`y = x`$. Different answers. Try both orders with your hand if you doubt it.
+
+</Callout>
+
+<Exercise id="lt-compose" answer={[['s', 's*k'], [0, 1]]} difficulty="medium"
+	params={{ k: { min: 1, max: 4, value: 2 }, s: { min: 2, max: 5, value: 3 } }}
+	mistakes={[{ answer: [['s', 'k'], [0, 1]], why: 'You multiplied in the order the steps happen; the first step goes on the right, next to $\\mathbf x$.' }]}>
+
+First apply the shear <M t={String.raw`\begin{bmatrix} 1 & {k} \\ 0 & 1 \end{bmatrix}`} />, then stretch horizontally by a factor <P e="s" />. What is the matrix of the combined transformation?
+
+<Hint>
+
+The stretch is <M t={String.raw`\begin{bmatrix} {s} & 0 \\ 0 & 1 \end{bmatrix}`} />, and the first step goes on the right.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\begin{bmatrix} {s} & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & {k} \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} {s} & {s*k} \\ 0 & 1 \end{bmatrix}.`} display />
+
+The other order gives <M t={String.raw`\begin{bmatrix} {s} & {k} \\ 0 & 1 \end{bmatrix}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-fake-italic" answer="h*tan(12*pi/180)" difficulty="medium"
+	params={{ h: { list: [700, 650, 680, 720, 750], value: 700 } }}
+	mistakes={[{ answer: 'h*tan(12)', why: 'Your calculator was in radians: $\\tan 12°$ is about $0.21$.' }]}>
+
+A font has no italic style, so the renderer fakes one by shearing each letter: $`(x, y) \mapsto (x + y\tan 12°,\ y)`$. The top of a capital I sits at <M t={'(0, {h})'} /> in font units. How far to the right does it move? Give it to 1 decimal place.
+
+<Hint>
+
+The matrix is $`\begin{bmatrix} 1 & \tan 12° \\ 0 & 1 \end{bmatrix}`$: points slide sideways in proportion to their height.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{h}\tan 12° \approx {h} \times 0.2126 \approx {h*tan(12*pi/180)}`} digits={1} /> font units. The baseline ($`y = 0`$) doesn't move at all, which is why the letter leans instead of drifting.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="lt-rot-twice" answer={[[0.5, -Math.sqrt(3) / 2], [Math.sqrt(3) / 2, 0.5]]} difficulty="medium"
+	mistakes={[{ answer: [[Math.sqrt(3), -1], [1, Math.sqrt(3)]], why: 'That is $2R_{30°}$; doing the rotation twice means multiplying the matrix by itself.' }]}>
+
+Compute $`R_{30°}R_{30°}`$ as an exact matrix. (You may type `sqrt(3)`.) Which single transformation is it?
+
+<Hint>
+
+$`R_{30°} = \begin{bmatrix} \sqrt3/2 & -1/2 \\ 1/2 & \sqrt3/2 \end{bmatrix}`$. Square it.
+
+</Hint>
+
+<Solution>
+
+```math
+R_{30°}^2 = \begin{bmatrix} \tfrac34 - \tfrac14 & -\tfrac{\sqrt3}{4} - \tfrac{\sqrt3}{4} \\ \tfrac{\sqrt3}{4} + \tfrac{\sqrt3}{4} & -\tfrac14 + \tfrac34 \end{bmatrix} = \begin{bmatrix} 1/2 & -\sqrt3/2 \\ \sqrt3/2 & 1/2 \end{bmatrix} = R_{60°}.
+```
+
+In general $`R_\alpha R_\beta = R_{\alpha+\beta}`$, and multiplying it out proves the angle-sum formulas for sine and cosine.
+
+</Solution>
+
+</Exercise>
+
+## Undoing a transformation
+
+A reversible transformation has an invertible matrix, and the inverse matrix is the reverse move ([matrix inverse](/learn/linear-algebra/matrix-inverse)). Often the geometry hands you the inverse for free:
+
+- $`R_\theta`$ is undone by $`R_{-\theta}`$;
+- scaling by $`s`$ is undone by scaling by $`1/s`$;
+- the shear $`\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}`$ is undone by $`\begin{bmatrix} 1 & -k \\ 0 & 1 \end{bmatrix}`$;
+- a reflection undoes itself;
+- a projection can't be undone: a whole line of vectors landed on one point, and you can't tell which one you started with.
+
+To undo "first $`B`$, then $`A`$", undo $`A`$ first: $`(AB)^{-1} = B^{-1}A^{-1}`$. Retrace a walk the same way: the last turn you took is the first one you undo.
+
+<Exercise id="lt-inverse" answer={[[0, '1/z'], ['-1/z', 0]]} difficulty="medium"
+	params={{ z: { list: [2, 3, 4, 5], value: 2 } }}
+	mistakes={[{ answer: [[0, '-1/z'], ['1/z', 0]], why: 'You undid the zoom but kept turning anticlockwise; the undo has to turn back.' }, { answer: [[0, 'z'], ['-z', 0]], why: 'You undid the turn but zoomed in again; the undo has to shrink.' }]}>
+
+A photo app's "rotate and zoom" step turns an image $`90°`$ anticlockwise and multiplies all lengths by <P e="z" />. This map $`T`$ has matrix <M t={String.raw`\begin{bmatrix} 0 & {-z} \\ {z} & 0 \end{bmatrix}`} />. Find the matrix of $`T^{-1}`$, the "undo" step.
+
+<Hint>
+
+Divide all lengths by <P e="z" /> and rotate by $`-90°`$.
+
+</Hint>
+
+<Solution>
+
+Rotation by $`-90°`$ is $`\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}`$. Undoing the zoom multiplies it by <M t={String.raw`\tfrac{1}{{z}}`} />:
+
+<M t={String.raw`T^{-1} = \begin{bmatrix} 0 & 1/{z} \\ -1/{z} & 0 \end{bmatrix}.`} display />
+
+Check: <M t={String.raw`\begin{bmatrix} 0 & {-z} \\ {z} & 0 \end{bmatrix}\begin{bmatrix} 0 & 1/{z} \\ -1/{z} & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Beyond the plane
+
+Nothing here needs 2D. A $`3\times3`$ matrix moves 3D space, and its columns are the images of $`\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3`$. Rotation about the $`z`$-axis keeps $`\mathbf{e}_3`$ fixed:
+
+```math
+R_z(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}.
+```
+
+Maps can also change dimension. The $`2\times3`$ matrix for $`(x, y, z) \mapsto (x, y)`$ flattens a 3D scene into a picture, the crudest possible camera.
+
+<Exercise id="lt-3to2" answer={['p + 2*q', 'q - r']} difficulty="medium"
+	params={{ p: { min: -2, max: 3, value: 1 }, q: { min: -2, max: 3, value: 1 }, r: { min: -2, max: 3, value: 1 } }}
+	where="p != 0 and q != 0 and r != 0">
+
+A linear map $`T : \mathbb{R}^3 \to \mathbb{R}^2`$ satisfies $`T(\mathbf{e}_1) = (1, 0)`$, $`T(\mathbf{e}_2) = (2, 1)`$ and $`T(\mathbf{e}_3) = (0, -1)`$. Find <M t={'T({p}, {q}, {r})'} />.
+
+<Hint>
+
+<M t={String.raw`({p}, {q}, {r}) = {p}\mathbf{e}_1 + {q}\mathbf{e}_2 + {r}\mathbf{e}_3`} />, and $`T`$ preserves linear combinations.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`T({p}, {q}, {r}) = {p}\,(1,0) + {q}\,(2,1) + {r}\,(0,-1) = ({p + 2*q}, {q - r}).`} display />
+
+Equivalently, multiply the $`2 \times 3`$ matrix $`\begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & -1 \end{bmatrix}`$ by the vector: a combination of its columns.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Robot arms and homogeneous coordinates">
+
+A translation $`\mathbf{x} \mapsto \mathbf{x} + \mathbf{t}`$ moves the origin, so it isn't linear and has no $`2\times 2`$ matrix. Roboticists cheat: write $`(x, y)`$ as $`(x, y, 1)`$. Then
+
+```math
+\begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix} x + t_x \\ y + t_y \\ 1 \end{bmatrix}.
+```
+
+A 2D translation has become a 3D shear. In 3D each joint of a robot arm gets a $`4\times4`$ matrix of this kind (the Denavit-Hartenberg convention), and multiplying them along the arm says where the gripper is.
+
+</Callout>
+
+<Exercise id="lt-translation" difficulty="medium">
+
+Using the definition, explain in two or three sentences why "shift every point 3 units to the right" is not a linear transformation of $`\mathbb{R}^2`$.
+
+<Hint>
+
+Where must a linear map send the zero vector?
+
+</Hint>
+
+<Solution>
+
+The map is $`T(\mathbf{x}) = \mathbf{x} + (3, 0)`$. A linear map sends $`\mathbf{0}`$ to $`\mathbf{0}`$, but $`T(\mathbf{0}) = (3, 0)`$. Additivity fails too: $`T(\mathbf{u} + \mathbf{v}) = \mathbf{u} + \mathbf{v} + (3,0)`$, while $`T(\mathbf{u}) + T(\mathbf{v}) = \mathbf{u} + \mathbf{v} + (6, 0)`$. "Linear plus a shift" is called *affine*.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- Linear means addition and scaling survive: origin fixed, grid lines parallel and evenly spaced.
+- Column $`j`$ of the matrix is $`T(\mathbf{e}_j)`$. Build any matrix by asking where the basis vectors go.
+- $`\lvert\det A\rvert`$ scales areas; a negative sign means a mirror.
+- "First $`B`$, then $`A`$" is $`AB`$, and $`(AB)^{-1} = B^{-1}A^{-1}`$.
+
+Next: polynomials and signals obey the same rules as arrows, so all of this applies to them too. See [vector spaces and subspaces](/learn/linear-algebra/vector-spaces-and-subspaces).

@@ -1,0 +1,549 @@
+---
+title: Mixed Problems
+description: Harder problems that each need two or more ideas from the module, with no label saying which.
+keywords: [mixed practice, review, interleaving, problem solving, capstone, linear algebra exercises]
+minutes: 60
+section: Mixed problems
+prerequisites: [linear-algebra/diagonalization, linear-algebra/least-squares, linear-algebra/determinants]
+warmup: ['linear-algebra/determinants#det-2x2', 'linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/least-squares#ls-ata']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, P, M, Steps, Step } from '#components';
+	import MarkovStateDiagram from '#lib/demos/linear-algebra/MarkovStateDiagram.svelte';
+	import MirrorPlaneSideView from '#lib/demos/linear-algebra/MirrorPlaneSideView.svelte';
+	import RingRoadFlows from '#lib/demos/linear-algebra/RingRoadFlows.svelte';
+</script>
+
+Every problem here needs at least two ideas from different lessons, and none of them tells you which. Choosing the tool is half the work.
+
+Give each one a real attempt before opening a hint. The hints point at a strategy, not the answer.
+
+## Shapes and transformations
+
+<Exercise id="mix-1" answer="8.5*(s1*s2 - 1)" difficulty="medium" builds={['linear-algebra/determinants', 'linear-algebra/linear-transformations', 'linear-algebra/matrices-and-operations']}
+	params={{ s1: { min: 1, max: 4, value: 2 }, s2: { min: 1, max: 4, value: 3 } }}
+	where="s1*s2 > 1"
+	mistakes={[
+		{ answer: '17*(s1*s2 - 1)', why: 'A triangle is half the parallelogram spanned by its edges; halve the determinant.' },
+		{ answer: '8.5*(s1*s2 + 1)', why: 'Check $\\det S$: it is $ad - bc$, a difference.' }
+	]}>
+
+A game sprite is the triangle with corners $`(2, 1)`$, $`(5, 3)`$ and $`(1, 6)`$. The engine first reflects it in the $`x`$-axis, then applies <M t={String.raw`S = \begin{bmatrix} {s1} & 1 \\ 1 & {s2} \end{bmatrix}`} />. What is the area of the final triangle?
+
+<Steps>
+<Step answer={8.5}>What is the area of the original triangle?</Step>
+<Step answer="1 - s1*s2">What is the determinant of the combined map $`SF`$, where $`F`$ is the reflection?</Step>
+</Steps>
+
+<Hint>
+
+You never need the new corners: find the original area and the factor by which the combined map scales areas.
+
+</Hint>
+
+<Hint>
+
+The determinant of a product is the product of the determinants.
+
+</Hint>
+
+<Solution>
+
+Edges from $`(2, 1)`$: $`(3, 2)`$ and $`(-1, 5)`$. Original area:
+
+```math
+\tfrac12 \left|\det \begin{bmatrix} 3 & -1 \\ 2 & 5 \end{bmatrix}\right| = \tfrac12 (15 + 2) = 8.5.
+```
+
+The reflection $`F`$ has $`\det F = -1`$ and <M t={String.raw`\det S = {s1*s2} - 1 = {s1*s2 - 1}`} />, so <M t={String.raw`\det(SF) = {1 - s1*s2}`} />. Areas scale by <P e="s1*s2 - 1" />:
+
+<M t={String.raw`8.5 \times {s1*s2 - 1} = {8.5*(s1*s2 - 1)}.`} display />
+
+The minus sign only says the triangle was flipped over.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-2" answer={[-1 / 3, -11 / 3, -11 / 3]} difficulty="medium" builds={['linear-algebra/dot-product', 'linear-algebra/lines-and-planes', 'linear-algebra/orthogonality-and-gram-schmidt']}
+	mistakes={[{ answer: [4 / 3, -1 / 3, -1 / 3], why: 'That point is on the mirror itself; the image is as far beyond the plane as the lamp is in front of it.' }]}>
+
+A flat mirror lies in the plane $`x + 2y + 2z = 0`$. A lamp sits at $`(3, 3, 3)`$. A renderer needs the lamp's mirror image: the point on the other side of the plane, at the same distance. Find it.
+
+<MirrorPlaneSideView />
+
+<Steps>
+<Step answer="5/3">With normal $`\mathbf{n} = (1, 2, 2)`$ and lamp $`\mathbf{b} = (3, 3, 3)`$, what is $`\dfrac{\mathbf{b}\cdot\mathbf{n}}{\mathbf{n}\cdot\mathbf{n}}`$?</Step>
+<Step answer={[4 / 3, -1 / 3, -1 / 3]}>Which point of the mirror is closest to the lamp?</Step>
+</Steps>
+
+<Hint>
+
+The plane's normal vector is the only direction that matters for a reflection.
+
+</Hint>
+
+<Hint>
+
+Project the lamp's position onto the normal, then subtract that component twice.
+
+</Hint>
+
+<Solution>
+
+Normal $`\mathbf{n} = (1, 2, 2)`$, lamp $`\mathbf{b} = (3, 3, 3)`$. The component of $`\mathbf{b}`$ along $`\mathbf{n}`$ is
+
+```math
+\frac{\mathbf{b}\cdot\mathbf{n}}{\mathbf{n}\cdot\mathbf{n}}\,\mathbf{n} = \frac{15}{9}(1, 2, 2) = \tfrac53 (1, 2, 2).
+```
+
+Subtracting it once lands on the mirror. Subtracting it twice goes through to the other side:
+
+```math
+(3, 3, 3) - \tfrac{10}{3}(1, 2, 2) = \left(-\tfrac13, -\tfrac{11}{3}, -\tfrac{11}{3}\right).
+```
+
+Check: $`-\tfrac13 - \tfrac{22}{3} - \tfrac{22}{3} = -15`$, the opposite of the lamp's $`+15`$, so it is the same distance on the other side.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-3" answer={-1.5} difficulty="hard" builds={['linear-algebra/cross-product', 'linear-algebra/determinants', 'linear-algebra/lines-and-planes']}
+	mistakes={[{ answer: 1.5, why: 'Sign slip: recheck the cofactor signs (or the cross product) along the way.' }]}>
+
+A 3D mesh has a four-sided panel with corners $`A(1, 0, 1)`$, $`B(2, 1, 3)`$, $`C(0, 2, 1)`$ and $`D(4, k, 4)`$. Renderers want quads to be flat. For which $`k`$ do all four corners lie in one plane?
+
+<Steps>
+<Step answer={[-4, -2, 3]}>Find a normal to the plane through $`A`$, $`B`$, $`C`$: compute $`\overrightarrow{AB} \times \overrightarrow{AC}`$.</Step>
+<Step answer={-1}>That plane is $`-4x - 2y + 3z = d`$. What is $`d`$?</Step>
+</Steps>
+
+<Hint>
+
+Four points are coplanar exactly when the box spanned by the three edges from one corner has zero volume.
+
+</Hint>
+
+<Hint>
+
+That volume is a $`3 \times 3`$ determinant, linear in $`k`$.
+
+</Hint>
+
+<Solution>
+
+Edges from $`A`$: $`\overrightarrow{AB} = (1, 1, 2)`$, $`\overrightarrow{AC} = (-1, 2, 0)`$, $`\overrightarrow{AD} = (3, k, 3)`$.
+
+```math
+\det \begin{bmatrix} 1 & 1 & 2 \\ -1 & 2 & 0 \\ 3 & k & 3 \end{bmatrix} = 1(6 - 0) - 1(-3 - 0) + 2(-k - 6) = -3 - 2k.
+```
+
+Setting it to zero gives $`k = -\tfrac32`$.
+
+Check with the normal: $`\overrightarrow{AB} \times \overrightarrow{AC} = (-4, -2, 3)`$, and $`(-4, -2, 3)\cdot(3, -1.5, 3) = -12 + 3 + 9 = 0`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-4" answer={[[-0.6, 0.8], [0.8, 0.6]]} difficulty="hard" builds={['linear-algebra/linear-transformations', 'linear-algebra/eigenvalues-and-eigenvectors', 'linear-algebra/diagonalization']}
+	mistakes={[{ answer: [[0.2, 0.4], [0.4, 0.8]], why: 'That is the projection onto the line; a reflection goes twice as far, past the line.' }]}>
+
+Seen end-on, one mirror of a kaleidoscope lies along the line $`y = 2x`$. Find the $`2 \times 2`$ matrix of the reflection in it.
+
+<Steps>
+<Step answer={[1, 2]}>Where does the reflection send $`(1, 2)`$?</Step>
+<Step answer={[2, -1]}>Where does it send $`(-2, 1)`$, which is perpendicular to the mirror?</Step>
+</Steps>
+
+<Hint>
+
+Find two directions the reflection treats very simply, and say what it does to each.
+
+</Hint>
+
+<Hint>
+
+Those directions are eigenvectors, so build the matrix as $`PDP^{-1}`$.
+
+</Hint>
+
+<Solution>
+
+Vectors along the line stay put: $`(1, 2)`$ has eigenvalue $`1`$. Vectors perpendicular to it flip: $`(-2, 1)`$ has eigenvalue $`-1`$.
+
+```math
+P = \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix},\quad D = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix},\quad P^{-1} = \tfrac15 \begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix}.
+```
+
+```math
+PDP^{-1} = \tfrac15 \begin{bmatrix} 1 & 2 \\ 2 & -1 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix} = \tfrac15 \begin{bmatrix} -3 & 4 \\ 4 & 3 \end{bmatrix} = \begin{bmatrix} -0.6 & 0.8 \\ 0.8 & 0.6 \end{bmatrix}.
+```
+
+Check: it sends $`(1, 2)`$ to $`(1, 2)`$, and its determinant is $`-1`$, as a reflection's should be.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-5" answer={2} difficulty="hard" builds={['linear-algebra/svd-and-pca', 'linear-algebra/determinants', 'linear-algebra/eigenvalues-and-eigenvectors']}
+	mistakes={[
+		{ answer: 4, why: 'That is $\\sigma_1^2/\\sigma_2^2$; the semi-axes are the $\\sigma$s themselves.' },
+		{ answer: 1.25, why: 'Eigenvalues of $A$ are not the semi-axes when $A$ is not symmetric; use singular values.' }
+	]}>
+
+A circle of radius 1 cm is printed on a rubber sheet. The sheet is stretched so that each point moves by $`A = \begin{bmatrix} 4 & 0 \\ 3 & -5 \end{bmatrix}`$, and the circle becomes an ellipse. How many times longer is the ellipse's longest semi-axis than its shortest?
+
+<Steps>
+<Step answer={50}>What is the trace of $`A^{\mathsf T}A`$?</Step>
+<Step answer={400}>What is $`\det(A^{\mathsf T}A)`$?</Step>
+<Step answer={40}>What is $`\sigma_1^2`$, the larger eigenvalue of $`A^{\mathsf T}A`$?</Step>
+</Steps>
+
+<Hint>
+
+The semi-axes are the singular values, so you need $`\sigma_1 / \sigma_2`$.
+
+</Hint>
+
+<Hint>
+
+You can skip the full SVD: $`\sigma_1 \sigma_2`$ and $`\sigma_1^2 + \sigma_2^2`$ both come straight from the entries of $`A`$.
+
+</Hint>
+
+<Solution>
+
+$`\sigma_1^2`$ and $`\sigma_2^2`$ are the eigenvalues of $`A^{\mathsf T}A = \begin{bmatrix} 25 & -15 \\ -15 & 25 \end{bmatrix}`$. Its trace is $`50`$ (the sum of squares of the entries of $`A`$) and its determinant is $`(\det A)^2 = (-20)^2 = 400`$. So $`\sigma^2`$ solves
+
+```math
+s^2 - 50s + 400 = 0 \quad\Rightarrow\quad s = 40 \text{ or } 10.
+```
+
+Hence $`\sigma_1 = \sqrt{40}`$, $`\sigma_2 = \sqrt{10}`$ and the ratio is $`\sqrt{4} = 2`$.
+
+</Solution>
+
+</Exercise>
+
+## Systems and spaces
+
+<Exercise id="mix-6" answer={650} unit="cars/h" difficulty="medium" builds={['linear-algebra/linear-systems-and-gaussian-elimination', 'linear-algebra/rank-and-null-space']}>
+
+Four junctions $`A, B, C, D`$ sit on a one-way ring road, with flows $`x_1`$ on $`A \to B`$, $`x_2`$ on $`B \to C`$, $`x_3`$ on $`C \to D`$ and $`x_4`$ on $`D \to A`$ (cars per hour). Cars enter at $`A`$ (300/h) and $`C`$ (150/h), and leave at $`B`$ (200/h) and $`D`$ (250/h). At each junction, flow in equals flow out, and no flow can be negative. What is the smallest possible total $`x_1 + x_2 + x_3 + x_4`$?
+
+<RingRoadFlows />
+
+<Steps>
+<Step answer={3}>What is the rank of the $`4 \times 4`$ coefficient matrix of the four junction equations?</Step>
+<Step answer="100 + t" vars={['t']}>With $`x_4 = t`$ free, what is $`x_2`$ in terms of $`t`$?</Step>
+</Steps>
+
+<Hint>
+
+Write one equation per junction and row reduce; expect a free variable.
+
+</Hint>
+
+<Hint>
+
+Write every flow in terms of the free variable, then ask how small it may be.
+
+</Hint>
+
+<Solution>
+
+Junction balances:
+
+```math
+\begin{aligned}
+A&: x_1 = 300 + x_4 \\
+B&: x_1 = x_2 + 200 \\
+C&: x_3 = x_2 + 150 \\
+D&: x_3 = x_4 + 250
+\end{aligned}
+```
+
+The coefficient matrix has rank 3 (any three equations imply the fourth), so the null space is a line. With $`x_4 = t`$:
+
+```math
+(x_1, x_2, x_3, x_4) = (300, 100, 250, 0) + t\,(1, 1, 1, 1).
+```
+
+All flows are non-negative exactly when $`t \ge 0`$. The total is $`650 + 4t`$, smallest at $`t = 0`$: 650 cars per hour. The null-space direction is traffic circling the ring, which adds to every road at once.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-7" answer={[5, 3]} difficulty="hard" builds={['linear-algebra/lines-and-planes', 'linear-algebra/linear-systems-and-gaussian-elimination', 'linear-algebra/rank-and-null-space']}>
+
+The planes
+
+```math
+x + y + z = 1, \qquad x + 2y + 3z = 2, \qquad x + 3y + kz = m
+```
+
+meet in a whole line, not a single point and not nowhere. Find $`(k, m)`$.
+
+<Steps>
+<Step answer="k - 5" vars={['k']}>Eliminate $`x`$ and then $`y`$ from the last equation. What is its coefficient of $`z`$, in terms of $`k`$?</Step>
+<Step answer="m - 3" vars={['m']}>And its right-hand side, in terms of $`m`$?</Step>
+</Steps>
+
+<Hint>
+
+A line of solutions means one free variable, so elimination must produce a row of zeros.
+
+</Hint>
+
+<Hint>
+
+Both the coefficient part and the right-hand side of the last row have to vanish.
+
+</Hint>
+
+<Solution>
+
+Subtract row 1 from rows 2 and 3, then twice the new row 2 from row 3:
+
+```math
+\left[\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 1 \\ 0 & 2 & k - 1 & m - 1 \end{array}\right]
+\to
+\left[\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & k - 5 & m - 3 \end{array}\right].
+```
+
+If $`k \ne 5`$ there is a unique point. If $`k = 5`$ and $`m \ne 3`$ the last row reads $`0 = m - 3 \ne 0`$: no solution. A line needs $`k = 5`$ and $`m = 3`$.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-8" difficulty="medium" builds={['linear-algebra/rank-and-null-space', 'linear-algebra/least-squares', 'linear-algebra/determinants']}>
+
+A calibration fits 4 parameters to 6 sensor readings, so the model is $`A\mathbf{x} \approx \mathbf{b}`$ with $`A`$ of size $`6 \times 4`$. It turns out that $`A(1, -1, 0, 2) = \mathbf{0}`$. Which statement is true?
+
+<Choice why="Least squares is unique only when the columns are independent; here a combination of them is zero.">The least-squares solution is unique.</Choice>
+<Choice why={'$A^{\\mathsf T}A$ has the same null space as $A$, and that null space is not just zero.'}>$`A^{\mathsf T}A`$ is invertible.</Choice>
+<Choice correct why="Any least-squares solution plus a multiple of $(1, -1, 0, 2)$ is another one.">$`\det(A^{\mathsf T}A) = 0`$, and the least-squares problem has infinitely many solutions.</Choice>
+<Choice why={"Four columns can't fill $\\mathbb{R}^6$, even before one of them turns out to be redundant."}>$`A\mathbf{x} = \mathbf{b}`$ has an exact solution for every $`\mathbf{b}`$ in $`\mathbb{R}^6`$.</Choice>
+
+<Steps>
+<Step answer={3}>What is the largest rank $`A`$ can have?</Step>
+<Step answer={0}>What is $`\det(A^{\mathsf T}A)`$?</Step>
+</Steps>
+
+<Hint>
+
+A non-zero null space vector caps the rank; work out the consequences for $`A^{\mathsf T}A`$.
+
+</Hint>
+
+<Hint>
+
+The normal equations always have at least one solution. How many, if their matrix is singular?
+
+</Hint>
+
+<Solution>
+
+$`A\mathbf{v} = \mathbf{0}`$ with $`\mathbf{v} = (1, -1, 0, 2)`$ gives $`A^{\mathsf T}A\mathbf{v} = \mathbf{0}`$, so $`A^{\mathsf T}A`$ is singular and its determinant is 0. The normal equations are always consistent, so their solutions form a whole line (at least): any solution plus multiples of $`\mathbf{v}`$.
+
+The last option fails because rank–nullity gives $`\operatorname{rank} A \le 3 < 6`$. In practice $`\mathbf{v}`$ is a combination of parameters the sensors cannot see.
+
+</Solution>
+
+</Exercise>
+
+## Change over time, and data
+
+<Exercise id="mix-9" answer={120} unit="bikes" difficulty="hard" builds={['linear-algebra/diagonalization', 'linear-algebra/eigenvalues-and-eigenvectors', 'linear-algebra/linear-systems-and-gaussian-elimination']}
+	mistakes={[{ answer: 380 / 3, why: 'The depots keep and send bikes at different rates, so the long-run split is not even.' }]}>
+
+A city's postal service runs 380 cargo bikes from three depots, and each night a bike is parked at whichever depot its route ended nearest. A bike parked at depot A is back at A the next night with probability 0.8, and at B or C with probability 0.1 each. A bike at B returns to B with probability 0.7, goes to A with 0.1 and to C with 0.2. A bike at C returns to C with probability 0.6, and goes to A or B with 0.2 each. In the long run, how many bikes are at depot B each night?
+
+<MarkovStateDiagram
+	names={['A', 'B', 'C']}
+	P={[[0.8, 0.1, 0.2], [0.1, 0.7, 0.2], [0.1, 0.2, 0.6]]}
+	alt="State diagram of three depots. A keeps 0.8 and sends 0.1 to B and 0.1 to C. B keeps 0.7, sends 0.1 to A and 0.2 to C. C keeps 0.6 and sends 0.2 to A and 0.2 to B."
+	caption="Where a bike is parked each night."
+/>
+
+<Steps>
+<Step answer="6/5">Write the long-run numbers as $`(a, b, c)`$, with $`P(a, b, c) = (a, b, c)`$. What is the ratio $`b / c`$?</Step>
+<Step answer="8/5">And $`a / c`$?</Step>
+</Steps>
+
+<Hint>
+
+The long-run distribution is the eigenvector of the transition matrix for eigenvalue 1.
+
+</Hint>
+
+<Hint>
+
+Solve $`(P - I)\mathbf{x} = \mathbf{0}`$ by elimination, then scale so the entries add to 380.
+
+</Hint>
+
+<Solution>
+
+With columns "from A, B, C":
+
+```math
+P = \begin{bmatrix} 0.8 & 0.1 & 0.2 \\ 0.1 & 0.7 & 0.2 \\ 0.1 & 0.2 & 0.6 \end{bmatrix}.
+```
+
+$`10(P - I)\mathbf{x} = \mathbf{0}`$ reads
+
+```math
+\begin{aligned}
+-2a + b + 2c &= 0 \\
+a - 3b + 2c &= 0 \\
+a + 2b - 4c &= 0
+\end{aligned}
+```
+
+Row 3 minus row 2: $`5b = 6c`$, so $`b = \tfrac65 c`$. Then $`a = 3b - 2c = \tfrac85 c`$. The ratio is $`a : b : c = 8 : 6 : 5`$, which adds to 19, and $`380 / 19 = 20`$:
+
+```math
+(a, b, c) = (160, 120, 100).
+```
+
+Check: $`P(160, 120, 100) = (160, 120, 100)`$. Depot B ends up with 120 bikes.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-10" answer={[2, 3]} difficulty="hard" builds={['linear-algebra/eigenvalues-and-eigenvectors', 'linear-algebra/diagonalization', 'linear-algebra/matrices-and-operations']}
+	mistakes={[{ answer: [2, 1 / 3], why: 'That is adults per juvenile; the question asks for juveniles per adult.' }]}>
+
+A bird population has juveniles $`j`$ and adults $`a`$. Each year every adult raises 6 juveniles, half of the juveniles survive to become adults, and half of the adults survive:
+
+```math
+j_{n+1} = 6a_n, \qquad a_{n+1} = 0.5\,j_n + 0.5\,a_n.
+```
+
+In the long run the population grows by a fixed factor each year, and the ratio of juveniles to adults settles down. Give (growth factor, juveniles per adult).
+
+<Steps>
+<Step type="set" answer={[2, -1.5]}>What are the eigenvalues of the matrix that sends $`(j_n, a_n)`$ to $`(j_{n+1}, a_{n+1})`$?</Step>
+<Step answer={3}>For the eigenvalue of largest size, what is $`j / a`$ in its eigenvector?</Step>
+</Steps>
+
+<Hint>
+
+Write the update as one matrix acting on $`(j_n, a_n)`$.
+
+</Hint>
+
+<Hint>
+
+After many steps, the eigenvalue of largest size wins; its eigenvector fixes the ratio.
+
+</Hint>
+
+<Solution>
+
+```math
+L = \begin{bmatrix} 0 & 6 \\ 0.5 & 0.5 \end{bmatrix}, \qquad \lambda^2 - 0.5\lambda - 3 = 0 \;\Rightarrow\; \lambda = 2 \text{ or } -1.5.
+```
+
+Write the starting vector in eigenvector coordinates. After $`n`$ years the parts are scaled by $`2^n`$ and $`(-1.5)^n`$, and $`(1.5/2)^n \to 0`$, so the $`\lambda = 2`$ part dominates.
+
+For $`\lambda = 2`$: $`6a = 2j`$, so $`j = 3a`$ and the eigenvector is $`(3, 1)`$. Check: $`L(3, 1) = (6, 2)`$.
+
+The population doubles each year, with 3 juveniles per adult.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-11" answer="(2^n - (-1)^n)/3" difficulty="hard" builds={['linear-algebra/diagonalization', 'linear-algebra/eigenvalues-and-eigenvectors', 'foundations/sequences-and-summation']}
+	params={{ n: { min: 12, max: 22, value: 20 } }}
+	mistakes={[{ answer: '(2^(n - 1) - (-1)^(n - 1))/3', why: 'Off by one month: check your formula against $a_1 = 1$ and $a_2 = 1$.' }]}>
+
+Fibonacci's rabbit puzzle, with bigger litters: a newborn pair arrives in month 1, pairs start breeding when they are two months old, and every breeding pair has two new pairs each month. No rabbit dies. The number of pairs $`a_n`$ in month $`n`$ then follows $`a_0 = 0`$, $`a_1 = 1`$ and $`a_{n+1} = a_n + 2a_{n-1}`$. How many pairs are there in month <P e="n" />? Don't compute the <P e="n - 2" /> months in between.
+
+<Steps>
+<Step type="set" answer={[2, -1]}>What are the eigenvalues of the matrix that sends $`(a_n, a_{n-1})`$ to $`(a_{n+1}, a_n)`$?</Step>
+<Step answer="1/3">Writing $`a_n = c_1 2^n + c_2 (-1)^n`$, what is $`c_1`$?</Step>
+</Steps>
+
+<Hint>
+
+Turn the recurrence into a matrix acting on $`(a_n, a_{n-1})`$.
+
+</Hint>
+
+<Hint>
+
+Its eigenvalues tell you the form of $`a_n`$; the two starting values fix the constants.
+
+</Hint>
+
+<Solution>
+
+```math
+\begin{bmatrix} a_{n+1} \\ a_n \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} a_n \\ a_{n-1} \end{bmatrix}, \qquad \lambda^2 - \lambda - 2 = 0 \;\Rightarrow\; \lambda = 2,\ -1.
+```
+
+Diagonalising gives $`a_n = c_1 2^n + c_2 (-1)^n`$. From $`a_0 = 0`$: $`c_2 = -c_1`$. From $`a_1 = 1`$: $`3c_1 = 1`$. So
+
+```math
+a_n = \frac{2^n - (-1)^n}{3}.
+```
+
+<M t={String.raw`a_{n} = \frac{{2^n} - {(-1)^n}}{3} = {(2^n - (-1)^n)/3}.`} display />
+
+Sanity check: the formula gives $`a_2 = 1`$, $`a_3 = 3`$, $`a_4 = 5`$, matching the recurrence. The population roughly doubles every month.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="mix-12" answer="0.9 + 1.4*d" difficulty="hard" builds={['linear-algebra/least-squares', 'linear-algebra/matrix-inverse', 'linear-algebra/matrices-and-operations']}
+	params={{ d: { min: 5, max: 9, value: 6 } }}
+	mistakes={[{ answer: '1 + 4/3*d', why: 'That line just joins the first and last points; least squares uses all four.' }]}>
+
+A web server's daily peak load (thousands of requests) on days $`t = 0, 1, 2, 3`$ was $`1, 2, 4, 5`$. Fit the best straight line $`y = c_0 + c_1 t`$ in the least-squares sense, and use it to forecast the peak on day <P e="d" />.
+
+<Steps>
+<Step answer={[12, 25]}>Set up $`A\mathbf{c} \approx \mathbf{y}`$. What is $`A^{\mathsf T}\mathbf{y}`$?</Step>
+<Step answer={1.4}>Solve the normal equations. What is the slope $`c_1`$?</Step>
+</Steps>
+
+<Hint>
+
+Four points, two unknowns: set up $`A\mathbf{c} \approx \mathbf{y}`$ and the normal equations.
+
+</Hint>
+
+<Hint>
+
+The normal equations are a $`2 \times 2`$ system, quickest to solve with the inverse formula.
+
+</Hint>
+
+<Solution>
+
+```math
+A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{bmatrix}, \quad A^{\mathsf T}A = \begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix}, \quad A^{\mathsf T}\mathbf{y} = \begin{bmatrix} 12 \\ 25 \end{bmatrix}.
+```
+
+$`\det(A^{\mathsf T}A) = 56 - 36 = 20`$, so
+
+```math
+\mathbf{c} = \frac{1}{20}\begin{bmatrix} 14 & -6 \\ -6 & 4 \end{bmatrix}\begin{bmatrix} 12 \\ 25 \end{bmatrix} = \frac{1}{20}\begin{bmatrix} 18 \\ 28 \end{bmatrix} = \begin{bmatrix} 0.9 \\ 1.4 \end{bmatrix}.
+```
+
+Forecast: <M t={String.raw`0.9 + 1.4 \times {d} = {0.9 + 1.4*d}`} /> thousand requests. Extrapolating <P e="d - 3" /> days past the data is a leap of faith, but the arithmetic is sound.
+
+</Solution>
+
+</Exercise>
+
+If one of these stumped you, the lessons in its "Builds on" list are where to look again.

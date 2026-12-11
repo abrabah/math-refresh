@@ -1,0 +1,555 @@
+---
+title: Complex Numbers
+description: Allow a square root of −1 and numbers become points in a plane.
+keywords: [complex number, imaginary unit, i, j, real part, imaginary part, conjugate, modulus, complex plane, Argand diagram, division]
+minutes: 35
+section: Complex numbers
+prerequisites: [foundations/quadratic-equations, foundations/algebraic-expressions]
+warmup: ['foundations/algebraic-expressions#expand-double', 'foundations/quadratic-equations#formula-nice']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M, Steps, Step, FadedExample, Line } from '#components';
+	import ComplexPlaneArithmetic from '#lib/demos/complex-transforms/ComplexPlaneArithmetic.svelte';
+	import ModulusArgument from '#lib/demos/complex-transforms/ModulusArgument.svelte';
+	import CircuitDiagram from '#lib/demos/complex-transforms/CircuitDiagram.svelte';
+</script>
+
+Look at a loudspeaker datasheet and you may find its impedance written as $`8 + 3j\ \Omega`$. Control engineers say a system has "poles at $`-2 \pm 5j`$". These people aren't doing pure maths. They use **complex numbers** because they make oscillations and waves easy to handle.
+
+This module builds that toolkit: complex numbers, then the Fourier, Laplace and z-transforms that sit on top. We start with a number whose square is negative.
+
+## A number whose square is −1
+
+No real number squares to $`-1`$. In the 1500s, Italian algebraists solving cubic equations found their formula needed square roots of negatives halfway through, yet still produced real answers at the end. Pretending $`\sqrt{-1}`$ existed simply worked.
+
+So we pretend too. Invent a number $`i`$ with one rule:
+
+```math
+i^2 = -1.
+```
+
+Treat $`i`$ like any algebraic symbol and swap $`i^2`$ for $`-1`$ whenever it turns up.
+
+<Callout type="definition" title="Complex number">
+
+A **complex number** is a number of the form
+
+```math
+z = a + bi, \qquad a, b \in \mathbb{R},
+```
+
+where $`i`$ is the *imaginary unit*, $`i^2 = -1`$.
+
+- $`a = \operatorname{Re} z`$ is the *real part* of $`z`$.
+- $`b = \operatorname{Im} z`$ is the *imaginary part*. It is the real number $`b`$, not $`bi`$.
+
+The set of complex numbers is $`\mathbb{C}`$. Two complex numbers are *equal* when their real parts match and their imaginary parts match.
+
+</Callout>
+
+Real numbers are the complex numbers with $`b = 0`$. A number like $`3i`$, with $`a = 0`$, is *purely imaginary*.
+
+"Imaginary" was Descartes' put-down, and the name stuck. Negative numbers were once called absurd too.
+
+<Callout type="engineering" title="i or j?">
+
+Electrical engineers write $`j`$, because $`i`$ is already the current. Python agrees: `3 + 4j` is a valid literal. We use $`i`$ in the maths lessons and $`j`$ for circuits and signals. Same number.
+
+</Callout>
+
+## Arithmetic
+
+Add part by part, like collecting terms:
+
+```math
+(a + bi) + (c + di) = (a + c) + (b + d)i.
+```
+
+Multiply by expanding the brackets and replacing $`i^2`$:
+
+```math
+(a + bi)(c + di) = ac + adi + bci + bd\,i^2 = (ac - bd) + (ad + bc)i.
+```
+
+Don't memorise that. Just expand.
+
+<Callout type="example" title="Multiplying two complex numbers">
+
+Compute $`(3 + 2i)(1 - 4i)`$.
+
+```math
+\begin{aligned}
+(3 + 2i)(1 - 4i) &= 3 \cdot 1 + 3 \cdot (-4i) + 2i \cdot 1 + 2i \cdot (-4i) \\
+&= 3 - 12i + 2i - 8i^2 \\
+&= 3 - 10i - 8(-1) \\
+&= 11 - 10i.
+\end{aligned}
+```
+
+</Callout>
+
+### Powers of i
+
+Since $`i^2 = -1`$, the powers of $`i`$ repeat every 4:
+
+| $`n`$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | ... |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $`i^n`$ | 1 | $`i`$ | $`-1`$ | $`-i`$ | 1 | $`i`$ | $`-1`$ | ... |
+
+Only the remainder mod 4 matters: $`i^{43} = i^{40} \cdot i^3 = -i`$. Next lesson this cycle turns out to be a quarter turn, repeated.
+
+<Exercise id="add-complex" answer={['a + c', 'b + d']} difficulty="easy"
+	params={{ a: { min: 1, max: 9, value: 3 }, b: { min: -6, max: 6, value: 2 }, c: { min: 1, max: 9, value: 1 }, d: { min: -6, max: 6, value: -5 } }}
+	where="abs(b) > 1 and abs(d) > 1 and abs(b + d) > 1">
+
+Compute <M t={String.raw`({a} + {b}i) + ({c} + {d}i)`} />. Type the real and imaginary parts separated by a comma, e.g. `4, -3` for $`4 - 3i`$.
+
+<Hint>
+
+Add real to real and imaginary to imaginary.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a} + {c}) + ({b} + {d})i = {a + c} + {b + d}i.`} display />
+
+So the answer is <P e="a + c" />, <P e="b + d" />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="power-of-i" answer="(-1)^(k/2)" difficulty="easy"
+	params={{ k: { min: 2001, max: 2099, value: 2026 } }} where="mod(k, 2) == 0"
+	mistakes={[{ answer: '-(-1)^(k/2)', why: 'Check the remainder of $ {k} $ divided by 4: only that remainder matters.' }]}>
+
+What is <M t={String.raw`i^{k}`} />?
+
+<Hint>
+
+What is the remainder of <P e="k" /> divided by 4?
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`{k} = 4 \cdot {floor(k/4)} + {mod(k, 4)}`} />, so <M t={String.raw`i^{k} = (i^4)^{floor(k/4)} \cdot i^{mod(k, 4)} = {(-1)^(k/2)}`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="multiply-complex" answer={['a*c + b', 'b*c - a']} difficulty="easy"
+	params={{ a: { min: 2, max: 6, value: 2 }, b: { min: 2, max: 6, value: 3 }, c: { min: 2, max: 6, value: 4 } }}
+	where="abs(b*c - a) > 1"
+	mistakes={[{ answer: ['a*c - b', 'b*c - a'], why: 'Check the sign of the $i^2$ term: $i^2 = -1$, so $-{b}i^2$ is $+{b}$.' }]}>
+
+Compute <M t={String.raw`({a} + {b}i)({c} - i)`} />. Give the real and imaginary parts (type `re, im`).
+
+<Hint>
+
+Expand all four products, then replace $`i^2`$ by $`-1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`({a} + {b}i)({c} - i) = {a*c} - {a}i + {b*c}i - {b}i^2 = {a*c} + {b*c - a}i + {b} = {a*c + b} + {b*c - a}i.`} display />
+
+</Solution>
+
+</Exercise>
+
+## The complex plane
+
+Two real numbers pin down $`a + bi`$, so draw it as the point $`(a, b)`$. That's the **complex plane**, or *Argand diagram*, with the *real axis* across and the *imaginary axis* up.
+
+Think of $`z`$ as an arrow from the origin. Then adding complex numbers is adding vectors, head to tail. And $`z - w`$ is the arrow from $`w`$ to $`z`$, so $`\lvert z - w \rvert`$ is the distance between them.
+
+Drag $`z`$ and $`w`$ and switch operations. Sums make parallelograms. For products, watch the lengths and angles: that's next lesson.
+
+<ComplexPlaneArithmetic />
+
+### Modulus
+
+The length of the arrow is the **modulus** (or absolute value) of $`z`$:
+
+```math
+|z| = |a + bi| = \sqrt{a^2 + b^2}.
+```
+
+<ModulusArgument />
+
+That's Pythagoras. One side of a triangle is never longer than the other two together, which gives the *triangle inequality*:
+
+```math
+|z + w| \le |z| + |w|.
+```
+
+<Exercise id="quadrant" difficulty="easy">
+
+In which quadrant of the complex plane does $`z = -2 - 3i`$ lie?
+
+<Choice why="Top right needs both parts positive; here both are negative.">First (top right)</Choice>
+<Choice why="Top left has a positive imaginary part, but $-3$ points down.">Second (top left)</Choice>
+<Choice correct>Third (bottom left)</Choice>
+<Choice why="Bottom right has a positive real part, but $-2$ points left.">Fourth (bottom right)</Choice>
+
+<Hint>
+
+Real part: left or right. Imaginary part: up or down.
+
+</Hint>
+
+<Solution>
+
+Both parts are negative: left and down, the third quadrant.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="distance" answer="sqrt((c - a)^2 + (d - b)^2)" unit="km" difficulty="easy"
+	params={{ a: { min: 1, max: 5, value: 1 }, b: { min: 2, max: 5, value: 2 }, c: { min: 2, max: 9, value: 4 }, d: { min: 2, max: 9, value: 6 } }}
+	where="c > a and d - b > 1"
+	mistakes={[{ answer: '(c - a)^2 + (d - b)^2', why: 'That is the distance squared. Take the square root.' }, { answer: '(c - a) + (d - b)', why: 'East and north are at right angles, so the legs combine by Pythagoras, not by adding.' }]}>
+
+A sailing chart marks positions as complex numbers in kilometres, east as the real part and north as the imaginary part. One yacht is at <M t={String.raw`z = {a} + {b}i`} /> and another at <M t={String.raw`w = {c} + {d}i`} />. How far apart are they in a straight line, in km?
+
+<Hint>
+
+The distance is $`\lvert w - z \rvert`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`w - z = {c - a} + {d - b}i`} /> (<P e="c - a" /> km east, <P e="d - b" /> km north), so they are <M t={String.raw`\sqrt{{c - a}^2 + {d - b}^2} \approx {sqrt((c - a)^2 + (d - b)^2)}`} digits={2} /> km apart.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rotate-sprite" answer={['-b', 'a']} difficulty="medium"
+	params={{ a: { min: 2, max: 12, value: 3 }, b: { min: 2, max: 12, value: 2 } }} where="a != b"
+	mistakes={[{ answer: ['b', 'a'], why: 'Check the sign of the $i^2$ term: $i^2 = -1$.' }, { answer: ['b', '-a'], why: 'That is a quarter turn clockwise, multiplication by $-i$.' }]}>
+
+Put the centre of a microwave's turntable at 0 and measure positions on it as complex numbers in cm. Multiplying a position by $`i`$ turns it a quarter turn anticlockwise about the centre. A cup sits at <M t={String.raw`{a} + {b}i`} /> and the turntable makes a quarter turn anticlockwise. Where does the cup end up? Type `re, im`.
+
+<Hint>
+
+Expand <M t={String.raw`i({a} + {b}i)`} /> and replace $`i^2`$ by $`-1`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`i({a} + {b}i) = {a}i + {b}i^2 = {-b} + {a}i`} />. The cup moved from right-and-up to left-and-up, a quarter turn, and its distance from the centre is still <M t={String.raw`\sqrt{{a^2 + b^2}}`} />. No sine or cosine needed.
+
+</Solution>
+
+</Exercise>
+
+## The complex conjugate
+
+<Callout type="definition" title="Conjugate">
+
+The **conjugate** of $`z = a + bi`$ is $`\bar{z} = a - bi`$ (also written $`z^*`$). It is the reflection of $`z`$ in the real axis.
+
+</Callout>
+
+Its use: combine a number with its conjugate and the $`i`$ disappears.
+
+```math
+z + \bar z = 2a = 2\operatorname{Re} z, \qquad
+z - \bar z = 2bi, \qquad
+z \bar z = (a + bi)(a - bi) = a^2 - b^2 i^2 = a^2 + b^2 = |z|^2.
+```
+
+You'll use $`z\bar z = \lvert z\rvert^2`$ constantly. In signal processing, $`\lvert X\rvert^2 = X X^*`$ is the power at one frequency.
+
+<Callout type="theorem" title="Rules for conjugates">
+
+For all complex $`z, w`$:
+
+```math
+\overline{z + w} = \bar z + \bar w, \qquad \overline{zw} = \bar z\, \bar w, \qquad \overline{z / w} = \bar z / \bar w, \qquad \overline{\bar z} = z, \qquad |\bar z| = |z|.
+```
+
+A number is real exactly when $`z = \bar z`$.
+
+</Callout>
+
+<Exercise id="z-zbar" answer="a^2 + b^2" difficulty="easy"
+	params={{ a: { min: 1, max: 9, value: 3 }, b: { min: 2, max: 9, value: 4 } }}
+	mistakes={[{ answer: 'a^2 - b^2', why: 'Check the sign: $(-{b}i)({b}i) = -{b^2}i^2$, and $i^2 = -1$.' }, { answer: 'sqrt(a^2 + b^2)', why: 'That is the modulus $|X|$. The power $X\\bar X$ is its square.' }]}>
+
+A spectrum analyser splits a recorded guitar note into frequencies. At one frequency it gets the complex value <M t={String.raw`X = {a} - {b}i`} />, and the power at that frequency is $`X\bar X`$. Compute it.
+
+<Hint>
+
+Use $`z\bar z = \lvert z\rvert^2`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`X\bar X = {a}^2 + {b}^2 = {a^2 + b^2}`} />. The phase (the angle of $`X`$) drops out, which is why power spectra ignore it. By expansion: <M t={String.raw`({a} - {b}i)({a} + {b}i) = {a^2} + {a*b}i - {a*b}i - {b^2}i^2 = {a^2 + b^2}`} />.
+
+</Solution>
+
+</Exercise>
+
+## Division
+
+To divide by $`3 - 4i`$, make the denominator real: multiply top and bottom by its conjugate. It's the same move as rationalising $`\frac{1}{\sqrt 2}`$.
+
+```math
+\frac{z}{w} = \frac{z \bar w}{w \bar w} = \frac{z \bar w}{|w|^2}.
+```
+
+<Callout type="example" title="Dividing complex numbers">
+
+Compute $`\dfrac{5 + 5i}{3 - i}`$.
+
+```math
+\begin{aligned}
+\frac{5 + 5i}{3 - i} &= \frac{(5 + 5i)(3 + i)}{(3 - i)(3 + i)} \\
+&= \frac{15 + 5i + 15i + 5i^2}{9 + 1} \\
+&= \frac{10 + 20i}{10} = 1 + 2i.
+\end{aligned}
+```
+
+Check: $`(1 + 2i)(3 - i) = 3 - i + 6i - 2i^2 = 5 + 5i`$.
+
+</Callout>
+
+<FadedExample title="Your turn: divide (3 + i) by (1 + 2i)">
+<Line>Multiply top and bottom by the conjugate of the denominator, $`1 - 2i`$.</Line>
+<Line answer={5} prompt="Denominator (1 + 2i)(1 − 2i) =">The denominator is $`(1 + 2i)(1 - 2i) = 1 + 4 = 5`$.</Line>
+<Line answer={[5, -5]} type="vector" prompt="Numerator (3 + i)(1 − 2i), as re, im:">The numerator is $`3 - 6i + i - 2i^2 = 5 - 5i`$.</Line>
+<Line>So $`\dfrac{3 + i}{1 + 2i} = \dfrac{5 - 5i}{5} = 1 - i`$.</Line>
+</FadedExample>
+
+One worth knowing by heart: $`\dfrac{1}{i} = \dfrac{1 \cdot (-i)}{i \cdot (-i)} = \dfrac{-i}{1} = -i`$. Dividing by $`i`$ is multiplying by $`-i`$.
+
+<Exercise id="divide-1" answer={['(a*c - b*d)/(c^2 + d^2)', '(a*d + b*c)/(c^2 + d^2)']} difficulty="medium"
+	params={{ a: { min: 1, max: 5, value: 1 }, b: { min: 2, max: 5, value: 2 }, c: { min: 1, max: 5, value: 3 }, d: { min: 2, max: 5, value: 4 } }}
+	where="c != d and a*c != b*d"
+	mistakes={[{ answer: ['(a*c - b*d)/(c^2 - d^2)', '(a*d + b*c)/(c^2 - d^2)'], why: 'Recheck the denominator: in $({c} - {d}i)({c} + {d}i)$ the $i^2 = -1$ turns the minus into a plus.' }]}>
+
+Compute <M t={String.raw`\dfrac{{a} + {b}i}{{c} - {d}i}`} />. Give the real and imaginary parts (type `re, im`; decimals or fractions are both fine).
+
+<Hint>
+
+Multiply top and bottom by <M t={String.raw`{c} + {d}i`} />.
+
+</Hint>
+
+<Hint>
+
+The denominator becomes <M t={String.raw`{c}^2 + {d}^2 = {c^2 + d^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\frac{({a} + {b}i)({c} + {d}i)}{{c^2 + d^2}} = \frac{{a*c} + {a*d}i + {b*c}i + {b*d}i^2}{{c^2 + d^2}} = \frac{{a*c - b*d} + {a*d + b*c}i}{{c^2 + d^2}}`} display />
+
+So the answer is <P e="(a*c - b*d)/(c^2 + d^2)" digits={4} />, <P e="(a*d + b*c)/(c^2 + d^2)" digits={4} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="solve-linear" answer={[1, -2]} difficulty="medium">
+
+Ohm's law works for AC with complex numbers: voltage $`=`$ impedance $`\times`$ current. A voltage of $`3 - i`$ volts drives a current $`z`$ (in amps) through an impedance of $`1 + i`$ ohms, so $`(1 + i)\,z = 3 - i`$. Solve for $`z`$. Give the real and imaginary parts.
+
+<Hint>
+
+$`z = \dfrac{3 - i}{1 + i}`$; multiply top and bottom by $`1 - i`$.
+
+</Hint>
+
+<Solution>
+
+```math
+z = \frac{(3 - i)(1 - i)}{(1 + i)(1 - i)} = \frac{3 - 3i - i + i^2}{2} = \frac{2 - 4i}{2} = 1 - 2i.
+```
+
+Check: $`(1 + i)(1 - 2i) = 1 - 2i + i - 2i^2 = 3 - i`$. The current is $`1 - 2i`$ A.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="engineering" title="Impedances add and divide like complex numbers">
+
+In an AC circuit a resistor has impedance $`R`$, an inductor $`j\omega L`$, a capacitor $`\frac{1}{j\omega C}`$. In series they add; two in parallel give $`\frac{Z_1 Z_2}{Z_1 + Z_2}`$. So circuit analysis is mostly the arithmetic you just did. More in [Phasors and AC circuits](/learn/complex-transforms/phasors-and-ac-circuits).
+
+</Callout>
+
+<Exercise id="parallel-impedance" answer={[2, 2]} unit="Ω" difficulty="medium"
+	mistakes={[{ answer: [4, 4], why: 'That is $Z_1 + Z_2$, the series combination. In parallel, divide the product by the sum.' }]}>
+
+A $`4\ \Omega`$ resistor is in parallel with an inductor of impedance $`4j\ \Omega`$. The combined impedance is $`Z = \dfrac{Z_1 Z_2}{Z_1 + Z_2}`$. Find $`Z`$ (type `re, im`).
+
+<CircuitDiagram layout="parallel" parts={[{ kind: 'R', label: '4 Ω' }, { kind: 'L', label: '4j Ω' }]} alt="A 4 ohm resistor and an inductor of impedance 4j ohms connected in parallel between two terminals; Z is the impedance seen between the terminals." caption="Two branches side by side between the same two terminals." />
+
+<Hint>
+
+$`Z_1 Z_2 = 16j`$ and $`Z_1 + Z_2 = 4 + 4j`$.
+
+</Hint>
+
+<Hint>
+
+Multiply top and bottom by $`4 - 4j`$.
+
+</Hint>
+
+<Solution>
+
+```math
+Z = \frac{16j}{4 + 4j} = \frac{16j(4 - 4j)}{16 + 16} = \frac{64j - 64j^2}{32} = \frac{64 + 64j}{32} = 2 + 2j\ \Omega.
+```
+
+</Solution>
+
+</Exercise>
+
+## Solving equations
+
+With complex numbers, every quadratic has two roots (a repeated root counts twice). For real $`a, b, c`$ the usual formula still works,
+
+```math
+z = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a},
+```
+
+and when the discriminant is negative you use $`\sqrt{-D} = i\sqrt{D}`$ for $`D > 0`$.
+
+<Callout type="example" title="A quadratic with complex roots">
+
+Solve $`z^2 + 2z + 5 = 0`$.
+
+```math
+z = \frac{-2 \pm \sqrt{4 - 20}}{2} = \frac{-2 \pm \sqrt{-16}}{2} = \frac{-2 \pm 4i}{2} = -1 \pm 2i.
+```
+
+Check $`z = -1 + 2i`$: $`z^2 = 1 - 4i + 4i^2 = -3 - 4i`$, and $`-3 - 4i + 2(-1 + 2i) + 5 = 0`$.
+
+</Callout>
+
+The two roots are conjugates. Not a coincidence:
+
+<Callout type="theorem" title="Conjugate roots">
+
+If a polynomial has **real** coefficients and $`z`$ is a root, so is $`\bar z`$. Non-real roots come in conjugate pairs.
+
+*Why:* conjugate both sides of $`p(z) = 0`$. Real coefficients don't change, so $`p(\bar z) = \overline{p(z)} = \bar 0 = 0`$.
+
+</Callout>
+
+Better still, the *Fundamental Theorem of Algebra* (Gauss, 1799) says a degree-$`n`$ polynomial has exactly $`n`$ complex roots, counted with multiplicity. "No solution" is gone for good. That's why engineers can always factor a transfer function into poles ([Transfer functions and stability](/learn/complex-transforms/transfer-functions-and-stability)): poles at $`-1 \pm 2i`$ mean an oscillation whose frequency is set by the imaginary part and whose decay is set by the real part.
+
+<Exercise id="quadratic" answer={['p', 'q']} difficulty="medium"
+	params={{ p: { min: -4, max: 4, value: 2 }, q: { min: 2, max: 5, value: 3 } }} where="p != 0"
+	mistakes={[{ answer: ['2*p', '2*q'], why: 'Divide the whole of $-b \\pm \\sqrt{D}$ by $2a = 2$.' }]}>
+
+Solve <M t={String.raw`z^2 - {2*p}z + {p^2 + q^2} = 0`} />. Give the root with **positive** imaginary part (type `re, im`).
+
+<Hint>
+
+The discriminant is <M t={String.raw`{4*p^2} - {4*(p^2 + q^2)} = {-4*q^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`z = \frac{{2*p} \pm \sqrt{{-4*q^2}}}{2} = \frac{{2*p} \pm {2*q}i}{2} = {p} \pm {q}i.`} display />
+
+The one with positive imaginary part is <M t={String.raw`{p} + {q}i`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="square-root" answer={['p', 'q']} difficulty="hard"
+	params={{ p: { min: 1, max: 5, value: 2 }, q: { min: 2, max: 6, value: 3 } }} where="p != q">
+
+Find $`x > 0`$ and $`y`$ (both real) with <M t={String.raw`(x + iy)^2 = {p^2 - q^2} + {2*p*q}i`} />, a square root of <M t={String.raw`{p^2 - q^2} + {2*p*q}i`} />. Type `x, y`.
+
+<Steps>
+<Step answer="p^2 + q^2">Compare moduli: what is $`x^2 + y^2`$?</Step>
+<Step answer="p^2">Real parts give <M t={String.raw`x^2 - y^2 = {p^2 - q^2}`} />. Combine with the previous step: what is $`x^2`$?</Step>
+</Steps>
+
+<Hint>
+
+Compare parts: <M t={String.raw`x^2 - y^2 = {p^2 - q^2}`} /> and <M t={String.raw`2xy = {2*p*q}`} />.
+
+</Hint>
+
+<Hint>
+
+Moduli also give <M t={String.raw`x^2 + y^2 = \lvert {p^2 - q^2} + {2*p*q}i \rvert = {p^2 + q^2}`} />.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`x^2 - y^2 = {p^2 - q^2}`} />, <M t={String.raw`2xy = {2*p*q}`} />, and <M t={String.raw`x^2 + y^2 = \sqrt{{(p^2 - q^2)^2} + {(2*p*q)^2}} = {p^2 + q^2}`} />.
+
+Adding: <M t={String.raw`2x^2 = {2*p^2}`} />, so <M t={String.raw`x = {p}`} /> and <M t={String.raw`y = {2*p*q}/(2x) = {q}`} />.
+
+Check: <M t={String.raw`({p} + {q}i)^2 = {p^2} + {2*p*q}i + {q^2}i^2 = {p^2 - q^2} + {2*p*q}i`} />. The other root is <M t={String.raw`{-p} - {q}i`} />.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="conj-product-proof" difficulty="hard">
+
+Prove that $`\overline{zw} = \bar z\,\bar w`$ for $`z = a + bi`$ and $`w = c + di`$. Then use it to explain why $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$.
+
+<Hint>
+
+Write $`zw`$ as $`(\ldots) + (\ldots)i`$, conjugate, and compare with $`(a - bi)(c - di)`$.
+
+</Hint>
+
+<Hint>
+
+For the second part, start from $`\lvert zw\rvert^2 = (zw)\overline{(zw)}`$.
+
+</Hint>
+
+<Solution>
+
+$`zw = (ac - bd) + (ad + bc)i`$, so $`\overline{zw} = (ac - bd) - (ad + bc)i`$.
+
+And $`\bar z\,\bar w = (a - bi)(c - di) = ac - adi - bci + bd\,i^2 = (ac - bd) - (ad + bc)i`$. They agree.
+
+Then
+
+```math
+|zw|^2 = (zw)\,\overline{zw} = z w \bar z \bar w = (z\bar z)(w \bar w) = |z|^2 |w|^2,
+```
+
+and square roots give $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$. Lengths multiply, as the demo hinted.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+- $`z = a + bi`$ with $`i^2 = -1`$. Engineers write $`j`$.
+- Multiply by expanding. Divide by multiplying top and bottom by the conjugate of the denominator.
+- In the plane, $`a + bi`$ is the point $`(a, b)`$, $`\lvert z\rvert`$ its length, and $`z\bar z = \lvert z\rvert^2`$.
+- A degree-$`n`$ polynomial has $`n`$ complex roots. If its coefficients are real, the non-real roots come in conjugate pairs.
+
+Next, [polar form and Euler's formula](/learn/complex-transforms/polar-form-and-eulers-formula) explains why multiplying rotates arrows, and gives you $`e^{i\theta} = \cos\theta + i\sin\theta`$.

@@ -1,0 +1,405 @@
+---
+title: Mechanical and Electrical Vibrations
+description: Springs and circuits obey the same equation, and resonance is where it gets interesting.
+keywords: [vibration, mass-spring-damper, simple harmonic motion, natural frequency, damping ratio, underdamped, critically damped, overdamped, damped frequency, forced vibration, resonance, frequency response, RLC circuit, electrical-mechanical analogy, suspension, beats]
+minutes: 50
+section: Second-order equations
+prerequisites: [differential-equations/nonhomogeneous-equations, differential-equations/second-order-linear-homogeneous]
+warmup: ['differential-equations/second-order-linear-homogeneous#ivp-complex', 'differential-equations/second-order-linear-homogeneous#period', 'differential-equations/nonhomogeneous-equations#steady-amp']
+---
+
+<script>
+	import { Exercise, Hint, Solution, Choice, Callout, P, M } from '#components';
+	import MassSpringDamper from '#lib/demos/differential-equations/MassSpringDamper.svelte';
+	import ResonanceCurve from '#lib/demos/differential-equations/ResonanceCurve.svelte';
+	import SpringCircuitAnalogy from '#lib/demos/differential-equations/SpringCircuitAnalogy.svelte';
+</script>
+
+London's Millennium Bridge opened on 10 June 2000 and was closed two days later. Crowds walking across set the deck swaying sideways by several centimetres. Its sideways natural frequency was close to the rate at which walkers shift their weight, and people fell into step with the sway, pushing it harder. It reopened in 2002 with dampers fitted: hardware that adds a $`c\,x'`$ term to the equation of motion.
+
+That equation also runs every radio tuner. Springs and circuits are the same maths in different clothes.
+
+## Mass, spring, damper
+
+A mass $`m`$ hangs on a spring of stiffness $`k`$, with a damper (a shock absorber) of coefficient $`c`$. Measure $`x(t)`$ from the *equilibrium position*, where the spring already balances gravity, and gravity drops out. The forces are the spring's $`-kx`$, the damper's $`-cx'`$ and any outside force $`F(t)`$:
+
+```math
+m\,x'' + c\,x' + k\,x = F(t).
+```
+
+<Callout type="definition" title="Natural frequency and damping ratio">
+
+Divide by $`m`$ to get the standard engineering form:
+
+```math
+x'' + 2\zeta\omega_0\,x' + \omega_0^2\,x = \frac{F(t)}{m},
+```
+
+with
+
+- *natural (angular) frequency* $`\omega_0 = \sqrt{k/m}`$ in rad/s (or $`f_0 = \omega_0/2\pi`$ in Hz);
+- *damping ratio* $`\zeta = \dfrac{c}{2\sqrt{mk}} = \dfrac{c}{c_{\text{cr}}}`$, where $`c_{\text{cr}} = 2\sqrt{mk}`$ is the *critical damping coefficient*.
+
+</Callout>
+
+Two numbers, $`\omega_0`$ and $`\zeta`$, tell you the character of a skyscraper, a guitar string or a car.
+
+<Exercise id="hooke-k" params={{ m: { list: [0.25, 0.5, 1, 1.5, 2], value: 0.5 }, d: { list: [4.9, 9.8, 14.7, 19.6], value: 9.8 } }} answer="m*9.8/(d/100)" unit="N/m" difficulty="easy"
+	mistakes={[
+		{ answer: 'm*9.8/d', why: 'The stretch is in centimetres; convert it to metres first.' },
+		{ answer: 'm/(d/100)', why: 'The spring holds up the weight $mg$, not the mass.' }
+	]}>
+
+A <P e="m" /> kg bag of sugar hung on a kitchen spring balance stretches the spring by <P e="d" /> cm at rest. With $`g = 9.8`$ m/s², what is $`k`$?
+
+<Hint>
+
+At rest, $`k\,\Delta\ell = mg`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`k \cdot {d/100} = {9.8*m}`} />, so <M t={String.raw`k = {m*9.8/(d/100)}`} digits={2} /> N/m.
+
+</Solution>
+
+</Exercise>
+
+## No damping
+
+With $`c = 0`$ and $`F = 0`$, the roots are $`\pm i\omega_0`$:
+
+```math
+x(t) = c_1\cos\omega_0t + c_2\sin\omega_0t = R\cos(\omega_0t - \varphi).
+```
+
+That's *simple harmonic motion*, period $`T = 2\pi\sqrt{m/k}`$. Heavier is slower, stiffer is faster. The start sets the amplitude but not the frequency, which is why a quartz crystal keeps time.
+
+Multiply by $`x'`$ and you get $`\frac{d}{dt}\left(\tfrac12 mx'^2 + \tfrac12 kx^2\right) = 0`$: energy sloshes between motion and spring but never leaks away.
+
+<Exercise id="period-spring" params={{ m: { list: [0.5, 2], value: 2 }, k: { list: [18, 32, 50, 72, 98], value: 50 } }} answer="2*pi*sqrt(m/k)" unit="s" difficulty="easy"
+	mistakes={[
+		{ answer: 'sqrt(m/k)', why: 'That is $1/\\omega_0$. One full period is $2\\pi$ radians of the motion.' },
+		{ answer: '2*pi*sqrt(k/m)', why: 'Upside down: a heavier mass should give a longer period.' }
+	]}>
+
+A <P e="m" /> kg kettlebell hangs from a gym resistance spring with <M t={String.raw`k = {k}`} /> N/m. Ignoring damping, what is the period of its bounce?
+
+<Hint>
+
+$`T = 2\pi/\omega_0`$ with $`\omega_0 = \sqrt{k/m}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega_0 = {sqrt(k/m)}`} /> rad/s, so <M t={String.raw`T = 2\pi/{sqrt(k/m)} \approx {2*pi*sqrt(m/k)}`} digits={3} /> s.
+
+</Solution>
+
+</Exercise>
+
+## With damping
+
+The characteristic equation $`mr^2 + cr + k = 0`$ has roots
+
+```math
+r = \frac{-c \pm \sqrt{c^2 - 4mk}}{2m} = \omega_0\left(-\zeta \pm \sqrt{\zeta^2 - 1}\right).
+```
+
+Last lesson's three cases now get physical names.
+
+<Callout type="key" title="The three damping regimes">
+
+| Damping | Roots | Motion |
+| --- | --- | --- |
+| **underdamped**, $`\zeta < 1`$ | $`-\zeta\omega_0 \pm i\omega_d`$ | $`x = Re^{-\zeta\omega_0t}\cos(\omega_dt - \varphi)`$: decaying oscillation |
+| **critically damped**, $`\zeta = 1`$ | $`-\omega_0`$ (repeated) | $`x = (c_1 + c_2t)e^{-\omega_0t}`$: fastest return without oscillating |
+| **overdamped**, $`\zeta > 1`$ | two negative reals | sum of two decaying exponentials: slow, sluggish return |
+
+Underdamped motion oscillates at the *damped natural frequency*
+
+```math
+\omega_d = \omega_0\sqrt{1 - \zeta^2},
+```
+
+a little below $`\omega_0`$.
+
+</Callout>
+
+Start with light damping and watch the bounce fade. Raise $`c`$ to critical, then past it. The overdamped mass is slower to settle than the critical one: too much damping makes it crawl.
+
+<MassSpringDamper />
+
+<Callout type="engineering" title="Door closers">
+
+Door closers aim for critical damping, so the door shuts quickly without slamming.
+
+</Callout>
+
+<Exercise id="critical-c" params={{ m: { list: [100, 200, 400, 800], value: 400 }, k: { list: [10000, 20000, 40000, 90000], value: 40000 } }} answer="2*sqrt(m*k)" unit="N·s/m" difficulty="easy"
+	mistakes={[{ answer: 'sqrt(m*k)', why: 'The critical coefficient has a factor 2, from $c^2 = 4mk$.' }]}>
+
+A <P e="m" /> kg planetary lander touches down on spring legs with combined stiffness <M t={String.raw`k = {k}`} /> N/m. What damping coefficient makes its landing critically damped?
+
+<Hint>
+
+$`c_{\text{cr}} = 2\sqrt{mk}`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`2\sqrt{{m} \cdot {k}} \approx {2*sqrt(m*k)}`} digits={0} /> N·s/m. With less, the lander bounces on touchdown.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="classify-damping" difficulty="easy">
+
+A system has $`m = 1`$ kg, $`c = 2`$ N·s/m and $`k = 5`$ N/m. How is it damped?
+
+<Choice correct why="$c^2 = 4 < 4mk = 20$: complex roots, a fading bounce.">underdamped</Choice>
+<Choice why={'Critical needs $c = 2\\sqrt{mk} \\approx 4.47$; this $c$ is smaller.'}>critically damped</Choice>
+<Choice why="Overdamping needs $c^2 > 4mk$; here $c^2$ is well below it.">overdamped</Choice>
+<Choice why="Any $c > 0$ removes energy, so it isn't undamped.">undamped</Choice>
+
+<Hint>
+
+Compare $`\zeta = c/(2\sqrt{mk})`$ with 1.
+
+</Hint>
+
+<Solution>
+
+$`\zeta = 1/\sqrt5 \approx 0.447 < 1`$: underdamped.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="damped-ivp" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 2, max: 4, value: 3 } }} answer="e^(-a*t)*(cos(b*t) + a/b*sin(b*t))" vars={['t']} difficulty="medium"
+	mistakes={[{ answer: 'e^(-a*t)*cos(b*t)', why: "Released from rest means $x'(0) = 0$, and the decay factor makes that need a sine term too." }]}>
+
+A system with $`m = 1`$, <M t={String.raw`c = {2*a}`} />, <M t={String.raw`k = {a^2 + b^2}`} /> is pulled to $`x(0) = 1`$ and released from rest. Find $`x(t)`$.
+
+<Hint>
+
+<M t={String.raw`r^2 + {2*a}r + {a^2 + b^2} = 0`} /> gives <M t={String.raw`r = -{a} \pm {b}i`} />.
+
+</Hint>
+
+<Hint>
+
+<M t={String.raw`x'(0) = -{a}c_1 + {b}c_2`} />.
+
+</Hint>
+
+<Solution>
+
+$`c_1 = 1`$ and <M t={String.raw`-{a} + {b}c_2 = 0`} />:
+
+<M t={String.raw`x(t) = e^{-{a}t}\left(\cos {b}t + \tfrac{{a}}{{b}}\sin {b}t\right).`} display />
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="damped-frequency" params={{ a: { min: 1, max: 3, value: 1 }, b: { min: 2, max: 5, value: 3 } }} answer="b" unit="rad/s" difficulty="medium"
+	mistakes={[{ answer: 'sqrt(a^2 + b^2)', why: 'That is $\\omega_0$, the undamped frequency. Damping slows the oscillation.' }]}>
+
+A system has $`m = 1`$, <M t={String.raw`c = {2*a}`} />, <M t={String.raw`k = {a^2 + b^2}`} />. Compute $`\omega_0`$, $`\zeta`$, then $`\omega_d = \omega_0\sqrt{1 - \zeta^2}`$. Enter $`\omega_d`$.
+
+<Hint>
+
+$`\omega_0 = \sqrt{k/m}`$ and $`\zeta = c/(2\sqrt{mk})`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`\omega_0 = \sqrt{{a^2 + b^2}}`} />, <M t={String.raw`\zeta = {a}/\sqrt{{a^2 + b^2}}`} />, so <M t={String.raw`\omega_d = \sqrt{{a^2 + b^2} - {a^2}} = {b}`} /> rad/s, the imaginary part of the roots.
+
+</Solution>
+
+</Exercise>
+
+## Forced vibration and resonance
+
+Drive it with $`F(t) = F_0\cos\omega t`$, say an unbalanced motor. After the transient, the mass moves at the driving frequency:
+
+```math
+x_{ss}(t) = X\cos(\omega t - \varphi).
+```
+
+With $`r = \omega/\omega_0`$ and the static deflection $`F_0/k`$ (how far the force would push the spring if applied slowly), undetermined coefficients gives
+
+```math
+\frac{X}{F_0/k} = M(r) = \frac{1}{\sqrt{(1 - r^2)^2 + (2\zeta r)^2}}, \qquad \tan\varphi = \frac{2\zeta r}{1 - r^2}.
+```
+
+$`M`$ is the *amplitude ratio* and $`\varphi`$ the *phase lag*.
+
+<ResonanceCurve />
+
+<Callout type="key" title="Reading the frequency response">
+
+- **Slow driving** ($`r \ll 1`$): $`M \approx 1`$, $`\varphi \approx 0`$. The spring dominates and the mass follows the force.
+- **Near resonance** ($`r \approx 1`$): $`M \approx 1/(2\zeta)`$, huge for light damping, and the lag passes $`90°`$. For $`\zeta < 1/\sqrt2`$ the peak is at $`r = \sqrt{1 - 2\zeta^2}`$.
+- **Fast driving** ($`r \gg 1`$): $`M \approx 1/r^2 \to 0`$ and $`\varphi \to 180°`$. Inertia wins and the mass moves against the force. That's *vibration isolation*: put a machine on soft springs so it runs well above $`\omega_0`$.
+
+</Callout>
+
+The *quality factor* $`Q = 1/(2\zeta)`$ measures how sharp the peak is. A car suspension has $`Q`$ of 1 or 2; a quartz crystal, many thousands.
+
+<Exercise id="resonance-peak" params={{ z: { list: [0.01, 0.02, 0.025, 0.04, 0.05, 0.1], value: 0.05 } }} answer="1/(2*z)" difficulty="medium"
+	mistakes={[{ answer: '1/z', why: 'At $r = 1$ the denominator of $M$ is $2\\zeta r$, not $\\zeta$.' }]}>
+
+A steel-framed office floor has <M t={String.raw`\zeta = {z}`} />. Driven by an aerobics class exactly at its natural frequency, how many times its static deflection $`F_0/k`$ is its amplitude?
+
+<Hint>
+
+At $`r = 1`$, $`M = 1/(2\zeta)`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`1/{2*z} = {1/(2*z)}`} />. A force that would bend it 1 mm shakes it by <P e="1/(2*z)" /> mm.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="isolation-phase" difficulty="medium">
+
+An electric motor with an unbalanced rotor sits on soft rubber feet, giving a natural frequency of 5 Hz, and runs at 20 Hz. Which statement about the steady-state vibration is correct?
+
+<Choice why="Resonance needs $r \approx 1$; here $r = 20/5 = 4$.">It is near resonance, so the amplitude is large.</Choice>
+<Choice correct>The amplitude is much smaller than the static deflection, and the machine moves roughly opposite to the force.</Choice>
+<Choice why="That is slow driving, $r \ll 1$. At $r = 4$ inertia dominates.">The amplitude equals the static deflection and is in phase with the force.</Choice>
+<Choice why="Unbounded growth needs no damping and driving exactly at $\omega_0$.">The amplitude grows without bound.</Choice>
+
+<Hint>
+
+Where does $`r = \omega/\omega_0`$ sit on the curves?
+
+</Hint>
+
+<Solution>
+
+$`r = 4`$, so $`M \approx 1/15`$ and $`\varphi`$ is near $`180°`$. The motor only shudders briefly while spinning up through 5 Hz.
+
+</Solution>
+
+</Exercise>
+
+<Callout type="note" title="Beats">
+
+Undamped, slightly off resonance and starting from rest, $`x'' + \omega_0^2x = F_0\cos\omega t`$ gives
+
+```math
+x = \frac{F_0}{\omega_0^2 - \omega^2}\left(\cos\omega t - \cos\omega_0t\right) = \frac{2F_0}{\omega_0^2 - \omega^2}\sin\!\left(\frac{\omega_0 - \omega}{2}t\right)\sin\!\left(\frac{\omega_0 + \omega}{2}t\right).
+```
+
+A fast wobble inside a slow pulse: *beats*. Guitarists tune by playing two nearly equal notes and adjusting until the pulsing stops.
+
+</Callout>
+
+## The RLC circuit
+
+Put a resistor $`R`$, inductor $`L`$ and capacitor $`C`$ in series with a source $`E(t)`$. Kirchhoff's voltage law:
+
+```math
+L\frac{di}{dt} + Ri + \frac{q}{C} = E(t).
+```
+
+With $`i = q'`$,
+
+```math
+L\,q'' + R\,q' + \frac{1}{C}\,q = E(t).
+```
+
+<SpringCircuitAnalogy />
+
+The same equation, with a dictionary:
+
+| Mechanical | Electrical |
+| --- | --- |
+| displacement $`x`$ | charge $`q`$ |
+| velocity $`x'`$ | current $`i`$ |
+| mass $`m`$ (inertia) | inductance $`L`$ |
+| damping $`c`$ | resistance $`R`$ |
+| stiffness $`k`$ | inverse capacitance $`1/C`$ |
+| force $`F(t)`$ | voltage $`E(t)`$ |
+| $`\omega_0 = \sqrt{k/m}`$ | $`\omega_0 = 1/\sqrt{LC}`$ |
+| $`\zeta = c/(2\sqrt{mk})`$ | $`\zeta = \frac{R}{2}\sqrt{C/L}`$ |
+
+An LC circuit with no resistance rings for ever at $`1/\sqrt{LC}`$, passing energy between capacitor and inductor. Drive it near $`\omega_0`$ and the current swells. An old radio's dial turns a variable capacitor, sliding $`\omega_0`$ until one station resonates and the rest don't.
+
+<Exercise id="rlc-frequency" params={{ L: { list: [0.05, 0.1, 0.2, 0.5], value: 0.1 }, Cu: { list: [1, 2.5, 10, 25, 40], value: 10 } }} answer="1/(2*pi*sqrt(L*Cu*10^(-6)))" tol={0.003} unit="Hz" difficulty="medium"
+	mistakes={[{ answer: '1/sqrt(L*Cu*10^(-6))', why: 'That is $\\omega_0$ in rad/s. Hertz count full cycles, so divide by $2\\pi$.' }]}>
+
+An LC circuit has <M t={String.raw`L = {L}`} /> H and <M t={String.raw`C = {Cu}`} /> µF. What is its natural frequency $`f_0`$ in hertz?
+
+<Hint>
+
+$`\omega_0 = 1/\sqrt{LC}`$, then divide by $`2\pi`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`LC = {L*Cu} \times 10^{-6}`} />, so <M t={String.raw`\omega_0 \approx {1/sqrt(L*Cu*10^(-6))}`} digits={1} /> rad/s and <M t={String.raw`f_0 \approx {1/(2*pi*sqrt(L*Cu*10^(-6)))}`} digits={2} /> Hz.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="rlc-critical-r" params={{ L: { list: [0.05, 0.1, 0.2, 0.5], value: 0.1 }, Cu: { list: [1, 2.5, 10, 25, 40], value: 10 } }} answer="2*sqrt(L/(Cu*10^(-6)))" unit="Ω" difficulty="medium"
+	mistakes={[{ answer: 'sqrt(L/(Cu*10^(-6)))', why: 'Critical damping is $R^2 = 4L/C$; the square root of the 4 is still there.' }]}>
+
+With <M t={String.raw`L = {L}`} /> H and <M t={String.raw`C = {Cu}`} /> µF, what series resistance makes the circuit critically damped?
+
+<Hint>
+
+$`\zeta = 1`$ means $`R^2 = 4L/C`$, the analogue of $`c^2 = 4mk`$.
+
+</Hint>
+
+<Solution>
+
+<M t={String.raw`R = 2\sqrt{{L}/({Cu} \times 10^{-6})} \approx {2*sqrt(L/(Cu*10^(-6)))}`} digits={1} /> Ω. Less than that and a voltage step makes it ring.
+
+</Solution>
+
+</Exercise>
+
+<Exercise id="design-explain" difficulty="hard">
+
+A footbridge has a first sideways natural frequency of 1.0 Hz and $`\zeta = 0.01`$. Walkers push sideways at about 1 Hz. Use the frequency response to explain the problem, and describe two design changes that would help.
+
+<Hint>
+
+What is $`M`$ at $`r = 1`$, and which parts of $`M(r)`$ can a designer change?
+
+</Hint>
+
+<Solution>
+
+At $`r = 1`$, $`M = 1/(2\zeta) = 50`$: walking forces are amplified fifty-fold.
+
+1. **Add damping.** Raising $`\zeta`$ to 0.1 cuts the peak to 5. That was the Millennium Bridge fix.
+2. **Detune.** Stiffen the bridge so $`\omega_0`$ moves well clear of walking frequencies and $`r`$ is far from 1.
+
+</Solution>
+
+</Exercise>
+
+## What to remember
+
+Every one of these systems is $`x'' + 2\zeta\omega_0x' + \omega_0^2x = F/m`$. $`\zeta`$ below 1 bounces, at 1 settles fastest, above 1 crawls. Driven near $`\omega_0`$ the response peaks at about $`1/(2\zeta)`$ times the static deflection; driven well above it, the response nearly vanishes. Swap $`m, c, k`$ for $`L, R, 1/C`$ and it's a circuit.
+
+Next: many masses and many springs at once, where matrices and eigenvalues take over.
