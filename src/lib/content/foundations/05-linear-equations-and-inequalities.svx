@@ -2,7 +2,6 @@
 title: Linear Equations and Inequalities
 description: Keep the balance, change the subject, and watch the sign when you divide by a negative.
 keywords: [equation, linear equation, solve, solution, balance, rearrange, change the subject, formula, inequality, interval notation, absolute value equation, absolute value inequality, tolerance]
-minutes: 40
 section: Numbers & algebra
 prerequisites: [foundations/algebraic-expressions, foundations/fractions-decimals-percentages]
 warmup: ['foundations/algebraic-expressions#expand-single', 'foundations/fractions-decimals-percentages#add-fractions']

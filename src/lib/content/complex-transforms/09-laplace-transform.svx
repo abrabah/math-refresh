@@ -2,7 +2,6 @@
 title: The Laplace Transform
 description: Weigh a signal with a decaying exponential and calculus turns into algebra in s.
 keywords: [laplace transform, s-domain, region of convergence, transform table, shift theorem, derivative property, initial value theorem, final value theorem, unit step, heaviside]
-minutes: 40
 section: Laplace & z-transforms
 prerequisites: [complex-transforms/fourier-transform, calculus/improper-integrals, calculus/integration-by-parts]
 warmup: ['calculus/improper-integrals#imp-e2x', 'calculus/improper-integrals#imp-xex', 'calculus/integration-by-parts#ibp-xe2x']

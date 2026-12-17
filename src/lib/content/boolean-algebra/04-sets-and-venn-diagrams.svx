@@ -2,7 +2,6 @@
 title: Sets and Venn Diagrams
 description: Collections, overlapping circles, and why set algebra is logic in a different costume.
 keywords: [set, element, subset, empty set, universal set, union, intersection, complement, difference, symmetric difference, Venn diagram, inclusion-exclusion, power set, cardinality]
-minutes: 35
 section: Logic & sets
 prerequisites: [boolean-algebra/truth-tables-and-equivalence, probability-statistics/probability-basics]
 warmup: ['boolean-algebra/propositional-logic#search-query', 'boolean-algebra/truth-tables-and-equivalence#demorgan-1', 'probability-statistics/probability-basics#survey-neither']

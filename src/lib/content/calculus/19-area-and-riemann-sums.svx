@@ -2,7 +2,6 @@
 title: Area and Riemann Sums
 description: Fill the area under a curve with rectangles, then make them thinner and thinner.
 keywords: [area under a curve, Riemann sum, left sum, right sum, midpoint sum, sigma notation, numerical integration, distance from velocity]
-minutes: 35
 section: Integrals
 prerequisites: [foundations/sequences-and-summation, calculus/limits-at-infinity]
 warmup: ['foundations/sequences-and-summation#sigma-evaluate', 'foundations/sequences-and-summation#gauss-200', 'calculus/limits-at-infinity#hz-equal']

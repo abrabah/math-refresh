@@ -2,7 +2,6 @@
 title: Confidence Intervals
 description: A range of plausible values, and what "95% confident" really means.
 keywords: [confidence interval, margin of error, confidence level, critical value, z interval, t interval, proportion, sample size, interpretation, coverage, A/B test]
-minutes: 40
 section: Inference
 prerequisites: [probability-statistics/sampling-and-estimation, probability-statistics/normal-distribution, probability-statistics/law-of-large-numbers-and-clt]
 warmup: ['probability-statistics/sampling-and-estimation#se-mean', 'probability-statistics/sampling-and-estimation#se-prop', 'probability-statistics/normal-distribution#z-score']

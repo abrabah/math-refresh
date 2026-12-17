@@ -2,7 +2,6 @@
 title: Random Variables and Expectation
 description: Put numbers on random outcomes and find their long-run average and spread.
 keywords: [random variable, discrete, probability mass function, pmf, cumulative distribution function, expected value, expectation, mean, variance, standard deviation, linearity of expectation, LOTUS, fair game, insurance]
-minutes: 40
 section: Describing data & probability
 prerequisites: [probability-statistics/probability-basics, probability-statistics/describing-data, probability-statistics/spread-and-shape]
 warmup: ['probability-statistics/describing-data#weighted-grade', 'probability-statistics/spread-and-shape#pop-variance']

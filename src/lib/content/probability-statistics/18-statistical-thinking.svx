@@ -2,7 +2,6 @@
 title: Statistical Thinking
 description: How data mislead you, and how good design protects you.
 keywords: [experimental design, randomised controlled trial, observational study, confounding, placebo, blinding, sampling bias, survivorship bias, p-hacking, multiple comparisons, Bonferroni, effect size, Cohen's d, replication crisis, Simpson's paradox, false discovery]
-minutes: 45
 section: Inference
 prerequisites: [probability-statistics/hypothesis-testing, probability-statistics/conditional-probability-and-bayes, probability-statistics/t-tests-and-comparing-groups]
 warmup: ['probability-statistics/hypothesis-testing#many-tests', 'probability-statistics/conditional-probability-and-bayes#bayes-screening']

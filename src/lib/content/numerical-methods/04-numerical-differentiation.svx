@@ -2,7 +2,6 @@
 title: Numerical Differentiation
 description: Derivatives from function values, and why a smaller step can make things worse.
 keywords: [numerical differentiation, finite differences, forward difference, central difference, second derivative, truncation error, rounding error, step size, Richardson extrapolation, automatic differentiation]
-minutes: 35
 section: Foundations
 prerequisites: [calculus/the-derivative, calculus/taylor-series, numerical-methods/floating-point-and-errors]
 warmup: ['calculus/the-derivative#def-at-point', 'calculus/taylor-series#taylor-exp-2', 'numerical-methods/floating-point-and-errors#kappa-minus-one']

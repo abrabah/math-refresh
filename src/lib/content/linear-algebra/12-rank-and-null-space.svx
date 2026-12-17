@@ -2,7 +2,6 @@
 title: Rank and Null Space
 description: What a matrix can produce, what it destroys, and the law that balances the two.
 keywords: [column space, null space, kernel, image, range, rank, nullity, rank-nullity theorem, row space, pivot columns, general solution, invertible matrix theorem]
-minutes: 40
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/span-independence-and-basis, linear-algebra/linear-systems-and-gaussian-elimination]
 warmup: ['linear-algebra/linear-systems-and-gaussian-elimination#sys-free-var', 'linear-algebra/span-independence-and-basis#sib-span-k', 'linear-algebra/span-independence-and-basis#sib-dep-3']

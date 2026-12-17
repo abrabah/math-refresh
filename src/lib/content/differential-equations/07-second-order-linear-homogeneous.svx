@@ -2,7 +2,6 @@
 title: Second-Order Linear Homogeneous Equations
 description: Guess an exponential, get a quadratic, and read decay or oscillation off its roots.
 keywords: [second-order ODE, linear homogeneous, constant coefficients, characteristic equation, auxiliary equation, superposition, linear independence, Wronskian, repeated root, complex roots, Euler's formula, oscillation, amplitude-phase form]
-minutes: 45
 section: Second-order equations
 prerequisites: [differential-equations/what-is-a-differential-equation, foundations/quadratic-equations]
 warmup: ['differential-equations/what-is-a-differential-equation#exp-rates', 'foundations/quadratic-equations#factor-solve']

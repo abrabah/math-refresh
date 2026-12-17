@@ -2,7 +2,6 @@
 title: Area Between Curves
 description: Top minus bottom, integrated, including when the curves cross.
 keywords: [area between curves, top minus bottom, intersection points, horizontal slices, integrate with respect to y, Lorenz curve, Gini coefficient, consumer surplus]
-minutes: 30
 section: Applications of integrals
 prerequisites: [calculus/fundamental-theorem, foundations/quadratic-equations]
 warmup: ['foundations/quadratic-equations#factor-solve', 'calculus/fundamental-theorem#ftc-cubic']

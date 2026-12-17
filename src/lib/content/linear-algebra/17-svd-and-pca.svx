@@ -2,7 +2,6 @@
 title: SVD and PCA
 description: Every matrix is a rotation, a stretch and another rotation, and that's how you compress images and data.
 keywords: [singular value decomposition, SVD, singular values, singular vectors, low-rank approximation, Eckart-Young, image compression, principal component analysis, PCA, covariance matrix, explained variance, dimensionality reduction, pseudoinverse]
-minutes: 50
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/diagonalization, linear-algebra/orthogonality-and-gram-schmidt, linear-algebra/least-squares]
 warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-trdet', 'linear-algebra/orthogonality-and-gram-schmidt#og-length', 'linear-algebra/least-squares#ls-ata']

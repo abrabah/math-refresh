@@ -2,7 +2,6 @@
 title: Sequences and Summation
 description: Number patterns, and quick ways to add them up, even forever.
 keywords: [sequence, term, explicit formula, recursive formula, arithmetic sequence, common difference, geometric sequence, common ratio, sigma notation, summation, series, partial sum, Gauss, geometric series, infinite series, convergence]
-minutes: 40
 section: Numbers & algebra
 prerequisites: [foundations/exponents-and-roots, foundations/fractions-decimals-percentages, foundations/algebraic-expressions]
 warmup: ['foundations/exponents-and-roots#product-law', 'foundations/fractions-decimals-percentages#add-fractions', 'foundations/algebraic-expressions#evaluate-expr']

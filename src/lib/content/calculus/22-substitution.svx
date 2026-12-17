@@ -2,7 +2,6 @@
 title: Integration by Substitution
 description: The chain rule, run backwards.
 keywords: [u-substitution, substitution rule, change of variables, reverse chain rule, integration techniques, definite integral, change of limits]
-minutes: 40
 section: Integrals
 prerequisites: [calculus/fundamental-theorem, calculus/chain-rule]
 warmup: ['calculus/chain-rule#chain-sin', 'calculus/chain-rule#chain-sqrt', 'calculus/fundamental-theorem#ftc-cubic']

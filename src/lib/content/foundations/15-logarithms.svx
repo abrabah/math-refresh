@@ -2,7 +2,6 @@
 title: Logarithms
 description: "A logarithm answers one question: what power?"
 keywords: [logarithm, log, ln, natural log, log laws, change of base, exponential equations, doubling time, half-life, decibels, pH, Richter scale, log scale]
-minutes: 40
 section: Functions & trigonometry
 prerequisites: [foundations/exponential-functions, foundations/composition-and-inverse-functions, foundations/exponents-and-roots]
 warmup: ['foundations/exponential-functions#match-bases', 'foundations/exponents-and-roots#negative-exponent', 'foundations/composition-and-inverse-functions#inverse-linear']

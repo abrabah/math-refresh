@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that chain two or more numerical methods, with no label telling you which.
 keywords: [mixed problems, review, interleaving, step size, condition number, stability, Newton's method, Richardson extrapolation, Monte Carlo, Rayleigh quotient]
-minutes: 60
 section: Mixed problems
 prerequisites: [numerical-methods/root-finding, numerical-methods/numerical-integration, numerical-methods/ode-solvers]
 warmup: ['numerical-methods/root-finding#newton-step', 'numerical-methods/numerical-integration#trap-one-panel', 'numerical-methods/ode-solvers#euler-one-step']

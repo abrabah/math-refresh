@@ -2,7 +2,6 @@
 title: Tangent Planes and the Chain Rule
 description: Smooth surfaces look flat up close, and that flatness does a lot of work.
 keywords: [tangent plane, linearisation, linearization, linear approximation, differentiable, total differential, error propagation, chain rule, tree diagram, implicit differentiation]
-minutes: 40
 section: Differential calculus
 prerequisites: [multivariable/partial-derivatives, calculus/linear-approximation, calculus/chain-rule]
 warmup: ['multivariable/partial-derivatives#fx-basic', 'calculus/linear-approximation#la-linearise-sqrt', 'calculus/linear-approximation#la-dy']

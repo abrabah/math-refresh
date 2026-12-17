@@ -2,7 +2,6 @@
 title: The DFT and the FFT
 description: How a computer finds a spectrum, and the two traps of aliasing and leakage.
 keywords: [sampling, aliasing, Nyquist, Nyquist-Shannon sampling theorem, anti-aliasing filter, discrete Fourier transform, DFT, FFT, Cooley-Tukey, frequency resolution, bins, spectral leakage, window, Hann, zero padding, MP3, OFDM]
-minutes: 50
 section: Fourier analysis
 prerequisites: [complex-transforms/fourier-transform, complex-transforms/powers-and-roots-of-complex-numbers]
 warmup: ['complex-transforms/powers-and-roots-of-complex-numbers#eighth-root-angle', 'complex-transforms/fourier-transform#pulse-first-zero']

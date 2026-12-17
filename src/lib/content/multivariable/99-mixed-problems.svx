@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that each need two or more ideas from the module, and nobody tells you which.
 keywords: [mixed problems, review, practice, interleaving, gradient, Lagrange multipliers, multiple integrals, Green's theorem, Stokes' theorem, divergence theorem, least squares]
-minutes: 60
 section: Mixed problems
 prerequisites: [multivariable/lagrange-multipliers, multivariable/triple-integrals, multivariable/surface-integrals-divergence-and-stokes]
 warmup: ['multivariable/lagrange-multipliers#linear-on-circle', 'multivariable/triple-integrals#cyl-paraboloid', 'multivariable/surface-integrals-divergence-and-stokes#cube-flux']

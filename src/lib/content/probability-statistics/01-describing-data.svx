@@ -2,7 +2,6 @@
 title: Describing Data
 description: Mean, median, mode and the histogram, and when each one tells the truth.
 keywords: [statistics, data, mean, median, mode, average, histogram, frequency table, categorical, numerical, skew, outlier, weighted mean]
-minutes: 35
 section: Describing data & probability
 prerequisites: [foundations/sequences-and-summation, foundations/fractions-decimals-percentages]
 warmup: ['foundations/sequences-and-summation#sigma-evaluate', 'foundations/fractions-decimals-percentages#fuel-word']

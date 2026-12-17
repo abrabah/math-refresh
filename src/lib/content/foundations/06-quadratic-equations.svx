@@ -2,7 +2,6 @@
 title: Quadratic Equations
 description: Four ways to solve an equation with x², and how to tell in advance how many answers you'll get.
 keywords: [quadratic, quadratic equation, parabola, roots, zero product property, factoring, completing the square, vertex form, quadratic formula, discriminant, Vieta, projectile]
-minutes: 45
 section: Numbers & algebra
 prerequisites: [foundations/algebraic-expressions, foundations/linear-equations-and-inequalities, foundations/exponents-and-roots]
 warmup: ['foundations/algebraic-expressions#factor-trinomial', 'foundations/algebraic-expressions#expand-square', 'foundations/exponents-and-roots#simplify-sqrt98']

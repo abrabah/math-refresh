@@ -2,7 +2,6 @@
 title: Composition and Inverse Functions
 description: Chain functions together, run them backwards, and see the inverse in a mirror.
 keywords: [composition, composite function, g(f(x)), inverse function, one-to-one, injective, horizontal line test, f^-1, reflection, undo]
-minutes: 35
 section: Functions & trigonometry
 prerequisites: [foundations/functions, foundations/linear-equations-and-inequalities]
 warmup: ['foundations/functions#evaluate-quadratic', 'foundations/functions#evaluate-expression', 'foundations/linear-equations-and-inequalities#rearrange-t']

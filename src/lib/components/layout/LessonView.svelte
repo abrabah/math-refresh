@@ -5,7 +5,7 @@
 -->
 <script>
 	import { untrack } from 'svelte';
-	import { ArrowLeft, ArrowRight, Clock, CircleCheck, PencilLine } from '@lucide/svelte';
+	import { ArrowLeft, ArrowRight, CircleCheck, PencilLine } from '@lucide/svelte';
 	import { neighbours } from '#lib/course/lessons.js';
 	import { progress } from '#lib/state/progress.svelte.js';
 	import { lessonHref, moduleHref } from '#lib/utils/paths.js';
@@ -44,7 +44,6 @@
 		<h1>{lesson.title}</h1>
 		{#if lesson.description}<p class="description">{lesson.description}</p>{/if}
 		<div class="meta">
-			{#if lesson.minutes}<span><Clock size={15} /> {lesson.minutes} min</span>{/if}
 			{#if exerciseKeys.length}<span><PencilLine size={15} /> {solved}/{exerciseKeys.length} exercises solved</span>{/if}
 			{#if done}<span class="done"><CircleCheck size={15} /> Completed</span>{/if}
 			<span class="spacer"></span>

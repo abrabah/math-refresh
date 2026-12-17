@@ -2,7 +2,6 @@
 title: Infinite Series
 description: How infinitely many numbers can add up to something finite, and how to tell when they don't.
 keywords: [series, infinite sum, partial sums, geometric series, telescoping series, harmonic series, divergence test, nth term test, repeating decimal]
-minutes: 35
 section: Sequences & series
 prerequisites: [calculus/sequences, foundations/sequences-and-summation]
 warmup: ['calculus/sequences#lim-rational', 'calculus/sequences#lim-geometric-choice', 'foundations/sequences-and-summation#infinite-third']

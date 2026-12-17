@@ -2,7 +2,6 @@
 title: Improper Integrals
 description: Integrals over endless intervals or across infinite spikes, and when the area is still finite.
 keywords: [improper integral, convergence, divergence, infinite interval, vertical asymptote, p-test, comparison test, escape velocity, Laplace transform, probability density]
-minutes: 35
 section: Integration techniques
 prerequisites: [calculus/fundamental-theorem, calculus/limits-at-infinity]
 warmup: ['calculus/fundamental-theorem#ftc-exp', 'calculus/limits-at-infinity#hz-bottom']

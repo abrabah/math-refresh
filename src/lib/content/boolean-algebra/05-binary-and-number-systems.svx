@@ -2,7 +2,6 @@
 title: Binary and Number Systems
 description: Numbers written with only 0 and 1, the hex shorthand, and how computers handle negatives.
 keywords: [binary, base 2, octal, hexadecimal, hex, bit, byte, nibble, place value, conversion, binary addition, carry, overflow, two's complement, signed, unsigned, sign bit, ASCII, colour code]
-minutes: 40
 section: Boolean algebra
 prerequisites: [foundations/exponents-and-roots, boolean-algebra/propositional-logic]
 warmup: ['foundations/exponents-and-roots#product-law', 'boolean-algebra/propositional-logic#rows-count']

@@ -2,7 +2,6 @@
 title: Karnaugh Maps
 description: Simplify Boolean expressions by drawing loops around 1s.
 keywords: [Karnaugh map, K-map, Gray code, adjacency, grouping, implicant, prime implicant, essential prime implicant, don't care, minimal sum of products, minimal product of sums, Quine-McCluskey]
-minutes: 40
 section: Boolean algebra
 prerequisites: [boolean-algebra/canonical-forms, boolean-algebra/boolean-algebra-laws]
 warmup: ['boolean-algebra/canonical-forms#minterm-index', 'boolean-algebra/canonical-forms#expand-minterms', 'boolean-algebra/boolean-algebra-laws#simp-combine']

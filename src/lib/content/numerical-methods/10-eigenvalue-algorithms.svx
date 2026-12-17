@@ -2,7 +2,6 @@
 title: Eigenvalue Algorithms
 description: Finding eigenvalues by multiplying again and again, and the clever variations libraries actually use.
 keywords: [eigenvalues, eigenvectors, power iteration, power method, Rayleigh quotient, inverse iteration, shift, Rayleigh quotient iteration, QR algorithm, PageRank, dominant eigenvalue]
-minutes: 40
 section: Optimisation & more
 prerequisites: [linear-algebra/eigenvalues-and-eigenvectors, numerical-methods/solving-linear-systems-numerically]
 warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-check', 'linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/eigenvalues-and-eigenvectors#ev-trdet']

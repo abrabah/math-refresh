@@ -2,7 +2,6 @@
 title: Probability Basics
 description: Three axioms, two rules, and the dice puzzle that started it all.
 keywords: [probability, sample space, event, outcome, axioms, Kolmogorov, complement, addition rule, inclusion-exclusion, union, intersection, mutually exclusive, Venn diagram, relative frequency, odds]
-minutes: 40
 section: Describing data & probability
 prerequisites: [foundations/fractions-decimals-percentages, probability-statistics/describing-data]
 warmup: ['foundations/fractions-decimals-percentages#simplify-fraction', 'foundations/fractions-decimals-percentages#add-fractions']

@@ -2,7 +2,6 @@
 title: Lagrange Multipliers
 description: Optimising on a constraint, where the best point is where two gradients line up.
 keywords: [Lagrange multiplier, constrained optimization, constrained optimisation, lambda, constraint, level curve, tangent, shadow price, Cobb-Douglas, two constraints]
-minutes: 40
 section: Differential calculus
 prerequisites: [multivariable/gradient-and-directional-derivatives, multivariable/multivariable-optimization, calculus/optimization]
 warmup: ['multivariable/gradient-and-directional-derivatives#gradient-at-point', 'multivariable/multivariable-optimization#find-critical', 'calculus/optimization#rect-perimeter']

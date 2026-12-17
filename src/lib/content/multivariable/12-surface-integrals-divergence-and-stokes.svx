@@ -2,7 +2,6 @@
 title: Surface Integrals, the Divergence Theorem and Stokes' Theorem
 description: Flow through surfaces, and the two theorems that tie the inside of a region to its boundary.
 keywords: [surface integral, parametric surface, surface area, normal vector, flux, orientation, divergence, curl, divergence theorem, Gauss's theorem, Stokes' theorem, Gauss's law, Maxwell's equations, continuity equation, del operator]
-minutes: 50
 section: Vector calculus
 prerequisites: [multivariable/greens-theorem, multivariable/triple-integrals, linear-algebra/cross-product]
 warmup: ['linear-algebra/cross-product#cross-compute', 'multivariable/greens-theorem#green-circle', 'multivariable/triple-integrals#ball-r2']

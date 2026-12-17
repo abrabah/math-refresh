@@ -2,7 +2,6 @@
 title: Volumes by Slicing, Discs, Washers and Shells
 description: Slice a solid into thin pieces you can measure, then add them up.
 keywords: [volume, slicing, cross-section, disc method, washer method, shell method, solid of revolution, Cavalieri, cone, sphere, torus, tank]
-minutes: 45
 section: Applications of integrals
 prerequisites: [calculus/area-between-curves, calculus/fundamental-theorem]
 warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/area-between-curves#abc-x-x2', 'calculus/area-between-curves#abc-horizontal']

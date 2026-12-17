@@ -2,7 +2,6 @@
 title: Fractions, Decimals and Percentages
 description: Parts of a whole, from fraction arithmetic to percentages, ratios and units.
 keywords: [fraction, numerator, denominator, common denominator, reciprocal, decimal, repeating decimal, percent, percentage change, multiplier, ratio, proportion, unit conversion]
-minutes: 40
 section: Numbers & algebra
 prerequisites: [foundations/numbers-and-arithmetic]
 warmup: ['foundations/numbers-and-arithmetic#order-basic', 'foundations/numbers-and-arithmetic#sign-product']

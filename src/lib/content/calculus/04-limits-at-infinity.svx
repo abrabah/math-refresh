@@ -2,7 +2,6 @@
 title: Limits at Infinity and Infinite Limits
 description: What happens when the input or the output runs off to infinity, and why the biggest term always wins.
 keywords: [limits at infinity, infinite limits, asymptote, horizontal asymptote, vertical asymptote, slant asymptote, oblique asymptote, dominant term, end behaviour, rational functions, growth rates]
-minutes: 35
 section: Limits & continuity
 prerequisites: [calculus/computing-limits, foundations/polynomials-and-rational-functions, foundations/exponential-functions]
 warmup: ['foundations/polynomials-and-rational-functions#horizontal-asymptote', 'foundations/polynomials-and-rational-functions#divide-cubic', 'calculus/computing-limits#conjugate-1']

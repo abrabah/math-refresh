@@ -2,7 +2,6 @@
 title: Linear Approximation and Differentials
 description: Up close, every smooth curve is a straight line, and lines are easy.
 keywords: [linear approximation, linearisation, linearization, tangent line approximation, differentials, dy, dx, error estimation, relative error, small angle approximation]
-minutes: 30
 section: Applications of derivatives
 prerequisites: [calculus/the-derivative, calculus/derivatives-of-trig-exp-log, calculus/higher-derivatives]
 warmup: ['calculus/the-derivative#tangent-line', 'calculus/differentiation-rules#power-negative', 'calculus/higher-derivatives#concavity-point']

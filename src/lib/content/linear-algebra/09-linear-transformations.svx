@@ -2,7 +2,6 @@
 title: Linear Transformations
 description: A matrix is a machine that moves the whole plane at once.
 keywords: [linear transformation, linear map, rotation matrix, shear, reflection, projection, composition, computer graphics, homogeneous coordinates]
-minutes: 40
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/matrices-and-operations, linear-algebra/determinants]
 warmup: ['linear-algebra/matrices-and-operations#mat-vec-column', 'linear-algebra/matrices-and-operations#mat-mult-ab', 'linear-algebra/determinants#det-2x2']

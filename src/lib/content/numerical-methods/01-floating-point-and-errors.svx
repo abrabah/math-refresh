@@ -2,7 +2,6 @@
 title: Floating Point and Errors
 description: Why 0.1 + 0.2 isn't 0.3, and how to tell when rounding will bite.
 keywords: [floating point, IEEE 754, machine epsilon, rounding error, cancellation, absolute error, relative error, condition number, significant digits]
-minutes: 40
 section: Foundations
 prerequisites: [boolean-algebra/binary-and-number-systems, calculus/linear-approximation]
 warmup: ['boolean-algebra/binary-and-number-systems#bin-to-dec', 'boolean-algebra/binary-and-number-systems#dec-to-bin', 'calculus/linear-approximation#la-dy']

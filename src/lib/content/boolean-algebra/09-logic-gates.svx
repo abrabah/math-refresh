@@ -2,7 +2,6 @@
 title: Logic Gates
 description: Boolean algebra in hardware, and why NAND alone can build a computer.
 keywords: [logic gate, AND gate, OR gate, NOT gate, inverter, NAND, NOR, XOR, XNOR, universal gate, circuit diagram, propagation delay, transistor, CMOS]
-minutes: 35
 section: Digital circuits
 prerequisites: [boolean-algebra/boolean-algebra-laws, boolean-algebra/truth-tables-and-equivalence]
 warmup: ['boolean-algebra/boolean-algebra-laws#evaluate', 'boolean-algebra/truth-tables-and-equivalence#demorgan-1', 'boolean-algebra/boolean-algebra-laws#simp-demorgan']

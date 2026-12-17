@@ -2,7 +2,6 @@
 title: Discrete Distributions
 description: Four ready-made distributions for counting successes, waits and rare events.
 keywords: [Bernoulli, binomial distribution, geometric distribution, Poisson distribution, pmf, success, trials, rare events, Poisson approximation, memoryless, rate, defects, call centre]
-minutes: 45
 section: Describing data & probability
 prerequisites: [probability-statistics/random-variables-and-expectation, probability-statistics/counting]
 warmup: ['probability-statistics/counting#committee', 'probability-statistics/random-variables-and-expectation#expected-cars']

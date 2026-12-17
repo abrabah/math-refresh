@@ -2,7 +2,6 @@
 title: Antiderivatives
 description: Running differentiation backwards, and the + C that comes with it.
 keywords: [antiderivative, indefinite integral, constant of integration, +C, initial value problem, integration rules, power rule, differential equation]
-minutes: 35
 section: Integrals
 prerequisites: [calculus/differentiation-rules, calculus/derivatives-of-trig-exp-log, calculus/higher-derivatives]
 warmup: ['calculus/differentiation-rules#poly-1', 'calculus/differentiation-rules#power-negative', 'calculus/derivatives-of-trig-exp-log#trig-linear']

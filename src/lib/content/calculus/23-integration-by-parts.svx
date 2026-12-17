@@ -2,7 +2,6 @@
 title: Integration by Parts
 description: The product rule run backwards, for integrals like x·eˣ, x·sin x and ln x.
 keywords: [integration by parts, product rule, LIATE, tabular integration, reduction formula, ∫u dv, antiderivative of ln x]
-minutes: 35
 section: Integration techniques
 prerequisites: [calculus/substitution, calculus/differentiation-rules, calculus/fundamental-theorem]
 warmup: ['calculus/differentiation-rules#product-poly', 'calculus/substitution#sub-linear-cos', 'calculus/fundamental-theorem#ftc-exp']

@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that mix tools from across the module, with no label saying which one to use.
 keywords: [mixed problems, review, practice, interleaving, modelling, tanks, circuits, springs, cooling, eigenvalues, stability]
-minutes: 60
 section: Mixed problems
 prerequisites: [differential-equations/first-order-linear-equations, differential-equations/nonhomogeneous-equations, differential-equations/systems-of-linear-odes]
 warmup: ['differential-equations/first-order-linear-equations#if-const', 'differential-equations/second-order-linear-homogeneous#ivp-complex', 'differential-equations/systems-of-linear-odes#sys-eigenvalues']

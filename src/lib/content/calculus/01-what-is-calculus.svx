@@ -2,7 +2,6 @@
 title: What Is Calculus?
 description: Two questions, how fast and how much, and why they turn out to be one.
 keywords: [calculus, rate of change, accumulation, area, slope, tangent, Newton, Leibniz, roadmap, overview]
-minutes: 20
 section: Limits & continuity
 prerequisites: [foundations/linear-functions, foundations/functions, foundations/sequences-and-summation]
 warmup: ['foundations/linear-functions#slope-two-points', 'foundations/functions#evaluate-quadratic', 'foundations/sequences-and-summation#sigma-evaluate']

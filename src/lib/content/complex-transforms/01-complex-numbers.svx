@@ -2,7 +2,6 @@
 title: Complex Numbers
 description: Allow a square root of −1 and numbers become points in a plane.
 keywords: [complex number, imaginary unit, i, j, real part, imaginary part, conjugate, modulus, complex plane, Argand diagram, division]
-minutes: 35
 section: Complex numbers
 prerequisites: [foundations/quadratic-equations, foundations/algebraic-expressions]
 warmup: ['foundations/algebraic-expressions#expand-double', 'foundations/quadratic-equations#formula-nice']

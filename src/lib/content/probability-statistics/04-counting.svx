@@ -2,7 +2,6 @@
 title: Counting
 description: Permutations, combinations, and why 23 people are enough to share a birthday.
 keywords: [counting, combinatorics, multiplication principle, permutations, combinations, factorial, binomial coefficient, n choose k, birthday problem, lottery, poker, sampling without replacement]
-minutes: 40
 section: Describing data & probability
 prerequisites: [probability-statistics/probability-basics, foundations/exponents-and-roots]
 warmup: ['probability-statistics/probability-basics#heart', 'probability-statistics/probability-basics#at-least-one-head', 'foundations/exponents-and-roots#product-law']

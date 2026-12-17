@@ -2,7 +2,6 @@
 title: Triple Integrals
 description: Adding things up through solids, in the coordinates that fit the shape.
 keywords: [triple integral, volume, mass, density, centre of mass, moment of inertia, cylindrical coordinates, spherical coordinates, dV, Jacobian, rho phi theta, ice cream cone]
-minutes: 45
 section: Multiple integrals
 prerequisites: [multivariable/double-integrals, multivariable/polar-coordinates-in-integrals]
 warmup: ['multivariable/double-integrals#separable', 'multivariable/double-integrals#iterated-basic', 'multivariable/polar-coordinates-in-integrals#disc-r2']

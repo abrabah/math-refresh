@@ -2,7 +2,6 @@
 title: Matrices and Matrix Operations
 description: Adding, scaling and multiplying matrices, and two ways to read a matrix times a vector.
 keywords: [matrix, matrix addition, scalar multiple, transpose, symmetric matrix, identity matrix, matrix-vector product, Ax=b, linear combination of columns, matrix multiplication, row times column, non-commutative, matrix power]
-minutes: 40
 section: Vectors & systems
 prerequisites: [linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/dot-product, linear-algebra/vectors]
 warmup: ['linear-algebra/dot-product#dot-compute', 'linear-algebra/vectors#vec-2u-3v']

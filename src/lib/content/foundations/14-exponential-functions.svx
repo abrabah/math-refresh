@@ -2,7 +2,6 @@
 title: Exponential Functions
 description: Growth by a constant factor, where the number e comes from, and why your intuition lets you down.
 keywords: [exponential, growth, decay, growth factor, half-life, doubling time, compound interest, continuous compounding, e, Euler's number, natural exponential, Newton's law of cooling]
-minutes: 40
 section: Functions & trigonometry
 prerequisites: [foundations/exponents-and-roots, foundations/fractions-decimals-percentages, foundations/linear-functions]
 warmup: ['foundations/exponents-and-roots#product-law', 'foundations/exponents-and-roots#fractional-exp', 'foundations/fractions-decimals-percentages#percent-change']

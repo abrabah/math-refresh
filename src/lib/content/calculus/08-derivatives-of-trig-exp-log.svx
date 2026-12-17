@@ -2,7 +2,6 @@
 title: Derivatives of Trig, Exponential and Log Functions
 description: The slope of sin is cos, eˣ is its own slope, and ln x slows down like 1/x.
 keywords: [derivative of sin, derivative of cos, derivative of tan, derivative of e^x, derivative of ln x, exponential, logarithm, a^x, log base, sec, radians, simple harmonic motion]
-minutes: 40
 section: Derivatives
 prerequisites: [calculus/differentiation-rules, foundations/unit-circle-and-trig-functions, foundations/logarithms]
 warmup: ['foundations/unit-circle-and-trig-functions#cos-2pi-3', 'foundations/logarithms#log-basic', 'calculus/differentiation-rules#quotient-1']

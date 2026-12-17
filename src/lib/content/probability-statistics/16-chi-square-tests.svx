@@ -2,7 +2,6 @@
 title: Chi-Square Tests
 description: Do counts fit a claimed distribution, and are two categorical variables related?
 keywords: [chi-square, chi squared, goodness of fit, test of independence, contingency table, homogeneity, expected counts, degrees of freedom, categorical data, Cramér's V]
-minutes: 40
 section: Inference
 prerequisites: [probability-statistics/hypothesis-testing, probability-statistics/t-tests-and-comparing-groups, probability-statistics/joint-distributions-and-correlation]
 warmup: ['probability-statistics/hypothesis-testing#z-stat', 'probability-statistics/joint-distributions-and-correlation#joint-marginal']

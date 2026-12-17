@@ -2,7 +2,6 @@
 title: Linear Systems and Gaussian Elimination
 description: One method that solves any linear system and tells you whether to expect zero, one or infinitely many answers.
 keywords: [linear system, system of equations, Gaussian elimination, Gauss-Jordan, row operations, augmented matrix, echelon form, reduced row echelon form, RREF, pivot, free variable, back substitution, consistent, inconsistent, homogeneous]
-minutes: 45
 section: Vectors & systems
 prerequisites: [foundations/systems-of-equations, linear-algebra/vectors]
 warmup: ['foundations/systems-of-equations#elimination-scale', 'linear-algebra/vectors#lin-comb-solve']

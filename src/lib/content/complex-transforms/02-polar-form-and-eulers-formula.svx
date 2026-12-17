@@ -2,7 +2,6 @@
 title: Polar Form and Euler's Formula
 description: A length and an angle, why multiplying rotates, and e^{iθ} = cos θ + i sin θ.
 keywords: [polar form, modulus, argument, Euler's formula, exponential form, rotation, unit circle, cis, atan2, Euler's identity]
-minutes: 40
 section: Complex numbers
 prerequisites: [complex-transforms/complex-numbers, foundations/unit-circle-and-trig-functions, foundations/trig-identities-and-equations]
 warmup: ['complex-transforms/complex-numbers#distance', 'foundations/unit-circle-and-trig-functions#cos-2pi-3', 'complex-transforms/complex-numbers#multiply-complex']

@@ -2,7 +2,6 @@
 title: Nonlinear Systems
 description: Hares and lynx, pendulums and epidemics, read one equilibrium at a time.
 keywords: [nonlinear system, equilibrium, nullcline, Jacobian, linearisation, Hartman-Grobman, Lotka-Volterra, predator-prey, conserved quantity, pendulum, separatrix, competing species, competitive exclusion, limit cycle, van der Pol, SIR model, basic reproduction number, herd immunity]
-minutes: 50
 section: Systems & beyond
 prerequisites: [differential-equations/systems-of-linear-odes, multivariable/partial-derivatives, differential-equations/autonomous-equations-and-stability]
 warmup: ['multivariable/partial-derivatives#fx-basic', 'differential-equations/systems-of-linear-odes#sys-eigenvalues', 'differential-equations/autonomous-equations-and-stability#linearise-rate']

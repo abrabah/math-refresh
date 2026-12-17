@@ -25,7 +25,6 @@ The base path is added automatically, and broken links fail the build.
 title: The Chain Rule
 description: One sentence, shown in lists and search results.
 keywords: [composition, nested functions, dy/dx]   # extra search words
-minutes: 25                                         # estimated time
 section: Derivatives                                # group heading in the lesson list
 prerequisites: [foundations/functions, calculus/limits-intuitively]   # optional, see below
 warmup: ['foundations/functions#evaluate-quadratic', 'calculus/the-derivative#power-rule-1']   # optional

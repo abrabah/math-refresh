@@ -2,7 +2,6 @@
 title: Determinants
 description: One number that says how much a matrix scales area, whether it flips things over, and whether it can be undone.
 keywords: [determinant, signed area, volume, orientation, cofactor expansion, minor, cofactor, Laplace expansion, Sarrus, triangular matrix, row operations, det(AB), singular, area scaling, Jacobian]
-minutes: 45
 section: Vectors & systems
 prerequisites: [linear-algebra/matrix-inverse, linear-algebra/cross-product, linear-algebra/linear-systems-and-gaussian-elimination]
 warmup: ['linear-algebra/matrix-inverse#inv-singular-k', 'linear-algebra/cross-product#cross-area']

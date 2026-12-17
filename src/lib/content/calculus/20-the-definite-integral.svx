@@ -2,7 +2,6 @@
 title: The Definite Integral
 description: The limit of Riemann sums, read as signed area, and the rules it obeys.
 keywords: [definite integral, signed area, net area, integrand, limits of integration, integrable, linearity, additivity, comparison, Riemann sum]
-minutes: 35
 section: Integrals
 prerequisites: [calculus/area-and-riemann-sums]
 warmup: ['calculus/area-and-riemann-sums#left-sum-basic', 'calculus/area-and-riemann-sums#cyclist-left']

@@ -2,7 +2,6 @@
 title: Sequential Logic
 description: Feedback gives circuits memory, and memory gives you counters and state machines.
 keywords: [sequential logic, feedback, memory, SR latch, D latch, flip-flop, edge-triggered, JK flip-flop, T flip-flop, clock, timing diagram, register, shift register, counter, finite state machine, Moore, Mealy, state diagram, state table]
-minutes: 45
 section: Digital circuits
 prerequisites: [boolean-algebra/combinational-circuits, boolean-algebra/logic-gates, boolean-algebra/karnaugh-maps]
 warmup: ['boolean-algebra/logic-gates#nor-column', 'boolean-algebra/combinational-circuits#mux-expr', 'boolean-algebra/karnaugh-maps#kmap-three']

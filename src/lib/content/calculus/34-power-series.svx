@@ -2,7 +2,6 @@
 title: Power Series
 description: Infinite polynomials, where they make sense, and how to make new ones from old.
 keywords: [power series, radius of convergence, interval of convergence, centre, term by term differentiation, term by term integration, geometric series, arctan series, ln series, Bessel function]
-minutes: 40
 section: Sequences & series
 prerequisites: [calculus/convergence-tests, calculus/infinite-series]
 warmup: ['calculus/convergence-tests#ratio-compute', 'calculus/convergence-tests#abs-cond', 'calculus/infinite-series#geom-shifted']

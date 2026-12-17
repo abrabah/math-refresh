@@ -2,7 +2,6 @@
 title: Differentiation Rules
 description: Six rules that turn ten lines of limits into one line of algebra.
 keywords: [power rule, constant rule, sum rule, constant multiple rule, product rule, quotient rule, linearity, polynomial derivative, tangent line, marginal cost]
-minutes: 40
 section: Derivatives
 prerequisites: [calculus/the-derivative, foundations/exponents-and-roots]
 warmup: ['foundations/exponents-and-roots#negative-exponent', 'foundations/exponents-and-roots#fractional-exp', 'calculus/the-derivative#tangent-line']

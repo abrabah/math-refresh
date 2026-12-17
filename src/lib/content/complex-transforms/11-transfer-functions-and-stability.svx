@@ -2,7 +2,6 @@
 title: Transfer Functions and Stability
 description: One function H(s) describes a whole system; its poles tell you if it's stable.
 keywords: [transfer function, poles, zeros, s-plane, BIBO stability, impulse response, damping ratio, natural frequency, overshoot, frequency response, bode plot, decibel, feedback, cruise control]
-minutes: 45
 section: Laplace & z-transforms
 prerequisites: [complex-transforms/solving-odes-with-laplace, complex-transforms/laplace-transform, complex-transforms/phasors-and-ac-circuits]
 warmup: ['complex-transforms/solving-odes-with-laplace#inv-basic', 'complex-transforms/laplace-transform#lt-fvt', 'complex-transforms/phasors-and-ac-circuits#rc-gain']

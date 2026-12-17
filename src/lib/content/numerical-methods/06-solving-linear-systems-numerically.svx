@@ -2,7 +2,6 @@
 title: Solving Linear Systems Numerically
 description: Elimination as LU, why you always pivot, and how many digits the condition number lets you keep.
 keywords: [Gaussian elimination, LU decomposition, partial pivoting, forward substitution, back substitution, condition number, matrix norm, Hilbert matrix, residual, backward stability]
-minutes: 45
 section: Linear algebra & ODEs
 prerequisites: [linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/matrix-inverse, numerical-methods/floating-point-and-errors]
 warmup: ['linear-algebra/linear-systems-and-gaussian-elimination#sys-back-sub', 'linear-algebra/matrix-inverse#inv-2x2', 'numerical-methods/floating-point-and-errors#kappa-minus-one']

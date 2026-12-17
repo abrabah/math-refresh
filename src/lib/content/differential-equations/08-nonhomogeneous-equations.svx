@@ -2,7 +2,6 @@
 title: Nonhomogeneous Equations
 description: Push a system from outside and its response is free motion plus forced motion.
 keywords: [nonhomogeneous equation, forcing, particular solution, complementary solution, transient, steady state, undetermined coefficients, modification rule, resonance, superposition, variation of parameters, Wronskian]
-minutes: 45
 section: Second-order equations
 prerequisites: [differential-equations/second-order-linear-homogeneous, calculus/integration-by-parts]
 warmup: ['differential-equations/second-order-linear-homogeneous#char-roots', 'differential-equations/second-order-linear-homogeneous#ivp-real']

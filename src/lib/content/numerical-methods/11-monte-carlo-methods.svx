@@ -2,7 +2,6 @@
 title: Monte Carlo Methods
 description: Computing definite answers with random numbers, and why that wins in high dimensions.
 keywords: [Monte Carlo, random sampling, Monte Carlo integration, standard error, 1/sqrt(N), confidence interval, curse of dimensionality, variance reduction, importance sampling, antithetic variates, pseudo-random numbers, seed]
-minutes: 40
 section: Optimisation & more
 prerequisites: [probability-statistics/law-of-large-numbers-and-clt, probability-statistics/confidence-intervals, numerical-methods/numerical-integration]
 warmup: ['probability-statistics/law-of-large-numbers-and-clt#sd-of-mean', 'probability-statistics/law-of-large-numbers-and-clt#quadruple', 'probability-statistics/confidence-intervals#ci-me']

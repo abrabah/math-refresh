@@ -2,7 +2,6 @@
 title: Signals and Systems
 description: LTI systems, the impulse response, and convolution, which predicts every output.
 keywords: [signal, system, LTI, linear time-invariant, impulse response, convolution, unit step, Dirac delta, sifting, causality, BIBO stability, eigenfunction, reverb]
-minutes: 40
 section: Fourier analysis
 prerequisites: [complex-transforms/phasors-and-ac-circuits, calculus/improper-integrals, complex-transforms/polar-form-and-eulers-formula]
 warmup: ['calculus/improper-integrals#imp-e2x', 'complex-transforms/polar-form-and-eulers-formula#euler-half-pi', 'complex-transforms/complex-numbers#divide-1']

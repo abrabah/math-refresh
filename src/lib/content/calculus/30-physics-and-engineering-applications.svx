@@ -2,7 +2,6 @@
 title: Physics and Engineering Applications
 description: Average value, work, pumping, water pressure and centre of mass, all by slicing.
 keywords: [average value, mean value theorem for integrals, average power, RMS, work, Hooke's law, spring, pumping water, hydrostatic pressure, fluid force, dam, moment, centre of mass, centroid]
-minutes: 50
 section: Applications of integrals
 prerequisites: [calculus/fundamental-theorem, calculus/volumes]
 warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/fundamental-theorem#ftc-linear', 'calculus/volumes#vol-disc-x2']

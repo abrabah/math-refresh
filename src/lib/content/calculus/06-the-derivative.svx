@@ -2,7 +2,6 @@
 title: The Derivative
 description: How fast is something changing right now? Making sense of speed at an instant.
 keywords: [derivative, slope, tangent line, rate of change, difference quotient, instantaneous velocity, differentiable]
-minutes: 25
 section: Derivatives
 prerequisites: [calculus/computing-limits, calculus/limits-intuitively, foundations/linear-functions]
 warmup: ['calculus/computing-limits#factor-1', 'foundations/algebraic-expressions#expand-square', 'foundations/linear-functions#slope-two-points']

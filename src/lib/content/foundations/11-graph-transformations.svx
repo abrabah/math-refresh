@@ -2,7 +2,6 @@
 title: Graph Transformations
 description: Four moves that turn one known graph into thousands, and why the inside ones run backwards.
 keywords: [transformation, shift, translation, stretch, compression, reflection, even function, odd function, symmetry, vertex form]
-minutes: 35
 section: Functions & trigonometry
 prerequisites: [foundations/functions, foundations/composition-and-inverse-functions]
 warmup: ['foundations/functions#evaluate-quadratic', 'foundations/functions#evaluate-expression', 'foundations/composition-and-inverse-functions#compose-f-of-g']

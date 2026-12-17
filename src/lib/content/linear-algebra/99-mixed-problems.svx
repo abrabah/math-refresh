@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that each need two or more ideas from the module, with no label saying which.
 keywords: [mixed practice, review, interleaving, problem solving, capstone, linear algebra exercises]
-minutes: 60
 section: Mixed problems
 prerequisites: [linear-algebra/diagonalization, linear-algebra/least-squares, linear-algebra/determinants]
 warmup: ['linear-algebra/determinants#det-2x2', 'linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/least-squares#ls-ata']

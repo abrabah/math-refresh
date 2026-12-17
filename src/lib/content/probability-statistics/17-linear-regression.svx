@@ -2,7 +2,6 @@
 title: Linear Regression
 description: The best straight line through data, how well it fits, and whether the trend is real.
 keywords: [linear regression, least squares, regression line, slope, intercept, residual, residual plot, R squared, coefficient of determination, prediction, extrapolation, standard error of slope, regression to the mean]
-minutes: 45
 section: Inference
 prerequisites: [probability-statistics/joint-distributions-and-correlation, probability-statistics/t-tests-and-comparing-groups, probability-statistics/hypothesis-testing]
 warmup: ['probability-statistics/joint-distributions-and-correlation#corr-sample', 'probability-statistics/t-tests-and-comparing-groups#one-sample-t']

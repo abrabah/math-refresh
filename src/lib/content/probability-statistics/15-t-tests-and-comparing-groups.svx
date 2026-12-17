@@ -2,7 +2,6 @@
 title: t-Tests and Comparing Groups
 description: Compare a mean with a target, compare two groups, and get more from before-and-after data.
 keywords: [t-test, t distribution, Student, degrees of freedom, one-sample, two-sample, Welch, paired, independent samples, two-proportion z-test, A/B test, robustness]
-minutes: 45
 section: Inference
 prerequisites: [probability-statistics/hypothesis-testing, probability-statistics/confidence-intervals, probability-statistics/sampling-and-estimation]
 warmup: ['probability-statistics/hypothesis-testing#z-stat', 'probability-statistics/confidence-intervals#t-interval', 'probability-statistics/sampling-and-estimation#se-mean']

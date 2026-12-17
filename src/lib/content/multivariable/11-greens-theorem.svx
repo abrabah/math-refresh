@@ -2,7 +2,6 @@
 title: Green's Theorem
 description: Walk around the edge of a region and learn what's going on inside.
 keywords: [Green's theorem, circulation, flux, curl, divergence, positive orientation, planimeter, shoelace formula, area, source, sink, rotation, vortex]
-minutes: 40
 section: Vector calculus
 prerequisites: [multivariable/vector-fields-and-line-integrals, multivariable/double-integrals, multivariable/polar-coordinates-in-integrals]
 warmup: ['multivariable/vector-fields-and-line-integrals#circulation-r2', 'multivariable/double-integrals#area-region', 'multivariable/polar-coordinates-in-integrals#half-disc-y']

@@ -2,7 +2,6 @@
 title: Vector Fields and Line Integrals
 description: Arrows everywhere, the work they do along a path, and when only the endpoints matter.
 keywords: [vector field, line integral, work, arc length, ds, dr, circulation, conservative field, path independence, potential function, fundamental theorem for line integrals, gradient field, gravity, electric field]
-minutes: 45
 section: Vector calculus
 prerequisites: [multivariable/gradient-and-directional-derivatives, calculus/parametric-and-polar, linear-algebra/dot-product]
 warmup: ['linear-algebra/dot-product#dot-compute', 'calculus/parametric-and-polar#param-slope', 'multivariable/gradient-and-directional-derivatives#gradient-at-point']

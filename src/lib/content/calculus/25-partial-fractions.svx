@@ -2,7 +2,6 @@
 title: Partial Fractions
 description: Split a ratio of polynomials into pieces you can integrate one at a time.
 keywords: [partial fractions, rational functions, cover-up method, repeated factors, irreducible quadratic, polynomial long division, logistic equation, Laplace]
-minutes: 35
 section: Integration techniques
 prerequisites: [calculus/substitution, foundations/polynomials-and-rational-functions]
 warmup: ['foundations/polynomials-and-rational-functions#divide-cubic', 'calculus/substitution#sub-log']

@@ -2,7 +2,6 @@
 title: Limits, Intuitively
 description: Where a function is heading, read from tables and graphs, and the three ways it can refuse to arrive.
 keywords: [limit, approaches, one-sided limit, left-hand limit, right-hand limit, does not exist, epsilon delta, hole, jump, oscillation]
-minutes: 35
 section: Limits & continuity
 prerequisites: [calculus/what-is-calculus, foundations/functions, foundations/algebraic-expressions]
 warmup: ['foundations/functions#piecewise-eval', 'foundations/algebraic-expressions#factor-trinomial', 'foundations/linear-equations-and-inequalities#tolerance-interval']

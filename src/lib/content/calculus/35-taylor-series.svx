@@ -2,7 +2,6 @@
 title: Taylor Series
 description: How your calculator really computes sin x, and how wrong it can be.
 keywords: [Taylor series, Maclaurin series, Taylor polynomial, remainder, Taylor's theorem, Lagrange remainder, binomial series, small-angle approximation, e^x series, sin series, Euler's formula]
-minutes: 45
 section: Sequences & series
 prerequisites: [calculus/power-series, calculus/linear-approximation, calculus/higher-derivatives]
 warmup: ['calculus/power-series#coeff-4-x', 'calculus/linear-approximation#la-linearise-sqrt', 'calculus/higher-derivatives#exp-second']

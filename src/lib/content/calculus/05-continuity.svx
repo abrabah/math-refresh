@@ -2,7 +2,6 @@
 title: Continuity
 description: Graphs you can draw without lifting the pen, and the theorem that turns that into a root finder.
 keywords: [continuity, continuous function, discontinuity, removable, jump, infinite, piecewise, intermediate value theorem, IVT, bisection method, root finding]
-minutes: 35
 section: Limits & continuity
 prerequisites: [calculus/computing-limits, calculus/limits-intuitively, calculus/limits-at-infinity]
 warmup: ['calculus/limits-intuitively#piecewise-left', 'calculus/computing-limits#factor-1', 'foundations/functions#piecewise-eval']

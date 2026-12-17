@@ -2,7 +2,6 @@
 title: Trigonometric Integrals and Substitutions
 description: Powers of sine and cosine, and how a trig substitution tames √(a² − x²).
 keywords: [trigonometric integrals, powers of sine and cosine, half-angle formula, trig substitution, sqrt(a^2 - x^2), secant, tangent, RMS, area of a circle, ellipse]
-minutes: 40
 section: Integration techniques
 prerequisites: [calculus/substitution, foundations/trig-identities-and-equations]
 warmup: ['calculus/substitution#sub-trigpow', 'calculus/substitution#sub-linear-cos', 'foundations/trig-identities-and-equations#sin-double']

@@ -2,7 +2,6 @@
 title: Combinational Circuits
 description: Gates that add, subtract, select, decode and compare.
 keywords: [combinational circuit, half adder, full adder, ripple-carry adder, subtractor, overflow, multiplexer, mux, decoder, encoder, comparator, seven-segment decoder, ALU]
-minutes: 40
 section: Digital circuits
 prerequisites: [boolean-algebra/logic-gates, boolean-algebra/binary-and-number-systems]
 warmup: ['boolean-algebra/binary-and-number-systems#add-bits', 'boolean-algebra/binary-and-number-systems#read-negative', 'boolean-algebra/logic-gates#read-circuit']

@@ -2,7 +2,6 @@
 title: Implicit Differentiation
 description: Slopes of curves you can't solve for y, inverse functions, and how to differentiate x to the x.
 keywords: [implicit differentiation, implicit curve, circle, tangent line, inverse function derivative, arcsin, arctan, arccos, inverse trig, logarithmic differentiation, x^x]
-minutes: 40
 section: Derivatives
 prerequisites: [calculus/chain-rule, calculus/derivatives-of-trig-exp-log, foundations/composition-and-inverse-functions]
 warmup: ['calculus/chain-rule#chain-sin', 'calculus/chain-rule#chain-ln', 'calculus/differentiation-rules#product-poly']

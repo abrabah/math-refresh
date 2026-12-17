@@ -2,7 +2,6 @@
 title: Curve Sketching
 description: Read a graph's whole shape from its first and second derivatives.
 keywords: [increasing, decreasing, first derivative test, second derivative test, concavity, concave up, concave down, inflection point, local maximum, local minimum, graph sketching]
-minutes: 40
 section: Applications of derivatives
 prerequisites: [calculus/extreme-values, calculus/higher-derivatives]
 warmup: ['calculus/extreme-values#ev-crit-cubic', 'calculus/higher-derivatives#second-poly', 'calculus/higher-derivatives#concavity-point']

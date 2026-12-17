@@ -2,7 +2,6 @@
 title: Right-Triangle Trigonometry
 description: Measure a tree without climbing it, using one angle and three ratios.
 keywords: [trigonometry, right triangle, sine, cosine, tangent, SOH CAH TOA, Pythagoras, Pythagorean theorem, degrees, radians, angle of elevation, angle of depression, inverse trig, special angles]
-minutes: 40
 section: Functions & trigonometry
 prerequisites: [foundations/exponents-and-roots, foundations/linear-equations-and-inequalities, foundations/fractions-decimals-percentages]
 warmup: ['foundations/exponents-and-roots#simplify-sqrt98', 'foundations/linear-equations-and-inequalities#rearrange-t', 'foundations/fractions-decimals-percentages#simplify-fraction']

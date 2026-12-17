@@ -2,7 +2,6 @@
 title: Continuous Distributions
 description: When outcomes are measurements, probability becomes area under a curve.
 keywords: [continuous random variable, probability density function, pdf, cumulative distribution function, cdf, uniform distribution, exponential distribution, memoryless, percentile, quantile, median, waiting time, lifetime, area under curve]
-minutes: 45
 section: Describing data & probability
 prerequisites: [probability-statistics/random-variables-and-expectation, calculus/fundamental-theorem, probability-statistics/discrete-distributions]
 warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/fundamental-theorem#ftc-exp', 'probability-statistics/discrete-distributions#poisson-none']

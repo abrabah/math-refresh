@@ -2,7 +2,6 @@
 title: First-Order Linear Equations
 description: One multiplication turns y' + p(t)y = q(t) into something you can integrate.
 keywords: [linear equation, integrating factor, standard form, transient, steady state, mixing problem, RC circuit, time constant, low-pass filter, superposition]
-minutes: 40
 section: First-order equations
 prerequisites: [differential-equations/separable-equations, calculus/integration-by-parts]
 warmup: ['differential-equations/separable-equations#sep-cubic', 'calculus/derivatives-of-trig-exp-log#exp-product', 'calculus/integration-by-parts#ibp-xe2x']

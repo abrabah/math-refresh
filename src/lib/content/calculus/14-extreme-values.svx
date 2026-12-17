@@ -2,7 +2,6 @@
 title: Extreme Values and the Mean Value Theorem
 description: Finding the highest and lowest points, and what the slope says about a whole interval.
 keywords: [maximum, minimum, extrema, absolute extremum, local extremum, critical point, critical number, Extreme Value Theorem, Fermat's theorem, closed interval method, Rolle's theorem, Mean Value Theorem, MVT]
-minutes: 40
 section: Applications of derivatives
 prerequisites: [calculus/differentiation-rules, calculus/continuity, calculus/derivatives-of-trig-exp-log]
 warmup: ['calculus/differentiation-rules#poly-1', 'foundations/quadratic-equations#factor-solve', 'calculus/continuity#ivt-interval']

@@ -2,7 +2,6 @@
 title: Least Squares
 description: The best answer to a system that has no answer, and how to fit curves to data with it.
 keywords: [least squares, normal equations, overdetermined system, residual, linear regression, best fit line, curve fitting, projection matrix, QR, data fitting]
-minutes: 45
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/orthogonality-and-gram-schmidt, linear-algebra/matrix-inverse]
 warmup: ['linear-algebra/orthogonality-and-gram-schmidt#og-proj-plane', 'linear-algebra/matrix-inverse#inv-solve']

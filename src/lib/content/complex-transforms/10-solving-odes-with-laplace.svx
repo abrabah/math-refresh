@@ -2,7 +2,6 @@
 title: Solving ODEs with Laplace
 description: Transform, solve the algebra, split into partial fractions, transform back.
 keywords: [inverse laplace transform, partial fractions, cover-up method, initial value problem, RC circuit, mass spring damper, step response, completing the square]
-minutes: 45
 section: Laplace & z-transforms
 prerequisites: [complex-transforms/laplace-transform, calculus/partial-fractions, differential-equations/second-order-linear-homogeneous]
 warmup: ['complex-transforms/laplace-transform#lt-damped-cos', 'calculus/partial-fractions#pf-coverup', 'differential-equations/second-order-linear-homogeneous#char-roots']

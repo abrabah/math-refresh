@@ -2,7 +2,6 @@
 title: Numerical Integration
 description: Areas from function values, from trapezoids to Gauss's cleverly placed points.
 keywords: [numerical integration, quadrature, trapezoid rule, trapezoidal rule, Simpson's rule, midpoint rule, Romberg, adaptive quadrature, Gaussian quadrature, Gauss-Legendre, degree of precision]
-minutes: 45
 section: Foundations
 prerequisites: [calculus/area-and-riemann-sums, calculus/the-definite-integral, numerical-methods/interpolation]
 warmup: ['calculus/area-and-riemann-sums#left-sum-basic', 'calculus/area-and-riemann-sums#midpoint-reciprocal', 'calculus/the-definite-integral#triangle-integral']

@@ -2,7 +2,6 @@
 title: Optimisation in Several Variables
 description: Peaks, pits and passes, and how to tell them apart.
 keywords: [optimization, optimisation, critical point, stationary point, local maximum, local minimum, saddle point, second derivative test, Hessian, discriminant, absolute extrema, extreme value theorem, least squares]
-minutes: 45
 section: Differential calculus
 prerequisites: [multivariable/gradient-and-directional-derivatives, multivariable/partial-derivatives, calculus/extreme-values]
 warmup: ['multivariable/gradient-and-directional-derivatives#gradient-at-point', 'multivariable/partial-derivatives#mixed-partial', 'calculus/extreme-values#ev-closed-max']

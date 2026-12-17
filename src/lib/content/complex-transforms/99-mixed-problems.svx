@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that make you pick and chain tools from across the whole module.
 keywords: [mixed problems, review, interleaving, phasors, Laplace, Fourier, DFT, aliasing, z-transform, stability, transfer function]
-minutes: 60
 section: Mixed problems
 prerequisites: [complex-transforms/z-transform-and-discrete-systems, complex-transforms/transfer-functions-and-stability, complex-transforms/phasors-and-ac-circuits]
 warmup: ['complex-transforms/transfer-functions-and-stability#tf-wn-zeta', 'complex-transforms/z-transform-and-discrete-systems#z-tf', 'complex-transforms/phasors-and-ac-circuits#series-rl']

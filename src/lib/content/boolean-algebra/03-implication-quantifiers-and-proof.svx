@@ -2,7 +2,6 @@
 title: Implication, Quantifiers and Proof
 description: What "if" really promises, "for all" and "there exists", and how proofs are built.
 keywords: [implication, conditional, converse, contrapositive, inverse, necessary, sufficient, quantifier, for all, there exists, predicate, proof, contradiction, counterexample, modus ponens]
-minutes: 40
 section: Logic & sets
 prerequisites: [boolean-algebra/truth-tables-and-equivalence, boolean-algebra/propositional-logic]
 warmup: ['boolean-algebra/propositional-logic#promise-broken', 'boolean-algebra/truth-tables-and-equivalence#equiv-implication', 'boolean-algebra/truth-tables-and-equivalence#negate-implication']

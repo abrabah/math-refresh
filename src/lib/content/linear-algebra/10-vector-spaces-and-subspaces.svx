@@ -2,7 +2,6 @@
 title: Vector Spaces and Subspaces
 description: Anything you can add and scale is a vector, including polynomials and sound waves.
 keywords: [vector space, subspace, axioms, closure, zero vector, function space, polynomial space, superposition, subspace test]
-minutes: 35
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/vectors, linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/linear-transformations]
 warmup: ['linear-algebra/vectors#vec-3d-combo', 'linear-algebra/vectors#lin-comb-parallel']

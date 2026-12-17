@@ -2,7 +2,6 @@
 title: Propositional Logic
 description: True, false, and the handful of words that glue statements together.
 keywords: [proposition, statement, truth value, connective, negation, conjunction, disjunction, exclusive or, conditional, biconditional, boolean search]
-minutes: 30
 section: Logic & sets
 prerequisites: [foundations/numbers-and-arithmetic, probability-statistics/probability-basics]
 warmup: ['foundations/numbers-and-arithmetic#order-basic', 'probability-statistics/probability-basics#survey-neither', 'probability-statistics/counting#dna-codons']

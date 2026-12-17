@@ -2,7 +2,6 @@
 title: The z-Transform and Discrete Systems
 description: Laplace for sampled signals, where the unit circle replaces the imaginary axis.
 keywords: [z-transform, difference equation, discrete-time system, unit delay, digital filter, FIR, IIR, moving average, unit circle, stability, notch filter, inverse z-transform, sampling]
-minutes: 45
 section: Laplace & z-transforms
 prerequisites: [complex-transforms/transfer-functions-and-stability, complex-transforms/discrete-fourier-transform-and-fft, foundations/sequences-and-summation]
 warmup: ['complex-transforms/transfer-functions-and-stability#tf-poles', 'foundations/sequences-and-summation#infinite-third', 'complex-transforms/discrete-fourier-transform-and-fft#alias-7k']

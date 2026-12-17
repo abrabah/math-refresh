@@ -2,7 +2,6 @@
 title: Root Finding
 description: "Bisection, Newton and secant: three ways to solve f(x) = 0, and how fast each gets there."
 keywords: [root finding, bisection, Newton's method, Newton-Raphson, secant method, fixed-point iteration, order of convergence, quadratic convergence, square root]
-minutes: 45
 section: Foundations
 prerequisites: [calculus/continuity, calculus/linear-approximation, numerical-methods/floating-point-and-errors]
 warmup: ['calculus/continuity#bisection-step', 'calculus/linear-approximation#la-linearise-sqrt']

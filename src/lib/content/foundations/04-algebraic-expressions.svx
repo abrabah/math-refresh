@@ -2,7 +2,6 @@
 title: Algebraic Expressions
 description: Letters for numbers, and how to expand, factor and simplify them.
 keywords: [variable, expression, term, coefficient, like terms, distributive law, expand, FOIL, factorise, factor, special products, difference of squares, perfect square, algebraic fraction, simplify]
-minutes: 40
 section: Numbers & algebra
 prerequisites: [foundations/exponents-and-roots, foundations/numbers-and-arithmetic]
 warmup: ['foundations/numbers-and-arithmetic#order-basic', 'foundations/exponents-and-roots#simplify-laws']

@@ -2,7 +2,6 @@
 title: What Is a Differential Equation?
 description: Equations whose unknown is a whole function, and how to read, check and picture them.
 keywords: [differential equation, ODE, PDE, order, linear, nonlinear, solution, general solution, initial value problem, slope field, direction field, isocline, existence and uniqueness]
-minutes: 35
 section: First-order equations
 prerequisites: [calculus/chain-rule, calculus/antiderivatives]
 warmup: ['calculus/chain-rule#chain-sin', 'calculus/antiderivatives#ivp-first']

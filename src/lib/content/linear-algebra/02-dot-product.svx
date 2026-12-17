@@ -2,7 +2,6 @@
 title: The Dot Product
 description: One number from two vectors that knows their lengths and the angle between them.
 keywords: [dot product, scalar product, inner product, length, norm, unit vector, angle, cosine, orthogonal, perpendicular, projection, work, cosine similarity, Cauchy-Schwarz]
-minutes: 35
 section: Vectors & systems
 prerequisites: [linear-algebra/vectors, foundations/right-triangle-trigonometry]
 warmup: ['linear-algebra/vectors#vec-walk', 'foundations/right-triangle-trigonometry#ramp-angle']

@@ -2,7 +2,6 @@
 title: Autonomous Equations and Stability
 description: Read the long-run behaviour of y' = f(y) without solving it, tipping points included.
 keywords: [autonomous equation, equilibrium, critical point, phase line, stable, unstable, semi-stable, linearisation, bifurcation, saddle-node, pitchfork, harvesting, tipping point, Allee effect]
-minutes: 40
 section: First-order equations
 prerequisites: [differential-equations/modelling-with-first-order-equations, differential-equations/separable-equations]
 warmup: ['differential-equations/separable-equations#sep-equilibria', 'differential-equations/modelling-with-first-order-equations#logistic-max-rate']

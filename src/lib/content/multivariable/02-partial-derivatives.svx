@@ -2,7 +2,6 @@
 title: Partial Derivatives
 description: The rate of change when only one input moves.
 keywords: [partial derivative, f_x, f_y, rate of change, higher-order partials, mixed partials, Clairaut, Schwarz, Laplace equation, heat equation, PDE]
-minutes: 35
 section: Differential calculus
 prerequisites: [multivariable/functions-of-several-variables, calculus/differentiation-rules, calculus/chain-rule]
 warmup: ['calculus/differentiation-rules#poly-1', 'calculus/chain-rule#chain-sin', 'calculus/chain-rule#chain-sqrt']

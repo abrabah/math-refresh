@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that each need ideas from two or more calculus lessons, with no label saying which.
 keywords: [review, practice, interleaving, mixed exercises, problem solving, capstone]
-minutes: 75
 section: Mixed problems
 prerequisites: [calculus/fundamental-theorem, calculus/substitution, calculus/lhopitals-rule]
 warmup: ['calculus/lhopitals-rule#e-cubed', 'calculus/fundamental-theorem#ftc1-chain', 'calculus/substitution#def-sub-1']

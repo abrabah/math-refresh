@@ -2,7 +2,6 @@
 title: Sampling and Estimation
 description: How a small, well-chosen sample tells you about a whole population, and how far to trust it.
 keywords: [population, sample, parameter, statistic, estimator, sampling distribution, bias, unbiased, variance, mean squared error, standard error, simple random sample, sampling bias, Bessel correction, n-1]
-minutes: 40
 section: Inference
 prerequisites: [probability-statistics/law-of-large-numbers-and-clt, probability-statistics/spread-and-shape]
 warmup: ['probability-statistics/spread-and-shape#sample-sd', 'probability-statistics/law-of-large-numbers-and-clt#sd-of-mean', 'probability-statistics/law-of-large-numbers-and-clt#quadruple']

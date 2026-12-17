@@ -2,7 +2,6 @@
 title: Related Rates
 description: Find the rate you can't measure from the ones you can.
 keywords: [related rates, chain rule, implicit differentiation, ladder problem, conical tank, rates of change, dx/dt]
-minutes: 35
 section: Applications of derivatives
 prerequisites: [calculus/implicit-differentiation, calculus/chain-rule, foundations/right-triangle-trigonometry]
 warmup: ['calculus/implicit-differentiation#circle-implicit', 'calculus/chain-rule#altitude-temp', 'foundations/right-triangle-trigonometry#ladder-pythag']

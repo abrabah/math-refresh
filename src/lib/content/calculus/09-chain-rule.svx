@@ -2,7 +2,6 @@
 title: The Chain Rule
 description: A function inside a function. Rates along a chain multiply, like gears.
 keywords: [chain rule, composition, composite function, inner function, outer function, Leibniz notation, du/dx, general power rule, nested functions]
-minutes: 40
 section: Derivatives
 prerequisites: [calculus/derivatives-of-trig-exp-log, calculus/differentiation-rules, foundations/composition-and-inverse-functions]
 warmup: ['foundations/composition-and-inverse-functions#decompose', 'calculus/differentiation-rules#power-negative', 'calculus/derivatives-of-trig-exp-log#trig-linear']

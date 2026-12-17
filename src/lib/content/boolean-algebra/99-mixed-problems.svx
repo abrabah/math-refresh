@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that make you pick and combine tools from the whole module.
 keywords: [mixed problems, review, practice, interleaving, alarm, adder, overflow, comparator, multiplexer, state machine, Karnaugh map, set identity]
-minutes: 60
 section: Mixed problems
 prerequisites: [boolean-algebra/sequential-logic, boolean-algebra/karnaugh-maps, boolean-algebra/combinational-circuits]
 warmup: ['boolean-algebra/karnaugh-maps#kmap-three', 'boolean-algebra/combinational-circuits#majority', 'boolean-algebra/binary-and-number-systems#read-negative']

@@ -2,7 +2,6 @@
 title: Double Integrals
 description: Adding up something spread over a region, one slice at a time.
 keywords: [double integral, iterated integral, Fubini's theorem, Riemann sum, volume under a surface, type I region, type II region, reversing the order of integration, average value, mass, centre of mass, second moment of area]
-minutes: 45
 section: Multiple integrals
 prerequisites: [calculus/fundamental-theorem, calculus/area-between-curves, multivariable/functions-of-several-variables]
 warmup: ['calculus/fundamental-theorem#ftc-cubic', 'calculus/fundamental-theorem#ftc-linear', 'calculus/area-between-curves#abc-x-x2']

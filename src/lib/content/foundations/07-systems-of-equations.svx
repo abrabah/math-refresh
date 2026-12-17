@@ -2,7 +2,6 @@
 title: Systems of Equations
 description: Several unknowns, several facts, and two reliable ways to pin them all down.
 keywords: [system of equations, simultaneous equations, substitution, elimination, intersection, parallel lines, no solution, infinitely many solutions, three unknowns, mixture problem, linear system]
-minutes: 40
 section: Numbers & algebra
 prerequisites: [foundations/linear-equations-and-inequalities, foundations/quadratic-equations]
 warmup: ['foundations/linear-equations-and-inequalities#solve-both-sides', 'foundations/linear-equations-and-inequalities#solve-brackets', 'foundations/quadratic-equations#factor-solve']

@@ -2,7 +2,6 @@
 title: Span, Independence and Basis
 description: What a set of vectors can build, which ones are spare, and how many you really need.
 keywords: [span, linear combination, linear independence, linear dependence, basis, dimension, coordinates, change of basis, standard basis]
-minutes: 45
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/vector-spaces-and-subspaces, linear-algebra/linear-systems-and-gaussian-elimination, linear-algebra/determinants]
 warmup: ['linear-algebra/linear-systems-and-gaussian-elimination#sys-3x3', 'linear-algebra/determinants#det-3x3', 'linear-algebra/vector-spaces-and-subspaces#vs-in-plane']

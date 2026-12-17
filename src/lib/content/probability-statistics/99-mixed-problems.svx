@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that each need two or more ideas from this module, and nobody tells you which.
 keywords: [mixed practice, review, interleaving, Bayes, binomial, normal approximation, central limit theorem, power, chi-square, regression, paired t, quality control, A/B test, medical testing]
-minutes: 60
 section: Mixed problems
 prerequisites: [probability-statistics/conditional-probability-and-bayes, probability-statistics/linear-regression, probability-statistics/statistical-thinking]
 warmup: ['probability-statistics/conditional-probability-and-bayes#bayes-machine', 'probability-statistics/linear-regression#slope-from-r', 'probability-statistics/statistical-thinking#fwer-20']

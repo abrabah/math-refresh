@@ -2,7 +2,6 @@
 title: Double Integrals in Polar Coordinates
 description: Discs and rings become rectangles, as long as you remember dA = r dr dθ.
 keywords: [polar coordinates, double integral, dA = r dr dθ, area element, Jacobian, polar rectangle, annulus, cardioid, Gaussian integral, pipe flow, polar moment of inertia]
-minutes: 35
 section: Multiple integrals
 prerequisites: [multivariable/double-integrals, calculus/parametric-and-polar, calculus/substitution]
 warmup: ['multivariable/double-integrals#iterated-basic', 'calculus/parametric-and-polar#polar-to-cart', 'calculus/substitution#def-sub-1']

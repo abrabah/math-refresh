@@ -2,7 +2,6 @@
 title: ODE Solvers
 description: Stepping a differential equation forward in time, from Euler to RK4, and what to do when the problem is stiff.
 keywords: [ordinary differential equations, initial value problem, Euler's method, Heun's method, improved Euler, Runge-Kutta, RK4, order of accuracy, local truncation error, global error, stability, stiff equations, implicit Euler, adaptive step size]
-minutes: 45
 section: Linear algebra & ODEs
 prerequisites: [differential-equations/eulers-method, differential-equations/systems-of-linear-odes, numerical-methods/numerical-integration]
 warmup: ['differential-equations/eulers-method#euler-one-step', 'differential-equations/eulers-method#euler-two-steps', 'differential-equations/systems-of-linear-odes#to-system']

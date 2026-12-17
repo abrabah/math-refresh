@@ -2,7 +2,6 @@
 title: Euler's Method
 description: No formula? Follow the slope field in small steps, and pick the steps with care.
 keywords: [Euler's method, numerical solution, step size, local error, global error, order of accuracy, improved Euler, Heun's method, Runge-Kutta, RK4, stiff equation, numerical stability, backward Euler]
-minutes: 40
 section: First-order equations
 prerequisites: [differential-equations/what-is-a-differential-equation, calculus/linear-approximation]
 warmup: ['differential-equations/what-is-a-differential-equation#slope-at-point', 'calculus/linear-approximation#la-linearise-sqrt']

@@ -2,7 +2,6 @@
 title: Fourier Series
 description: Every reasonable periodic signal is a sum of harmonics. Here's how to find them.
 keywords: [Fourier series, harmonics, fundamental frequency, orthogonality, square wave, sawtooth, complex Fourier coefficients, Gibbs phenomenon, Parseval, timbre, THD]
-minutes: 45
 section: Fourier analysis
 prerequisites: [complex-transforms/signals-and-systems, calculus/integration-by-parts, calculus/trigonometric-integrals]
 warmup: ['calculus/integration-by-parts#ibp-def-xsinx', 'calculus/trigonometric-integrals#trig-sin2-def', 'foundations/unit-circle-and-trig-functions#period-5sin4x']

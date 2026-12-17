@@ -2,7 +2,6 @@
 title: Arc Length and Surface Area
 description: The length of a curve and the area of a spun surface, from tiny straight pieces.
 keywords: [arc length, length of a curve, sqrt(1 + f'(x)^2), polygon approximation, catenary, surface area of revolution, sphere, cone, frustum, cable length]
-minutes: 35
 section: Applications of integrals
 prerequisites: [calculus/substitution, calculus/fundamental-theorem]
 warmup: ['calculus/fundamental-theorem#ftc-root', 'calculus/substitution#sub-root', 'calculus/substitution#def-sub-1']

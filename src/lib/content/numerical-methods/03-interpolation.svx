@@ -2,7 +2,6 @@
 title: Interpolation
 description: Drawing a function through data points, and why one big polynomial is usually a mistake.
 keywords: [interpolation, Lagrange polynomial, Newton divided differences, Runge phenomenon, Chebyshev nodes, cubic spline, natural spline, linear interpolation, lerp]
-minutes: 45
 section: Foundations
 prerequisites: [foundations/polynomials-and-rational-functions, foundations/linear-functions, linear-algebra/linear-systems-and-gaussian-elimination]
 warmup: ['foundations/linear-functions#line-two-points', 'foundations/polynomials-and-rational-functions#remainder', 'linear-algebra/linear-systems-and-gaussian-elimination#sys-parabola']

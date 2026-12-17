@@ -2,7 +2,6 @@
 title: Iterative Methods for Linear Systems
 description: Solving a million equations by averaging neighbours over and over, and knowing when that works.
 keywords: [Jacobi method, Gauss-Seidel, SOR, successive over-relaxation, sparse matrix, diagonal dominance, spectral radius, iteration matrix, stopping criterion, Laplace equation]
-minutes: 40
 section: Linear algebra & ODEs
 prerequisites: [numerical-methods/solving-linear-systems-numerically, linear-algebra/eigenvalues-and-eigenvectors]
 warmup: ['numerical-methods/solving-linear-systems-numerically#matrix-norm', 'linear-algebra/eigenvalues-and-eigenvectors#ev-char']

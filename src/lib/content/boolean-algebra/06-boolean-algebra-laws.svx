@@ -2,7 +2,6 @@
 title: The Laws of Boolean Algebra
 description: School algebra with only 0 and 1, and the laws that shrink a circuit.
 keywords: [boolean algebra, axioms, laws, identity, complement, idempotent, absorption, distributive, De Morgan, consensus, duality, simplification]
-minutes: 40
 section: Boolean algebra
 prerequisites: [boolean-algebra/truth-tables-and-equivalence, foundations/algebraic-expressions]
 warmup: ['boolean-algebra/propositional-logic#precedence', 'boolean-algebra/truth-tables-and-equivalence#demorgan-2', 'foundations/algebraic-expressions#expand-double']

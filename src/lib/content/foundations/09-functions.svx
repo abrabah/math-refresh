@@ -2,7 +2,6 @@
 title: Functions
 description: Rules that turn each input into exactly one output, and how to read them.
 keywords: [function, f(x), notation, domain, range, vertical line test, piecewise, interval notation, input, output]
-minutes: 35
 section: Functions & trigonometry
 prerequisites: [foundations/algebraic-expressions, foundations/linear-equations-and-inequalities]
 warmup: ['foundations/algebraic-expressions#evaluate-expr', 'foundations/algebraic-expressions#expand-square', 'foundations/linear-equations-and-inequalities#inequality-largest-int']

@@ -2,7 +2,6 @@
 title: Truth Tables and Equivalence
 description: Check every case, and find out when two statements really say the same thing.
 keywords: [truth table, tautology, contradiction, contingency, satisfiable, logical equivalence, De Morgan, double negation, implication as or]
-minutes: 30
 section: Logic & sets
 prerequisites: [boolean-algebra/propositional-logic]
 warmup: ['boolean-algebra/propositional-logic#eval-compound', 'boolean-algebra/propositional-logic#rows-count', 'boolean-algebra/propositional-logic#neither-nor']

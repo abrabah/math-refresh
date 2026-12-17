@@ -2,7 +2,6 @@
 title: Canonical Forms
 description: A mechanical way to turn any truth table into a formula.
 keywords: [canonical form, minterm, maxterm, sum of products, product of sums, SOP, POS, DNF, CNF, sigma notation, functional completeness, don't care, seven-segment]
-minutes: 35
 section: Boolean algebra
 prerequisites: [boolean-algebra/boolean-algebra-laws, boolean-algebra/binary-and-number-systems]
 warmup: ['boolean-algebra/binary-and-number-systems#bin-to-dec', 'boolean-algebra/boolean-algebra-laws#simp-combine']

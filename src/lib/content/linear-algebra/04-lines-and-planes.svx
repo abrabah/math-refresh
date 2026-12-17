@@ -2,7 +2,6 @@
 title: Lines and Planes
 description: Lines and planes in 2D and 3D, written with vectors, and where they meet.
 keywords: [vector equation, parametric equations, line, plane, normal vector, direction vector, point-normal form, intersection, skew lines, distance to a plane, ray tracing]
-minutes: 40
 section: Vectors & systems
 prerequisites: [linear-algebra/cross-product, linear-algebra/dot-product, foundations/linear-functions]
 warmup: ['linear-algebra/cross-product#cross-compute', 'linear-algebra/vectors#vec-pq']

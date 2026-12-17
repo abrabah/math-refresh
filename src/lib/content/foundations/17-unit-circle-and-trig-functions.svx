@@ -2,7 +2,6 @@
 title: The Unit Circle and Trig Functions
 description: Sine and cosine for every angle, and the waves they make.
 keywords: [unit circle, sine, cosine, tangent, radians, period, amplitude, phase shift, sinusoid, midline, reference angle, periodic function]
-minutes: 40
 section: Functions & trigonometry
 prerequisites: [foundations/right-triangle-trigonometry, foundations/graph-transformations]
 warmup: ['foundations/right-triangle-trigonometry#deg-to-rad', 'foundations/right-triangle-trigonometry#special-product', 'foundations/graph-transformations#period-compress']

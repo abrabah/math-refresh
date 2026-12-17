@@ -2,7 +2,6 @@
 title: The Matrix Inverse
 description: Undoing a matrix, computing inverses, and the LU trick that does the hard work once.
 keywords: [inverse matrix, invertible, nonsingular, singular, 2x2 inverse formula, Gauss-Jordan, elementary matrix, invertible matrix theorem, LU decomposition, LU factorization, forward substitution]
-minutes: 45
 section: Vectors & systems
 prerequisites: [linear-algebra/matrices-and-operations, linear-algebra/linear-systems-and-gaussian-elimination]
 warmup: ['linear-algebra/matrices-and-operations#mat-mult-ab', 'linear-algebra/linear-systems-and-gaussian-elimination#sys-3x3']

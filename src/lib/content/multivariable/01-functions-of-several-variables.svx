@@ -2,7 +2,6 @@
 title: Functions of Several Variables
 description: Quantities with more than one input, drawn as surfaces and contour maps.
 keywords: [multivariable function, two variables, domain, range, surface, graph, level curve, contour map, contour plot, level surface, isotherm, isobar, limit, continuity]
-minutes: 35
 section: Differential calculus
 prerequisites: [foundations/functions, calculus/computing-limits]
 warmup: ['foundations/functions#evaluate-quadratic', 'foundations/functions#domain-sqrt', 'calculus/computing-limits#direct-poly']

@@ -2,7 +2,6 @@
 title: Trig Identities and Equations
 description: The few formulas that tie the trig functions together, and how to run them backwards to find an angle.
 keywords: [trigonometric identities, Pythagorean identity, sum formula, double angle, power reduction, secant, cosecant, cotangent, arcsin, arccos, arctan, inverse trig, trig equations, general solution]
-minutes: 45
 section: Functions & trigonometry
 prerequisites: [foundations/unit-circle-and-trig-functions, foundations/quadratic-equations, foundations/composition-and-inverse-functions]
 warmup: ['foundations/unit-circle-and-trig-functions#cos-2pi-3', 'foundations/unit-circle-and-trig-functions#cos-from-sin', 'foundations/quadratic-equations#factor-solve']

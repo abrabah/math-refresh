@@ -2,7 +2,6 @@
 title: The Fourier Transform
 description: The spectrum of a signal that never repeats, and the pairs worth knowing on sight.
 keywords: [Fourier transform, spectrum, inverse Fourier transform, sinc, rectangular pulse, time shift, modulation, convolution theorem, duality, Parseval, bandwidth, time-bandwidth product, AM radio]
-minutes: 45
 section: Fourier analysis
 prerequisites: [complex-transforms/fourier-series, complex-transforms/signals-and-systems, calculus/improper-integrals]
 warmup: ['complex-transforms/fourier-series#omega0', 'calculus/improper-integrals#imp-e2x', 'complex-transforms/signals-and-systems#freq-resp-value']

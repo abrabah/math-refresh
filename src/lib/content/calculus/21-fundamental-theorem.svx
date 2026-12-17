@@ -2,7 +2,6 @@
 title: The Fundamental Theorem of Calculus
 description: Differentiation and integration undo each other, and integrals become one-liners.
 keywords: [fundamental theorem of calculus, FTC, accumulation function, area function, evaluation theorem, net change, antiderivative, displacement]
-minutes: 40
 section: Integrals
 prerequisites: [calculus/the-definite-integral, calculus/antiderivatives]
 warmup: ['calculus/antiderivatives#anti-poly', 'calculus/antiderivatives#anti-roots', 'calculus/the-definite-integral#props-split']

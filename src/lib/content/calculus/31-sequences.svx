@@ -2,7 +2,6 @@
 title: Sequences
 description: Endless lists of numbers, and what it means for one to settle down.
 keywords: [sequence, limit of a sequence, convergence, divergence, epsilon N, monotone, bounded, recursive sequence, squeeze theorem, Babylonian method]
-minutes: 35
 section: Sequences & series
 prerequisites: [calculus/limits-at-infinity, calculus/lhopitals-rule, foundations/sequences-and-summation]
 warmup: ['calculus/limits-at-infinity#hz-equal', 'calculus/lhopitals-rule#x2-over-ex', 'foundations/sequences-and-summation#geo-term']

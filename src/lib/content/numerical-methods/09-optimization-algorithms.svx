@@ -2,7 +2,6 @@
 title: Optimisation Algorithms
 description: Walking downhill with gradients, jumping with Newton, and why long narrow valleys are hard.
 keywords: [optimization, optimisation, gradient descent, learning rate, momentum, Newton's method, Hessian, line search, backtracking, Armijo, condition number, Rosenbrock, machine learning]
-minutes: 45
 section: Optimisation & more
 prerequisites: [multivariable/gradient-and-directional-derivatives, multivariable/multivariable-optimization, numerical-methods/root-finding]
 warmup: ['multivariable/gradient-and-directional-derivatives#gradient-at-point', 'multivariable/multivariable-optimization#find-critical', 'numerical-methods/root-finding#newton-step']

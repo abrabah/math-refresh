@@ -2,7 +2,6 @@
 title: Optimisation
 description: Turn "the biggest box" or "the cheapest can" into a function, then find its best value.
 keywords: [optimization, optimisation, maximum, minimum, modelling, word problems, closed interval method, box problem, can problem, marginal profit]
-minutes: 45
 section: Applications of derivatives
 prerequisites: [calculus/extreme-values, calculus/curve-sketching, foundations/functions]
 warmup: ['calculus/extreme-values#ev-closed-max', 'calculus/curve-sketching#second-test', 'foundations/functions#box-volume']

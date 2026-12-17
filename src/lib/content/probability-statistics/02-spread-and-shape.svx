@@ -2,7 +2,6 @@
 title: Spread and Shape
 description: Two data sets with the same mean can look nothing alike. Here's how to measure the difference.
 keywords: [variance, standard deviation, range, quartiles, interquartile range, IQR, box plot, five-number summary, outliers, skewness, percentile, spread, dispersion]
-minutes: 40
 section: Describing data & probability
 prerequisites: [probability-statistics/describing-data, foundations/exponents-and-roots]
 warmup: ['probability-statistics/describing-data#mean-basic', 'probability-statistics/describing-data#median-even']

@@ -2,7 +2,6 @@
 title: The Law of Large Numbers and the Central Limit Theorem
 description: Why averages settle down, how fast, and why the bell curve keeps turning up.
 keywords: [law of large numbers, central limit theorem, CLT, LLN, sample mean, standard error, sigma over root n, normal approximation, gambler's fallacy, Chebyshev]
-minutes: 40
 section: Inference
 prerequisites: [probability-statistics/joint-distributions-and-correlation, probability-statistics/normal-distribution]
 warmup: ['probability-statistics/joint-distributions-and-correlation#var-difference', 'probability-statistics/normal-distribution#z-score', 'probability-statistics/normal-distribution#phi-1-5']

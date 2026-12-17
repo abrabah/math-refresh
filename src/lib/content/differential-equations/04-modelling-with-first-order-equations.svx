@@ -2,7 +2,6 @@
 title: Modelling with First-Order Equations
 description: Populations, cooling bodies and falling skydivers, and when to trust the model.
 keywords: [mathematical modelling, exponential growth, doubling time, logistic equation, carrying capacity, Newton's law of cooling, time of death, air resistance, drag, terminal velocity, SI epidemic]
-minutes: 45
 section: First-order equations
 prerequisites: [differential-equations/first-order-linear-equations, differential-equations/separable-equations, calculus/partial-fractions]
 warmup: ['differential-equations/separable-equations#carbon-dating', 'differential-equations/first-order-linear-equations#if-const', 'calculus/partial-fractions#pf-coverup']

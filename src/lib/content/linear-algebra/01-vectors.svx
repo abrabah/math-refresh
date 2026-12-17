@@ -2,7 +2,6 @@
 title: Vectors
 description: Arrows you can draw and lists you can compute with, and how to combine them.
 keywords: [vector, component, magnitude, direction, displacement, vector addition, scalar multiplication, linear combination, parallelogram rule, R^n, standard basis]
-minutes: 35
 section: Vectors & systems
 prerequisites: [foundations/systems-of-equations, foundations/right-triangle-trigonometry]
 warmup: ['foundations/systems-of-equations#elimination-basic', 'foundations/right-triangle-trigonometry#ladder-pythag']

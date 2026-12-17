@@ -2,7 +2,6 @@
 title: Mixed Problems
 description: Harder problems that each need tools from two or more Foundations lessons, with no label saying which.
 keywords: [mixed problems, practice, review, interleaving, problem solving, exponential equations, logarithms, quadratics, trigonometry, series]
-minutes: 60
 section: Mixed problems
 prerequisites: [foundations/logarithms, foundations/quadratic-equations, foundations/sequences-and-summation]
 warmup: ['foundations/quadratic-equations#factor-solve', 'foundations/logarithms#solve-log-eq', 'foundations/sequences-and-summation#geo-term']

@@ -2,7 +2,6 @@
 title: The Normal Distribution
 description: The bell curve, z-scores, and how to turn any normal question into a table lookup.
 keywords: [normal distribution, Gaussian, bell curve, standard normal, z-score, standardise, Phi, normal table, 68-95-99.7 rule, empirical rule, percentile, quantile, six sigma, sums of normals]
-minutes: 45
 section: Describing data & probability
 prerequisites: [probability-statistics/continuous-distributions, probability-statistics/spread-and-shape]
 warmup: ['probability-statistics/spread-and-shape#sds-below', 'probability-statistics/continuous-distributions#bus-over-8']

@@ -10,7 +10,6 @@
  *   title:       Lesson title (required)
  *   description: One sentence shown in lists and search (required)
  *   keywords:    Extra search words, e.g. [slope, tangent]
- *   minutes:     Estimated reading time
  *   section:     Optional group heading in the module's lesson list, e.g. "Derivatives"
  *   prerequisites: Lessons to know first, as paths: [foundations/functions, calculus/limits-intuitively]
  *   warmup:      2–3 exercises from earlier lessons for "Check you're ready", as keys:
@@ -37,7 +36,6 @@ const lessonLoaders = import.meta.glob('/src/lib/content/*/*.svx');
  * @property {string} title
  * @property {string} description
  * @property {string[]} keywords
- * @property {number} [minutes]
  * @property {string} [section]
  * @property {string[]} prerequisites  lesson paths to know first
  * @property {string[]} warmup         exercise keys "<lesson path>#<exercise id>" for the readiness check
@@ -59,7 +57,6 @@ export const lessons = Object.entries(metadataFiles)
 			title: m.title ?? match[2],
 			description: m.description ?? '',
 			keywords: m.keywords ?? [],
-			minutes: m.minutes,
 			section: m.section,
 			prerequisites: m.prerequisites ?? [],
 			warmup: m.warmup ?? []

@@ -2,7 +2,6 @@
 title: Numbers and Arithmetic
 description: Kinds of numbers, negatives, the order of operations and absolute value.
 keywords: [natural numbers, integers, rational numbers, real numbers, irrational, number line, negative numbers, order of operations, BODMAS, PEMDAS, absolute value, distance]
-minutes: 30
 section: Numbers & algebra
 ---
 

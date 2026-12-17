@@ -2,7 +2,6 @@
 title: Systems of Linear ODEs
 description: Several quantities changing together, one matrix equation, and eigenvectors to untangle it.
 keywords: [system of ODEs, matrix form, state vector, eigenvalue method, eigenvector, phase plane, phase portrait, saddle, node, spiral, centre, trace-determinant plane, coupled tanks, generalised eigenvector, state space]
-minutes: 50
 section: Systems & beyond
 prerequisites: [linear-algebra/eigenvalues-and-eigenvectors, differential-equations/second-order-linear-homogeneous]
 warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/eigenvalues-and-eigenvectors#ev-vec', 'differential-equations/second-order-linear-homogeneous#char-roots']

@@ -2,7 +2,6 @@
 title: Convergence Tests
 description: How to tell whether a series converges when you can't find its sum.
 keywords: [convergence test, integral test, p-series, comparison test, limit comparison, ratio test, root test, alternating series, absolute convergence, conditional convergence, error bound]
-minutes: 45
 section: Sequences & series
 prerequisites: [calculus/infinite-series, calculus/improper-integrals]
 warmup: ['calculus/infinite-series#geom-basic', 'calculus/infinite-series#div-test-apply', 'calculus/improper-integrals#imp-x3']

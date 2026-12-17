@@ -1,5 +1,5 @@
 <script>
-	import { ArrowRight, CircleCheck, Circle, Clock, Bookmark, Compass } from '@lucide/svelte';
+	import { ArrowRight, CircleCheck, Circle, Bookmark, Compass } from '@lucide/svelte';
 	import { progress } from '#lib/state/progress.svelte.js';
 	import { lessonHref, href } from '#lib/utils/paths.js';
 	import ProgressBar from '#lib/components/layout/ProgressBar.svelte';
@@ -56,7 +56,6 @@
 					</span>
 					<span class="side">
 						{#if progress.isBookmarked(lesson.path)}<Bookmark size={15} />{/if}
-						{#if lesson.minutes}<span class="min"><Clock size={13} /> {lesson.minutes}m</span>{/if}
 					</span>
 				</a>
 			</li>
@@ -184,13 +183,6 @@
 		gap: 0.7rem;
 		color: var(--accent);
 		font-size: 0.78rem;
-	}
-	.min {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		color: var(--text-muted);
-		white-space: nowrap;
 	}
 	.empty {
 		color: var(--text-muted);

@@ -2,7 +2,6 @@
 title: Mechanical and Electrical Vibrations
 description: Springs and circuits obey the same equation, and resonance is where it gets interesting.
 keywords: [vibration, mass-spring-damper, simple harmonic motion, natural frequency, damping ratio, underdamped, critically damped, overdamped, damped frequency, forced vibration, resonance, frequency response, RLC circuit, electrical-mechanical analogy, suspension, beats]
-minutes: 50
 section: Second-order equations
 prerequisites: [differential-equations/nonhomogeneous-equations, differential-equations/second-order-linear-homogeneous]
 warmup: ['differential-equations/second-order-linear-homogeneous#ivp-complex', 'differential-equations/second-order-linear-homogeneous#period', 'differential-equations/nonhomogeneous-equations#steady-amp']

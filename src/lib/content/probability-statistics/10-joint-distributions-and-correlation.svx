@@ -2,7 +2,6 @@
 title: Joint Distributions and Correlation
 description: Two random quantities at once, and how to measure whether they move together.
 keywords: [joint distribution, marginal distribution, conditional distribution, independence, covariance, correlation, pearson, scatter plot, portfolio, variance of a sum]
-minutes: 40
 section: Inference
 prerequisites: [probability-statistics/random-variables-and-expectation, probability-statistics/conditional-probability-and-bayes]
 warmup: ['probability-statistics/random-variables-and-expectation#expected-cars', 'probability-statistics/random-variables-and-expectation#variance-cars', 'probability-statistics/random-variables-and-expectation#variance-two-dice']

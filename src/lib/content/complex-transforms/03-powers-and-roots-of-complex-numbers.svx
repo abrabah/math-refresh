@@ -2,7 +2,6 @@
 title: Powers and Roots of Complex Numbers
 description: De Moivre, n-th roots, roots of unity, and logarithms of negative numbers.
 keywords: [De Moivre, powers, nth roots, roots of unity, complex exponential, complex logarithm, principal value, i^i, three-phase, twiddle factor]
-minutes: 40
 section: Complex numbers
 prerequisites: [complex-transforms/polar-form-and-eulers-formula, complex-transforms/complex-numbers]
 warmup: ['complex-transforms/polar-form-and-eulers-formula#exp-to-rect', 'complex-transforms/polar-form-and-eulers-formula#polar-product', 'complex-transforms/polar-form-and-eulers-formula#arg-q3']

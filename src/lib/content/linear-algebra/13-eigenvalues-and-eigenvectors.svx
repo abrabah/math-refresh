@@ -2,7 +2,6 @@
 title: Eigenvalues and Eigenvectors
 description: The directions a matrix only stretches, and how to find them.
 keywords: [eigenvalue, eigenvector, eigenspace, characteristic polynomial, characteristic equation, trace, determinant, complex eigenvalues, algebraic multiplicity, geometric multiplicity, vibration modes]
-minutes: 45
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/determinants, linear-algebra/rank-and-null-space, foundations/quadratic-equations]
 warmup: ['linear-algebra/determinants#det-2x2', 'linear-algebra/rank-and-null-space#rn-null-2', 'foundations/quadratic-equations#factor-solve']

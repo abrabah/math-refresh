@@ -2,7 +2,6 @@
 title: "Partial Differential Equations: A First Look"
 description: Heat in a rod and a vibrating string, solved by breaking them into modes.
 keywords: [partial differential equation, PDE, heat equation, diffusion, thermal diffusivity, wave equation, boundary conditions, initial conditions, separation of variables, eigenvalue problem, Fourier sine series, normal modes, harmonics, Laplace equation, steady state]
-minutes: 45
 section: Systems & beyond
 prerequisites: [multivariable/partial-derivatives, differential-equations/second-order-linear-homogeneous, differential-equations/separable-equations]
 warmup: ['multivariable/partial-derivatives#fy-trig', 'differential-equations/second-order-linear-homogeneous#ivp-pure-osc']

@@ -2,7 +2,6 @@
 title: Computing Limits
 description: "Exact limits in a few lines: substitution, tricks for 0/0, the squeeze, and sin(x)/x."
 keywords: [limit laws, direct substitution, indeterminate form, 0/0, factoring, conjugate, rationalising, squeeze theorem, sandwich theorem, sin x over x, small angle approximation]
-minutes: 40
 section: Limits & continuity
 prerequisites: [calculus/limits-intuitively, foundations/algebraic-expressions, foundations/unit-circle-and-trig-functions]
 warmup: ['calculus/limits-intuitively#table-limit', 'foundations/algebraic-expressions#factor-trinomial', 'foundations/exponents-and-roots#rationalise']

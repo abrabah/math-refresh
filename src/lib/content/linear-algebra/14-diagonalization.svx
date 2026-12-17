@@ -2,7 +2,6 @@
 title: Diagonalisation
 description: In a basis of eigenvectors a matrix only stretches, so its powers come almost free.
 keywords: [diagonalization, diagonalisation, eigenbasis, PDP^-1, matrix powers, Markov chain, stochastic matrix, steady state, stationary distribution, Fibonacci, golden ratio, spectral theorem]
-minutes: 45
 section: Spaces, eigenvalues & applications
 prerequisites: [linear-algebra/eigenvalues-and-eigenvectors, linear-algebra/matrix-inverse]
 warmup: ['linear-algebra/eigenvalues-and-eigenvectors#ev-char', 'linear-algebra/eigenvalues-and-eigenvectors#ev-vec', 'linear-algebra/matrix-inverse#inv-2x2']

@@ -2,7 +2,6 @@
 title: The Gradient and Directional Derivatives
 description: The slope in any direction, and the one arrow that points straight uphill.
 keywords: [gradient, nabla, del, directional derivative, steepest ascent, steepest descent, gradient descent, normal vector, level curve, level surface, tangent plane, Fourier's law, electric field]
-minutes: 40
 section: Differential calculus
 prerequisites: [multivariable/partial-derivatives, multivariable/tangent-planes-and-chain-rule, linear-algebra/dot-product]
 warmup: ['linear-algebra/dot-product#dot-compute', 'linear-algebra/dot-product#dot-unit', 'multivariable/partial-derivatives#fy-basic']
